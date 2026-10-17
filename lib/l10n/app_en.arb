@@ -1,0 +1,27 @@
+{
+  "@@locale": "en",
+  "appTitle": "AI App",
+  "@appTitle": {
+    "description": "Application title shown in the OS task switcher"
+  },
+  "homeTitle": "Ask anything",
+  "@homeTitle": {
+    "description": "App bar title of the home page"
+  },
+  "questionLabel": "Question",
+  "@questionLabel": {
+    "description": "Label of the question text field"
+  },
+  "questionHint": "What''s your question?",
+  "@questionHint": {
+    "description": "Hint shown inside the empty question text field"
+  },
+  "answerPlaceholder": "Your answer will be here",
+  "@answerPlaceholder": {
+    "description": "Placeholder shown where the generated answer will appear"
+  },
+  "generateAnswerTooltip": "Generate answer",
+  "@generateAnswerTooltip": {
+    "description": "Tooltip of the button that submits the question"
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "version": 2,
+  "installations": {
+    "claude": {
+      "package:get_it": {
+        "skills": [
+          {
+            "name": "get-it-expert",
+            "installedAt": "2026-10-17T17:29:27.568263Z",
+            "contentHash": "4TT+QU3L9qJYu9WiLz23Mg==",
+            "path": "skills/get-it-expert"
+          }
+        ]
+      },
+      "https://github.com/flutter-it/flutter_it.git": {
+        "skills": [
+          {
+            "name": "flutter-it-watch-it",
+            "installedAt": "2026-10-17T17:31:11.586857Z",
+            "isInstalled": false,
+            "path": "skills/flutter-it-watch-it"
+          },
+          {
+            "name": "flutter-it-overview",
+            "installedAt": "2026-10-17T17:31:11.587019Z",
+            "isInstalled": false,
+            "path": "skills/flutter-it-overview"
+          },
+          {
+            "name": "flutter-it-listen-it",
+            "installedAt": "2026-10-17T17:31:11.587043Z",
+            "isInstalled": false,
+            "path": "skills/flutter-it-listen-it"
+          },
+          {
+            "name": "flutter-it-architecture",
+            "installedAt": "2026-10-17T17:31:11.587046Z",
+            "isInstalled": false,
+            "path": "skills/flutter-it-architecture"
+          },
+          {
+            "name": "flutter-it-command-it",
+            "installedAt": "2026-10-17T17:31:11.587048Z",
+            "isInstalled": false,
+            "path": "skills/flutter-it-command-it"
+          },
+          {
+            "name": "flutter-it-feed-datasource",
+            "installedAt": "2026-10-17T17:31:11.599769Z",
+            "contentHash": "yFlmrQRTp+/BBtSPvI+LmA==",
+            "path": "skills/flutter-it-feed-datasource"
+          },
+          {
+            "name": "flutter-it-get-it",
+            "installedAt": "2026-10-17T17:31:11.599942Z",
+            "isInstalled": false,
+            "path": "skills/flutter-it-get-it"
+          }
+        ]
+      },
+      "https://github.com/flutter-it/get_it": {
+        "skills": [
+          {
+            "name": "get-it-expert",
+            "installedAt": "2026-10-17T17:37:49.569197Z",
+            "contentHash": "4TT+QU3L9qJYu9WiLz23Mg==",
+            "path": "skills/get-it-expert"
+          }
+        ]
+      },
+      "https://github.com/flutter-it/flutter_it": {
+        "skills": [
+          {
+            "name": "flutter-it-watch-it",
+            "installedAt": "2026-10-17T17:37:47.507940Z",
+            "isInstalled": false,
+            "path": "skills/flutter-it-watch-it"
+          },
+          {
+            "name": "flutter-it-overview",
+            "installedAt": "2026-10-17T17:37:47.508040Z",
+            "isInstalled": false,
+            "path": "skills/flutter-it-overview"
+          },
+          {
+            "name": "flutter-it-listen-it",
+            "installedAt": "2026-10-17T17:37:47.508040Z",
+            "isInstalled": false,
+            "path": "skills/flutter-it-listen-it"
+          },
+          {
+            "name": "flutter-it-architecture",
+            "installedAt": "2026-10-17T17:37:47.508041Z",
+            "isInstalled": false,
+            "path": "skills/flutter-it-architecture"
+          },
+          {
+            "name": "flutter-it-command-it",
+            "installedAt": "2026-10-17T17:37:47.508043Z",
+            "isInstalled": false,
+            "path": "skills/flutter-it-command-it"
+          },
+          {
+            "name": "flutter-it-feed-datasource",
+            "installedAt": "2026-10-17T17:37:47.515706Z",
+            "contentHash": "yFlmrQRTp+/BBtSPvI+LmA==",
+            "path": "skills/flutter-it-feed-datasource"
+          },
+          {
+            "name": "flutter-it-get-it",
+            "installedAt": "2026-10-17T17:37:47.516068Z",
+            "isInstalled": false,
+            "path": "skills/flutter-it-get-it"
+          }
+        ]
+      }
+    }
+  },
+  "suggestedRepos": [
+    "https://github.com/dart-lang/skills.git",
+    "https://github.com/flutter/agent-plugins.git"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "@@locale": "es",
+  "appTitle": "AI App",
+  "homeTitle": "Pregunta lo que quieras",
+  "questionLabel": "Pregunta",
+  "questionHint": "¿Cuál es tu pregunta?",
+  "answerPlaceholder": "Tu respuesta aparecerá aquí",
+  "generateAnswerTooltip": "Generar respuesta"
+}
