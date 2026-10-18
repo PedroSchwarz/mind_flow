@@ -388,3 +388,7 @@ abstract final class AppTheme {
     );
   }
 }
+
+extension AppTextThemeContext on BuildContext {
+  TextTheme get textTheme => Theme.of(this).textTheme;
+}
