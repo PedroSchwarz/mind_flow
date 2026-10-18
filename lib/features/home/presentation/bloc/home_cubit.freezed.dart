@@ -128,13 +128,13 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( String answer,  Conversation? conversation)?  success,TResult Function( Conversation conversation)?  history,TResult Function( QuestionFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( String answer,  Conversation? conversation)?  success,TResult Function( ConversationThread thread)?  history,TResult Function( QuestionFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AnswerInitial() when initial != null:
 return initial();case AnswerLoading() when loading != null:
 return loading();case AnswerSuccess() when success != null:
 return success(_that.answer,_that.conversation);case AnswerHistory() when history != null:
-return history(_that.conversation);case AnswerFailure() when failure != null:
+return history(_that.thread);case AnswerFailure() when failure != null:
 return failure(_that.failure);case _:
   return orElse();
 
@@ -153,13 +153,13 @@ return failure(_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( String answer,  Conversation? conversation)  success,required TResult Function( Conversation conversation)  history,required TResult Function( QuestionFailure failure)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( String answer,  Conversation? conversation)  success,required TResult Function( ConversationThread thread)  history,required TResult Function( QuestionFailure failure)  failure,}) {final _that = this;
 switch (_that) {
 case AnswerInitial():
 return initial();case AnswerLoading():
 return loading();case AnswerSuccess():
 return success(_that.answer,_that.conversation);case AnswerHistory():
-return history(_that.conversation);case AnswerFailure():
+return history(_that.thread);case AnswerFailure():
 return failure(_that.failure);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -174,13 +174,13 @@ return failure(_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( String answer,  Conversation? conversation)?  success,TResult? Function( Conversation conversation)?  history,TResult? Function( QuestionFailure failure)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( String answer,  Conversation? conversation)?  success,TResult? Function( ConversationThread thread)?  history,TResult? Function( QuestionFailure failure)?  failure,}) {final _that = this;
 switch (_that) {
 case AnswerInitial() when initial != null:
 return initial();case AnswerLoading() when loading != null:
 return loading();case AnswerSuccess() when success != null:
 return success(_that.answer,_that.conversation);case AnswerHistory() when history != null:
-return history(_that.conversation);case AnswerFailure() when failure != null:
+return history(_that.thread);case AnswerFailure() when failure != null:
 return failure(_that.failure);case _:
   return null;
 
@@ -337,10 +337,10 @@ $ConversationCopyWith<$Res>? get conversation {
 
 
 class AnswerHistory implements AnswerState {
-  const AnswerHistory(this.conversation);
+  const AnswerHistory(this.thread);
   
 
- final  Conversation conversation;
+ final  ConversationThread thread;
 
 /// Create a copy of AnswerState
 /// with the given fields replaced by the non-null parameter values.
@@ -352,16 +352,16 @@ $AnswerHistoryCopyWith<AnswerHistory> get copyWith => _$AnswerHistoryCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AnswerHistory&&(identical(other.conversation, conversation) || other.conversation == conversation));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AnswerHistory&&(identical(other.thread, thread) || other.thread == thread));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,conversation);
+int get hashCode => Object.hash(runtimeType,thread);
 
 @override
 String toString() {
-  return 'AnswerState.history(conversation: $conversation)';
+  return 'AnswerState.history(thread: $thread)';
 }
 
 
@@ -372,11 +372,11 @@ abstract mixin class $AnswerHistoryCopyWith<$Res> implements $AnswerStateCopyWit
   factory $AnswerHistoryCopyWith(AnswerHistory value, $Res Function(AnswerHistory) _then) = _$AnswerHistoryCopyWithImpl;
 @useResult
 $Res call({
- Conversation conversation
+ ConversationThread thread
 });
 
 
-$ConversationCopyWith<$Res> get conversation;
+$ConversationThreadCopyWith<$Res> get thread;
 
 }
 /// @nodoc
@@ -389,10 +389,10 @@ class _$AnswerHistoryCopyWithImpl<$Res>
 
 /// Create a copy of AnswerState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? conversation = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? thread = null,}) {
   return _then(AnswerHistory(
-null == conversation ? _self.conversation : conversation // ignore: cast_nullable_to_non_nullable
-as Conversation,
+null == thread ? _self.thread : thread // ignore: cast_nullable_to_non_nullable
+as ConversationThread,
   ));
 }
 
@@ -400,10 +400,10 @@ as Conversation,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$ConversationCopyWith<$Res> get conversation {
+$ConversationThreadCopyWith<$Res> get thread {
   
-  return $ConversationCopyWith<$Res>(_self.conversation, (value) {
-    return _then(_self.copyWith(conversation: value));
+  return $ConversationThreadCopyWith<$Res>(_self.thread, (value) {
+    return _then(_self.copyWith(thread: value));
   });
 }
 }

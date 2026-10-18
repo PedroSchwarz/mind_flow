@@ -16,8 +16,9 @@ sealed class AnswerState with _$AnswerState {
     Conversation? conversation,
   }) = AnswerSuccess;
 
-  /// A past conversation opened from the history list.
-  const factory AnswerState.history(Conversation conversation) = AnswerHistory;
+  /// A past conversation opened from the history list, kept in sync with
+  /// its thread.
+  const factory AnswerState.history(ConversationThread thread) = AnswerHistory;
 
   const factory AnswerState.failure(QuestionFailure failure) = AnswerFailure;
 }

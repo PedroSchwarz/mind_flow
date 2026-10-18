@@ -15,6 +15,23 @@ abstract class ConversationThread with _$ConversationThread {
 
   const ConversationThread._();
 
+  /// The most recent question: the opening one until there are follow-ups.
+  String get latestQuestion => _latest(MessageRole.user, conversation.question);
+
+  /// The most recent answer: the opening one until there are follow-ups.
+  String get latestAnswer => _latest(MessageRole.model, conversation.answer);
+
+  /// Questions asked after the opening one.
+  int get followUpCount =>
+      replies.where((message) => message.role == MessageRole.user).length;
+
+  String _latest(MessageRole role, String opening) {
+    for (final ConversationMessage message in replies.reversed) {
+      if (message.role == role) return message.text;
+    }
+    return opening;
+  }
+
   /// The opening question and answer followed by [replies].
   List<ConversationMessage> get messages => [
     ConversationMessage(

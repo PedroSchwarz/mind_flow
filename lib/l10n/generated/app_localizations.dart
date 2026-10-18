@@ -391,6 +391,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This conversation was deleted.'**
   String get threadNotFound;
+
+  /// Above the latest answer of a past conversation: how many questions were asked after the first one
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 follow-up} other{{count} follow-ups}}'**
+  String answerFollowUpCount(int count);
 }
 
 class _AppLocalizationsDelegate

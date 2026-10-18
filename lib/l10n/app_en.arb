@@ -221,5 +221,15 @@
   "threadNotFound": "This conversation was deleted.",
   "@threadNotFound": {
     "description": "Shown when the opened conversation no longer exists"
+  },
+  "answerFollowUpCount": "{count, plural, =1{1 follow-up} other{{count} follow-ups}}",
+  "@answerFollowUpCount": {
+    "description": "Above the latest answer of a past conversation: how many questions were asked after the first one",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
   }
 }

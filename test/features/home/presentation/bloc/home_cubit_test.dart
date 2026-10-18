@@ -2,7 +2,10 @@ import 'dart:async';
 
 import 'package:ai_app/features/conversation/data/exceptions/question_exception.dart';
 import 'package:ai_app/features/conversation/data/models/conversation.dart';
+import 'package:ai_app/features/conversation/data/models/conversation_message.dart';
+import 'package:ai_app/features/conversation/data/models/conversation_thread.dart';
 import 'package:ai_app/features/conversation/data/repositories/conversation_repository.dart';
+import 'package:ai_app/features/conversation/domain/enums/message_role.dart';
 import 'package:ai_app/features/home/presentation/bloc/home_cubit.dart';
 import 'package:ai_app/features/user/data/models/user.dart';
 import 'package:ai_app/features/user/data/repositories/user_repository.dart';
@@ -45,12 +48,40 @@ void main() {
     createdAt: DateTime(2026, 2),
   );
 
+  final musicThread = ConversationThread(
+    conversation: musicTalk,
+    replies: const [],
+  );
+  final ConversationThread musicReplied = musicThread.copyWith(
+    replies: [
+      ConversationMessage(
+        id: 'm-1',
+        role: MessageRole.user,
+        text: 'Why?',
+        createdAt: DateTime(2026, 3),
+      ),
+      ConversationMessage(
+        id: 'm-2',
+        role: MessageRole.model,
+        text: 'Because.',
+        createdAt: DateTime(2026, 3),
+      ),
+    ],
+  );
+  final foodThread = ConversationThread(
+    conversation: foodTalk,
+    replies: const [],
+  );
+
   late _MockUserRepository userRepository;
   late _MockConversationRepository conversationRepository;
   late BehaviorSubject<User?> users;
 
   /// Fake database: rows per filter (`null` = every interest).
   late Map<UserInterest?, BehaviorSubject<List<Conversation>>> histories;
+
+  /// Fake database: each conversation's thread, by id.
+  late Map<String, BehaviorSubject<ConversationThread?>> threads;
 
   setUpAll(() => registerFallbackValue(UserInterest.music));
 
@@ -63,6 +94,13 @@ void main() {
       UserInterest.music: BehaviorSubject.seeded([musicTalk]),
       UserInterest.food: BehaviorSubject.seeded([foodTalk]),
     };
+    threads = {
+      'c-1': BehaviorSubject.seeded(musicThread),
+      'c-2': BehaviorSubject.seeded(foodThread),
+    };
+    when(() => conversationRepository.watchThread(any())).thenAnswer(
+      (invocation) => threads[invocation.positionalArguments.first]!.stream,
+    );
     when(() => userRepository.currentUser).thenAnswer((_) => users.value);
     when(() => userRepository.user).thenAnswer((_) => users.stream);
     when(
@@ -87,6 +125,9 @@ void main() {
     for (final BehaviorSubject<List<Conversation>> history
         in histories.values) {
       await history.close();
+    }
+    for (final BehaviorSubject<ConversationThread?> thread in threads.values) {
+      await thread.close();
     }
   });
 
@@ -303,22 +344,113 @@ void main() {
   });
 
   group('conversationChanged', () {
+    /// Lets the thread stream deliver.
+    Future<void> settle() => Future<void>.delayed(Duration.zero);
+
     blocTest<HomeCubit, HomeState>(
-      'shows the past conversation in the answer section',
+      'shows the thread and follows it as it grows',
       build: buildCubit,
       seed: () => idle.copyWith(answer: const AnswerState.success('new')),
+      act: (cubit) async {
+        cubit.conversationChanged(musicTalk);
+        await settle();
+        threads['c-1']!.add(musicReplied);
+      },
+      expect: () => [
+        idle.copyWith(answer: AnswerState.history(musicThread)),
+        idle.copyWith(answer: AnswerState.history(musicReplied)),
+      ],
+    );
+
+    test('the open thread shows its latest exchange', () {
+      expect(musicThread.latestQuestion, 'Best album?');
+      expect(musicThread.latestAnswer, 'Abbey Road');
+      expect(musicThread.followUpCount, 0);
+      expect(musicReplied.latestQuestion, 'Why?');
+      expect(musicReplied.latestAnswer, 'Because.');
+      expect(musicReplied.followUpCount, 1);
+    });
+
+    blocTest<HomeCubit, HomeState>(
+      'tapping the open conversation again keeps the same subscription',
+      build: buildCubit,
+      act: (cubit) async {
+        cubit.conversationChanged(musicTalk);
+        await settle();
+        cubit.conversationChanged(musicTalk);
+      },
+      expect: () => [idle.copyWith(answer: AnswerState.history(musicThread))],
+      verify: (_) =>
+          verify(() => conversationRepository.watchThread('c-1')).called(1),
+    );
+
+    blocTest<HomeCubit, HomeState>(
+      'switches to another conversation',
+      build: buildCubit,
+      act: (cubit) async {
+        cubit.conversationChanged(musicTalk);
+        await settle();
+        cubit.conversationChanged(foodTalk);
+        await settle();
+        threads['c-1']!.add(musicReplied);
+      },
+      expect: () => [
+        idle.copyWith(answer: AnswerState.history(musicThread)),
+        idle.copyWith(answer: AnswerState.history(foodThread)),
+      ],
+    );
+
+    blocTest<HomeCubit, HomeState>(
+      'closes when the conversation is deleted elsewhere',
+      build: buildCubit,
+      act: (cubit) async {
+        cubit.conversationChanged(musicTalk);
+        await settle();
+        threads['c-1']!.add(null);
+      },
+      expect: () => [
+        idle.copyWith(answer: AnswerState.history(musicThread)),
+        idle,
+      ],
+    );
+
+    blocTest<HomeCubit, HomeState>(
+      'dismissing stops following the thread',
+      build: buildCubit,
+      act: (cubit) async {
+        cubit.conversationChanged(musicTalk);
+        await settle();
+        cubit.onDismissConversation();
+        threads['c-1']!.add(musicReplied);
+      },
+      expect: () => [
+        idle.copyWith(answer: AnswerState.history(musicThread)),
+        idle,
+      ],
+    );
+
+    blocTest<HomeCubit, HomeState>(
+      'is ignored while an answer is loading',
+      build: buildCubit,
+      seed: () => idle.copyWith(answer: const AnswerState.loading()),
       act: (cubit) => cubit.conversationChanged(musicTalk),
-      expect: () => [idle.copyWith(answer: AnswerState.history(musicTalk))],
+      expect: () => const <HomeState>[],
     );
 
     blocTest<HomeCubit, HomeState>(
       'a new answer replaces the past conversation',
       setUp: () => stubAnswer(() async => 'A'),
       build: buildCubit,
-      seed: () =>
-          idle.copyWith(question: 'Q', answer: AnswerState.history(musicTalk)),
-      act: (cubit) => cubit.submit(),
+      act: (cubit) async {
+        cubit.conversationChanged(musicTalk);
+        await settle();
+        cubit.questionChanged('Q');
+        await cubit.submit();
+        threads['c-1']!.add(musicReplied);
+      },
       expect: () => [
+        idle.copyWith(answer: AnswerState.history(musicThread)),
+        idle.copyWith(question: 'Q', answer: AnswerState.history(musicThread)),
         idle.copyWith(question: 'Q', answer: const AnswerState.loading()),
         idle.copyWith(answer: const AnswerState.success('A')),
         idle.copyWith(
@@ -350,9 +482,14 @@ void main() {
     blocTest<HomeCubit, HomeState>(
       'closes the conversation when it is the one open',
       build: buildCubit,
-      seed: () => loaded.copyWith(answer: AnswerState.history(musicTalk)),
-      act: (cubit) => cubit.deleteConversation(musicTalk),
+      seed: () => loaded,
+      act: (cubit) async {
+        cubit.conversationChanged(musicTalk);
+        await Future<void>.delayed(Duration.zero);
+        await cubit.deleteConversation(musicTalk);
+      },
       expect: () => [
+        loaded.copyWith(answer: AnswerState.history(musicThread)),
         loaded.copyWith(history: [foodTalk]),
       ],
     );
@@ -360,12 +497,17 @@ void main() {
     blocTest<HomeCubit, HomeState>(
       'keeps another open conversation',
       build: buildCubit,
-      seed: () => loaded.copyWith(answer: AnswerState.history(foodTalk)),
-      act: (cubit) => cubit.deleteConversation(musicTalk),
+      seed: () => loaded,
+      act: (cubit) async {
+        cubit.conversationChanged(foodTalk);
+        await Future<void>.delayed(Duration.zero);
+        await cubit.deleteConversation(musicTalk);
+      },
       expect: () => [
+        loaded.copyWith(answer: AnswerState.history(foodThread)),
         loaded.copyWith(
           history: [foodTalk],
-          answer: AnswerState.history(foodTalk),
+          answer: AnswerState.history(foodThread),
         ),
       ],
     );

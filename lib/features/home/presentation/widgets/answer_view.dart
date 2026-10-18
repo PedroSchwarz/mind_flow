@@ -3,6 +3,7 @@ import 'package:ai_app/app/design_system/app_spacing.dart';
 import 'package:ai_app/app/design_system/app_theme.dart';
 import 'package:ai_app/features/conversation/data/exceptions/question_exception.dart';
 import 'package:ai_app/features/conversation/data/models/conversation.dart';
+import 'package:ai_app/features/conversation/data/models/conversation_thread.dart';
 import 'package:ai_app/features/conversation/presentation/extensions/question_failure_message.dart';
 import 'package:ai_app/features/home/presentation/bloc/home_cubit.dart';
 import 'package:ai_app/l10n/l10n.dart';
@@ -11,8 +12,12 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:gap/gap.dart';
 import 'package:shimmer/shimmer.dart';
 
-/// The answer section: a skeleton while loading, a new or past answer, or
-/// the failure message. Nothing before the first question.
+/// Sliver with the answer section: a skeleton while loading, a new or past
+/// answer, or the failure message. Nothing before the first question. Place
+/// it inside a [CustomScrollView].
+///
+/// The title and close button of an answer stay pinned while its card is on
+/// screen, then scroll away with it.
 class AnswerView extends StatelessWidget {
   const AnswerView({
     required this.answer,
@@ -34,7 +39,7 @@ class AnswerView extends StatelessWidget {
     final AppLocalizations l10n = context.l10n;
 
     return switch (answer) {
-      AnswerInitial() => const SizedBox.shrink(),
+      AnswerInitial() => const SliverToBoxAdapter(),
       AnswerLoading() => _Section(
         title: l10n.answerLoadingTitle,
         // The shimmer repaints every frame; the boundary keeps that from
@@ -62,10 +67,7 @@ class AnswerView extends StatelessWidget {
       AnswerSuccess(:final String answer, :final Conversation? conversation) =>
         _Section(
           title: l10n.answerTitle,
-          trailing: IconButton.outlined(
-            onPressed: onDismissAnswer,
-            icon: const Icon(Icons.close),
-          ),
+          onClose: onDismissAnswer,
           child: _AnswerCard(
             answer: answer,
             // Hidden until the answer is saved: there's nothing to continue.
@@ -74,56 +76,119 @@ class AnswerView extends StatelessWidget {
                 : () => onContinueConversation(conversation),
           ),
         ),
-      AnswerHistory(:final Conversation conversation) => _Section(
-        title: conversation.question,
-        trailing: IconButton.outlined(
-          onPressed: onDismissConversation,
-          icon: const Icon(Icons.close),
-        ),
+      // The latest exchange: that's where "continue" picks up.
+      AnswerHistory(:final ConversationThread thread) => _Section(
+        title: thread.latestQuestion,
+        onClose: onDismissConversation,
         child: _AnswerCard(
-          answer: conversation.answer,
-          onContinue: () => onContinueConversation(conversation),
+          answer: thread.latestAnswer,
+          followUpCount: thread.followUpCount,
+          onContinue: () => onContinueConversation(thread.conversation),
         ),
       ),
-      AnswerFailure(:final QuestionFailure failure) => Padding(
-        padding: const .only(top: AppSpacing.xxxl),
-        child: Text(failure.message(l10n), style: context.textTheme.bodyLarge),
+      AnswerFailure(:final QuestionFailure failure) => SliverPadding(
+        padding: const .fromLTRB(
+          AppSpacing.xl,
+          AppSpacing.xxxl,
+          AppSpacing.xl,
+          AppSpacing.none,
+        ),
+        sliver: SliverToBoxAdapter(
+          child: Text(
+            failure.message(l10n),
+            style: context.textTheme.bodyLarge,
+          ),
+        ),
       ),
     };
   }
 }
 
+/// Title row above [child]. With [onClose] the row is pinned: it stays under
+/// the app bar while [child] scrolls beneath it, and leaves with it.
 class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.child, this.trailing});
+  const _Section({required this.title, required this.child, this.onClose});
 
   final String title;
   final Widget child;
-  final Widget? trailing;
+  final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: .start,
-      children: [
-        const Gap(AppSpacing.xxxl),
-        Row(
-          crossAxisAlignment: .start,
-          children: [
-            Expanded(child: Text(title, style: context.textTheme.titleMedium)),
-            if (trailing != null) ...[const Gap(AppSpacing.xl), trailing!],
-          ],
+    final Widget header = _SectionHeader(title: title, onClose: onClose);
+
+    return SliverMainAxisGroup(
+      slivers: [
+        // With the header's own vertical padding, the same xxxl gap as before.
+        const SliverGap(AppSpacing.xxxl - AppSpacing.md),
+        if (onClose != null)
+          PinnedHeaderSliver(child: header)
+        else
+          SliverToBoxAdapter(child: header),
+        SliverPadding(
+          padding: const .symmetric(horizontal: AppSpacing.xl),
+          sliver: SliverToBoxAdapter(child: child),
         ),
-        const Gap(AppSpacing.md),
-        child,
       ],
     );
   }
 }
 
+/// Compact on purpose: it's pinned over the answer, so the title is capped at
+/// two lines.
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title, this.onClose});
+
+  final String title;
+  final VoidCallback? onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      // Opaque, so the card doesn't show through while it scrolls under.
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: Padding(
+        padding: const .symmetric(
+          horizontal: AppSpacing.xl,
+          vertical: AppSpacing.md,
+        ),
+        child: Row(
+          crossAxisAlignment: .start,
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                maxLines: 3,
+                overflow: .ellipsis,
+                style: context.textTheme.titleMedium,
+              ),
+            ),
+            if (onClose case final VoidCallback onClose?) ...[
+              const Gap(AppSpacing.xl),
+              IconButton.outlined(
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                onPressed: onClose,
+                icon: const Icon(Icons.close),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _AnswerCard extends StatelessWidget {
-  const _AnswerCard({required this.answer, this.onContinue});
+  const _AnswerCard({
+    required this.answer,
+    this.followUpCount = 0,
+    this.onContinue,
+  });
 
   final String answer;
+
+  /// Shown above the answer when it's not the conversation's first one.
+  final int followUpCount;
   final VoidCallback? onContinue;
 
   @override
@@ -138,11 +203,29 @@ class _AnswerCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: .stretch,
           children: [
+            if (followUpCount > 0) ...[
+              Row(
+                children: [
+                  Icon(
+                    Icons.forum_outlined,
+                    size: AppSpacing.xl,
+                    color: context.colors.textSecondary,
+                  ),
+                  const Gap(AppSpacing.sm),
+                  Text(
+                    context.l10n.answerFollowUpCount(followUpCount),
+                    style: context.textTheme.labelMedium?.copyWith(
+                      color: context.colors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+              const Gap(AppSpacing.md),
+            ],
             MarkdownBody(data: answer, selectable: true),
             if (onContinue case final VoidCallback onContinue?) ...[
               const Gap(AppSpacing.xl),
               Align(
-                alignment: .center,
                 child: FilledButton.tonalIcon(
                   onPressed: onContinue,
                   icon: const Icon(Icons.forum_outlined),

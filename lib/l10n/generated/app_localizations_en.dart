@@ -175,4 +175,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get threadNotFound => 'This conversation was deleted.';
+
+  @override
+  String answerFollowUpCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count follow-ups',
+      one: '1 follow-up',
+    );
+    return '$_temp0';
+  }
 }

@@ -1,0 +1,141 @@
+import 'package:ai_app/features/conversation/data/models/conversation.dart';
+import 'package:ai_app/features/conversation/data/models/conversation_message.dart';
+import 'package:ai_app/features/conversation/data/models/conversation_thread.dart';
+import 'package:ai_app/features/conversation/domain/enums/message_role.dart';
+import 'package:ai_app/features/home/presentation/bloc/home_cubit.dart';
+import 'package:ai_app/features/home/presentation/widgets/answer_view.dart';
+import 'package:ai_app/l10n/l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  final conversation = Conversation(
+    id: 'c-1',
+    interest: null,
+    question: 'Best album?',
+    answer: 'Abbey Road',
+    createdAt: DateTime(2026),
+  );
+  // Long enough to scroll under the pinned title.
+  final String longAnswer = List.filled(
+    80,
+    'Because of the songs.',
+  ).join('\n\n');
+  final thread = ConversationThread(
+    conversation: conversation,
+    replies: [
+      ConversationMessage(
+        id: 'm-1',
+        role: MessageRole.user,
+        text: 'Why?',
+        createdAt: DateTime(2026, 2),
+      ),
+      ConversationMessage(
+        id: 'm-2',
+        role: MessageRole.model,
+        text: longAnswer,
+        createdAt: DateTime(2026, 2),
+      ),
+    ],
+  );
+
+  late ScrollController controller;
+  late int dismissed;
+  Conversation? continued;
+
+  Future<void> pump(WidgetTester tester, AnswerState answer) {
+    controller = ScrollController();
+    addTearDown(controller.dispose);
+    dismissed = 0;
+    continued = null;
+    return tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: CustomScrollView(
+            controller: controller,
+            slivers: [
+              AnswerView(
+                answer: answer,
+                onDismissAnswer: () => dismissed++,
+                onDismissConversation: () => dismissed++,
+                onContinueConversation: (c) => continued = c,
+              ),
+              // What follows the answer on the home page.
+              const SliverToBoxAdapter(
+                child: SizedBox(height: 2000, child: Text('Recent')),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  double top(WidgetTester tester, Finder finder) =>
+      tester.getTopLeft(finder).dy;
+
+  testWidgets('shows the latest exchange with the follow-up count', (
+    tester,
+  ) async {
+    await pump(tester, AnswerState.history(thread));
+
+    expect(find.text('Why?'), findsOneWidget);
+    expect(find.text('Best album?'), findsNothing);
+    expect(find.text('1 follow-up'), findsOneWidget);
+  });
+
+  testWidgets('keeps the title and close button pinned over its answer', (
+    tester,
+  ) async {
+    await pump(tester, AnswerState.history(thread));
+    final double restingTop = top(tester, find.text('Why?'));
+
+    controller.jumpTo(600);
+    await tester.pump();
+
+    // Pinned at the top instead of scrolled away by 600.
+    expect(top(tester, find.text('Why?')), lessThan(restingTop));
+    expect(top(tester, find.text('Why?')), greaterThanOrEqualTo(0));
+    await tester.tap(find.byTooltip('Close'));
+    expect(dismissed, 1);
+  });
+
+  testWidgets('the title leaves with its answer', (tester) async {
+    await pump(tester, AnswerState.history(thread));
+
+    controller.jumpTo(controller.position.maxScrollExtent);
+    await tester.pump();
+
+    expect(find.text('Why?').hitTestable(), findsNothing);
+  });
+
+  testWidgets('continues the conversation from the card', (tester) async {
+    await pump(
+      tester,
+      AnswerState.success('Abbey Road', conversation: conversation),
+    );
+
+    await tester.tap(find.text('Continue conversation'));
+
+    expect(continued, conversation);
+    expect(find.text('1 follow-up'), findsNothing);
+  });
+
+  testWidgets('a new answer can only be continued once saved', (tester) async {
+    await pump(tester, const AnswerState.success('Abbey Road'));
+
+    expect(find.text('Continue conversation'), findsNothing);
+  });
+
+  testWidgets('the loading title is not pinned and has no close button', (
+    tester,
+  ) async {
+    await pump(tester, const AnswerState.loading());
+
+    expect(find.text('Thinking…'), findsOneWidget);
+    expect(find.byTooltip('Close'), findsNothing);
+    expect(find.byType(PinnedHeaderSliver), findsNothing);
+  });
+}

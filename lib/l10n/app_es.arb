@@ -48,5 +48,6 @@
   "continueConversation": "Continuar conversación",
   "threadMessageHint": "Escribe un mensaje",
   "threadSend": "Enviar",
-  "threadNotFound": "Esta conversación fue eliminada."
+  "threadNotFound": "Esta conversación fue eliminada.",
+  "answerFollowUpCount": "{count, plural, =1{1 seguimiento} other{{count} seguimientos}}"
 }

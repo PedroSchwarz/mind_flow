@@ -175,4 +175,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get threadNotFound => 'Esta conversación fue eliminada.';
+
+  @override
+  String answerFollowUpCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seguimientos',
+      one: '1 seguimiento',
+    );
+    return '$_temp0';
+  }
 }

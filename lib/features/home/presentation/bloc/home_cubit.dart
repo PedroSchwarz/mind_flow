@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:ai_app/features/conversation/data/exceptions/question_exception.dart';
 import 'package:ai_app/features/conversation/data/models/conversation.dart';
+import 'package:ai_app/features/conversation/data/models/conversation_thread.dart';
 import 'package:ai_app/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:ai_app/features/user/data/models/user.dart';
 import 'package:ai_app/features/user/data/repositories/user_repository.dart';
@@ -30,6 +31,10 @@ class HomeCubit extends Cubit<HomeState> {
   final ConversationRepository _conversationRepository;
   StreamSubscription<User?>? _userSubscription;
   StreamSubscription<List<Conversation>>? _historySubscription;
+
+  /// The thread shown in the answer section, if any.
+  StreamSubscription<ConversationThread?>? _openThreadSubscription;
+  String? _openConversationId;
 
   void load() {
     if (_userSubscription != null) return;
@@ -80,22 +85,38 @@ class HomeCubit extends Cubit<HomeState> {
     emit(state.copyWith(question: question));
   }
 
-  /// Shows a past conversation in the answer section.
+  /// Shows a past conversation in the answer section: its latest exchange,
+  /// updated as the thread grows (e.g. after replying in the thread page).
   void conversationChanged(Conversation selectedConversation) {
     if (state.answer is AnswerLoading) return;
-    emit(state.copyWith(answer: .history(selectedConversation)));
+    if (_isOpen(selectedConversation)) return;
+
+    _closeThread();
+    _openConversationId = selectedConversation.id;
+    // Nothing is emitted until the thread is read: it takes milliseconds, and
+    // showing the opening answer first would flash before the latest one.
+    _openThreadSubscription = _conversationRepository
+        .watchThread(selectedConversation.id)
+        .listen(
+          (thread) => emit(
+            state.copyWith(
+              // Deleted elsewhere: nothing left to show.
+              answer: thread == null ? const .initial() : .history(thread),
+            ),
+          ),
+          onError: addError,
+        );
   }
 
   /// Removes [conversation] from the list right away (a dismissed row has to
   /// leave the tree before the database stream catches up), then deletes it.
   Future<void> deleteConversation(Conversation conversation) async {
+    final bool isOpen = _isOpen(conversation);
+    if (isOpen) _closeThread();
     emit(
       state.copyWith(
         history: state.history?.where((c) => c.id != conversation.id).toList(),
-        // Close it if it's the one open in the answer section.
-        answer: state.answer == AnswerState.history(conversation)
-            ? const .initial()
-            : state.answer,
+        answer: isOpen ? const .initial() : state.answer,
       ),
     );
 
@@ -114,7 +135,18 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   void onDismissConversation() {
+    _closeThread();
     emit(state.copyWith(answer: const .initial()));
+  }
+
+  bool _isOpen(Conversation conversation) =>
+      _openConversationId == conversation.id;
+
+  /// Stops following the thread in the answer section.
+  void _closeThread() {
+    unawaited(_openThreadSubscription?.cancel());
+    _openThreadSubscription = null;
+    _openConversationId = null;
   }
 
   Future<void> submit() async {
@@ -122,6 +154,8 @@ class HomeCubit extends Cubit<HomeState> {
 
     final String question = state.question.trim();
     final UserInterest? interest = state.selectedInterest;
+    // A new answer replaces the open conversation.
+    _closeThread();
     emit(state.copyWith(answer: const .loading()));
 
     final String answer;
@@ -173,6 +207,7 @@ class HomeCubit extends Cubit<HomeState> {
   Future<void> close() async {
     await _userSubscription?.cancel();
     await _historySubscription?.cancel();
+    await _openThreadSubscription?.cancel();
     return super.close();
   }
 }

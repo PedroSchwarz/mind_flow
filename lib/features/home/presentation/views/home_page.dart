@@ -169,20 +169,21 @@ class _HomePageState extends State<HomePage> {
                   maxLines: 10,
                   textCapitalization: .sentences,
                 ),
-                BlocSelector<HomeCubit, HomeState, AnswerState>(
-                  bloc: _cubit,
-                  selector: (state) => state.answer,
-                  builder: (context, answer) => AnswerView(
-                    answer: answer,
-                    onDismissAnswer: _cubit.onDismissAnswer,
-                    onDismissConversation: _cubit.onDismissAnswer,
-                    onContinueConversation: _openThread,
-                  ),
-                ),
-                const Gap(AppSpacing.xxxl),
               ],
             ),
           ),
+          // Its own sliver, so the answer's title can stay pinned above it.
+          BlocSelector<HomeCubit, HomeState, AnswerState>(
+            bloc: _cubit,
+            selector: (state) => state.answer,
+            builder: (context, answer) => AnswerView(
+              answer: answer,
+              onDismissAnswer: _cubit.onDismissAnswer,
+              onDismissConversation: _cubit.onDismissConversation,
+              onContinueConversation: _openThread,
+            ),
+          ),
+          const SliverGap(AppSpacing.xxxl),
           const SliverToBoxAdapter(child: Divider()),
           // Stays under the app bar while the conversations scroll; opaque so
           // the rows don't show through it.
