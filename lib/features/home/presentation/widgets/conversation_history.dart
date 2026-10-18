@@ -5,7 +5,8 @@ import 'package:ai_app/features/user/presentation/extensions/user_interest_label
 import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
-/// The most recent conversations, or [emptyMessage] when there are none.
+/// Sliver with the most recent conversations, or [emptyMessage] when there
+/// are none. Place it inside a [CustomScrollView].
 class ConversationHistory extends StatelessWidget {
   const ConversationHistory({
     required this.conversations,
@@ -19,16 +20,14 @@ class ConversationHistory extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (conversations.isEmpty) {
-      return Text(emptyMessage, style: context.textTheme.bodyLarge);
+      return SliverToBoxAdapter(
+        child: Text(emptyMessage, style: context.textTheme.bodyLarge),
+      );
     }
 
     final AppLocalizations l10n = context.l10n;
 
-    // At most a handful of rows inside the page's scroll view.
-    return ListView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      padding: .zero,
+    return SliverList.builder(
       itemCount: conversations.length,
       itemBuilder: (context, index) {
         final Conversation conversation = conversations[index];

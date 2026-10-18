@@ -1,17 +1,16 @@
 {
   "@@locale": "es",
   "appTitle": "AI App",
-  "homeTitle": "Pregunta lo que quieras",
-  "questionLabel": "Pregunta",
-  "questionHint": "¿Cuál es tu pregunta?",
-  "answerPlaceholder": "Tu respuesta aparecerá aquí",
-  "generateAnswerTooltip": "Generar respuesta",
+  "homeTitle": "Hablemos de algo",
+  "messageLabel": "Mensaje",
+  "messageHint": "¿De qué quieres hablar?",
+  "startConversation": "Iniciar conversación",
   "errorNetwork": "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
   "errorInvalidApiKey": "El servicio de IA rechazó la clave de API. Revisa GEMINI_API_KEY en tu archivo .env.",
   "errorQuotaExceeded": "Demasiadas solicitudes en este momento. Espera un momento e inténtalo de nuevo.",
   "errorUnavailable": "El servicio de IA está ocupado. Inténtalo de nuevo en unos segundos.",
-  "errorBlocked": "No se puede responder a esta pregunta porque fue marcada por los filtros de seguridad.",
-  "errorEmptyAnswer": "No se recibió ninguna respuesta. Intenta reformular tu pregunta.",
+  "errorBlocked": "No se puede responder a este mensaje porque fue marcado por los filtros de seguridad.",
+  "errorEmptyAnswer": "No se recibió ninguna respuesta. Intenta reformular tu mensaje.",
   "errorUnknown": "Algo salió mal. Inténtalo de nuevo.",
   "splashLoading": "Cargando…",
   "onboardingTitle": "Comencemos",
@@ -34,5 +33,5 @@
   "homeClearFilters": "Borrar filtros",
   "homeRecentConversations": "Conversaciones recientes",
   "homeStartConversation": "Inicia una conversación sobre: {interest}",
-  "homeNoConversations": "Aún no hay conversaciones. Haz tu primera pregunta."
+  "homeNoConversations": "Aún no hay conversaciones. Inicia la primera."
 }

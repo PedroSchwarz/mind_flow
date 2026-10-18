@@ -6,15 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 
 class AnswerView extends StatelessWidget {
-  const AnswerView({required this.state, required this.placeholder, super.key});
+  const AnswerView({required this.state, super.key});
 
   final HomeState state;
-  final String placeholder;
 
   @override
   Widget build(BuildContext context) {
     return switch (state.status) {
-      .initial => Text(placeholder, style: context.textTheme.bodyLarge),
+      .initial => const SizedBox.shrink(),
       .loading => const CircularProgressIndicator(),
       .success => MarkdownBody(data: state.answer ?? '', selectable: true),
       .failure => Text(

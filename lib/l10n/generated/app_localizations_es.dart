@@ -12,19 +12,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get appTitle => 'AI App';
 
   @override
-  String get homeTitle => 'Pregunta lo que quieras';
+  String get homeTitle => 'Hablemos de algo';
 
   @override
-  String get questionLabel => 'Pregunta';
+  String get messageLabel => 'Mensaje';
 
   @override
-  String get questionHint => '¿Cuál es tu pregunta?';
+  String get messageHint => '¿De qué quieres hablar?';
 
   @override
-  String get answerPlaceholder => 'Tu respuesta aparecerá aquí';
-
-  @override
-  String get generateAnswerTooltip => 'Generar respuesta';
+  String get startConversation => 'Iniciar conversación';
 
   @override
   String get errorNetwork =>
@@ -44,11 +41,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get errorBlocked =>
-      'No se puede responder a esta pregunta porque fue marcada por los filtros de seguridad.';
+      'No se puede responder a este mensaje porque fue marcado por los filtros de seguridad.';
 
   @override
   String get errorEmptyAnswer =>
-      'No se recibió ninguna respuesta. Intenta reformular tu pregunta.';
+      'No se recibió ninguna respuesta. Intenta reformular tu mensaje.';
 
   @override
   String get errorUnknown => 'Algo salió mal. Inténtalo de nuevo.';
@@ -123,5 +120,5 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get homeNoConversations =>
-      'Aún no hay conversaciones. Haz tu primera pregunta.';
+      'Aún no hay conversaciones. Inicia la primera.';
 }

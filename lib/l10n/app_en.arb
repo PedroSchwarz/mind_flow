@@ -4,25 +4,21 @@
   "@appTitle": {
     "description": "Application title shown in the OS task switcher"
   },
-  "homeTitle": "Ask anything",
+  "homeTitle": "Let''s talk about something",
   "@homeTitle": {
     "description": "App bar title of the home page"
   },
-  "questionLabel": "Question",
-  "@questionLabel": {
-    "description": "Label of the question text field"
+  "messageLabel": "Message",
+  "@messageLabel": {
+    "description": "Label of the text field where the user writes the message that starts a conversation"
   },
-  "questionHint": "What''s your question?",
-  "@questionHint": {
-    "description": "Hint shown inside the empty question text field"
+  "messageHint": "What do you want to talk about?",
+  "@messageHint": {
+    "description": "Hint shown inside the empty message text field"
   },
-  "answerPlaceholder": "Your answer will be here",
-  "@answerPlaceholder": {
-    "description": "Placeholder shown where the generated answer will appear"
-  },
-  "generateAnswerTooltip": "Generate answer",
-  "@generateAnswerTooltip": {
-    "description": "Tooltip of the button that submits the question"
+  "startConversation": "Start conversation",
+  "@startConversation": {
+    "description": "Button that sends the message and starts a conversation"
   },
   "errorNetwork": "Couldn''t reach the server. Check your connection and try again.",
   "@errorNetwork": {
@@ -40,11 +36,11 @@
   "@errorUnavailable": {
     "description": "Error shown when Gemini is overloaded or failed internally"
   },
-  "errorBlocked": "This question can''t be answered because it was flagged by the safety filters.",
+  "errorBlocked": "This message can''t be answered because it was flagged by the safety filters.",
   "@errorBlocked": {
     "description": "Error shown when Gemini withholds the answer for safety reasons"
   },
-  "errorEmptyAnswer": "No answer came back. Try rephrasing your question.",
+  "errorEmptyAnswer": "No answer came back. Try rephrasing your message.",
   "@errorEmptyAnswer": {
     "description": "Error shown when Gemini returns an empty answer"
   },
@@ -152,7 +148,7 @@
       }
     }
   },
-  "homeNoConversations": "No conversations yet. Ask your first question.",
+  "homeNoConversations": "No conversations yet. Start your first one.",
   "@homeNoConversations": {
     "description": "Shown on the home page when no interest is selected and there are no conversations yet"
   }

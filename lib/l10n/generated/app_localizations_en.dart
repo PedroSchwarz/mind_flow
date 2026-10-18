@@ -12,19 +12,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'AI App';
 
   @override
-  String get homeTitle => 'Ask anything';
+  String get homeTitle => 'Let\'s talk about something';
 
   @override
-  String get questionLabel => 'Question';
+  String get messageLabel => 'Message';
 
   @override
-  String get questionHint => 'What\'s your question?';
+  String get messageHint => 'What do you want to talk about?';
 
   @override
-  String get answerPlaceholder => 'Your answer will be here';
-
-  @override
-  String get generateAnswerTooltip => 'Generate answer';
+  String get startConversation => 'Start conversation';
 
   @override
   String get errorNetwork =>
@@ -44,11 +41,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorBlocked =>
-      'This question can\'t be answered because it was flagged by the safety filters.';
+      'This message can\'t be answered because it was flagged by the safety filters.';
 
   @override
   String get errorEmptyAnswer =>
-      'No answer came back. Try rephrasing your question.';
+      'No answer came back. Try rephrasing your message.';
 
   @override
   String get errorUnknown => 'Something went wrong. Please try again.';
@@ -123,5 +120,5 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeNoConversations =>
-      'No conversations yet. Ask your first question.';
+      'No conversations yet. Start your first one.';
 }

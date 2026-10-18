@@ -107,32 +107,26 @@ abstract class AppLocalizations {
   /// App bar title of the home page
   ///
   /// In en, this message translates to:
-  /// **'Ask anything'**
+  /// **'Let\'\'s talk about something'**
   String get homeTitle;
 
-  /// Label of the question text field
+  /// Label of the text field where the user writes the message that starts a conversation
   ///
   /// In en, this message translates to:
-  /// **'Question'**
-  String get questionLabel;
+  /// **'Message'**
+  String get messageLabel;
 
-  /// Hint shown inside the empty question text field
+  /// Hint shown inside the empty message text field
   ///
   /// In en, this message translates to:
-  /// **'What\'\'s your question?'**
-  String get questionHint;
+  /// **'What do you want to talk about?'**
+  String get messageHint;
 
-  /// Placeholder shown where the generated answer will appear
+  /// Button that sends the message and starts a conversation
   ///
   /// In en, this message translates to:
-  /// **'Your answer will be here'**
-  String get answerPlaceholder;
-
-  /// Tooltip of the button that submits the question
-  ///
-  /// In en, this message translates to:
-  /// **'Generate answer'**
-  String get generateAnswerTooltip;
+  /// **'Start conversation'**
+  String get startConversation;
 
   /// Error shown when the device is offline or the request could not be sent
   ///
@@ -161,13 +155,13 @@ abstract class AppLocalizations {
   /// Error shown when Gemini withholds the answer for safety reasons
   ///
   /// In en, this message translates to:
-  /// **'This question can\'\'t be answered because it was flagged by the safety filters.'**
+  /// **'This message can\'\'t be answered because it was flagged by the safety filters.'**
   String get errorBlocked;
 
   /// Error shown when Gemini returns an empty answer
   ///
   /// In en, this message translates to:
-  /// **'No answer came back. Try rephrasing your question.'**
+  /// **'No answer came back. Try rephrasing your message.'**
   String get errorEmptyAnswer;
 
   /// Generic error shown when the answer could not be generated
@@ -305,7 +299,7 @@ abstract class AppLocalizations {
   /// Shown on the home page when no interest is selected and there are no conversations yet
   ///
   /// In en, this message translates to:
-  /// **'No conversations yet. Ask your first question.'**
+  /// **'No conversations yet. Start your first one.'**
   String get homeNoConversations;
 }
 
