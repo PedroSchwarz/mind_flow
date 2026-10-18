@@ -151,38 +151,39 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
           const SliverToBoxAdapter(child: Divider()),
-          const SliverGap(AppSpacing.xl),
-          SliverPadding(
-            padding: const .symmetric(horizontal: AppSpacing.xl),
-            sliver: SliverToBoxAdapter(
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.homeRecentConversations,
-                      style: context.textTheme.titleLarge,
+          // Stays under the app bar while the conversations scroll; opaque so
+          // the rows don't show through it.
+          PinnedHeaderSliver(
+            child: ColoredBox(
+              color: Theme.of(context).scaffoldBackgroundColor,
+              child: Padding(
+                padding: const .all(AppSpacing.xl),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.homeRecentConversations,
+                        style: context.textTheme.titleLarge,
+                      ),
                     ),
-                  ),
-                  const Gap(AppSpacing.xl),
-                  BlocBuilder<HomeCubit, HomeState>(
-                    bloc: _cubit,
-                    buildWhen: (previous, current) =>
-                        previous.history != current.history ||
-                        previous.selectedInterest != current.selectedInterest,
-                    builder: (context, state) {
-                      return Text(
-                        (state.history?.length ?? 0).toString(),
-                        style: context.textTheme.bodyMedium?.copyWith(
-                          color: context.colors.textSecondary,
-                        ),
-                      );
-                    },
-                  ),
-                ],
+                    const Gap(AppSpacing.xl),
+                    BlocSelector<HomeCubit, HomeState, String>(
+                      bloc: _cubit,
+                      selector: (state) => state.conversationCount,
+                      builder: (context, count) {
+                        return Text(
+                          count,
+                          style: context.textTheme.bodyMedium?.copyWith(
+                            color: context.colors.textSecondary,
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-          const SliverGap(AppSpacing.xl),
           // Keeps the last rows above the home indicator.
           SliverSafeArea(
             top: false,
@@ -210,6 +211,8 @@ class _HomePageState extends State<HomePage> {
                   final UserInterest? interest = state.selectedInterest;
                   return ConversationHistory(
                     onTap: _cubit.conversationChanged,
+                    onDelete: (conversation) =>
+                        unawaited(_cubit.deleteConversation(conversation)),
                     conversations: history,
                     emptyMessage: interest == null
                         ? l10n.homeNoConversations
@@ -230,6 +233,9 @@ class _HomePageState extends State<HomePage> {
             shape: const StadiumBorder(),
             onPressed: canSubmit ? _submit : null,
             label: Text(l10n.startConversation),
+            backgroundColor: canSubmit
+                ? context.colors.interactivePrimary
+                : context.colors.interactiveDisabled,
           );
         },
       ),

@@ -319,6 +319,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No conversations yet. Start your first one.'**
   String get homeNoConversations;
+
+  /// Generic cancel button
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// Title of the dialog confirming a conversation deletion
+  ///
+  /// In en, this message translates to:
+  /// **'Delete conversation?'**
+  String get conversationDeleteTitle;
+
+  /// Body of the dialog confirming a conversation deletion
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation will be deleted permanently.'**
+  String get conversationDeleteMessage;
+
+  /// Button and icon label that deletes a conversation
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get conversationDeleteAction;
 }
 
 class _AppLocalizationsDelegate

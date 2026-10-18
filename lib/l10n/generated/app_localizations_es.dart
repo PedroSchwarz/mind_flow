@@ -137,4 +137,17 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get homeNoConversations =>
       'Aún no hay conversaciones. Inicia la primera.';
+
+  @override
+  String get cancel => 'Cancelar';
+
+  @override
+  String get conversationDeleteTitle => '¿Eliminar conversación?';
+
+  @override
+  String get conversationDeleteMessage =>
+      'Esta conversación se eliminará de forma permanente.';
+
+  @override
+  String get conversationDeleteAction => 'Eliminar';
 }

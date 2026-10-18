@@ -86,6 +86,29 @@ class HomeCubit extends Cubit<HomeState> {
     emit(state.copyWith(answer: .history(selectedConversation)));
   }
 
+  /// Removes [conversation] from the list right away (a dismissed row has to
+  /// leave the tree before the database stream catches up), then deletes it.
+  Future<void> deleteConversation(Conversation conversation) async {
+    emit(
+      state.copyWith(
+        history: state.history?.where((c) => c.id != conversation.id).toList(),
+        // Close it if it's the one open in the answer section.
+        answer: state.answer == AnswerState.history(conversation)
+            ? const .initial()
+            : state.answer,
+      ),
+    );
+
+    try {
+      await _conversationRepository.delete(conversation.id);
+    } on Exception catch (e, st) {
+      addError(e, st);
+      if (isClosed) return;
+      // Read the history again so the row comes back.
+      _watchHistory();
+    }
+  }
+
   void onDismissAnswer() {
     emit(state.copyWith(answer: const .initial()));
   }
@@ -110,17 +133,17 @@ class HomeCubit extends Cubit<HomeState> {
     } on QuestionException catch (e, st) {
       addError(e, st);
       if (isClosed) return;
-      emit(state.copyWith(answer: .failure(e.failure)));
+      emit(state.copyWith(answer: .failure(e.failure), question: ''));
       return;
     } on Exception catch (e, st) {
       addError(e, st);
       if (isClosed) return;
-      emit(state.copyWith(answer: const .failure(.unknown)));
+      emit(state.copyWith(answer: const .failure(.unknown), question: ''));
       return;
     }
 
     if (isClosed) return;
-    emit(state.copyWith(answer: .success(answer)));
+    emit(state.copyWith(answer: .success(answer), question: ''));
 
     // The answer is already on screen; a failed save only loses the history
     // entry. The new row reaches the list through the history stream.

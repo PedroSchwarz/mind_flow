@@ -19,6 +19,7 @@ void main() {
     WidgetTester tester,
     List<Conversation> conversations, {
     ValueChanged<Conversation>? onTap,
+    ValueChanged<Conversation>? onDelete,
   }) {
     return tester.pumpWidget(
       MaterialApp(
@@ -29,6 +30,7 @@ void main() {
             slivers: [
               ConversationHistory(
                 onTap: onTap ?? (_) {},
+                onDelete: onDelete ?? (_) {},
                 conversations: conversations,
                 emptyMessage: 'Nothing yet',
               ),
@@ -73,6 +75,35 @@ void main() {
     await tester.tap(find.text('Best album?'));
 
     expect(tapped, music);
+  });
+
+  group('swipe to delete', () {
+    Future<Conversation?> swipe(
+      WidgetTester tester, {
+      required String answer,
+    }) async {
+      Conversation? deleted;
+      await pump(tester, [
+        music,
+      ], onDelete: (conversation) => deleted = conversation);
+      await tester.drag(find.text('Best album?'), const Offset(-600, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('Delete conversation?'), findsOneWidget);
+
+      await tester.tap(find.text(answer));
+      await tester.pumpAndSettle();
+      return deleted;
+    }
+
+    testWidgets('deletes after confirming', (tester) async {
+      expect(await swipe(tester, answer: 'Delete'), music);
+      expect(find.text('Best album?'), findsNothing);
+    });
+
+    testWidgets('keeps the row when cancelled', (tester) async {
+      expect(await swipe(tester, answer: 'Cancel'), isNull);
+      expect(find.text('Best album?'), findsOneWidget);
+    });
   });
 
   testWidgets('skeleton shows one placeholder row per count', (tester) async {

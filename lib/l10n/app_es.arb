@@ -36,5 +36,9 @@
   "homeClearFilters": "Borrar filtros",
   "homeRecentConversations": "Conversaciones recientes",
   "homeStartConversation": "Inicia una conversación sobre: {interest}",
-  "homeNoConversations": "Aún no hay conversaciones. Inicia la primera."
+  "homeNoConversations": "Aún no hay conversaciones. Inicia la primera.",
+  "cancel": "Cancelar",
+  "conversationDeleteTitle": "¿Eliminar conversación?",
+  "conversationDeleteMessage": "Esta conversación se eliminará de forma permanente.",
+  "conversationDeleteAction": "Eliminar"
 }

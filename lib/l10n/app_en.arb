@@ -173,5 +173,21 @@
   "homeNoConversations": "No conversations yet. Start your first one.",
   "@homeNoConversations": {
     "description": "Shown on the home page when no interest is selected and there are no conversations yet"
+  },
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Generic cancel button"
+  },
+  "conversationDeleteTitle": "Delete conversation?",
+  "@conversationDeleteTitle": {
+    "description": "Title of the dialog confirming a conversation deletion"
+  },
+  "conversationDeleteMessage": "This conversation will be deleted permanently.",
+  "@conversationDeleteMessage": {
+    "description": "Body of the dialog confirming a conversation deletion"
+  },
+  "conversationDeleteAction": "Delete",
+  "@conversationDeleteAction": {
+    "description": "Button and icon label that deletes a conversation"
   }
 }

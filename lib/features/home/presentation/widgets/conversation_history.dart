@@ -9,6 +9,7 @@ import 'package:ai_app/features/user/presentation/extensions/user_interest_label
 import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shimmer/shimmer.dart';
 
 /// Sliver with the most recent conversations, or [emptyMessage] when there
@@ -16,12 +17,16 @@ import 'package:shimmer/shimmer.dart';
 class ConversationHistory extends StatelessWidget {
   const ConversationHistory({
     required this.onTap,
+    required this.onDelete,
     required this.conversations,
     required this.emptyMessage,
     super.key,
   });
 
   final ValueChanged<Conversation> onTap;
+
+  /// Called after the user swiped a row away and confirmed.
+  final ValueChanged<Conversation> onDelete;
   final List<Conversation> conversations;
   final String emptyMessage;
 
@@ -43,6 +48,7 @@ class ConversationHistory extends StatelessWidget {
     }
 
     final AppLocalizations l10n = context.l10n;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     return SliverList.separated(
       itemCount: conversations.length,
@@ -50,57 +56,100 @@ class ConversationHistory extends StatelessWidget {
       itemBuilder: (context, index) {
         final Conversation conversation = conversations[index];
 
-        return ListTile(
-          onTap: () => onTap(conversation),
-          tileColor: context.colors.backgroundCard,
-          isThreeLine: true,
-          leading: CircleAvatar(
-            backgroundColor: conversation.interest?.unselectedColor,
-            child: Icon(
-              conversation.interest?.icon ?? Icons.chat_bubble_outline,
+        return Dismissible(
+          key: ValueKey(conversation.id),
+          direction: .endToStart,
+          confirmDismiss: (_) => _confirmDelete(context),
+          onDismissed: (_) => onDelete(conversation),
+          background: ColoredBox(
+            color: colorScheme.error,
+            child: Align(
+              alignment: .centerRight,
+              child: Padding(
+                padding: const .symmetric(horizontal: AppSpacing.xl),
+                child: Icon(
+                  Icons.delete_outline,
+                  color: colorScheme.onError,
+                  semanticLabel: l10n.conversationDeleteAction,
+                ),
+              ),
             ),
           ),
-          title: Text(
-            conversation.question,
-            maxLines: 1,
-            overflow: .ellipsis,
-            style: context.textTheme.titleSmall,
-          ),
-          subtitle: Column(
-            crossAxisAlignment: .start,
-            children: [
-              Text(
-                conversation.answer,
-                maxLines: 2,
-                overflow: .ellipsis,
-                style: context.textTheme.bodySmall,
+          child: ListTile(
+            onTap: () => onTap(conversation),
+            tileColor: context.colors.backgroundCard,
+            isThreeLine: true,
+            leading: CircleAvatar(
+              backgroundColor: conversation.interest?.unselectedColor,
+              child: Icon(
+                conversation.interest?.icon ?? Icons.chat_bubble_outline,
               ),
-              if (conversation.interest case final UserInterest interest?)
-                Chip(
-                  label: Text(
-                    interest.label(l10n),
-                    style: context.textTheme.labelSmall,
-                  ),
-                  backgroundColor: interest.selectedColor,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: .circular(AppSpacing.xxxxl),
-                  ),
-                  visualDensity: .compact,
-                )
-              else
-                Chip(
-                  label: Text('General', style: context.textTheme.labelSmall),
-                  backgroundColor: context.colors.borderDefault,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: .circular(AppSpacing.xxxxl),
-                  ),
-                  visualDensity: .compact,
+            ),
+            title: Text(
+              conversation.question,
+              maxLines: 1,
+              overflow: .ellipsis,
+              style: context.textTheme.titleSmall,
+            ),
+            subtitle: Column(
+              crossAxisAlignment: .start,
+              children: [
+                Text(
+                  conversation.answer,
+                  maxLines: 2,
+                  overflow: .ellipsis,
+                  style: context.textTheme.bodySmall,
                 ),
-            ],
+                if (conversation.interest case final UserInterest interest?)
+                  Chip(
+                    label: Text(
+                      interest.label(l10n),
+                      style: context.textTheme.labelSmall,
+                    ),
+                    backgroundColor: interest.selectedColor,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: .circular(AppSpacing.xxxxl),
+                    ),
+                    visualDensity: .compact,
+                  )
+                else
+                  Chip(
+                    label: Text('General', style: context.textTheme.labelSmall),
+                    backgroundColor: context.colors.borderDefault,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: .circular(AppSpacing.xxxxl),
+                    ),
+                    visualDensity: .compact,
+                  ),
+              ],
+            ),
           ),
         );
       },
     );
+  }
+
+  static Future<bool> _confirmDelete(BuildContext context) async {
+    final AppLocalizations l10n = context.l10n;
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.conversationDeleteTitle),
+        content: Text(l10n.conversationDeleteMessage),
+        actions: [
+          TextButton(
+            onPressed: () => context.pop(false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => context.pop(true),
+            child: Text(l10n.conversationDeleteAction),
+          ),
+        ],
+      ),
+    );
+    // Dismissing the dialog by tapping outside counts as cancel.
+    return confirmed ?? false;
   }
 }
 

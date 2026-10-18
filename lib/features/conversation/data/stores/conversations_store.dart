@@ -43,6 +43,12 @@ class ConversationsStore {
         );
   }
 
+  Future<void> delete(String id) {
+    return (_db.delete(
+      _db.conversationEntries,
+    )..where((t) => t.id.equals(id))).go();
+  }
+
   Future<void> clear() => _db.delete(_db.conversationEntries).go();
 
   static Conversation _toModel(ConversationRow row) {

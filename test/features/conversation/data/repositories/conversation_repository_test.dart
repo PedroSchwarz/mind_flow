@@ -146,6 +146,15 @@ void main() {
     await expectation;
   });
 
+  test('delete removes only that conversation', () async {
+    await saveAll([UserInterest.music, UserInterest.food]);
+    final List<Conversation> before = await repository.watchRecent().first;
+
+    await repository.delete(before.first.id);
+
+    expect(questions(await repository.watchRecent().first), ['Q0']);
+  });
+
   test('clear removes every conversation', () async {
     await saveAll([UserInterest.music, null]);
     await repository.clear();

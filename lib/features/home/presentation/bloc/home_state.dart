@@ -36,4 +36,6 @@ abstract class HomeState with _$HomeState {
   Set<UserInterest> get userInterests => user?.interests ?? const {};
 
   bool get canSubmit => answer is! AnswerLoading && question.trim().isNotEmpty;
+
+  String get conversationCount => (history?.length ?? 0).toString();
 }

@@ -320,8 +320,66 @@ void main() {
       act: (cubit) => cubit.submit(),
       expect: () => [
         idle.copyWith(question: 'Q', answer: const AnswerState.loading()),
-        idle.copyWith(question: 'Q', answer: const AnswerState.success('A')),
+        idle.copyWith(answer: const AnswerState.success('A')),
       ],
+    );
+  });
+
+  group('deleteConversation', () {
+    setUp(
+      () => when(
+        () => conversationRepository.delete(any()),
+      ).thenAnswer((_) async {}),
+    );
+
+    blocTest<HomeCubit, HomeState>(
+      'removes the row right away and deletes it',
+      build: buildCubit,
+      seed: () => loaded,
+      act: (cubit) => cubit.deleteConversation(musicTalk),
+      expect: () => [
+        loaded.copyWith(history: [foodTalk]),
+      ],
+      verify: (_) =>
+          verify(() => conversationRepository.delete('c-1')).called(1),
+    );
+
+    blocTest<HomeCubit, HomeState>(
+      'closes the conversation when it is the one open',
+      build: buildCubit,
+      seed: () => loaded.copyWith(answer: AnswerState.history(musicTalk)),
+      act: (cubit) => cubit.deleteConversation(musicTalk),
+      expect: () => [
+        loaded.copyWith(history: [foodTalk]),
+      ],
+    );
+
+    blocTest<HomeCubit, HomeState>(
+      'keeps another open conversation',
+      build: buildCubit,
+      seed: () => loaded.copyWith(answer: AnswerState.history(foodTalk)),
+      act: (cubit) => cubit.deleteConversation(musicTalk),
+      expect: () => [
+        loaded.copyWith(
+          history: [foodTalk],
+          answer: AnswerState.history(foodTalk),
+        ),
+      ],
+    );
+
+    blocTest<HomeCubit, HomeState>(
+      'brings the row back when deleting fails',
+      setUp: () => when(
+        () => conversationRepository.delete(any()),
+      ).thenThrow(Exception('disk full')),
+      build: buildCubit,
+      seed: () => loaded,
+      act: (cubit) => cubit.deleteConversation(musicTalk),
+      expect: () => [
+        loaded.copyWith(history: [foodTalk]),
+        loaded,
+      ],
+      errors: () => [isA<Exception>()],
     );
   });
 
@@ -363,7 +421,10 @@ void main() {
         );
         return [
           ready.copyWith(answer: const AnswerState.loading()),
-          ready.copyWith(answer: const AnswerState.success('365')),
+          ready.copyWith(
+            question: '',
+            answer: const AnswerState.success('365'),
+          ),
         ];
       },
       verify: (_) {
@@ -411,7 +472,7 @@ void main() {
       act: (cubit) => cubit.submit(),
       expect: () => [
         idle.copyWith(question: 'Q', answer: const AnswerState.loading()),
-        idle.copyWith(question: 'Q', answer: const AnswerState.success('A')),
+        idle.copyWith(answer: const AnswerState.success('A')),
       ],
       errors: () => [isA<Exception>()],
     );
@@ -428,7 +489,6 @@ void main() {
       expect: () => [
         idle.copyWith(question: 'Q', answer: const AnswerState.loading()),
         idle.copyWith(
-          question: 'Q',
           answer: const AnswerState.failure(QuestionFailure.quotaExceeded),
         ),
       ],
@@ -451,7 +511,6 @@ void main() {
       expect: () => [
         idle.copyWith(question: 'Q', answer: const AnswerState.loading()),
         idle.copyWith(
-          question: 'Q',
           answer: const AnswerState.failure(QuestionFailure.unknown),
         ),
       ],
@@ -469,7 +528,7 @@ void main() {
       act: (cubit) => cubit.submit(),
       expect: () => [
         idle.copyWith(question: 'Q', answer: const AnswerState.loading()),
-        idle.copyWith(question: 'Q', answer: const AnswerState.success('new')),
+        idle.copyWith(answer: const AnswerState.success('new')),
       ],
     );
 

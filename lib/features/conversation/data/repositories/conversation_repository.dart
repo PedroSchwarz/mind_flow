@@ -104,6 +104,8 @@ class ConversationRepository {
     return conversation;
   }
 
+  Future<void> delete(String id) => _store.delete(id);
+
   Future<void> clear() => _store.clear();
 
   static String? _systemPrompt(UserInterest? interest) {
