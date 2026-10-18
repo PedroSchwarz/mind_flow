@@ -74,21 +74,27 @@ class _OnboardingPageState extends State<OnboardingPage> {
                       ),
                 ),
                 const Gap(AppSpacing.xl),
-                BlocSelector<OnboardingCubit, OnboardingState, OnboardingStep>(
+                BlocSelector<
+                  OnboardingCubit,
+                  OnboardingState,
+                  ({OnboardingStep step, bool isSaving})
+                >(
                   bloc: _cubit,
-                  selector: (state) => state.step,
-                  builder: (context, step) {
+                  selector: (state) =>
+                      (step: state.step, isSaving: state.isSaving),
+                  builder: (context, buttons) {
                     return Row(
                       mainAxisAlignment: .spaceBetween,
                       children: [
                         TextButton(
-                          onPressed: step == .username
+                          onPressed:
+                              buttons.step == .username || buttons.isSaving
                               ? null
                               : _cubit.handleBack,
                           child: Text(l10n.onboardingBack),
                         ),
                         ElevatedButton(
-                          onPressed: _cubit.handleNext,
+                          onPressed: buttons.isSaving ? null : _next,
                           child: Text(l10n.onboardingNext),
                         ),
                       ],
@@ -102,6 +108,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
       ),
     );
   }
+
+  void _next() => unawaited(_cubit.handleNext());
 
   // Each step listens only to the fields it shows, so typing doesn't rebuild
   // the grid and toggling interests doesn't rebuild the form.
@@ -147,6 +155,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
       null => null,
       .username => l10n.onboardingUsernameError,
       .interests => l10n.onboardingInterestsError,
+      .saveFailed => l10n.onboardingSaveError,
     };
   }
 }

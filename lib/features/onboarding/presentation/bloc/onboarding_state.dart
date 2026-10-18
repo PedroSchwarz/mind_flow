@@ -2,7 +2,7 @@ part of 'onboarding_cubit.dart';
 
 enum OnboardingStep { username, interests }
 
-enum OnboardingFormError { username, interests }
+enum OnboardingFormError { username, interests, saveFailed }
 
 @freezed
 abstract class OnboardingState with _$OnboardingState {
@@ -11,6 +11,7 @@ abstract class OnboardingState with _$OnboardingState {
     required Set<UserInterest> interests,
     required OnboardingStep step,
     required OnboardingFormError? error,
+    required bool isSaving,
     required bool isCompleted,
   }) = _OnboardingState;
 

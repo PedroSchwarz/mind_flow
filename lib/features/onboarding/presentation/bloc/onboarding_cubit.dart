@@ -1,4 +1,5 @@
 import 'package:ai_app/features/onboarding/domain/enums/user_interest.dart';
+import 'package:ai_app/features/user/data/repositories/user_repository.dart';
 import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -6,16 +7,20 @@ part 'onboarding_cubit.freezed.dart';
 part 'onboarding_state.dart';
 
 class OnboardingCubit extends Cubit<OnboardingState> {
-  OnboardingCubit()
-    : super(
+  OnboardingCubit({required UserRepository userRepository})
+    : _userRepository = userRepository,
+      super(
         const OnboardingState(
           username: '',
           interests: {},
           step: .username,
           error: null,
+          isSaving: false,
           isCompleted: false,
         ),
       );
+
+  final UserRepository _userRepository;
 
   /// Stores the raw text; it's trimmed when the step is submitted so the
   /// field and the state never disagree while typing.
@@ -42,6 +47,8 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   }
 
   void handleBack() {
+    if (state.isSaving) return;
+
     switch (state.step) {
       case .username:
         return;
@@ -50,7 +57,9 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     }
   }
 
-  void handleNext() {
+  Future<void> handleNext() async {
+    if (state.isSaving) return;
+
     switch (state.step) {
       case .username:
         emit(
@@ -63,11 +72,28 @@ class OnboardingCubit extends Cubit<OnboardingState> {
               : state.copyWith(error: .username),
         );
       case .interests:
-        emit(
-          state.hasInterests
-              ? state.copyWith(isCompleted: true, error: null)
-              : state.copyWith(error: .interests),
-        );
+        if (!state.hasInterests) {
+          emit(state.copyWith(error: .interests));
+          return;
+        }
+        await _save();
+    }
+  }
+
+  Future<void> _save() async {
+    emit(state.copyWith(isSaving: true, error: null));
+
+    try {
+      await _userRepository.create(
+        username: state.username,
+        interests: state.interests,
+      );
+      if (isClosed) return;
+      emit(state.copyWith(isSaving: false, isCompleted: true));
+    } on Exception catch (e, st) {
+      addError(e, st);
+      if (isClosed) return;
+      emit(state.copyWith(isSaving: false, error: .saveFailed));
     }
   }
 }

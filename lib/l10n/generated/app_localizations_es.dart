@@ -105,4 +105,8 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingSelectAll => 'Seleccionar todo';
+
+  @override
+  String get onboardingSaveError =>
+      'No se pudo guardar tu perfil. Inténtalo de nuevo.';
 }

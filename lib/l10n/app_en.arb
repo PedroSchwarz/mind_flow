@@ -129,5 +129,9 @@
   "onboardingSelectAll": "Select all",
   "@onboardingSelectAll": {
     "description": "Button that selects every interest during onboarding"
+  },
+  "onboardingSaveError": "Couldn''t save your profile. Please try again.",
+  "@onboardingSaveError": {
+    "description": "Error shown when the user profile could not be stored on the device"
   }
 }

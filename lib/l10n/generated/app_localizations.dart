@@ -277,6 +277,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select all'**
   String get onboardingSelectAll;
+
+  /// Error shown when the user profile could not be stored on the device
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'\'t save your profile. Please try again.'**
+  String get onboardingSaveError;
 }
 
 class _AppLocalizationsDelegate

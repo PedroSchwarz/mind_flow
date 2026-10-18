@@ -29,5 +29,6 @@
   "interestGaming": "Videojuegos",
   "interestFood": "Comida",
   "onboardingInterestsSelectedCount": "Seleccionaste {selected} de {total}",
-  "onboardingSelectAll": "Seleccionar todo"
+  "onboardingSelectAll": "Seleccionar todo",
+  "onboardingSaveError": "No se pudo guardar tu perfil. Inténtalo de nuevo."
 }
