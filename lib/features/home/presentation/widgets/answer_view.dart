@@ -3,6 +3,7 @@ import 'package:ai_app/app/design_system/app_spacing.dart';
 import 'package:ai_app/app/design_system/app_theme.dart';
 import 'package:ai_app/features/conversation/data/exceptions/question_exception.dart';
 import 'package:ai_app/features/conversation/data/models/conversation.dart';
+import 'package:ai_app/features/conversation/presentation/extensions/question_failure_message.dart';
 import 'package:ai_app/features/home/presentation/bloc/home_cubit.dart';
 import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -17,12 +18,14 @@ class AnswerView extends StatelessWidget {
     required this.answer,
     required this.onDismissAnswer,
     required this.onDismissConversation,
+    required this.onContinueConversation,
     super.key,
   });
 
   final AnswerState answer;
   final VoidCallback onDismissAnswer;
   final VoidCallback onDismissConversation;
+  final ValueChanged<Conversation> onContinueConversation;
 
   static const BorderRadius _cardRadius = .all(.circular(AppSpacing.xxl));
 
@@ -56,44 +59,36 @@ class AnswerView extends StatelessWidget {
           ),
         ),
       ),
-      AnswerSuccess(:final String answer) => _Section(
-        title: l10n.answerTitle,
-        trailing: IconButton.outlined(
-          onPressed: onDismissAnswer,
-          icon: const Icon(Icons.close),
+      AnswerSuccess(:final String answer, :final Conversation? conversation) =>
+        _Section(
+          title: l10n.answerTitle,
+          trailing: IconButton.outlined(
+            onPressed: onDismissAnswer,
+            icon: const Icon(Icons.close),
+          ),
+          child: _AnswerCard(
+            answer: answer,
+            // Hidden until the answer is saved: there's nothing to continue.
+            onContinue: conversation == null
+                ? null
+                : () => onContinueConversation(conversation),
+          ),
         ),
-        child: _AnswerCard(answer: answer),
-      ),
       AnswerHistory(:final Conversation conversation) => _Section(
         title: conversation.question,
         trailing: IconButton.outlined(
           onPressed: onDismissConversation,
           icon: const Icon(Icons.close),
         ),
-        child: _AnswerCard(answer: conversation.answer),
+        child: _AnswerCard(
+          answer: conversation.answer,
+          onContinue: () => onContinueConversation(conversation),
+        ),
       ),
       AnswerFailure(:final QuestionFailure failure) => Padding(
         padding: const .only(top: AppSpacing.xxxl),
-        child: Text(
-          _failureMessage(l10n, failure),
-          style: context.textTheme.bodyLarge,
-        ),
+        child: Text(failure.message(l10n), style: context.textTheme.bodyLarge),
       ),
-    };
-  }
-
-  static String _failureMessage(
-    AppLocalizations l10n,
-    QuestionFailure failure,
-  ) {
-    return switch (failure) {
-      .network => l10n.errorNetwork,
-      .invalidApiKey => l10n.errorInvalidApiKey,
-      .quotaExceeded => l10n.errorQuotaExceeded,
-      .unavailable => l10n.errorUnavailable,
-      .blocked => l10n.errorBlocked,
-      .emptyAnswer => l10n.errorEmptyAnswer,
-      .unknown => l10n.errorUnknown,
     };
   }
 }
@@ -126,9 +121,10 @@ class _Section extends StatelessWidget {
 }
 
 class _AnswerCard extends StatelessWidget {
-  const _AnswerCard({required this.answer});
+  const _AnswerCard({required this.answer, this.onContinue});
 
   final String answer;
+  final VoidCallback? onContinue;
 
   @override
   Widget build(BuildContext context) {
@@ -139,7 +135,23 @@ class _AnswerCard extends StatelessWidget {
       ),
       child: Padding(
         padding: const .all(AppSpacing.xl),
-        child: MarkdownBody(data: answer, selectable: true),
+        child: Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            MarkdownBody(data: answer, selectable: true),
+            if (onContinue case final VoidCallback onContinue?) ...[
+              const Gap(AppSpacing.xl),
+              Align(
+                alignment: .center,
+                child: FilledButton.tonalIcon(
+                  onPressed: onContinue,
+                  icon: const Icon(Icons.forum_outlined),
+                  label: Text(context.l10n.continueConversation),
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

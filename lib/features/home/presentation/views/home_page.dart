@@ -6,6 +6,7 @@ import 'package:ai_app/app/design_system/app_theme.dart';
 import 'package:ai_app/app/locator/locator.dart';
 import 'package:ai_app/features/conversation/data/models/conversation.dart';
 import 'package:ai_app/features/conversation/data/repositories/conversation_repository.dart';
+import 'package:ai_app/features/conversation/presentation/views/conversation_thread_page.dart';
 import 'package:ai_app/features/home/domain/enums/part_of_day.dart';
 import 'package:ai_app/features/home/presentation/bloc/home_cubit.dart';
 import 'package:ai_app/features/home/presentation/widgets/answer_view.dart';
@@ -45,6 +46,15 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _submit() => unawaited(_cubit.submit());
+
+  void _openThread(Conversation conversation) {
+    unawaited(
+      context.pushNamed<void>(
+        ConversationThreadPage.routeName,
+        pathParameters: {'id': conversation.id},
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -166,6 +176,7 @@ class _HomePageState extends State<HomePage> {
                     answer: answer,
                     onDismissAnswer: _cubit.onDismissAnswer,
                     onDismissConversation: _cubit.onDismissAnswer,
+                    onContinueConversation: _openThread,
                   ),
                 ),
                 const Gap(AppSpacing.xxxl),

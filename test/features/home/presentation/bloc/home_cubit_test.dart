@@ -321,6 +321,9 @@ void main() {
       expect: () => [
         idle.copyWith(question: 'Q', answer: const AnswerState.loading()),
         idle.copyWith(answer: const AnswerState.success('A')),
+        idle.copyWith(
+          answer: AnswerState.success('A', conversation: musicTalk),
+        ),
       ],
     );
   });
@@ -424,6 +427,11 @@ void main() {
           ready.copyWith(
             question: '',
             answer: const AnswerState.success('365'),
+          ),
+          // Saved: the answer can now be continued.
+          ready.copyWith(
+            question: '',
+            answer: AnswerState.success('365', conversation: musicTalk),
           ),
         ];
       },
@@ -529,6 +537,9 @@ void main() {
       expect: () => [
         idle.copyWith(question: 'Q', answer: const AnswerState.loading()),
         idle.copyWith(answer: const AnswerState.success('new')),
+        idle.copyWith(
+          answer: AnswerState.success('new', conversation: musicTalk),
+        ),
       ],
     );
 

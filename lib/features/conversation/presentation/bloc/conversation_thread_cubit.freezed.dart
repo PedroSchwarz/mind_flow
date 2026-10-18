@@ -1,0 +1,317 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
+// ignore_for_file: type=lint
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'conversation_thread_cubit.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+// dart format off
+T _$identity<T>(T value) => value;
+/// @nodoc
+mixin _$ConversationThreadState {
+
+/// `false` until the thread is first read from the database.
+ bool get isLoaded;/// `null` once loaded means the conversation no longer exists.
+ ConversationThread? get thread;/// What's typed in the composer. Restored there when a reply fails.
+ String get draft;/// The message being answered: shown at the bottom of the thread until
+/// the reply is stored.
+ String? get pending; QuestionFailure? get failure;
+/// Create a copy of ConversationThreadState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ConversationThreadStateCopyWith<ConversationThreadState> get copyWith => _$ConversationThreadStateCopyWithImpl<ConversationThreadState>(this as ConversationThreadState, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationThreadState&&(identical(other.isLoaded, isLoaded) || other.isLoaded == isLoaded)&&(identical(other.thread, thread) || other.thread == thread)&&(identical(other.draft, draft) || other.draft == draft)&&(identical(other.pending, pending) || other.pending == pending)&&(identical(other.failure, failure) || other.failure == failure));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,isLoaded,thread,draft,pending,failure);
+
+@override
+String toString() {
+  return 'ConversationThreadState(isLoaded: $isLoaded, thread: $thread, draft: $draft, pending: $pending, failure: $failure)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ConversationThreadStateCopyWith<$Res>  {
+  factory $ConversationThreadStateCopyWith(ConversationThreadState value, $Res Function(ConversationThreadState) _then) = _$ConversationThreadStateCopyWithImpl;
+@useResult
+$Res call({
+ bool isLoaded, ConversationThread? thread, String draft, String? pending, QuestionFailure? failure
+});
+
+
+$ConversationThreadCopyWith<$Res>? get thread;
+
+}
+/// @nodoc
+class _$ConversationThreadStateCopyWithImpl<$Res>
+    implements $ConversationThreadStateCopyWith<$Res> {
+  _$ConversationThreadStateCopyWithImpl(this._self, this._then);
+
+  final ConversationThreadState _self;
+  final $Res Function(ConversationThreadState) _then;
+
+/// Create a copy of ConversationThreadState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? isLoaded = null,Object? thread = freezed,Object? draft = null,Object? pending = freezed,Object? failure = freezed,}) {
+  return _then(_self.copyWith(
+isLoaded: null == isLoaded ? _self.isLoaded : isLoaded // ignore: cast_nullable_to_non_nullable
+as bool,thread: freezed == thread ? _self.thread : thread // ignore: cast_nullable_to_non_nullable
+as ConversationThread?,draft: null == draft ? _self.draft : draft // ignore: cast_nullable_to_non_nullable
+as String,pending: freezed == pending ? _self.pending : pending // ignore: cast_nullable_to_non_nullable
+as String?,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
+as QuestionFailure?,
+  ));
+}
+/// Create a copy of ConversationThreadState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ConversationThreadCopyWith<$Res>? get thread {
+    if (_self.thread == null) {
+    return null;
+  }
+
+  return $ConversationThreadCopyWith<$Res>(_self.thread!, (value) {
+    return _then(_self.copyWith(thread: value));
+  });
+}
+}
+
+
+/// Adds pattern-matching-related methods to [ConversationThreadState].
+extension ConversationThreadStatePatterns on ConversationThreadState {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ConversationThreadState value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ConversationThreadState() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ConversationThreadState value)  $default,){
+final _that = this;
+switch (_that) {
+case _ConversationThreadState():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ConversationThreadState value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ConversationThreadState() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool isLoaded,  ConversationThread? thread,  String draft,  String? pending,  QuestionFailure? failure)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ConversationThreadState() when $default != null:
+return $default(_that.isLoaded,_that.thread,_that.draft,_that.pending,_that.failure);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool isLoaded,  ConversationThread? thread,  String draft,  String? pending,  QuestionFailure? failure)  $default,) {final _that = this;
+switch (_that) {
+case _ConversationThreadState():
+return $default(_that.isLoaded,_that.thread,_that.draft,_that.pending,_that.failure);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool isLoaded,  ConversationThread? thread,  String draft,  String? pending,  QuestionFailure? failure)?  $default,) {final _that = this;
+switch (_that) {
+case _ConversationThreadState() when $default != null:
+return $default(_that.isLoaded,_that.thread,_that.draft,_that.pending,_that.failure);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _ConversationThreadState extends ConversationThreadState {
+  const _ConversationThreadState({required this.isLoaded, required this.thread, required this.draft, this.pending, this.failure}): super._();
+  
+
+/// `false` until the thread is first read from the database.
+@override final  bool isLoaded;
+/// `null` once loaded means the conversation no longer exists.
+@override final  ConversationThread? thread;
+/// What's typed in the composer. Restored there when a reply fails.
+@override final  String draft;
+/// The message being answered: shown at the bottom of the thread until
+/// the reply is stored.
+@override final  String? pending;
+@override final  QuestionFailure? failure;
+
+/// Create a copy of ConversationThreadState
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ConversationThreadStateCopyWith<_ConversationThreadState> get copyWith => __$ConversationThreadStateCopyWithImpl<_ConversationThreadState>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationThreadState&&(identical(other.isLoaded, isLoaded) || other.isLoaded == isLoaded)&&(identical(other.thread, thread) || other.thread == thread)&&(identical(other.draft, draft) || other.draft == draft)&&(identical(other.pending, pending) || other.pending == pending)&&(identical(other.failure, failure) || other.failure == failure));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,isLoaded,thread,draft,pending,failure);
+
+@override
+String toString() {
+  return 'ConversationThreadState(isLoaded: $isLoaded, thread: $thread, draft: $draft, pending: $pending, failure: $failure)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ConversationThreadStateCopyWith<$Res> implements $ConversationThreadStateCopyWith<$Res> {
+  factory _$ConversationThreadStateCopyWith(_ConversationThreadState value, $Res Function(_ConversationThreadState) _then) = __$ConversationThreadStateCopyWithImpl;
+@override @useResult
+$Res call({
+ bool isLoaded, ConversationThread? thread, String draft, String? pending, QuestionFailure? failure
+});
+
+
+@override $ConversationThreadCopyWith<$Res>? get thread;
+
+}
+/// @nodoc
+class __$ConversationThreadStateCopyWithImpl<$Res>
+    implements _$ConversationThreadStateCopyWith<$Res> {
+  __$ConversationThreadStateCopyWithImpl(this._self, this._then);
+
+  final _ConversationThreadState _self;
+  final $Res Function(_ConversationThreadState) _then;
+
+/// Create a copy of ConversationThreadState
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? isLoaded = null,Object? thread = freezed,Object? draft = null,Object? pending = freezed,Object? failure = freezed,}) {
+  return _then(_ConversationThreadState(
+isLoaded: null == isLoaded ? _self.isLoaded : isLoaded // ignore: cast_nullable_to_non_nullable
+as bool,thread: freezed == thread ? _self.thread : thread // ignore: cast_nullable_to_non_nullable
+as ConversationThread?,draft: null == draft ? _self.draft : draft // ignore: cast_nullable_to_non_nullable
+as String,pending: freezed == pending ? _self.pending : pending // ignore: cast_nullable_to_non_nullable
+as String?,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
+as QuestionFailure?,
+  ));
+}
+
+/// Create a copy of ConversationThreadState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ConversationThreadCopyWith<$Res>? get thread {
+    if (_self.thread == null) {
+    return null;
+  }
+
+  return $ConversationThreadCopyWith<$Res>(_self.thread!, (value) {
+    return _then(_self.copyWith(thread: value));
+  });
+}
+}
+
+// dart format on

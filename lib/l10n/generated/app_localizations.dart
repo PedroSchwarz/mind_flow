@@ -367,6 +367,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'\'t save your changes. Please try again.'**
   String get profileSaveError;
+
+  /// Button in the answer card that opens the conversation thread
+  ///
+  /// In en, this message translates to:
+  /// **'Continue conversation'**
+  String get continueConversation;
+
+  /// Hint of the message field in a conversation thread
+  ///
+  /// In en, this message translates to:
+  /// **'Write a message'**
+  String get threadMessageHint;
+
+  /// Tooltip of the button that sends a message in a conversation thread
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get threadSend;
+
+  /// Shown when the opened conversation no longer exists
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation was deleted.'**
+  String get threadNotFound;
 }
 
 class _AppLocalizationsDelegate

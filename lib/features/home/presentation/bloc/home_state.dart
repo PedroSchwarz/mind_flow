@@ -9,8 +9,12 @@ sealed class AnswerState with _$AnswerState {
 
   const factory AnswerState.loading() = AnswerLoading;
 
-  /// A newly generated answer.
-  const factory AnswerState.success(String answer) = AnswerSuccess;
+  /// A newly generated answer. [conversation] is set once it's saved, which
+  /// is what lets it be continued.
+  const factory AnswerState.success(
+    String answer, {
+    Conversation? conversation,
+  }) = AnswerSuccess;
 
   /// A past conversation opened from the history list.
   const factory AnswerState.history(Conversation conversation) = AnswerHistory;

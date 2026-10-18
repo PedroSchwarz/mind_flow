@@ -163,4 +163,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get profileSaveError =>
       'Couldn\'t save your changes. Please try again.';
+
+  @override
+  String get continueConversation => 'Continue conversation';
+
+  @override
+  String get threadMessageHint => 'Write a message';
+
+  @override
+  String get threadSend => 'Send';
+
+  @override
+  String get threadNotFound => 'This conversation was deleted.';
 }

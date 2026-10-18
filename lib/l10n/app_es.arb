@@ -44,5 +44,9 @@
   "profileTitle": "Perfil",
   "profileOpen": "Abrir perfil",
   "profileSave": "Guardar",
-  "profileSaveError": "No se pudieron guardar los cambios. Inténtalo de nuevo."
+  "profileSaveError": "No se pudieron guardar los cambios. Inténtalo de nuevo.",
+  "continueConversation": "Continuar conversación",
+  "threadMessageHint": "Escribe un mensaje",
+  "threadSend": "Enviar",
+  "threadNotFound": "Esta conversación fue eliminada."
 }

@@ -146,15 +146,26 @@ class HomeCubit extends Cubit<HomeState> {
     emit(state.copyWith(answer: .success(answer), question: ''));
 
     // The answer is already on screen; a failed save only loses the history
-    // entry. The new row reaches the list through the history stream.
+    // entry (and the way to continue it). The new row reaches the list
+    // through the history stream.
+    final Conversation conversation;
     try {
-      await _conversationRepository.save(
+      conversation = await _conversationRepository.save(
         question: question,
         answer: answer,
         interest: interest,
       );
     } on Exception catch (e, st) {
       addError(e, st);
+      return;
+    }
+
+    if (isClosed) return;
+    // Only if that answer is still the one on screen.
+    if (state.answer == AnswerState.success(answer)) {
+      emit(
+        state.copyWith(answer: .success(answer, conversation: conversation)),
+      );
     }
   }
 

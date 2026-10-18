@@ -205,5 +205,21 @@
   "profileSaveError": "Couldn''t save your changes. Please try again.",
   "@profileSaveError": {
     "description": "Shown when the profile changes could not be saved"
+  },
+  "continueConversation": "Continue conversation",
+  "@continueConversation": {
+    "description": "Button in the answer card that opens the conversation thread"
+  },
+  "threadMessageHint": "Write a message",
+  "@threadMessageHint": {
+    "description": "Hint of the message field in a conversation thread"
+  },
+  "threadSend": "Send",
+  "@threadSend": {
+    "description": "Tooltip of the button that sends a message in a conversation thread"
+  },
+  "threadNotFound": "This conversation was deleted.",
+  "@threadNotFound": {
+    "description": "Shown when the opened conversation no longer exists"
   }
 }

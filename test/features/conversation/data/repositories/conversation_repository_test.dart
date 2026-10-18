@@ -1,7 +1,10 @@
 import 'package:ai_app/app/database/app_database.dart';
+import 'package:ai_app/features/conversation/data/exceptions/question_exception.dart';
 import 'package:ai_app/features/conversation/data/models/conversation.dart';
+import 'package:ai_app/features/conversation/data/models/conversation_thread.dart';
 import 'package:ai_app/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:ai_app/features/conversation/data/stores/conversations_store.dart';
+import 'package:ai_app/features/conversation/domain/enums/message_role.dart';
 import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
@@ -14,6 +17,10 @@ void main() {
   late ConversationRepository repository;
   late DateTime now;
 
+  /// Requests the fake model received, and what it answers next.
+  late List<ModelRequest> requests;
+  late Future<ModelResponse> Function() respond;
+
   setUp(() {
     db = AppDatabase(
       DatabaseConnection(
@@ -21,12 +28,30 @@ void main() {
         closeStreamsSynchronously: true,
       ),
     );
-    // `Genkit` is a final class, so it can't be mocked. These tests cover
-    // history only, so a real instance without plugins is never called.
-    genkit = Genkit(isDevEnv: false, promptDir: null);
+    // `Genkit` is a final class, so it can't be mocked: a real instance with
+    // a fake model instead.
+    // `retry` middleware, as in the app.
+    genkit = Genkit(plugins: [RetryPlugin()], isDevEnv: false, promptDir: null);
+    requests = [];
+    respond = () async => ModelResponse(
+      finishReason: FinishReason.stop,
+      message: Message(
+        role: Role.model,
+        content: [TextPart(text: 'Reply')],
+      ),
+    );
+    // Stands in for Gemini: `googleAI.gemini('fake')` resolves to it.
+    genkit.defineModel(
+      name: 'googleai/fake',
+      fn: (request, _) {
+        requests.add(request);
+        return respond();
+      },
+    );
     now = DateTime(2026);
     repository = ConversationRepository(
       genkit: genkit,
+      model: 'fake',
       store: ConversationsStore(db),
       clock: () => now = now.add(const Duration(minutes: 1)),
     );
@@ -153,6 +178,105 @@ void main() {
     await repository.delete(before.first.id);
 
     expect(questions(await repository.watchRecent().first), ['Q0']);
+  });
+
+  group('threads', () {
+    Future<Conversation> start() => repository.save(
+      question: 'Best album?',
+      answer: 'Abbey Road',
+      interest: UserInterest.music,
+    );
+
+    List<(Role, String)> sent(ModelRequest request) => [
+      for (final Message message in request.messages)
+        (message.role, message.content.map((part) => part.text).join()),
+    ];
+
+    test('a new thread holds the opening question and answer', () async {
+      final Conversation conversation = await start();
+
+      final ConversationThread? thread = await repository
+          .watchThread(conversation.id)
+          .first;
+
+      expect(thread?.messages.map((m) => (m.role, m.text)), [
+        (MessageRole.user, 'Best album?'),
+        (MessageRole.model, 'Abbey Road'),
+      ]);
+    });
+
+    test('reply sends the whole thread and stores the exchange', () async {
+      final Conversation conversation = await start();
+      await repository.reply(conversation.id, 'Why?');
+      respond = () async => ModelResponse(
+        finishReason: FinishReason.stop,
+        message: Message(
+          role: Role.model,
+          content: [TextPart(text: 'Sure')],
+        ),
+      );
+
+      final ConversationThread thread = await repository.reply(
+        conversation.id,
+        ' And the second? ',
+      );
+
+      final List<(Role, String)> history = sent(requests.last);
+      expect(history.first.$1, Role.system);
+      expect(history.first.$2, contains('music'));
+      expect(history.skip(1), [
+        (Role.user, 'Best album?'),
+        (Role.model, 'Abbey Road'),
+        (Role.user, 'Why?'),
+        (Role.model, 'Reply'),
+        (Role.user, 'And the second?'),
+      ]);
+      expect(thread.messages.map((m) => m.text), [
+        'Best album?',
+        'Abbey Road',
+        'Why?',
+        'Reply',
+        'And the second?',
+        'Sure',
+      ]);
+      expect(await repository.watchThread(conversation.id).first, thread);
+    });
+
+    test('a failed reply stores nothing', () async {
+      final Conversation conversation = await start();
+      respond = () async => ModelResponse(
+        finishReason: FinishReason.stop,
+        message: Message(
+          role: Role.model,
+          content: [TextPart(text: ' ')],
+        ),
+      );
+
+      await expectLater(
+        repository.reply(conversation.id, 'Why?'),
+        throwsA(
+          isA<QuestionException>().having(
+            (e) => e.failure,
+            'failure',
+            QuestionFailure.emptyAnswer,
+          ),
+        ),
+      );
+      expect(
+        (await repository.watchThread(conversation.id).first)?.replies,
+        isEmpty,
+      );
+    });
+
+    test('deleting the conversation deletes its thread', () async {
+      final Conversation conversation = await start();
+      await repository.reply(conversation.id, 'Why?');
+
+      await repository.delete(conversation.id);
+
+      expect(await repository.watchThread(conversation.id).first, isNull);
+      expect(await db.select(db.conversationMessages).get(), isEmpty);
+    });
   });
 
   test('clear removes every conversation', () async {
