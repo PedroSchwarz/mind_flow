@@ -63,7 +63,8 @@ class OnboardingInterestsGrid extends StatelessWidget {
 
               return _InterestTile(
                 label: interest.label(l10n),
-                color: interest.color,
+                unselectedColor: interest.unselectedColor,
+                selectedColor: interest.selectedColor,
                 isSelected: interests.contains(interest),
                 onTap: () => onSelected(interest),
               );
@@ -87,13 +88,15 @@ class OnboardingInterestsGrid extends StatelessWidget {
 class _InterestTile extends StatelessWidget {
   const _InterestTile({
     required this.label,
-    required this.color,
+    required this.unselectedColor,
+    required this.selectedColor,
     required this.isSelected,
     required this.onTap,
   });
 
   final String label;
-  final Color color;
+  final Color unselectedColor;
+  final Color selectedColor;
   final bool isSelected;
   final VoidCallback onTap;
 
@@ -115,7 +118,7 @@ class _InterestTile extends StatelessWidget {
                 : context.colors.borderDefault,
           ),
           borderRadius: radius,
-          color: color.withValues(alpha: isSelected ? 0.5 : 0.16),
+          color: isSelected ? selectedColor : unselectedColor,
         ),
         // Transparent Material above the tint so the ripple stays visible.
         child: Material(

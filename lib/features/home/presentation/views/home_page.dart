@@ -5,6 +5,7 @@ import 'package:ai_app/app/locator/locator.dart';
 import 'package:ai_app/features/home/presentation/bloc/home_cubit.dart';
 import 'package:ai_app/features/home/presentation/widgets/answer_view.dart';
 import 'package:ai_app/features/user/domain/enums/user_interest.dart';
+import 'package:ai_app/features/user/presentation/extensions/user_interest_color.dart';
 import 'package:ai_app/features/user/presentation/extensions/user_interest_label.dart';
 import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -27,6 +28,7 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     _cubit = locator<HomeCubit>();
+    _cubit.load();
   }
 
   @override
@@ -76,6 +78,8 @@ class _HomePageState extends State<HomePage> {
                           label: Text(interest.label(l10n)),
                           selected: state.selectedInterests.contains(interest),
                           onSelected: (_) => _cubit.toggleInterest(interest),
+                          backgroundColor: interest.unselectedColor,
+                          selectedColor: interest.selectedColor,
                         );
                       },
                     ),

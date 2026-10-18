@@ -15,7 +15,8 @@ class HomeCubit extends Cubit<HomeState> {
   HomeCubit({
     required UserRepository userRepository,
     required QuestionRepository questionRepository,
-  }) : _questionRepository = questionRepository,
+  }) : _userRepository = userRepository,
+       _questionRepository = questionRepository,
        super(
          HomeState(
            status: .initial,
@@ -23,12 +24,15 @@ class HomeCubit extends Cubit<HomeState> {
            user: userRepository.currentUser,
            selectedInterests: const {},
          ),
-       ) {
-    _userSubscription = userRepository.user.listen(_onUserChanged);
-  }
+       );
 
+  final UserRepository _userRepository;
   final QuestionRepository _questionRepository;
   late final StreamSubscription<User?> _userSubscription;
+
+  void load() {
+    _userSubscription = _userRepository.user.listen(_onUserChanged);
+  }
 
   void _onUserChanged(User? user) {
     emit(

@@ -17,4 +17,7 @@ extension UserInterestColor on UserInterest {
       .food => AppColors.amber400,
     };
   }
+
+  Color get unselectedColor => color.withValues(alpha: 0.16);
+  Color get selectedColor => color.withValues(alpha: 0.5);
 }
