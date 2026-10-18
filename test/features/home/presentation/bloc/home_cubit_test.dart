@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:ai_app/features/conversation/data/exceptions/question_exception.dart';
 import 'package:ai_app/features/conversation/data/models/conversation.dart';
 import 'package:ai_app/features/conversation/data/repositories/conversation_repository.dart';
-import 'package:ai_app/features/conversation/data/repositories/question_repository.dart';
 import 'package:ai_app/features/home/presentation/bloc/home_cubit.dart';
 import 'package:ai_app/features/user/data/models/user.dart';
 import 'package:ai_app/features/user/data/repositories/user_repository.dart';
@@ -14,8 +13,6 @@ import 'package:mocktail/mocktail.dart';
 import 'package:rxdart/rxdart.dart';
 
 class _MockUserRepository extends Mock implements UserRepository {}
-
-class _MockQuestionRepository extends Mock implements QuestionRepository {}
 
 class _MockConversationRepository extends Mock
     implements ConversationRepository {}
@@ -45,7 +42,6 @@ void main() {
   );
 
   late _MockUserRepository userRepository;
-  late _MockQuestionRepository questionRepository;
   late _MockConversationRepository conversationRepository;
   late BehaviorSubject<User?> users;
 
@@ -56,7 +52,6 @@ void main() {
 
   setUp(() {
     userRepository = _MockUserRepository();
-    questionRepository = _MockQuestionRepository();
     conversationRepository = _MockConversationRepository();
     users = BehaviorSubject<User?>.seeded(user);
     histories = {
@@ -93,7 +88,6 @@ void main() {
 
   HomeCubit buildCubit() => HomeCubit(
     userRepository: userRepository,
-    questionRepository: questionRepository,
     conversationRepository: conversationRepository,
   );
 
@@ -106,7 +100,7 @@ void main() {
 
   void stubAnswer(Future<String> Function() answer) {
     when(
-      () => questionRepository.generateAnswer(
+      () => conversationRepository.generateAnswer(
         any(),
         interest: any(named: 'interest'),
       ),
@@ -317,7 +311,7 @@ void main() {
       act: (cubit) => cubit.submit(),
       expect: () => const <HomeState>[],
       verify: (_) => verifyNever(
-        () => questionRepository.generateAnswer(
+        () => conversationRepository.generateAnswer(
           any(),
           interest: any(named: 'interest'),
         ),
@@ -343,7 +337,7 @@ void main() {
       },
       verify: (_) {
         verify(
-          () => questionRepository.generateAnswer(
+          () => conversationRepository.generateAnswer(
             'Q',
             interest: UserInterest.music,
           ),

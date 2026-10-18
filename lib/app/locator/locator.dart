@@ -1,7 +1,6 @@
 import 'package:ai_app/app/database/app_database.dart';
 import 'package:ai_app/app/storage/secure_storage.dart';
 import 'package:ai_app/features/conversation/data/repositories/conversation_repository.dart';
-import 'package:ai_app/features/conversation/data/repositories/question_repository.dart';
 import 'package:ai_app/features/conversation/data/stores/conversations_store.dart';
 import 'package:ai_app/features/home/presentation/bloc/home_cubit.dart';
 import 'package:ai_app/features/onboarding/presentation/bloc/onboarding_cubit.dart';
@@ -51,14 +50,12 @@ Future<void> configureDependencies() async {
     ..registerLazySingleton<ConversationsStore>(
       () => ConversationsStore(locator<AppDatabase>()),
     )
-    ..registerLazySingleton<ConversationRepository>(
-      () => ConversationRepository(store: locator<ConversationsStore>()),
-    )
-    ..registerLazySingleton<QuestionRepository>(() {
-      return QuestionRepository(
+    ..registerLazySingleton<ConversationRepository>(() {
+      return ConversationRepository(
         genkit: genkit,
+        store: locator<ConversationsStore>(),
         model: geminiModel == null || geminiModel.isEmpty
-            ? QuestionRepository.defaultModel
+            ? ConversationRepository.defaultModel
             : geminiModel,
       );
     })
@@ -71,7 +68,6 @@ Future<void> configureDependencies() async {
     ..registerFactory<HomeCubit>(() {
       return HomeCubit(
         userRepository: locator<UserRepository>(),
-        questionRepository: locator<QuestionRepository>(),
         conversationRepository: locator<ConversationRepository>(),
       );
     });

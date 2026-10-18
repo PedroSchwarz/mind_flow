@@ -6,9 +6,11 @@ import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:genkit/genkit.dart';
 
 void main() {
   late AppDatabase db;
+  late Genkit genkit;
   late ConversationRepository repository;
   late DateTime now;
 
@@ -19,14 +21,21 @@ void main() {
         closeStreamsSynchronously: true,
       ),
     );
+    // `Genkit` is a final class, so it can't be mocked. These tests cover
+    // history only, so a real instance without plugins is never called.
+    genkit = Genkit(isDevEnv: false, promptDir: null);
     now = DateTime(2026);
     repository = ConversationRepository(
+      genkit: genkit,
       store: ConversationsStore(db),
       clock: () => now = now.add(const Duration(minutes: 1)),
     );
   });
 
-  tearDown(() => db.close());
+  tearDown(() async {
+    await db.close();
+    await genkit.shutdown();
+  });
 
   Future<void> saveAll(List<UserInterest?> interests) async {
     for (final (int index, UserInterest? interest) in interests.indexed) {

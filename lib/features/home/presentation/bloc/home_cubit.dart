@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:ai_app/features/conversation/data/exceptions/question_exception.dart';
 import 'package:ai_app/features/conversation/data/models/conversation.dart';
 import 'package:ai_app/features/conversation/data/repositories/conversation_repository.dart';
-import 'package:ai_app/features/conversation/data/repositories/question_repository.dart';
 import 'package:ai_app/features/user/data/models/user.dart';
 import 'package:ai_app/features/user/data/repositories/user_repository.dart';
 import 'package:ai_app/features/user/domain/enums/user_interest.dart';
@@ -16,10 +15,8 @@ part 'home_state.dart';
 class HomeCubit extends Cubit<HomeState> {
   HomeCubit({
     required UserRepository userRepository,
-    required QuestionRepository questionRepository,
     required ConversationRepository conversationRepository,
   }) : _userRepository = userRepository,
-       _questionRepository = questionRepository,
        _conversationRepository = conversationRepository,
        super(
          HomeState(
@@ -30,7 +27,6 @@ class HomeCubit extends Cubit<HomeState> {
        );
 
   final UserRepository _userRepository;
-  final QuestionRepository _questionRepository;
   final ConversationRepository _conversationRepository;
   StreamSubscription<User?>? _userSubscription;
   StreamSubscription<List<Conversation>>? _historySubscription;
@@ -93,7 +89,7 @@ class HomeCubit extends Cubit<HomeState> {
 
     final String answer;
     try {
-      answer = await _questionRepository.generateAnswer(
+      answer = await _conversationRepository.generateAnswer(
         question,
         interest: interest,
       );
