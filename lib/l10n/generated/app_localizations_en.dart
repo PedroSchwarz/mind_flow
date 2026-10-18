@@ -24,6 +24,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startConversation => 'Start conversation';
 
   @override
+  String get answerLoadingTitle => 'Thinking…';
+
+  @override
+  String get answerTitle => 'Here\'s the answer';
+
+  @override
   String get errorNetwork =>
       'Couldn\'t reach the server. Check your connection and try again.';
 

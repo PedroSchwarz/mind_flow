@@ -5,6 +5,8 @@
   "messageLabel": "Mensaje",
   "messageHint": "¿De qué quieres hablar?",
   "startConversation": "Iniciar conversación",
+  "answerLoadingTitle": "Pensando…",
+  "answerTitle": "Esta es la respuesta",
   "errorNetwork": "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
   "errorInvalidApiKey": "El servicio de IA rechazó la clave de API. Revisa GEMINI_API_KEY en tu archivo .env.",
   "errorQuotaExceeded": "Demasiadas solicitudes en este momento. Espera un momento e inténtalo de nuevo.",

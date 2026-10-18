@@ -20,6 +20,14 @@
   "@startConversation": {
     "description": "Button that sends the message and starts a conversation"
   },
+  "answerLoadingTitle": "Thinking…",
+  "@answerLoadingTitle": {
+    "description": "Title above the skeleton shown while the answer is being generated"
+  },
+  "answerTitle": "Here''s the answer",
+  "@answerTitle": {
+    "description": "Title above the generated answer"
+  },
   "errorNetwork": "Couldn''t reach the server. Check your connection and try again.",
   "@errorNetwork": {
     "description": "Error shown when the device is offline or the request could not be sent"

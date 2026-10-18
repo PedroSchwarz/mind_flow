@@ -128,6 +128,18 @@ abstract class AppLocalizations {
   /// **'Start conversation'**
   String get startConversation;
 
+  /// Title above the skeleton shown while the answer is being generated
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking…'**
+  String get answerLoadingTitle;
+
+  /// Title above the generated answer
+  ///
+  /// In en, this message translates to:
+  /// **'Here\'\'s the answer'**
+  String get answerTitle;
+
   /// Error shown when the device is offline or the request could not be sent
   ///
   /// In en, this message translates to:

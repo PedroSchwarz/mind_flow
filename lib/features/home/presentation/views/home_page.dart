@@ -7,8 +7,8 @@ import 'package:ai_app/features/conversation/data/models/conversation.dart';
 import 'package:ai_app/features/home/presentation/bloc/home_cubit.dart';
 import 'package:ai_app/features/home/presentation/widgets/answer_view.dart';
 import 'package:ai_app/features/home/presentation/widgets/conversation_history.dart';
+import 'package:ai_app/features/home/presentation/widgets/interest_filter_bar.dart';
 import 'package:ai_app/features/user/domain/enums/user_interest.dart';
-import 'package:ai_app/features/user/presentation/extensions/user_interest_color.dart';
 import 'package:ai_app/features/user/presentation/extensions/user_interest_label.dart';
 import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -30,8 +30,7 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
-    _cubit = locator<HomeCubit>();
-    _cubit.load();
+    _cubit = locator<HomeCubit>()..load();
   }
 
   @override
@@ -62,35 +61,18 @@ class _HomePageState extends State<HomePage> {
                   return const SizedBox.shrink();
                 }
                 // Enum order, so the chips don't shuffle between launches.
-                final List<UserInterest> interests = UserInterest.values
-                    .where(state.userInterests.contains)
-                    .toList();
-
-                return SizedBox(
-                  height: 48,
-                  child: ListView.separated(
-                    scrollDirection: .horizontal,
-                    itemCount: interests.length,
-                    padding: const .symmetric(horizontal: AppSpacing.md),
-                    separatorBuilder: (_, _) => const Gap(AppSpacing.lg),
-                    itemBuilder: (context, index) {
-                      final UserInterest interest = interests[index];
-
-                      return FilterChip(
-                        label: Text(interest.label(l10n)),
-                        selected: state.selectedInterest == interest,
-                        onSelected: (_) => _cubit.toggleInterest(interest),
-                        backgroundColor: interest.unselectedColor,
-                        selectedColor: interest.selectedColor,
-                      );
-                    },
-                  ),
+                return InterestFilterBar(
+                  interests: UserInterest.values
+                      .where(state.userInterests.contains)
+                      .toList(),
+                  selected: state.selectedInterest,
+                  onSelected: _cubit.toggleInterest,
                 );
               },
             ),
           ),
           SliverPadding(
-            padding: const .symmetric(horizontal: AppSpacing.md),
+            padding: const .symmetric(horizontal: AppSpacing.xl),
             sliver: SliverList.list(
               children: [
                 BlocSelector<HomeCubit, HomeState, bool>(
@@ -133,7 +115,11 @@ class _HomePageState extends State<HomePage> {
                       previous.answer != current.answer ||
                       previous.failure != current.failure,
                   builder: (context, state) {
-                    return AnswerView(state: state);
+                    return AnswerView(
+                      status: state.status,
+                      answer: state.answer,
+                      failure: state.failure,
+                    );
                   },
                 ),
                 const Gap(AppSpacing.xxxl),
@@ -142,36 +128,42 @@ class _HomePageState extends State<HomePage> {
                   style: context.textTheme.titleMedium,
                 ),
                 const Gap(AppSpacing.md),
+                const Divider(),
+                const Gap(AppSpacing.md),
               ],
             ),
           ),
-          SliverPadding(
-            // Bottom space so the last row can scroll clear of the docked FAB.
-            padding: const .fromLTRB(
-              AppSpacing.md,
-              AppSpacing.none,
-              AppSpacing.md,
-              AppSpacing.xxxxl * 2,
-            ),
-            sliver: BlocBuilder<HomeCubit, HomeState>(
-              bloc: _cubit,
-              buildWhen: (previous, current) =>
-                  previous.history != current.history ||
-                  previous.selectedInterest != current.selectedInterest,
-              builder: (context, state) {
-                final List<Conversation>? history = state.history;
-                // Not read yet: the database answers within milliseconds,
-                // so a spinner would only flash.
-                if (history == null) return const SliverToBoxAdapter();
+          // Keeps the last rows above the home indicator.
+          SliverSafeArea(
+            top: false,
+            sliver: SliverPadding(
+              // Bottom space so the last row can scroll clear of the docked FAB.
+              padding: const .fromLTRB(
+                AppSpacing.xl,
+                AppSpacing.none,
+                AppSpacing.xl,
+                AppSpacing.xxxxl * 2,
+              ),
+              sliver: BlocBuilder<HomeCubit, HomeState>(
+                bloc: _cubit,
+                buildWhen: (previous, current) =>
+                    previous.history != current.history ||
+                    previous.selectedInterest != current.selectedInterest,
+                builder: (context, state) {
+                  final List<Conversation>? history = state.history;
+                  // Not read yet: the database answers within milliseconds,
+                  // so a spinner would only flash.
+                  if (history == null) return const SliverToBoxAdapter();
 
-                final UserInterest? interest = state.selectedInterest;
-                return ConversationHistory(
-                  conversations: history,
-                  emptyMessage: interest == null
-                      ? l10n.homeNoConversations
-                      : l10n.homeStartConversation(interest.label(l10n)),
-                );
-              },
+                  final UserInterest? interest = state.selectedInterest;
+                  return ConversationHistory(
+                    conversations: history,
+                    emptyMessage: interest == null
+                        ? l10n.homeNoConversations
+                        : l10n.homeStartConversation(interest.label(l10n)),
+                  );
+                },
+              ),
             ),
           ),
         ],
@@ -182,6 +174,7 @@ class _HomePageState extends State<HomePage> {
         selector: (state) => state.canSubmit,
         builder: (context, canSubmit) {
           return FloatingActionButton.extended(
+            shape: const StadiumBorder(),
             onPressed: canSubmit ? _submit : null,
             label: Text(l10n.startConversation),
           );
