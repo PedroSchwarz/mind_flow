@@ -1,4 +1,4 @@
-import 'package:ai_app/features/home/presentations/views/home_page.dart';
+import 'package:ai_app/features/home/presentation/views/home_page.dart';
 import 'package:go_router/go_router.dart';
 
 final GoRouter appRouter = GoRouter(
