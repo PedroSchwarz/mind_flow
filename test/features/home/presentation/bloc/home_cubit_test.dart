@@ -1,4 +1,5 @@
 import 'package:ai_app/features/home/presentation/bloc/home_cubit.dart';
+import 'package:ai_app/features/question/data/exceptions/question_exception.dart';
 import 'package:ai_app/features/question/data/repositories/question_repository.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -44,7 +45,23 @@ void main() {
     );
 
     blocTest<HomeCubit, HomeState>(
-      'emits loading then failure when the repository throws',
+      'emits the failure reported by the repository',
+      setUp: () {
+        when(
+          () => repository.generateAnswer('Q'),
+        ).thenThrow(const QuestionException(QuestionFailure.quotaExceeded));
+      },
+      build: buildCubit,
+      act: (cubit) => cubit.submit('Q'),
+      expect: () => const [
+        HomeState.loading(),
+        HomeState.failure(failure: QuestionFailure.quotaExceeded),
+      ],
+      errors: () => [isA<QuestionException>()],
+    );
+
+    blocTest<HomeCubit, HomeState>(
+      'emits an unknown failure for unexpected exceptions',
       setUp: () {
         when(() => repository.generateAnswer('Q')).thenThrow(Exception('boom'));
       },
@@ -52,7 +69,7 @@ void main() {
       act: (cubit) => cubit.submit('Q'),
       expect: () => const [
         HomeState.loading(),
-        HomeState.failure(message: 'Exception: boom'),
+        HomeState.failure(failure: QuestionFailure.unknown),
       ],
       errors: () => [isA<Exception>()],
     );

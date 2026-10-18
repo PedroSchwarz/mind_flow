@@ -133,6 +133,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Generate answer'**
   String get generateAnswerTooltip;
+
+  /// Error shown when the device is offline or the request could not be sent
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'\'t reach the server. Check your connection and try again.'**
+  String get errorNetwork;
+
+  /// Error shown when the Gemini API key is invalid or lacks permission
+  ///
+  /// In en, this message translates to:
+  /// **'The AI service rejected the API key. Check GEMINI_API_KEY in your .env file.'**
+  String get errorInvalidApiKey;
+
+  /// Error shown when the Gemini rate limit or quota is exceeded
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests right now. Please wait a moment and try again.'**
+  String get errorQuotaExceeded;
+
+  /// Error shown when Gemini is overloaded or failed internally
+  ///
+  /// In en, this message translates to:
+  /// **'The AI service is busy. Please try again in a few seconds.'**
+  String get errorUnavailable;
+
+  /// Error shown when Gemini withholds the answer for safety reasons
+  ///
+  /// In en, this message translates to:
+  /// **'This question can\'\'t be answered because it was flagged by the safety filters.'**
+  String get errorBlocked;
+
+  /// Error shown when Gemini returns an empty answer
+  ///
+  /// In en, this message translates to:
+  /// **'No answer came back. Try rephrasing your question.'**
+  String get errorEmptyAnswer;
+
+  /// Generic error shown when the answer could not be generated
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get errorUnknown;
 }
 
 class _AppLocalizationsDelegate

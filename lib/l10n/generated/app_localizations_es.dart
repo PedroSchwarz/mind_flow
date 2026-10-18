@@ -25,4 +25,31 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get generateAnswerTooltip => 'Generar respuesta';
+
+  @override
+  String get errorNetwork =>
+      'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get errorInvalidApiKey =>
+      'El servicio de IA rechazó la clave de API. Revisa GEMINI_API_KEY en tu archivo .env.';
+
+  @override
+  String get errorQuotaExceeded =>
+      'Demasiadas solicitudes en este momento. Espera un momento e inténtalo de nuevo.';
+
+  @override
+  String get errorUnavailable =>
+      'El servicio de IA está ocupado. Inténtalo de nuevo en unos segundos.';
+
+  @override
+  String get errorBlocked =>
+      'No se puede responder a esta pregunta porque fue marcada por los filtros de seguridad.';
+
+  @override
+  String get errorEmptyAnswer =>
+      'No se recibió ninguna respuesta. Intenta reformular tu pregunta.';
+
+  @override
+  String get errorUnknown => 'Algo salió mal. Inténtalo de nuevo.';
 }

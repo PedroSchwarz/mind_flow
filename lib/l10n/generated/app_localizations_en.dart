@@ -25,4 +25,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get generateAnswerTooltip => 'Generate answer';
+
+  @override
+  String get errorNetwork =>
+      'Couldn\'t reach the server. Check your connection and try again.';
+
+  @override
+  String get errorInvalidApiKey =>
+      'The AI service rejected the API key. Check GEMINI_API_KEY in your .env file.';
+
+  @override
+  String get errorQuotaExceeded =>
+      'Too many requests right now. Please wait a moment and try again.';
+
+  @override
+  String get errorUnavailable =>
+      'The AI service is busy. Please try again in a few seconds.';
+
+  @override
+  String get errorBlocked =>
+      'This question can\'t be answered because it was flagged by the safety filters.';
+
+  @override
+  String get errorEmptyAnswer =>
+      'No answer came back. Try rephrasing your question.';
+
+  @override
+  String get errorUnknown => 'Something went wrong. Please try again.';
 }

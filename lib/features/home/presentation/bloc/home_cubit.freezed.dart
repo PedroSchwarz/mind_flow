@@ -125,13 +125,13 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( String answer)?  success,TResult Function( String message)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( String answer)?  success,TResult Function( QuestionFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case HomeStateInitial() when initial != null:
 return initial();case HomeStateLoading() when loading != null:
 return loading();case HomeStateSuccess() when success != null:
 return success(_that.answer);case HomeStateFailure() when failure != null:
-return failure(_that.message);case _:
+return failure(_that.failure);case _:
   return orElse();
 
 }
@@ -149,13 +149,13 @@ return failure(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( String answer)  success,required TResult Function( String message)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( String answer)  success,required TResult Function( QuestionFailure failure)  failure,}) {final _that = this;
 switch (_that) {
 case HomeStateInitial():
 return initial();case HomeStateLoading():
 return loading();case HomeStateSuccess():
 return success(_that.answer);case HomeStateFailure():
-return failure(_that.message);}
+return failure(_that.failure);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -169,13 +169,13 @@ return failure(_that.message);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( String answer)?  success,TResult? Function( String message)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( String answer)?  success,TResult? Function( QuestionFailure failure)?  failure,}) {final _that = this;
 switch (_that) {
 case HomeStateInitial() when initial != null:
 return initial();case HomeStateLoading() when loading != null:
 return loading();case HomeStateSuccess() when success != null:
 return success(_that.answer);case HomeStateFailure() when failure != null:
-return failure(_that.message);case _:
+return failure(_that.failure);case _:
   return null;
 
 }
@@ -317,10 +317,10 @@ as String,
 
 
 class HomeStateFailure implements HomeState {
-  const HomeStateFailure({required this.message});
+  const HomeStateFailure({required this.failure});
   
 
- final  String message;
+ final  QuestionFailure failure;
 
 /// Create a copy of HomeState
 /// with the given fields replaced by the non-null parameter values.
@@ -332,16 +332,16 @@ $HomeStateFailureCopyWith<HomeStateFailure> get copyWith => _$HomeStateFailureCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeStateFailure&&(identical(other.message, message) || other.message == message));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeStateFailure&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,message);
+int get hashCode => Object.hash(runtimeType,failure);
 
 @override
 String toString() {
-  return 'HomeState.failure(message: $message)';
+  return 'HomeState.failure(failure: $failure)';
 }
 
 
@@ -352,7 +352,7 @@ abstract mixin class $HomeStateFailureCopyWith<$Res> implements $HomeStateCopyWi
   factory $HomeStateFailureCopyWith(HomeStateFailure value, $Res Function(HomeStateFailure) _then) = _$HomeStateFailureCopyWithImpl;
 @useResult
 $Res call({
- String message
+ QuestionFailure failure
 });
 
 
@@ -369,10 +369,10 @@ class _$HomeStateFailureCopyWithImpl<$Res>
 
 /// Create a copy of HomeState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? message = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? failure = null,}) {
   return _then(HomeStateFailure(
-message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
-as String,
+failure: null == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
+as QuestionFailure,
   ));
 }
 

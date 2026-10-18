@@ -23,5 +23,33 @@
   "generateAnswerTooltip": "Generate answer",
   "@generateAnswerTooltip": {
     "description": "Tooltip of the button that submits the question"
+  },
+  "errorNetwork": "Couldn''t reach the server. Check your connection and try again.",
+  "@errorNetwork": {
+    "description": "Error shown when the device is offline or the request could not be sent"
+  },
+  "errorInvalidApiKey": "The AI service rejected the API key. Check GEMINI_API_KEY in your .env file.",
+  "@errorInvalidApiKey": {
+    "description": "Error shown when the Gemini API key is invalid or lacks permission"
+  },
+  "errorQuotaExceeded": "Too many requests right now. Please wait a moment and try again.",
+  "@errorQuotaExceeded": {
+    "description": "Error shown when the Gemini rate limit or quota is exceeded"
+  },
+  "errorUnavailable": "The AI service is busy. Please try again in a few seconds.",
+  "@errorUnavailable": {
+    "description": "Error shown when Gemini is overloaded or failed internally"
+  },
+  "errorBlocked": "This question can''t be answered because it was flagged by the safety filters.",
+  "@errorBlocked": {
+    "description": "Error shown when Gemini withholds the answer for safety reasons"
+  },
+  "errorEmptyAnswer": "No answer came back. Try rephrasing your question.",
+  "@errorEmptyAnswer": {
+    "description": "Error shown when Gemini returns an empty answer"
+  },
+  "errorUnknown": "Something went wrong. Please try again.",
+  "@errorUnknown": {
+    "description": "Generic error shown when the answer could not be generated"
   }
 }

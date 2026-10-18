@@ -1,3 +1,4 @@
+import 'package:ai_app/features/question/data/exceptions/question_exception.dart';
 import 'package:ai_app/features/question/data/repositories/question_repository.dart';
 import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -22,10 +23,14 @@ class HomeCubit extends Cubit<HomeState> {
       final String answer = await _questionRepository.generateAnswer(trimmed);
       if (isClosed) return;
       emit(HomeState.success(answer: answer));
+    } on QuestionException catch (e, st) {
+      addError(e, st);
+      if (isClosed) return;
+      emit(HomeState.failure(failure: e.failure));
     } on Exception catch (e, st) {
       addError(e, st);
       if (isClosed) return;
-      emit(HomeState.failure(message: e.toString()));
+      emit(const HomeState.failure(failure: QuestionFailure.unknown));
     }
   }
 }
