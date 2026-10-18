@@ -133,5 +133,9 @@
   "onboardingSaveError": "Couldn''t save your profile. Please try again.",
   "@onboardingSaveError": {
     "description": "Error shown when the user profile could not be stored on the device"
+  },
+  "homeClearFilters": "Clear filters",
+  "@homeClearFilters": {
+    "description": "Chip that unselects every interest filter on the home page"
   }
 }

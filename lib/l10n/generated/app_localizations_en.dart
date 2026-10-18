@@ -109,4 +109,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onboardingSaveError =>
       'Couldn\'t save your profile. Please try again.';
+
+  @override
+  String get homeClearFilters => 'Clear filters';
 }

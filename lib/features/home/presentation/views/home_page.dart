@@ -4,7 +4,8 @@ import 'package:ai_app/app/design_system/app_spacing.dart';
 import 'package:ai_app/app/locator/locator.dart';
 import 'package:ai_app/features/home/presentation/bloc/home_cubit.dart';
 import 'package:ai_app/features/home/presentation/widgets/answer_view.dart';
-import 'package:ai_app/features/onboarding/domain/enums/user_interest.dart';
+import 'package:ai_app/features/user/domain/enums/user_interest.dart';
+import 'package:ai_app/features/user/presentation/extensions/user_interest_label.dart';
 import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -47,38 +48,40 @@ class _HomePageState extends State<HomePage> {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              if (_cubit.user?.interests
-                  case final Set<UserInterest> interests?)
-                BlocSelector<HomeCubit, HomeState, Set<UserInterest>>(
-                  bloc: _cubit,
-                  selector: (state) => state.selectedInsterest,
-                  builder: (context, selectedInterests) {
-                    return SizedBox(
-                      height: 48,
-                      child: ListView.separated(
-                        scrollDirection: .horizontal,
-                        itemCount: interests.length,
-                        padding: const .symmetric(horizontal: AppSpacing.md),
-                        separatorBuilder: (_, _) => const Gap(AppSpacing.lg),
-                        itemBuilder: (context, index) {
-                          final UserInterest interest = interests
-                              .toList()[index];
-                          final bool isSelected = selectedInterests.contains(
-                            interest,
-                          );
+              BlocBuilder<HomeCubit, HomeState>(
+                bloc: _cubit,
+                buildWhen: (previous, current) =>
+                    previous.user?.interests != current.user?.interests ||
+                    previous.selectedInterests != current.selectedInterests,
+                builder: (context, state) {
+                  if (state.userInterests.isEmpty) {
+                    return const SizedBox.shrink();
+                  }
+                  // Enum order, so the chips don't shuffle between launches.
+                  final List<UserInterest> interests = UserInterest.values
+                      .where(state.userInterests.contains)
+                      .toList();
 
-                          return FilterChip(
-                            label: Text(interest.name),
-                            selected: isSelected,
-                            onSelected: (_) {
-                              _cubit.toggleInterest(interest);
-                            },
-                          );
-                        },
-                      ),
-                    );
-                  },
-                ),
+                  return SizedBox(
+                    height: 48,
+                    child: ListView.separated(
+                      scrollDirection: .horizontal,
+                      itemCount: interests.length,
+                      padding: const .symmetric(horizontal: AppSpacing.md),
+                      separatorBuilder: (_, _) => const Gap(AppSpacing.lg),
+                      itemBuilder: (context, index) {
+                        final UserInterest interest = interests[index];
+
+                        return FilterChip(
+                          label: Text(interest.label(l10n)),
+                          selected: state.selectedInterests.contains(interest),
+                          onSelected: (_) => _cubit.toggleInterest(interest),
+                        );
+                      },
+                    ),
+                  );
+                },
+              ),
               Padding(
                 padding: const .symmetric(horizontal: AppSpacing.md),
                 child: Column(
@@ -86,7 +89,7 @@ class _HomePageState extends State<HomePage> {
                   children: [
                     BlocSelector<HomeCubit, HomeState, bool>(
                       bloc: _cubit,
-                      selector: (state) => state.selectedInsterest.isNotEmpty,
+                      selector: (state) => state.selectedInterests.isNotEmpty,
                       builder: (context, hasFilters) {
                         return AnimatedSwitcher(
                           duration: const Duration(milliseconds: 400),
@@ -94,7 +97,7 @@ class _HomePageState extends State<HomePage> {
                               ? ActionChip(
                                   onPressed: _cubit.clearInterests,
                                   avatar: const Icon(Icons.close),
-                                  label: const Text('Clear filters'),
+                                  label: Text(l10n.homeClearFilters),
                                 )
                               : const SizedBox.shrink(),
                         );

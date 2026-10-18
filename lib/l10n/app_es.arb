@@ -30,5 +30,6 @@
   "interestFood": "Comida",
   "onboardingInterestsSelectedCount": "Seleccionaste {selected} de {total}",
   "onboardingSelectAll": "Seleccionar todo",
-  "onboardingSaveError": "No se pudo guardar tu perfil. Inténtalo de nuevo."
+  "onboardingSaveError": "No se pudo guardar tu perfil. Inténtalo de nuevo.",
+  "homeClearFilters": "Borrar filtros"
 }

@@ -1,5 +1,7 @@
 import 'package:ai_app/app/design_system/design_system.dart';
-import 'package:ai_app/features/onboarding/domain/enums/user_interest.dart';
+import 'package:ai_app/features/user/domain/enums/user_interest.dart';
+import 'package:ai_app/features/user/presentation/extensions/user_interest_color.dart';
+import 'package:ai_app/features/user/presentation/extensions/user_interest_label.dart';
 import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
@@ -60,8 +62,8 @@ class OnboardingInterestsGrid extends StatelessWidget {
               final UserInterest interest = .values[index];
 
               return _InterestTile(
-                label: _interestLabel(interest: interest, l10n: l10n),
-                color: _interestColor(interest: interest),
+                label: interest.label(l10n),
+                color: interest.color,
                 isSelected: interests.contains(interest),
                 onTap: () => onSelected(interest),
               );
@@ -79,35 +81,6 @@ class OnboardingInterestsGrid extends StatelessWidget {
         ],
       ],
     );
-  }
-
-  static String _interestLabel({
-    required UserInterest interest,
-    required AppLocalizations l10n,
-  }) {
-    return switch (interest) {
-      .technology => l10n.interestTechnology,
-      .health => l10n.interestHealth,
-      .fitness => l10n.interestFitness,
-      .movies => l10n.interestMovies,
-      .music => l10n.interestMusic,
-      .gaming => l10n.interestGaming,
-      .food => l10n.interestFood,
-    };
-  }
-
-  /// Accent hue for each interest; tiles use it as a translucent tint so the
-  /// label keeps its contrast in both light and dark mode.
-  static Color _interestColor({required UserInterest interest}) {
-    return switch (interest) {
-      .technology => AppColors.blue400,
-      .health => AppColors.green400,
-      .fitness => AppColors.orange400,
-      .movies => AppColors.red400,
-      .music => AppColors.pink400,
-      .gaming => AppColors.purple400,
-      .food => AppColors.amber400,
-    };
   }
 }
 

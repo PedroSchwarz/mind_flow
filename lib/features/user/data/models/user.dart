@@ -1,4 +1,4 @@
-import 'package:ai_app/features/onboarding/domain/enums/user_interest.dart';
+import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'user.freezed.dart';

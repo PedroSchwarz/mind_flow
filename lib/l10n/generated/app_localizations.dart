@@ -283,6 +283,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'\'t save your profile. Please try again.'**
   String get onboardingSaveError;
+
+  /// Chip that unselects every interest filter on the home page
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get homeClearFilters;
 }
 
 class _AppLocalizationsDelegate
