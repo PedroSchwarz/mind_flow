@@ -1,6 +1,7 @@
 import 'package:ai_app/app/database/app_database.dart';
 import 'package:ai_app/features/conversation/data/exceptions/question_exception.dart';
 import 'package:ai_app/features/conversation/data/models/conversation.dart';
+import 'package:ai_app/features/conversation/data/models/conversation_summary.dart';
 import 'package:ai_app/features/conversation/data/models/conversation_thread.dart';
 import 'package:ai_app/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:ai_app/features/conversation/data/stores/conversations_store.dart';
@@ -284,5 +285,67 @@ void main() {
     await repository.clear();
 
     expect(await repository.watchRecent().first, isEmpty);
+  });
+
+  group('watchAll', () {
+    List<String> summaryQuestions(List<ConversationSummary> summaries) => [
+      for (final summary in summaries) summary.conversation.question,
+    ];
+
+    test('lists every conversation, with no limit', () async {
+      await saveAll([for (int i = 0; i < 8; i++) UserInterest.music]);
+
+      expect(summaryQuestions(await repository.watchAll().first), [
+        for (int i = 7; i >= 0; i--) 'Q$i',
+      ]);
+    });
+
+    test('with a filter: only that interest', () async {
+      await saveAll([UserInterest.music, UserInterest.food, null]);
+
+      expect(
+        summaryQuestions(
+          await repository.watchAll(interest: UserInterest.food).first,
+        ),
+        ['Q1'],
+      );
+    });
+
+    test('counts follow-ups and puts the last active first', () async {
+      await saveAll([UserInterest.music, UserInterest.food]);
+      final String musicId =
+          (await repository.watchAll().first).last.conversation.id;
+
+      await repository.reply(musicId, 'Why?');
+      await repository.reply(musicId, 'And?');
+
+      final List<ConversationSummary> summaries = await repository
+          .watchAll()
+          .first;
+      expect(summaryQuestions(summaries), ['Q0', 'Q1']);
+      expect(summaries.first.followUpCount, 2);
+      // The last answer's time: the clock ticked once per message.
+      expect(
+        summaries.first.lastActivityAt.isAtSameMomentAs(
+          DateTime(2026, 1, 1, 0, 6),
+        ),
+        isTrue,
+      );
+      expect(summaries.last.followUpCount, 0);
+      expect(
+        summaries.last.lastActivityAt,
+        summaries.last.conversation.createdAt,
+      );
+    });
+
+    test('drops a deleted conversation', () async {
+      await saveAll([UserInterest.music]);
+      final String id =
+          (await repository.watchAll().first).single.conversation.id;
+
+      await repository.delete(id);
+
+      expect(await repository.watchAll().first, isEmpty);
+    });
   });
 }

@@ -227,5 +227,47 @@
         "example": "3"
       }
     }
+  },
+  "navHome": "Home",
+  "@navHome": {
+    "description": "Bottom navigation label of the home tab"
+  },
+  "navHistory": "History",
+  "@navHistory": {
+    "description": "Bottom navigation label of the history tab"
+  },
+  "historyTitle": "History",
+  "@historyTitle": {
+    "description": "App bar title of the history page"
+  },
+  "historyConversationCount": "{count, plural, =0{No conversations} =1{1 conversation} other{{count} conversations}}",
+  "@historyConversationCount": {
+    "description": "Below the history title: how many conversations the list holds",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "historyToday": "Today",
+  "@historyToday": {
+    "description": "Header of the history conversations last active today"
+  },
+  "historyYesterday": "Yesterday",
+  "@historyYesterday": {
+    "description": "Header of the history conversations last active yesterday"
+  },
+  "historyNoConversations": "Your conversations will show up here.",
+  "@historyNoConversations": {
+    "description": "Shown on the history page when no interest is selected and there are no conversations yet"
+  },
+  "historySeeAll": "See all",
+  "@historySeeAll": {
+    "description": "Button next to the recent conversations header on the home page that opens the history tab"
+  },
+  "interestGeneral": "General",
+  "@interestGeneral": {
+    "description": "Shown instead of an interest for conversations started without one"
   }
 }

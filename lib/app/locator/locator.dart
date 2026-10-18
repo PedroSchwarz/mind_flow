@@ -3,6 +3,7 @@ import 'package:ai_app/app/storage/secure_storage.dart';
 import 'package:ai_app/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:ai_app/features/conversation/data/stores/conversations_store.dart';
 import 'package:ai_app/features/conversation/presentation/bloc/conversation_thread_cubit.dart';
+import 'package:ai_app/features/history/presentation/bloc/history_cubit.dart';
 import 'package:ai_app/features/home/presentation/bloc/home_cubit.dart';
 import 'package:ai_app/features/onboarding/presentation/bloc/onboarding_cubit.dart';
 import 'package:ai_app/features/profile/presentation/bloc/profile_cubit.dart';
@@ -77,6 +78,12 @@ Future<void> configureDependencies() async {
         conversationRepository: locator<ConversationRepository>(),
       ),
     )
+    ..registerFactory<HistoryCubit>(() {
+      return HistoryCubit(
+        userRepository: locator<UserRepository>(),
+        conversationRepository: locator<ConversationRepository>(),
+      );
+    })
     ..registerFactory<HomeCubit>(() {
       return HomeCubit(
         userRepository: locator<UserRepository>(),

@@ -48,5 +48,14 @@
   "threadMessageHint": "Escribe un mensaje",
   "threadSend": "Enviar",
   "threadNotFound": "Esta conversación fue eliminada.",
-  "answerFollowUpCount": "{count, plural, =1{1 seguimiento} other{{count} seguimientos}}"
+  "answerFollowUpCount": "{count, plural, =1{1 seguimiento} other{{count} seguimientos}}",
+  "navHome": "Inicio",
+  "navHistory": "Historial",
+  "historyTitle": "Historial",
+  "historyConversationCount": "{count, plural, =0{Sin conversaciones} =1{1 conversación} other{{count} conversaciones}}",
+  "historyToday": "Hoy",
+  "historyYesterday": "Ayer",
+  "historyNoConversations": "Tus conversaciones aparecerán aquí.",
+  "historySeeAll": "Ver todo",
+  "interestGeneral": "General"
 }

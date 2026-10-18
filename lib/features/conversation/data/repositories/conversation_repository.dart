@@ -1,6 +1,7 @@
 import 'package:ai_app/features/conversation/data/exceptions/question_exception.dart';
 import 'package:ai_app/features/conversation/data/models/conversation.dart';
 import 'package:ai_app/features/conversation/data/models/conversation_message.dart';
+import 'package:ai_app/features/conversation/data/models/conversation_summary.dart';
 import 'package:ai_app/features/conversation/data/models/conversation_thread.dart';
 import 'package:ai_app/features/conversation/data/stores/conversations_store.dart';
 import 'package:ai_app/features/conversation/domain/enums/message_role.dart';
@@ -152,6 +153,13 @@ class ConversationRepository {
   /// after every change. All interests when [interest] is `null`.
   Stream<List<Conversation>> watchRecent({UserInterest? interest}) {
     return _store.watchRecent(limit: recentLimit, interest: interest);
+  }
+
+  /// Emits every conversation, most recently active first, right away and
+  /// then after every change (including follow-ups). All interests when
+  /// [interest] is `null`.
+  Stream<List<ConversationSummary>> watchAll({UserInterest? interest}) {
+    return _store.watchSummaries(interest: interest);
   }
 
   Future<Conversation> save({

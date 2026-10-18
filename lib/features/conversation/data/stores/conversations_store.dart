@@ -1,6 +1,7 @@
 import 'package:ai_app/app/database/app_database.dart';
 import 'package:ai_app/features/conversation/data/models/conversation.dart';
 import 'package:ai_app/features/conversation/data/models/conversation_message.dart';
+import 'package:ai_app/features/conversation/data/models/conversation_summary.dart';
 import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:drift/drift.dart';
 
@@ -28,6 +29,65 @@ class ConversationsStore {
     }
 
     return query.watch().map((rows) => rows.map(_toModel).toList());
+  }
+
+  /// Every conversation with its thread's size, most recently active first.
+  /// Only the ones about [interest] when it's set.
+  Stream<List<ConversationSummary>> watchSummaries({UserInterest? interest}) {
+    final $ConversationEntriesTable conversations = _db.conversationEntries;
+    final $ConversationMessagesTable messages = _db.conversationMessages;
+    final Expression<int> messageCount = messages.id.count();
+    final Expression<DateTime> lastMessageAt = messages.createdAt.max();
+    // Compared as epoch seconds: dates are stored as ISO text with an offset,
+    // which doesn't sort as text across time zones. No follow-ups: the max is
+    // NULL, so the conversation's own date counts.
+    final Expression<int> lastActivity = coalesce([
+      messages.createdAt.unixepoch.max(),
+      conversations.createdAt.unixepoch,
+    ]);
+
+    final JoinedSelectStatement<HasResultSet, dynamic> query =
+        _db.select(conversations).join([
+            leftOuterJoin(
+              messages,
+              messages.conversationId.equalsExp(conversations.id),
+              useColumns: false,
+            ),
+          ])
+          ..addColumns([messageCount, lastMessageAt])
+          ..groupBy([conversations.id])
+          ..orderBy([
+            OrderingTerm.desc(lastActivity),
+            OrderingTerm.desc(conversations.createdAt),
+            OrderingTerm.asc(conversations.id),
+          ]);
+    if (interest != null) {
+      query.where(conversations.interest.equalsValue(interest));
+    }
+
+    return query.watch().map(
+      (rows) => [
+        for (final TypedResult row in rows)
+          _toSummary(
+            _toModel(row.readTable(conversations)),
+            messageCount: row.read(messageCount) ?? 0,
+            lastMessageAt: row.read(lastMessageAt),
+          ),
+      ],
+    );
+  }
+
+  static ConversationSummary _toSummary(
+    Conversation conversation, {
+    required int messageCount,
+    required DateTime? lastMessageAt,
+  }) {
+    return ConversationSummary(
+      conversation: conversation,
+      // Every follow-up is a question and its answer.
+      followUpCount: messageCount ~/ 2,
+      lastActivityAt: lastMessageAt ?? conversation.createdAt,
+    );
   }
 
   /// Emits `null` once the conversation is deleted.

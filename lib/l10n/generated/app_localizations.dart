@@ -391,6 +391,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 follow-up} other{{count} follow-ups}}'**
   String answerFollowUpCount(int count);
+
+  /// Bottom navigation label of the home tab
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// Bottom navigation label of the history tab
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get navHistory;
+
+  /// App bar title of the history page
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get historyTitle;
+
+  /// Below the history title: how many conversations the list holds
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No conversations} =1{1 conversation} other{{count} conversations}}'**
+  String historyConversationCount(int count);
+
+  /// Header of the history conversations last active today
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get historyToday;
+
+  /// Header of the history conversations last active yesterday
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get historyYesterday;
+
+  /// Shown on the history page when no interest is selected and there are no conversations yet
+  ///
+  /// In en, this message translates to:
+  /// **'Your conversations will show up here.'**
+  String get historyNoConversations;
+
+  /// Button next to the recent conversations header on the home page that opens the history tab
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get historySeeAll;
+
+  /// Shown instead of an interest for conversations started without one
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get interestGeneral;
 }
 
 class _AppLocalizationsDelegate

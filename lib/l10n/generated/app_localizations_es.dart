@@ -183,4 +183,40 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get navHome => 'Inicio';
+
+  @override
+  String get navHistory => 'Historial';
+
+  @override
+  String get historyTitle => 'Historial';
+
+  @override
+  String historyConversationCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count conversaciones',
+      one: '1 conversación',
+      zero: 'Sin conversaciones',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyToday => 'Hoy';
+
+  @override
+  String get historyYesterday => 'Ayer';
+
+  @override
+  String get historyNoConversations => 'Tus conversaciones aparecerán aquí.';
+
+  @override
+  String get historySeeAll => 'Ver todo';
+
+  @override
+  String get interestGeneral => 'General';
 }

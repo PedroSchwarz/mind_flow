@@ -1,4 +1,6 @@
+import 'package:ai_app/app/router/app_shell.dart';
 import 'package:ai_app/features/conversation/presentation/views/conversation_thread_page.dart';
+import 'package:ai_app/features/history/presentation/views/history_page.dart';
 import 'package:ai_app/features/home/presentation/views/home_page.dart';
 import 'package:ai_app/features/onboarding/presentation/views/onboarding_page.dart';
 import 'package:ai_app/features/profile/presentation/views/profile_page.dart';
@@ -18,10 +20,31 @@ final GoRouter appRouter = GoRouter(
       name: OnboardingPage.routeName,
       builder: (context, state) => const OnboardingPage(),
     ),
-    GoRoute(
-      path: '/${HomePage.routeName}',
-      name: HomePage.routeName,
-      builder: (context, state) => const HomePage(),
+    // The tabs. Pages pushed from them (profile, threads) are top-level
+    // routes, so they cover the navigation bar.
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) =>
+          AppShell(navigationShell: navigationShell),
+      branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/${HomePage.routeName}',
+              name: HomePage.routeName,
+              builder: (context, state) => const HomePage(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/${HistoryPage.routeName}',
+              name: HistoryPage.routeName,
+              builder: (context, state) => const HistoryPage(),
+            ),
+          ],
+        ),
+      ],
     ),
     GoRoute(
       path: '/${ProfilePage.routeName}',

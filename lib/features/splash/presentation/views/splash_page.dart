@@ -83,7 +83,7 @@ class _SplashPageState extends State<SplashPage>
           previous.navigation != current.navigation,
       listener: (context, state) {
         if (state.navigation case final SplashNavigation navigation?) {
-          context.replaceNamed(switch (navigation) {
+          context.goNamed(switch (navigation) {
             .home => HomePage.routeName,
             .onboarding => OnboardingPage.routeName,
           });

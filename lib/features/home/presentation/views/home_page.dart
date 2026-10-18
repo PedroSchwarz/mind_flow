@@ -7,6 +7,7 @@ import 'package:ai_app/app/locator/locator.dart';
 import 'package:ai_app/features/conversation/data/models/conversation.dart';
 import 'package:ai_app/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:ai_app/features/conversation/presentation/views/conversation_thread_page.dart';
+import 'package:ai_app/features/history/presentation/views/history_page.dart';
 import 'package:ai_app/features/home/domain/enums/part_of_day.dart';
 import 'package:ai_app/features/home/presentation/bloc/home_cubit.dart';
 import 'package:ai_app/features/home/presentation/widgets/answer_view.dart';
@@ -191,7 +192,12 @@ class _HomePageState extends State<HomePage> {
             child: ColoredBox(
               color: Theme.of(context).scaffoldBackgroundColor,
               child: Padding(
-                padding: const .all(AppSpacing.xl),
+                padding: const .fromLTRB(
+                  AppSpacing.xl,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                ),
                 child: Row(
                   children: [
                     Expanded(
@@ -213,6 +219,11 @@ class _HomePageState extends State<HomePage> {
                         );
                       },
                     ),
+                    const Gap(AppSpacing.md),
+                    TextButton(
+                      onPressed: () => context.goNamed(HistoryPage.routeName),
+                      child: Text(l10n.historySeeAll),
+                    ),
                   ],
                 ),
               ),
@@ -222,7 +233,7 @@ class _HomePageState extends State<HomePage> {
           SliverSafeArea(
             top: false,
             sliver: SliverPadding(
-              // Bottom space so the last row can scroll clear of the docked FAB.
+              // Bottom space so the last row can scroll clear of the FAB.
               padding: const .fromLTRB(
                 AppSpacing.none,
                 AppSpacing.none,
@@ -258,7 +269,8 @@ class _HomePageState extends State<HomePage> {
           ),
         ],
       ),
-      floatingActionButtonLocation: .centerDocked,
+      // Floating: docked would sit on the navigation bar's edge.
+      floatingActionButtonLocation: .centerFloat,
       floatingActionButton: BlocSelector<HomeCubit, HomeState, bool>(
         bloc: _cubit,
         selector: (state) => state.canSubmit,

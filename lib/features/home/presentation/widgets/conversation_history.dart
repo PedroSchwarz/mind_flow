@@ -1,7 +1,6 @@
-import 'package:ai_app/app/design_system/app_spacing.dart';
-import 'package:ai_app/app/design_system/app_theme.dart';
 import 'package:ai_app/app/design_system/design_system.dart';
 import 'package:ai_app/features/conversation/data/models/conversation.dart';
+import 'package:ai_app/features/conversation/presentation/widgets/conversation_dismissible.dart';
 import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:ai_app/features/user/presentation/extensions/user_interest_color.dart';
 import 'package:ai_app/features/user/presentation/extensions/user_interest_icon.dart';
@@ -9,7 +8,6 @@ import 'package:ai_app/features/user/presentation/extensions/user_interest_label
 import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
-import 'package:go_router/go_router.dart';
 import 'package:shimmer/shimmer.dart';
 
 /// Sliver with the most recent conversations, or [emptyMessage] when there
@@ -48,7 +46,6 @@ class ConversationHistory extends StatelessWidget {
     }
 
     final AppLocalizations l10n = context.l10n;
-    final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     return SliverList.separated(
       itemCount: conversations.length,
@@ -56,25 +53,9 @@ class ConversationHistory extends StatelessWidget {
       itemBuilder: (context, index) {
         final Conversation conversation = conversations[index];
 
-        return Dismissible(
-          key: ValueKey(conversation.id),
-          direction: .endToStart,
-          confirmDismiss: (_) => _confirmDelete(context),
-          onDismissed: (_) => onDelete(conversation),
-          background: ColoredBox(
-            color: colorScheme.error,
-            child: Align(
-              alignment: .centerRight,
-              child: Padding(
-                padding: const .symmetric(horizontal: AppSpacing.xl),
-                child: Icon(
-                  Icons.delete_outline,
-                  color: colorScheme.onError,
-                  semanticLabel: l10n.conversationDeleteAction,
-                ),
-              ),
-            ),
-          ),
+        return ConversationDismissible(
+          id: conversation.id,
+          onDelete: () => onDelete(conversation),
           child: ListTile(
             onTap: () => onTap(conversation),
             tileColor: context.colors.backgroundCard,
@@ -114,7 +95,10 @@ class ConversationHistory extends StatelessWidget {
                   )
                 else
                   Chip(
-                    label: Text('General', style: context.textTheme.labelSmall),
+                    label: Text(
+                      l10n.interestGeneral,
+                      style: context.textTheme.labelSmall,
+                    ),
                     backgroundColor: context.colors.borderDefault,
                     shape: RoundedRectangleBorder(
                       borderRadius: .circular(AppSpacing.xxxxl),
@@ -127,29 +111,6 @@ class ConversationHistory extends StatelessWidget {
         );
       },
     );
-  }
-
-  static Future<bool> _confirmDelete(BuildContext context) async {
-    final AppLocalizations l10n = context.l10n;
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.conversationDeleteTitle),
-        content: Text(l10n.conversationDeleteMessage),
-        actions: [
-          TextButton(
-            onPressed: () => context.pop(false),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () => context.pop(true),
-            child: Text(l10n.conversationDeleteAction),
-          ),
-        ],
-      ),
-    );
-    // Dismissing the dialog by tapping outside counts as cancel.
-    return confirmed ?? false;
   }
 }
 
