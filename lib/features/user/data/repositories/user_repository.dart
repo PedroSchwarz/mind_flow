@@ -59,18 +59,16 @@ class UserRepository {
     return user;
   }
 
-  /// Replaces the current user's username and interests, keeping its id.
-  Future<User> update({
-    required String username,
-    required Set<UserInterest> interests,
-  }) async {
+  /// Changes the current user's username and/or interests, keeping its id.
+  /// Fields left `null` keep their value.
+  Future<User> update({String? username, Set<UserInterest>? interests}) async {
     final User? current = currentUser;
     if (current == null) {
       throw StateError('There is no user to update.');
     }
     final User user = current.copyWith(
-      username: username.trim(),
-      interests: interests,
+      username: username?.trim() ?? current.username,
+      interests: interests ?? current.interests,
     );
     await _storage.write(.user, jsonEncode(user.toJson()));
     _set(user);

@@ -219,4 +219,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get interestGeneral => 'General';
+
+  @override
+  String get profileUsername => 'Username';
+
+  @override
+  String get profileInterests => 'Interests';
+
+  @override
+  String get profileAccount => 'Account';
+
+  @override
+  String get profileAccountSubtitle => 'Log out and manage your data';
+
+  @override
+  String get accountStorageTitle => 'Stored on this device';
+
+  @override
+  String get accountStorageMessage =>
+      'Your profile and conversations are only saved on this device.';
+
+  @override
+  String get accountClearHistory => 'Clear conversation history';
+
+  @override
+  String get accountClearHistorySubtitle =>
+      'Delete every conversation and keep your profile';
+
+  @override
+  String get accountClearHistoryTitle => 'Clear conversation history?';
+
+  @override
+  String get accountClearHistoryMessage =>
+      'Every conversation will be deleted permanently. Your profile stays.';
+
+  @override
+  String get accountClearHistoryAction => 'Clear';
+
+  @override
+  String get accountHistoryCleared => 'Conversation history cleared';
+
+  @override
+  String get accountClearHistoryError =>
+      'Couldn\'t clear the history. Please try again.';
+
+  @override
+  String get accountLogout => 'Log out';
+
+  @override
+  String get accountLogoutSubtitle =>
+      'Remove your profile and conversations from this device';
+
+  @override
+  String get accountLogoutTitle => 'Log out?';
+
+  @override
+  String get accountLogoutMessage =>
+      'Your profile and every conversation will be removed from this device, and you\'ll start over.';
+
+  @override
+  String get accountLogoutError => 'Couldn\'t log out. Please try again.';
 }

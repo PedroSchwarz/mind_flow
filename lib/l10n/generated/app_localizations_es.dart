@@ -219,4 +219,66 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get interestGeneral => 'General';
+
+  @override
+  String get profileUsername => 'Nombre de usuario';
+
+  @override
+  String get profileInterests => 'Intereses';
+
+  @override
+  String get profileAccount => 'Cuenta';
+
+  @override
+  String get profileAccountSubtitle => 'Cierra sesión y gestiona tus datos';
+
+  @override
+  String get accountStorageTitle => 'Guardado en este dispositivo';
+
+  @override
+  String get accountStorageMessage =>
+      'Tu perfil y tus conversaciones solo se guardan en este dispositivo.';
+
+  @override
+  String get accountClearHistory => 'Borrar historial de conversaciones';
+
+  @override
+  String get accountClearHistorySubtitle =>
+      'Elimina todas las conversaciones y conserva tu perfil';
+
+  @override
+  String get accountClearHistoryTitle =>
+      '¿Borrar el historial de conversaciones?';
+
+  @override
+  String get accountClearHistoryMessage =>
+      'Todas las conversaciones se eliminarán de forma permanente. Tu perfil se conserva.';
+
+  @override
+  String get accountClearHistoryAction => 'Borrar';
+
+  @override
+  String get accountHistoryCleared => 'Historial de conversaciones borrado';
+
+  @override
+  String get accountClearHistoryError =>
+      'No se pudo borrar el historial. Inténtalo de nuevo.';
+
+  @override
+  String get accountLogout => 'Cerrar sesión';
+
+  @override
+  String get accountLogoutSubtitle =>
+      'Elimina tu perfil y tus conversaciones de este dispositivo';
+
+  @override
+  String get accountLogoutTitle => '¿Cerrar sesión?';
+
+  @override
+  String get accountLogoutMessage =>
+      'Tu perfil y todas tus conversaciones se eliminarán de este dispositivo y empezarás de nuevo.';
+
+  @override
+  String get accountLogoutError =>
+      'No se pudo cerrar sesión. Inténtalo de nuevo.';
 }

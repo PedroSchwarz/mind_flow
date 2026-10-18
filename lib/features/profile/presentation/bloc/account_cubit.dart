@@ -1,0 +1,71 @@
+import 'dart:async';
+
+import 'package:ai_app/features/conversation/data/repositories/conversation_repository.dart';
+import 'package:ai_app/features/user/data/repositories/user_repository.dart';
+import 'package:bloc/bloc.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'account_cubit.freezed.dart';
+part 'account_state.dart';
+
+/// The data kept on this device: clears the conversations, or everything on
+/// logout.
+class AccountCubit extends Cubit<AccountState> {
+  AccountCubit({
+    required UserRepository userRepository,
+    required ConversationRepository conversationRepository,
+  }) : _userRepository = userRepository,
+       _conversationRepository = conversationRepository,
+       super(const AccountState());
+
+  final UserRepository _userRepository;
+  final ConversationRepository _conversationRepository;
+  StreamSubscription<int>? _countSubscription;
+
+  void load() {
+    _countSubscription ??= _conversationRepository.watchCount().listen(
+      (count) => emit(state.copyWith(conversationCount: count)),
+      onError: addError,
+    );
+  }
+
+  /// Deletes every conversation; the profile stays.
+  Future<void> clearHistory() async {
+    if (state.isBusy) return;
+    emit(state.copyWith(status: .clearingHistory));
+    try {
+      await _conversationRepository.clear();
+      if (isClosed) return;
+      emit(state.copyWith(status: .historyCleared));
+    } on Object catch (e, st) {
+      addError(e, st);
+      if (isClosed) return;
+      emit(state.copyWith(status: .clearHistoryFailed));
+    }
+  }
+
+  /// Removes the conversations, then the profile: nothing of this user is
+  /// left for whoever onboards next.
+  Future<void> logout() async {
+    if (state.isBusy) return;
+    emit(state.copyWith(status: .loggingOut));
+    try {
+      // Conversations first: if that fails the user is still signed in,
+      // instead of signed out with their history left behind.
+      await _conversationRepository.clear();
+      await _userRepository.clear();
+      if (isClosed) return;
+      emit(state.copyWith(status: .loggedOut));
+    } on Object catch (e, st) {
+      addError(e, st);
+      if (isClosed) return;
+      emit(state.copyWith(status: .logoutFailed));
+    }
+  }
+
+  @override
+  Future<void> close() async {
+    await _countSubscription?.cancel();
+    return super.close();
+  }
+}

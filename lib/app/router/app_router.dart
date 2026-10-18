@@ -3,6 +3,9 @@ import 'package:ai_app/features/conversation/presentation/views/conversation_thr
 import 'package:ai_app/features/history/presentation/views/history_page.dart';
 import 'package:ai_app/features/home/presentation/views/home_page.dart';
 import 'package:ai_app/features/onboarding/presentation/views/onboarding_page.dart';
+import 'package:ai_app/features/profile/presentation/views/account_page.dart';
+import 'package:ai_app/features/profile/presentation/views/edit_interests_page.dart';
+import 'package:ai_app/features/profile/presentation/views/edit_username_page.dart';
 import 'package:ai_app/features/profile/presentation/views/profile_page.dart';
 import 'package:ai_app/features/splash/presentation/views/splash_page.dart';
 import 'package:go_router/go_router.dart';
@@ -50,6 +53,24 @@ final GoRouter appRouter = GoRouter(
       path: '/${ProfilePage.routeName}',
       name: ProfilePage.routeName,
       builder: (context, state) => const ProfilePage(),
+      // Relative: they live under /profile, e.g. /profile/username.
+      routes: [
+        GoRoute(
+          path: EditUsernamePage.routeName,
+          name: EditUsernamePage.routeName,
+          builder: (context, state) => const EditUsernamePage(),
+        ),
+        GoRoute(
+          path: EditInterestsPage.routeName,
+          name: EditInterestsPage.routeName,
+          builder: (context, state) => const EditInterestsPage(),
+        ),
+        GoRoute(
+          path: AccountPage.routeName,
+          name: AccountPage.routeName,
+          builder: (context, state) => const AccountPage(),
+        ),
+      ],
     ),
     GoRoute(
       path: '/${ConversationThreadPage.routeName}/:id',

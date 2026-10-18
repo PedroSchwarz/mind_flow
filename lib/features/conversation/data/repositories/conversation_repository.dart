@@ -178,8 +178,12 @@ class ConversationRepository {
     return conversation;
   }
 
+  /// How many conversations are stored, right away and after every change.
+  Stream<int> watchCount() => _store.watchCount();
+
   Future<void> delete(String id) => _store.delete(id);
 
+  /// Deletes every conversation with its follow-ups.
   Future<void> clear() => _store.clear();
 
   static String? _systemPrompt(UserInterest? interest) {

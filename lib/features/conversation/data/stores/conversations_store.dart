@@ -90,6 +90,14 @@ class ConversationsStore {
     );
   }
 
+  /// How many conversations there are, updated after every change.
+  Stream<int> watchCount() {
+    final Expression<int> count = _db.conversationEntries.id.count();
+    return (_db.selectOnly(
+      _db.conversationEntries,
+    )..addColumns([count])).watchSingle().map((row) => row.read(count) ?? 0);
+  }
+
   /// Emits `null` once the conversation is deleted.
   Stream<Conversation?> watchConversation(String id) {
     return (_db.select(_db.conversationEntries)..where((t) => t.id.equals(id)))
@@ -148,6 +156,7 @@ class ConversationsStore {
     )..where((t) => t.id.equals(id))).go();
   }
 
+  /// Deletes every conversation; their follow-ups go with them (cascade).
   Future<void> clear() => _db.delete(_db.conversationEntries).go();
 
   static ConversationMessage _toMessage(MessageRow row) {

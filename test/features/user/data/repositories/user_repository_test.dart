@@ -114,6 +114,20 @@ void main() {
       ).called(1);
     });
 
+    test('keeps the fields that are left out', () async {
+      when(() => uuid.v4()).thenReturn('id-1');
+      await repository.create(username: 'John', interests: user.interests);
+
+      expect(
+        await repository.update(username: 'Jane'),
+        user.copyWith(username: 'Jane'),
+      );
+      expect(
+        await repository.update(interests: {UserInterest.gaming}),
+        user.copyWith(username: 'Jane', interests: {UserInterest.gaming}),
+      );
+    });
+
     test('throws when there is no user', () async {
       await expectLater(
         repository.update(username: 'Jane', interests: user.interests),

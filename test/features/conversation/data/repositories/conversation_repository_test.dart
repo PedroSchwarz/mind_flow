@@ -280,11 +280,25 @@ void main() {
     });
   });
 
-  test('clear removes every conversation', () async {
+  test('clear removes every conversation and its follow-ups', () async {
     await saveAll([UserInterest.music, null]);
+    final String id = (await repository.watchRecent().first).first.id;
+    await repository.reply(id, 'Why?');
+
     await repository.clear();
 
     expect(await repository.watchRecent().first, isEmpty);
+    expect(await db.select(db.conversationMessages).get(), isEmpty);
+  });
+
+  test('watchCount follows inserts and deletes', () async {
+    expect(await repository.watchCount().first, 0);
+
+    await saveAll([UserInterest.music, null, UserInterest.food]);
+    expect(await repository.watchCount().first, 3);
+
+    await repository.clear();
+    expect(await repository.watchCount().first, 0);
   });
 
   group('watchAll', () {

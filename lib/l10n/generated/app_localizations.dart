@@ -445,6 +445,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'General'**
   String get interestGeneral;
+
+  /// Profile menu row and app bar title of the page that changes the username
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get profileUsername;
+
+  /// Profile menu row and app bar title of the page that changes the interests
+  ///
+  /// In en, this message translates to:
+  /// **'Interests'**
+  String get profileInterests;
+
+  /// Profile menu row and app bar title of the page that manages the account and its data
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get profileAccount;
+
+  /// Below the Account row in the profile menu
+  ///
+  /// In en, this message translates to:
+  /// **'Log out and manage your data'**
+  String get profileAccountSubtitle;
+
+  /// Header of the account page section about the data kept on the device
+  ///
+  /// In en, this message translates to:
+  /// **'Stored on this device'**
+  String get accountStorageTitle;
+
+  /// Explains where the user's data lives, on the account page
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile and conversations are only saved on this device.'**
+  String get accountStorageMessage;
+
+  /// Account page row that deletes every conversation
+  ///
+  /// In en, this message translates to:
+  /// **'Clear conversation history'**
+  String get accountClearHistory;
+
+  /// Below the clear history row on the account page
+  ///
+  /// In en, this message translates to:
+  /// **'Delete every conversation and keep your profile'**
+  String get accountClearHistorySubtitle;
+
+  /// Title of the dialog confirming that every conversation will be deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Clear conversation history?'**
+  String get accountClearHistoryTitle;
+
+  /// Body of the dialog confirming that every conversation will be deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Every conversation will be deleted permanently. Your profile stays.'**
+  String get accountClearHistoryMessage;
+
+  /// Dialog button that deletes every conversation
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get accountClearHistoryAction;
+
+  /// Shown after every conversation was deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation history cleared'**
+  String get accountHistoryCleared;
+
+  /// Shown when the conversations could not be deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'\'t clear the history. Please try again.'**
+  String get accountClearHistoryError;
+
+  /// Account page row and dialog button that logs the user out
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get accountLogout;
+
+  /// Below the log out row on the account page
+  ///
+  /// In en, this message translates to:
+  /// **'Remove your profile and conversations from this device'**
+  String get accountLogoutSubtitle;
+
+  /// Title of the dialog confirming the logout
+  ///
+  /// In en, this message translates to:
+  /// **'Log out?'**
+  String get accountLogoutTitle;
+
+  /// Body of the dialog confirming the logout
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile and every conversation will be removed from this device, and you\'\'ll start over.'**
+  String get accountLogoutMessage;
+
+  /// Shown when the logout failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'\'t log out. Please try again.'**
+  String get accountLogoutError;
 }
 
 class _AppLocalizationsDelegate

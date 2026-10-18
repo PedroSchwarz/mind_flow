@@ -6,6 +6,9 @@ import 'package:ai_app/features/conversation/presentation/bloc/conversation_thre
 import 'package:ai_app/features/history/presentation/bloc/history_cubit.dart';
 import 'package:ai_app/features/home/presentation/bloc/home_cubit.dart';
 import 'package:ai_app/features/onboarding/presentation/bloc/onboarding_cubit.dart';
+import 'package:ai_app/features/profile/presentation/bloc/account_cubit.dart';
+import 'package:ai_app/features/profile/presentation/bloc/edit_interests_cubit.dart';
+import 'package:ai_app/features/profile/presentation/bloc/edit_username_cubit.dart';
 import 'package:ai_app/features/profile/presentation/bloc/profile_cubit.dart';
 import 'package:ai_app/features/splash/presentation/bloc/splash_cubit.dart';
 import 'package:ai_app/features/user/data/repositories/user_repository.dart';
@@ -70,6 +73,18 @@ Future<void> configureDependencies() async {
     })
     ..registerFactory<ProfileCubit>(() {
       return ProfileCubit(userRepository: locator<UserRepository>());
+    })
+    ..registerFactory<EditUsernameCubit>(() {
+      return EditUsernameCubit(userRepository: locator<UserRepository>());
+    })
+    ..registerFactory<EditInterestsCubit>(() {
+      return EditInterestsCubit(userRepository: locator<UserRepository>());
+    })
+    ..registerFactory<AccountCubit>(() {
+      return AccountCubit(
+        userRepository: locator<UserRepository>(),
+        conversationRepository: locator<ConversationRepository>(),
+      );
     })
     // The conversation id is passed as param1 by the page.
     ..registerFactoryParam<ConversationThreadCubit, String, void>(

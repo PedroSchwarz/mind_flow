@@ -1,0 +1,30 @@
+import 'package:ai_app/l10n/l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+/// Asks the user to confirm [action] in a dialog with a cancel button.
+///
+/// Returns `true` only when they confirmed: dismissing the dialog by tapping
+/// outside counts as cancel.
+Future<bool> showConfirmDialog(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String action,
+}) async {
+  final bool? confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(title),
+      content: Text(message),
+      actions: [
+        TextButton(
+          onPressed: () => context.pop(false),
+          child: Text(context.l10n.cancel),
+        ),
+        TextButton(onPressed: () => context.pop(true), child: Text(action)),
+      ],
+    ),
+  );
+  return confirmed ?? false;
+}

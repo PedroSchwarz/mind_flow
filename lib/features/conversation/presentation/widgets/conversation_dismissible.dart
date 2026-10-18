@@ -1,7 +1,7 @@
 import 'package:ai_app/app/design_system/app_spacing.dart';
+import 'package:ai_app/app/widgets/confirm_dialog.dart';
 import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 /// Swipe [child] to the start to delete the conversation [id], after the
 /// user confirms in a dialog.
@@ -46,26 +46,13 @@ class ConversationDismissible extends StatelessWidget {
     );
   }
 
-  static Future<bool> _confirmDelete(BuildContext context) async {
+  static Future<bool> _confirmDelete(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.conversationDeleteTitle),
-        content: Text(l10n.conversationDeleteMessage),
-        actions: [
-          TextButton(
-            onPressed: () => context.pop(false),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () => context.pop(true),
-            child: Text(l10n.conversationDeleteAction),
-          ),
-        ],
-      ),
+    return showConfirmDialog(
+      context,
+      title: l10n.conversationDeleteTitle,
+      message: l10n.conversationDeleteMessage,
+      action: l10n.conversationDeleteAction,
     );
-    // Dismissing the dialog by tapping outside counts as cancel.
-    return confirmed ?? false;
   }
 }

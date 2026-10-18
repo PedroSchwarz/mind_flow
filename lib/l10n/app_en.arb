@@ -269,5 +269,77 @@
   "interestGeneral": "General",
   "@interestGeneral": {
     "description": "Shown instead of an interest for conversations started without one"
+  },
+  "profileUsername": "Username",
+  "@profileUsername": {
+    "description": "Profile menu row and app bar title of the page that changes the username"
+  },
+  "profileInterests": "Interests",
+  "@profileInterests": {
+    "description": "Profile menu row and app bar title of the page that changes the interests"
+  },
+  "profileAccount": "Account",
+  "@profileAccount": {
+    "description": "Profile menu row and app bar title of the page that manages the account and its data"
+  },
+  "profileAccountSubtitle": "Log out and manage your data",
+  "@profileAccountSubtitle": {
+    "description": "Below the Account row in the profile menu"
+  },
+  "accountStorageTitle": "Stored on this device",
+  "@accountStorageTitle": {
+    "description": "Header of the account page section about the data kept on the device"
+  },
+  "accountStorageMessage": "Your profile and conversations are only saved on this device.",
+  "@accountStorageMessage": {
+    "description": "Explains where the user's data lives, on the account page"
+  },
+  "accountClearHistory": "Clear conversation history",
+  "@accountClearHistory": {
+    "description": "Account page row that deletes every conversation"
+  },
+  "accountClearHistorySubtitle": "Delete every conversation and keep your profile",
+  "@accountClearHistorySubtitle": {
+    "description": "Below the clear history row on the account page"
+  },
+  "accountClearHistoryTitle": "Clear conversation history?",
+  "@accountClearHistoryTitle": {
+    "description": "Title of the dialog confirming that every conversation will be deleted"
+  },
+  "accountClearHistoryMessage": "Every conversation will be deleted permanently. Your profile stays.",
+  "@accountClearHistoryMessage": {
+    "description": "Body of the dialog confirming that every conversation will be deleted"
+  },
+  "accountClearHistoryAction": "Clear",
+  "@accountClearHistoryAction": {
+    "description": "Dialog button that deletes every conversation"
+  },
+  "accountHistoryCleared": "Conversation history cleared",
+  "@accountHistoryCleared": {
+    "description": "Shown after every conversation was deleted"
+  },
+  "accountClearHistoryError": "Couldn''t clear the history. Please try again.",
+  "@accountClearHistoryError": {
+    "description": "Shown when the conversations could not be deleted"
+  },
+  "accountLogout": "Log out",
+  "@accountLogout": {
+    "description": "Account page row and dialog button that logs the user out"
+  },
+  "accountLogoutSubtitle": "Remove your profile and conversations from this device",
+  "@accountLogoutSubtitle": {
+    "description": "Below the log out row on the account page"
+  },
+  "accountLogoutTitle": "Log out?",
+  "@accountLogoutTitle": {
+    "description": "Title of the dialog confirming the logout"
+  },
+  "accountLogoutMessage": "Your profile and every conversation will be removed from this device, and you''ll start over.",
+  "@accountLogoutMessage": {
+    "description": "Body of the dialog confirming the logout"
+  },
+  "accountLogoutError": "Couldn''t log out. Please try again.",
+  "@accountLogoutError": {
+    "description": "Shown when the logout failed"
   }
 }
