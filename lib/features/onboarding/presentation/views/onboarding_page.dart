@@ -95,7 +95,11 @@ class _OnboardingPageState extends State<OnboardingPage> {
                         ),
                         ElevatedButton(
                           onPressed: buttons.isSaving ? null : _next,
-                          child: Text(l10n.onboardingNext),
+                          child: buttons.isSaving
+                              ? CircularProgressIndicator(
+                                  color: context.colors.onInteractivePrimary,
+                                )
+                              : Text(l10n.onboardingNext),
                         ),
                       ],
                     );

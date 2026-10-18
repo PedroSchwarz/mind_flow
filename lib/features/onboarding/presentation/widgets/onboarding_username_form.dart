@@ -41,7 +41,6 @@ class _OnboardingUsernameFormState extends State<OnboardingUsernameForm> {
     final AppLocalizations l10n = context.l10n;
 
     return Column(
-      mainAxisAlignment: .center,
       crossAxisAlignment: .stretch,
       children: [
         Text(l10n.onboardingUsernamePrompt),
