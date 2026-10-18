@@ -108,27 +108,20 @@ class _HomePageState extends State<HomePage> {
                   maxLines: 10,
                   textCapitalization: .sentences,
                 ),
-                BlocBuilder<HomeCubit, HomeState>(
+                BlocSelector<HomeCubit, HomeState, AnswerState>(
                   bloc: _cubit,
-                  buildWhen: (previous, current) =>
-                      previous.status != current.status ||
-                      previous.answer != current.answer ||
-                      previous.failure != current.failure,
-                  builder: (context, state) {
-                    return AnswerView(
-                      status: state.status,
-                      answer: state.answer,
-                      failure: state.failure,
-                    );
-                  },
+                  selector: (state) => state.answer,
+                  builder: (context, answer) => AnswerView(
+                    answer: answer,
+                    onDismissAnswer: _cubit.onDismissAnswer,
+                    onDismissConversation: _cubit.onDismissAnswer,
+                  ),
                 ),
                 const Gap(AppSpacing.xxxl),
                 Text(
                   l10n.homeRecentConversations,
                   style: context.textTheme.titleMedium,
                 ),
-                const Gap(AppSpacing.md),
-                const Divider(),
                 const Gap(AppSpacing.md),
               ],
             ),
@@ -139,9 +132,9 @@ class _HomePageState extends State<HomePage> {
             sliver: SliverPadding(
               // Bottom space so the last row can scroll clear of the docked FAB.
               padding: const .fromLTRB(
-                AppSpacing.xl,
                 AppSpacing.none,
-                AppSpacing.xl,
+                AppSpacing.none,
+                AppSpacing.none,
                 AppSpacing.xxxxl * 2,
               ),
               sliver: BlocBuilder<HomeCubit, HomeState>(
@@ -157,6 +150,7 @@ class _HomePageState extends State<HomePage> {
 
                   final UserInterest? interest = state.selectedInterest;
                   return ConversationHistory(
+                    onTap: _cubit.conversationChanged,
                     conversations: history,
                     emptyMessage: interest == null
                         ? l10n.homeNoConversations

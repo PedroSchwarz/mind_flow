@@ -1,0 +1,27 @@
+# Regenerate with: fvm dart run flutter_launcher_icons
+# Source: assets/appicon/appicon.png padded to a square (transparent margins),
+# so the icon isn't stretched.
+flutter_launcher_icons:
+  image_path: assets/launcher/appicon.png
+
+  android: true
+  min_sdk_android: 24
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: assets/launcher/appicon.png
+
+  ios: true
+  # The App Store rejects icons with transparency.
+  remove_alpha_ios: true
+  background_color_ios: "#FFFFFF"
+
+  web:
+    generate: true
+    background_color: "#FFFFFF"
+    theme_color: "#B9A8E8"
+
+  windows:
+    generate: true
+    icon_size: 256
+
+  macos:
+    generate: true

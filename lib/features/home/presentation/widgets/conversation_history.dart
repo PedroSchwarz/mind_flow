@@ -1,8 +1,10 @@
 import 'package:ai_app/app/design_system/app_spacing.dart';
 import 'package:ai_app/app/design_system/app_theme.dart';
+import 'package:ai_app/app/design_system/design_system.dart';
 import 'package:ai_app/features/conversation/data/models/conversation.dart';
 import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:ai_app/features/user/presentation/extensions/user_interest_color.dart';
+import 'package:ai_app/features/user/presentation/extensions/user_interest_icon.dart';
 import 'package:ai_app/features/user/presentation/extensions/user_interest_label.dart';
 import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -11,11 +13,13 @@ import 'package:flutter/material.dart';
 /// are none. Place it inside a [CustomScrollView].
 class ConversationHistory extends StatelessWidget {
   const ConversationHistory({
+    required this.onTap,
     required this.conversations,
     required this.emptyMessage,
     super.key,
   });
 
+  final ValueChanged<Conversation> onTap;
   final List<Conversation> conversations;
   final String emptyMessage;
 
@@ -41,11 +45,14 @@ class ConversationHistory extends StatelessWidget {
         final Conversation conversation = conversations[index];
 
         return ListTile(
+          onTap: () => onTap(conversation),
+          tileColor: context.colors.backgroundCard,
           isThreeLine: true,
-          contentPadding: .zero,
           leading: CircleAvatar(
             backgroundColor: conversation.interest?.unselectedColor,
-            child: const Icon(Icons.chat_bubble_outline),
+            child: Icon(
+              conversation.interest?.icon ?? Icons.chat_bubble_outline,
+            ),
           ),
           title: Text(
             conversation.question,
@@ -69,6 +76,15 @@ class ConversationHistory extends StatelessWidget {
                     style: context.textTheme.labelSmall,
                   ),
                   backgroundColor: interest.selectedColor,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: .circular(AppSpacing.xxxxl),
+                  ),
+                  visualDensity: .compact,
+                )
+              else
+                Chip(
+                  label: Text('General', style: context.textTheme.labelSmall),
+                  backgroundColor: context.colors.borderDefault,
                   shape: RoundedRectangleBorder(
                     borderRadius: .circular(AppSpacing.xxxxl),
                   ),

@@ -6,7 +6,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  Future<void> pump(WidgetTester tester, List<Conversation> conversations) {
+  final music = Conversation(
+    id: '1',
+    interest: UserInterest.music,
+    question: 'Best album?',
+    answer: 'Abbey Road',
+    createdAt: DateTime(2026),
+  );
+
+  Future<void> pump(
+    WidgetTester tester,
+    List<Conversation> conversations, {
+    ValueChanged<Conversation>? onTap,
+  }) {
     return tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -15,6 +27,7 @@ void main() {
           body: CustomScrollView(
             slivers: [
               ConversationHistory(
+                onTap: onTap ?? (_) {},
                 conversations: conversations,
                 emptyMessage: 'Nothing yet',
               ),
@@ -36,13 +49,7 @@ void main() {
 
   testWidgets('lists each conversation with its interest', (tester) async {
     await pump(tester, [
-      Conversation(
-        id: '1',
-        interest: UserInterest.music,
-        question: 'Best album?',
-        answer: 'Abbey Road',
-        createdAt: DateTime(2026),
-      ),
+      music,
       Conversation(
         id: '2',
         interest: null,
@@ -56,5 +63,14 @@ void main() {
     expect(find.text('Best album?'), findsOneWidget);
     expect(find.text('Music'), findsOneWidget);
     expect(find.text('Nothing yet'), findsNothing);
+  });
+
+  testWidgets('reports the tapped conversation', (tester) async {
+    Conversation? tapped;
+    await pump(tester, [music], onTap: (conversation) => tapped = conversation);
+
+    await tester.tap(find.text('Best album?'));
+
+    expect(tapped, music);
   });
 }

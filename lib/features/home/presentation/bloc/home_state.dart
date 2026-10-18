@@ -1,26 +1,39 @@
 part of 'home_cubit.dart';
 
-enum HomeStatus { initial, loading, success, failure }
+/// What the answer section shows. Each variant carries only its own data, so
+/// the UI reads it straight from the `switch` case.
+@freezed
+sealed class AnswerState with _$AnswerState {
+  /// Nothing asked yet.
+  const factory AnswerState.initial() = AnswerInitial;
+
+  const factory AnswerState.loading() = AnswerLoading;
+
+  /// A newly generated answer.
+  const factory AnswerState.success(String answer) = AnswerSuccess;
+
+  /// A past conversation opened from the history list.
+  const factory AnswerState.history(Conversation conversation) = AnswerHistory;
+
+  const factory AnswerState.failure(QuestionFailure failure) = AnswerFailure;
+}
 
 @freezed
 abstract class HomeState with _$HomeState {
   const factory HomeState({
-    required HomeStatus status,
     required String question,
     required User? user,
+    required AnswerState answer,
     UserInterest? selectedInterest,
 
     /// Most recent conversations for [selectedInterest] (all interests when
     /// it's `null`). `null` until the first rows are read from the database.
     List<Conversation>? history,
-    String? answer,
-    QuestionFailure? failure,
   }) = _HomeState;
 
   const HomeState._();
 
   Set<UserInterest> get userInterests => user?.interests ?? const {};
 
-  bool get canSubmit =>
-      status != HomeStatus.loading && question.trim().isNotEmpty;
+  bool get canSubmit => answer is! AnswerLoading && question.trim().isNotEmpty;
 }

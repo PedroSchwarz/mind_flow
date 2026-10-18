@@ -20,9 +20,9 @@ class HomeCubit extends Cubit<HomeState> {
        _conversationRepository = conversationRepository,
        super(
          HomeState(
-           status: .initial,
            question: '',
            user: userRepository.currentUser,
+           answer: const .initial(),
          ),
        );
 
@@ -80,12 +80,26 @@ class HomeCubit extends Cubit<HomeState> {
     emit(state.copyWith(question: question));
   }
 
+  /// Shows a past conversation in the answer section.
+  void conversationChanged(Conversation selectedConversation) {
+    if (state.answer is AnswerLoading) return;
+    emit(state.copyWith(answer: .history(selectedConversation)));
+  }
+
+  void onDismissAnswer() {
+    emit(state.copyWith(answer: const .initial()));
+  }
+
+  void onDismissConversation() {
+    emit(state.copyWith(answer: const .initial()));
+  }
+
   Future<void> submit() async {
     if (!state.canSubmit) return;
 
     final String question = state.question.trim();
     final UserInterest? interest = state.selectedInterest;
-    emit(state.copyWith(status: .loading, failure: null));
+    emit(state.copyWith(answer: const .loading()));
 
     final String answer;
     try {
@@ -96,17 +110,17 @@ class HomeCubit extends Cubit<HomeState> {
     } on QuestionException catch (e, st) {
       addError(e, st);
       if (isClosed) return;
-      emit(state.copyWith(status: .failure, failure: e.failure));
+      emit(state.copyWith(answer: .failure(e.failure)));
       return;
     } on Exception catch (e, st) {
       addError(e, st);
       if (isClosed) return;
-      emit(state.copyWith(status: .failure, failure: QuestionFailure.unknown));
+      emit(state.copyWith(answer: const .failure(.unknown)));
       return;
     }
 
     if (isClosed) return;
-    emit(state.copyWith(status: .success, answer: answer));
+    emit(state.copyWith(answer: .success(answer)));
 
     // The answer is already on screen; a failed save only loses the history
     // entry. The new row reaches the list through the history stream.

@@ -24,7 +24,11 @@ void main() {
     interests: {UserInterest.music, UserInterest.food},
   );
 
-  const idle = HomeState(status: HomeStatus.initial, question: '', user: user);
+  const idle = HomeState(
+    question: '',
+    user: user,
+    answer: AnswerState.initial(),
+  );
 
   final musicTalk = Conversation(
     id: 'c-1',
@@ -281,17 +285,44 @@ void main() {
 
     test('is false while loading', () {
       expect(
-        idle.copyWith(status: HomeStatus.loading, question: 'Q').canSubmit,
+        idle
+            .copyWith(answer: const AnswerState.loading(), question: 'Q')
+            .canSubmit,
         isFalse,
       );
     });
 
     test('is true for a non-blank question when idle', () {
       expect(
-        idle.copyWith(status: HomeStatus.success, question: 'Q').canSubmit,
+        idle
+            .copyWith(answer: const AnswerState.success('A'), question: 'Q')
+            .canSubmit,
         isTrue,
       );
     });
+  });
+
+  group('conversationChanged', () {
+    blocTest<HomeCubit, HomeState>(
+      'shows the past conversation in the answer section',
+      build: buildCubit,
+      seed: () => idle.copyWith(answer: const AnswerState.success('new')),
+      act: (cubit) => cubit.conversationChanged(musicTalk),
+      expect: () => [idle.copyWith(answer: AnswerState.history(musicTalk))],
+    );
+
+    blocTest<HomeCubit, HomeState>(
+      'a new answer replaces the past conversation',
+      setUp: () => stubAnswer(() async => 'A'),
+      build: buildCubit,
+      seed: () =>
+          idle.copyWith(question: 'Q', answer: AnswerState.history(musicTalk)),
+      act: (cubit) => cubit.submit(),
+      expect: () => [
+        idle.copyWith(question: 'Q', answer: const AnswerState.loading()),
+        idle.copyWith(question: 'Q', answer: const AnswerState.success('A')),
+      ],
+    );
   });
 
   group('questionChanged', () {
@@ -331,8 +362,8 @@ void main() {
           selectedInterest: UserInterest.music,
         );
         return [
-          ready.copyWith(status: HomeStatus.loading),
-          ready.copyWith(status: HomeStatus.success, answer: '365'),
+          ready.copyWith(answer: const AnswerState.loading()),
+          ready.copyWith(answer: const AnswerState.success('365')),
         ];
       },
       verify: (_) {
@@ -379,8 +410,8 @@ void main() {
       seed: () => idle.copyWith(question: 'Q'),
       act: (cubit) => cubit.submit(),
       expect: () => [
-        idle.copyWith(question: 'Q', status: HomeStatus.loading),
-        idle.copyWith(question: 'Q', status: HomeStatus.success, answer: 'A'),
+        idle.copyWith(question: 'Q', answer: const AnswerState.loading()),
+        idle.copyWith(question: 'Q', answer: const AnswerState.success('A')),
       ],
       errors: () => [isA<Exception>()],
     );
@@ -395,11 +426,10 @@ void main() {
       seed: () => idle.copyWith(question: 'Q'),
       act: (cubit) => cubit.submit(),
       expect: () => [
-        idle.copyWith(question: 'Q', status: HomeStatus.loading),
+        idle.copyWith(question: 'Q', answer: const AnswerState.loading()),
         idle.copyWith(
           question: 'Q',
-          status: HomeStatus.failure,
-          failure: QuestionFailure.quotaExceeded,
+          answer: const AnswerState.failure(QuestionFailure.quotaExceeded),
         ),
       ],
       errors: () => [isA<QuestionException>()],
@@ -419,37 +449,35 @@ void main() {
       seed: () => idle.copyWith(question: 'Q'),
       act: (cubit) => cubit.submit(),
       expect: () => [
-        idle.copyWith(question: 'Q', status: HomeStatus.loading),
+        idle.copyWith(question: 'Q', answer: const AnswerState.loading()),
         idle.copyWith(
           question: 'Q',
-          status: HomeStatus.failure,
-          failure: QuestionFailure.unknown,
+          answer: const AnswerState.failure(QuestionFailure.unknown),
         ),
       ],
       errors: () => [isA<Exception>()],
     );
 
     blocTest<HomeCubit, HomeState>(
-      'clears a previous failure and replaces the answer on success',
+      'replaces a previous failure with the new answer',
       setUp: () => stubAnswer(() async => 'new'),
       build: buildCubit,
       seed: () => idle.copyWith(
         question: 'Q',
-        status: HomeStatus.failure,
-        answer: 'old',
-        failure: QuestionFailure.network,
+        answer: const AnswerState.failure(QuestionFailure.network),
       ),
       act: (cubit) => cubit.submit(),
       expect: () => [
-        idle.copyWith(question: 'Q', status: HomeStatus.loading, answer: 'old'),
-        idle.copyWith(question: 'Q', status: HomeStatus.success, answer: 'new'),
+        idle.copyWith(question: 'Q', answer: const AnswerState.loading()),
+        idle.copyWith(question: 'Q', answer: const AnswerState.success('new')),
       ],
     );
 
     blocTest<HomeCubit, HomeState>(
       'ignores submit while already loading',
       build: buildCubit,
-      seed: () => idle.copyWith(question: 'Q', status: HomeStatus.loading),
+      seed: () =>
+          idle.copyWith(question: 'Q', answer: const AnswerState.loading()),
       act: (cubit) => cubit.submit(),
       expect: () => const <HomeState>[],
     );

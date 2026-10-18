@@ -12,11 +12,460 @@ part of 'home_cubit.dart';
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
+mixin _$AnswerState {
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AnswerState);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'AnswerState()';
+}
+
+
+}
+
+/// @nodoc
+class $AnswerStateCopyWith<$Res>  {
+$AnswerStateCopyWith(AnswerState _, $Res Function(AnswerState) __);
+}
+
+
+/// Adds pattern-matching-related methods to [AnswerState].
+extension AnswerStatePatterns on AnswerState {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AnswerInitial value)?  initial,TResult Function( AnswerLoading value)?  loading,TResult Function( AnswerSuccess value)?  success,TResult Function( AnswerHistory value)?  history,TResult Function( AnswerFailure value)?  failure,required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case AnswerInitial() when initial != null:
+return initial(_that);case AnswerLoading() when loading != null:
+return loading(_that);case AnswerSuccess() when success != null:
+return success(_that);case AnswerHistory() when history != null:
+return history(_that);case AnswerFailure() when failure != null:
+return failure(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AnswerInitial value)  initial,required TResult Function( AnswerLoading value)  loading,required TResult Function( AnswerSuccess value)  success,required TResult Function( AnswerHistory value)  history,required TResult Function( AnswerFailure value)  failure,}){
+final _that = this;
+switch (_that) {
+case AnswerInitial():
+return initial(_that);case AnswerLoading():
+return loading(_that);case AnswerSuccess():
+return success(_that);case AnswerHistory():
+return history(_that);case AnswerFailure():
+return failure(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AnswerInitial value)?  initial,TResult? Function( AnswerLoading value)?  loading,TResult? Function( AnswerSuccess value)?  success,TResult? Function( AnswerHistory value)?  history,TResult? Function( AnswerFailure value)?  failure,}){
+final _that = this;
+switch (_that) {
+case AnswerInitial() when initial != null:
+return initial(_that);case AnswerLoading() when loading != null:
+return loading(_that);case AnswerSuccess() when success != null:
+return success(_that);case AnswerHistory() when history != null:
+return history(_that);case AnswerFailure() when failure != null:
+return failure(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( String answer)?  success,TResult Function( Conversation conversation)?  history,TResult Function( QuestionFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case AnswerInitial() when initial != null:
+return initial();case AnswerLoading() when loading != null:
+return loading();case AnswerSuccess() when success != null:
+return success(_that.answer);case AnswerHistory() when history != null:
+return history(_that.conversation);case AnswerFailure() when failure != null:
+return failure(_that.failure);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( String answer)  success,required TResult Function( Conversation conversation)  history,required TResult Function( QuestionFailure failure)  failure,}) {final _that = this;
+switch (_that) {
+case AnswerInitial():
+return initial();case AnswerLoading():
+return loading();case AnswerSuccess():
+return success(_that.answer);case AnswerHistory():
+return history(_that.conversation);case AnswerFailure():
+return failure(_that.failure);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( String answer)?  success,TResult? Function( Conversation conversation)?  history,TResult? Function( QuestionFailure failure)?  failure,}) {final _that = this;
+switch (_that) {
+case AnswerInitial() when initial != null:
+return initial();case AnswerLoading() when loading != null:
+return loading();case AnswerSuccess() when success != null:
+return success(_that.answer);case AnswerHistory() when history != null:
+return history(_that.conversation);case AnswerFailure() when failure != null:
+return failure(_that.failure);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class AnswerInitial implements AnswerState {
+  const AnswerInitial();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AnswerInitial);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'AnswerState.initial()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class AnswerLoading implements AnswerState {
+  const AnswerLoading();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AnswerLoading);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'AnswerState.loading()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class AnswerSuccess implements AnswerState {
+  const AnswerSuccess(this.answer);
+  
+
+ final  String answer;
+
+/// Create a copy of AnswerState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AnswerSuccessCopyWith<AnswerSuccess> get copyWith => _$AnswerSuccessCopyWithImpl<AnswerSuccess>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AnswerSuccess&&(identical(other.answer, answer) || other.answer == answer));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,answer);
+
+@override
+String toString() {
+  return 'AnswerState.success(answer: $answer)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AnswerSuccessCopyWith<$Res> implements $AnswerStateCopyWith<$Res> {
+  factory $AnswerSuccessCopyWith(AnswerSuccess value, $Res Function(AnswerSuccess) _then) = _$AnswerSuccessCopyWithImpl;
+@useResult
+$Res call({
+ String answer
+});
+
+
+
+
+}
+/// @nodoc
+class _$AnswerSuccessCopyWithImpl<$Res>
+    implements $AnswerSuccessCopyWith<$Res> {
+  _$AnswerSuccessCopyWithImpl(this._self, this._then);
+
+  final AnswerSuccess _self;
+  final $Res Function(AnswerSuccess) _then;
+
+/// Create a copy of AnswerState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? answer = null,}) {
+  return _then(AnswerSuccess(
+null == answer ? _self.answer : answer // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class AnswerHistory implements AnswerState {
+  const AnswerHistory(this.conversation);
+  
+
+ final  Conversation conversation;
+
+/// Create a copy of AnswerState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AnswerHistoryCopyWith<AnswerHistory> get copyWith => _$AnswerHistoryCopyWithImpl<AnswerHistory>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AnswerHistory&&(identical(other.conversation, conversation) || other.conversation == conversation));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,conversation);
+
+@override
+String toString() {
+  return 'AnswerState.history(conversation: $conversation)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AnswerHistoryCopyWith<$Res> implements $AnswerStateCopyWith<$Res> {
+  factory $AnswerHistoryCopyWith(AnswerHistory value, $Res Function(AnswerHistory) _then) = _$AnswerHistoryCopyWithImpl;
+@useResult
+$Res call({
+ Conversation conversation
+});
+
+
+$ConversationCopyWith<$Res> get conversation;
+
+}
+/// @nodoc
+class _$AnswerHistoryCopyWithImpl<$Res>
+    implements $AnswerHistoryCopyWith<$Res> {
+  _$AnswerHistoryCopyWithImpl(this._self, this._then);
+
+  final AnswerHistory _self;
+  final $Res Function(AnswerHistory) _then;
+
+/// Create a copy of AnswerState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? conversation = null,}) {
+  return _then(AnswerHistory(
+null == conversation ? _self.conversation : conversation // ignore: cast_nullable_to_non_nullable
+as Conversation,
+  ));
+}
+
+/// Create a copy of AnswerState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ConversationCopyWith<$Res> get conversation {
+  
+  return $ConversationCopyWith<$Res>(_self.conversation, (value) {
+    return _then(_self.copyWith(conversation: value));
+  });
+}
+}
+
+/// @nodoc
+
+
+class AnswerFailure implements AnswerState {
+  const AnswerFailure(this.failure);
+  
+
+ final  QuestionFailure failure;
+
+/// Create a copy of AnswerState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AnswerFailureCopyWith<AnswerFailure> get copyWith => _$AnswerFailureCopyWithImpl<AnswerFailure>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AnswerFailure&&(identical(other.failure, failure) || other.failure == failure));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,failure);
+
+@override
+String toString() {
+  return 'AnswerState.failure(failure: $failure)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AnswerFailureCopyWith<$Res> implements $AnswerStateCopyWith<$Res> {
+  factory $AnswerFailureCopyWith(AnswerFailure value, $Res Function(AnswerFailure) _then) = _$AnswerFailureCopyWithImpl;
+@useResult
+$Res call({
+ QuestionFailure failure
+});
+
+
+
+
+}
+/// @nodoc
+class _$AnswerFailureCopyWithImpl<$Res>
+    implements $AnswerFailureCopyWith<$Res> {
+  _$AnswerFailureCopyWithImpl(this._self, this._then);
+
+  final AnswerFailure _self;
+  final $Res Function(AnswerFailure) _then;
+
+/// Create a copy of AnswerState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? failure = null,}) {
+  return _then(AnswerFailure(
+null == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
+as QuestionFailure,
+  ));
+}
+
+
+}
+
+/// @nodoc
 mixin _$HomeState {
 
- HomeStatus get status; String get question; User? get user; UserInterest? get selectedInterest;/// Most recent conversations for [selectedInterest] (all interests when
+ String get question; User? get user; AnswerState get answer; UserInterest? get selectedInterest;/// Most recent conversations for [selectedInterest] (all interests when
 /// it's `null`). `null` until the first rows are read from the database.
- List<Conversation>? get history; String? get answer; QuestionFailure? get failure;
+ List<Conversation>? get history;
 /// Create a copy of HomeState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,16 +476,16 @@ $HomeStateCopyWith<HomeState> get copyWith => _$HomeStateCopyWithImpl<HomeState>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeState&&(identical(other.status, status) || other.status == status)&&(identical(other.question, question) || other.question == question)&&(identical(other.user, user) || other.user == user)&&(identical(other.selectedInterest, selectedInterest) || other.selectedInterest == selectedInterest)&&const DeepCollectionEquality().equals(other.history, history)&&(identical(other.answer, answer) || other.answer == answer)&&(identical(other.failure, failure) || other.failure == failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeState&&(identical(other.question, question) || other.question == question)&&(identical(other.user, user) || other.user == user)&&(identical(other.answer, answer) || other.answer == answer)&&(identical(other.selectedInterest, selectedInterest) || other.selectedInterest == selectedInterest)&&const DeepCollectionEquality().equals(other.history, history));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,question,user,selectedInterest,const DeepCollectionEquality().hash(history),answer,failure);
+int get hashCode => Object.hash(runtimeType,question,user,answer,selectedInterest,const DeepCollectionEquality().hash(history));
 
 @override
 String toString() {
-  return 'HomeState(status: $status, question: $question, user: $user, selectedInterest: $selectedInterest, history: $history, answer: $answer, failure: $failure)';
+  return 'HomeState(question: $question, user: $user, answer: $answer, selectedInterest: $selectedInterest, history: $history)';
 }
 
 
@@ -47,11 +496,11 @@ abstract mixin class $HomeStateCopyWith<$Res>  {
   factory $HomeStateCopyWith(HomeState value, $Res Function(HomeState) _then) = _$HomeStateCopyWithImpl;
 @useResult
 $Res call({
- HomeStatus status, String question, User? user, UserInterest? selectedInterest, List<Conversation>? history, String? answer, QuestionFailure? failure
+ String question, User? user, AnswerState answer, UserInterest? selectedInterest, List<Conversation>? history
 });
 
 
-$UserCopyWith<$Res>? get user;
+$UserCopyWith<$Res>? get user;$AnswerStateCopyWith<$Res> get answer;
 
 }
 /// @nodoc
@@ -64,16 +513,14 @@ class _$HomeStateCopyWithImpl<$Res>
 
 /// Create a copy of HomeState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? question = null,Object? user = freezed,Object? selectedInterest = freezed,Object? history = freezed,Object? answer = freezed,Object? failure = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? question = null,Object? user = freezed,Object? answer = null,Object? selectedInterest = freezed,Object? history = freezed,}) {
   return _then(_self.copyWith(
-status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as HomeStatus,question: null == question ? _self.question : question // ignore: cast_nullable_to_non_nullable
+question: null == question ? _self.question : question // ignore: cast_nullable_to_non_nullable
 as String,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
-as User?,selectedInterest: freezed == selectedInterest ? _self.selectedInterest : selectedInterest // ignore: cast_nullable_to_non_nullable
+as User?,answer: null == answer ? _self.answer : answer // ignore: cast_nullable_to_non_nullable
+as AnswerState,selectedInterest: freezed == selectedInterest ? _self.selectedInterest : selectedInterest // ignore: cast_nullable_to_non_nullable
 as UserInterest?,history: freezed == history ? _self.history : history // ignore: cast_nullable_to_non_nullable
-as List<Conversation>?,answer: freezed == answer ? _self.answer : answer // ignore: cast_nullable_to_non_nullable
-as String?,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
-as QuestionFailure?,
+as List<Conversation>?,
   ));
 }
 /// Create a copy of HomeState
@@ -87,6 +534,15 @@ $UserCopyWith<$Res>? get user {
 
   return $UserCopyWith<$Res>(_self.user!, (value) {
     return _then(_self.copyWith(user: value));
+  });
+}/// Create a copy of HomeState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AnswerStateCopyWith<$Res> get answer {
+  
+  return $AnswerStateCopyWith<$Res>(_self.answer, (value) {
+    return _then(_self.copyWith(answer: value));
   });
 }
 }
@@ -170,10 +626,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( HomeStatus status,  String question,  User? user,  UserInterest? selectedInterest,  List<Conversation>? history,  String? answer,  QuestionFailure? failure)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String question,  User? user,  AnswerState answer,  UserInterest? selectedInterest,  List<Conversation>? history)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _HomeState() when $default != null:
-return $default(_that.status,_that.question,_that.user,_that.selectedInterest,_that.history,_that.answer,_that.failure);case _:
+return $default(_that.question,_that.user,_that.answer,_that.selectedInterest,_that.history);case _:
   return orElse();
 
 }
@@ -191,10 +647,10 @@ return $default(_that.status,_that.question,_that.user,_that.selectedInterest,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( HomeStatus status,  String question,  User? user,  UserInterest? selectedInterest,  List<Conversation>? history,  String? answer,  QuestionFailure? failure)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String question,  User? user,  AnswerState answer,  UserInterest? selectedInterest,  List<Conversation>? history)  $default,) {final _that = this;
 switch (_that) {
 case _HomeState():
-return $default(_that.status,_that.question,_that.user,_that.selectedInterest,_that.history,_that.answer,_that.failure);case _:
+return $default(_that.question,_that.user,_that.answer,_that.selectedInterest,_that.history);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -211,10 +667,10 @@ return $default(_that.status,_that.question,_that.user,_that.selectedInterest,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( HomeStatus status,  String question,  User? user,  UserInterest? selectedInterest,  List<Conversation>? history,  String? answer,  QuestionFailure? failure)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String question,  User? user,  AnswerState answer,  UserInterest? selectedInterest,  List<Conversation>? history)?  $default,) {final _that = this;
 switch (_that) {
 case _HomeState() when $default != null:
-return $default(_that.status,_that.question,_that.user,_that.selectedInterest,_that.history,_that.answer,_that.failure);case _:
+return $default(_that.question,_that.user,_that.answer,_that.selectedInterest,_that.history);case _:
   return null;
 
 }
@@ -226,12 +682,12 @@ return $default(_that.status,_that.question,_that.user,_that.selectedInterest,_t
 
 
 class _HomeState extends HomeState {
-  const _HomeState({required this.status, required this.question, required this.user, this.selectedInterest, final  List<Conversation>? history, this.answer, this.failure}): _history = history,super._();
+  const _HomeState({required this.question, required this.user, required this.answer, this.selectedInterest, final  List<Conversation>? history}): _history = history,super._();
   
 
-@override final  HomeStatus status;
 @override final  String question;
 @override final  User? user;
+@override final  AnswerState answer;
 @override final  UserInterest? selectedInterest;
 /// Most recent conversations for [selectedInterest] (all interests when
 /// it's `null`). `null` until the first rows are read from the database.
@@ -246,8 +702,6 @@ class _HomeState extends HomeState {
   return EqualUnmodifiableListView(value);
 }
 
-@override final  String? answer;
-@override final  QuestionFailure? failure;
 
 /// Create a copy of HomeState
 /// with the given fields replaced by the non-null parameter values.
@@ -259,16 +713,16 @@ _$HomeStateCopyWith<_HomeState> get copyWith => __$HomeStateCopyWithImpl<_HomeSt
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeState&&(identical(other.status, status) || other.status == status)&&(identical(other.question, question) || other.question == question)&&(identical(other.user, user) || other.user == user)&&(identical(other.selectedInterest, selectedInterest) || other.selectedInterest == selectedInterest)&&const DeepCollectionEquality().equals(other._history, _history)&&(identical(other.answer, answer) || other.answer == answer)&&(identical(other.failure, failure) || other.failure == failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeState&&(identical(other.question, question) || other.question == question)&&(identical(other.user, user) || other.user == user)&&(identical(other.answer, answer) || other.answer == answer)&&(identical(other.selectedInterest, selectedInterest) || other.selectedInterest == selectedInterest)&&const DeepCollectionEquality().equals(other._history, _history));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,question,user,selectedInterest,const DeepCollectionEquality().hash(_history),answer,failure);
+int get hashCode => Object.hash(runtimeType,question,user,answer,selectedInterest,const DeepCollectionEquality().hash(_history));
 
 @override
 String toString() {
-  return 'HomeState(status: $status, question: $question, user: $user, selectedInterest: $selectedInterest, history: $history, answer: $answer, failure: $failure)';
+  return 'HomeState(question: $question, user: $user, answer: $answer, selectedInterest: $selectedInterest, history: $history)';
 }
 
 
@@ -279,11 +733,11 @@ abstract mixin class _$HomeStateCopyWith<$Res> implements $HomeStateCopyWith<$Re
   factory _$HomeStateCopyWith(_HomeState value, $Res Function(_HomeState) _then) = __$HomeStateCopyWithImpl;
 @override @useResult
 $Res call({
- HomeStatus status, String question, User? user, UserInterest? selectedInterest, List<Conversation>? history, String? answer, QuestionFailure? failure
+ String question, User? user, AnswerState answer, UserInterest? selectedInterest, List<Conversation>? history
 });
 
 
-@override $UserCopyWith<$Res>? get user;
+@override $UserCopyWith<$Res>? get user;@override $AnswerStateCopyWith<$Res> get answer;
 
 }
 /// @nodoc
@@ -296,16 +750,14 @@ class __$HomeStateCopyWithImpl<$Res>
 
 /// Create a copy of HomeState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? question = null,Object? user = freezed,Object? selectedInterest = freezed,Object? history = freezed,Object? answer = freezed,Object? failure = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? question = null,Object? user = freezed,Object? answer = null,Object? selectedInterest = freezed,Object? history = freezed,}) {
   return _then(_HomeState(
-status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as HomeStatus,question: null == question ? _self.question : question // ignore: cast_nullable_to_non_nullable
+question: null == question ? _self.question : question // ignore: cast_nullable_to_non_nullable
 as String,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
-as User?,selectedInterest: freezed == selectedInterest ? _self.selectedInterest : selectedInterest // ignore: cast_nullable_to_non_nullable
+as User?,answer: null == answer ? _self.answer : answer // ignore: cast_nullable_to_non_nullable
+as AnswerState,selectedInterest: freezed == selectedInterest ? _self.selectedInterest : selectedInterest // ignore: cast_nullable_to_non_nullable
 as UserInterest?,history: freezed == history ? _self._history : history // ignore: cast_nullable_to_non_nullable
-as List<Conversation>?,answer: freezed == answer ? _self.answer : answer // ignore: cast_nullable_to_non_nullable
-as String?,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
-as QuestionFailure?,
+as List<Conversation>?,
   ));
 }
 
@@ -320,6 +772,15 @@ $UserCopyWith<$Res>? get user {
 
   return $UserCopyWith<$Res>(_self.user!, (value) {
     return _then(_self.copyWith(user: value));
+  });
+}/// Create a copy of HomeState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AnswerStateCopyWith<$Res> get answer {
+  
+  return $AnswerStateCopyWith<$Res>(_self.answer, (value) {
+    return _then(_self.copyWith(answer: value));
   });
 }
 }
