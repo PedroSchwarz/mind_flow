@@ -7,6 +7,7 @@ abstract class HomeState with _$HomeState {
   const factory HomeState({
     required HomeStatus status,
     required String question,
+    required Set<UserInterest> selectedInsterest,
     String? answer,
     QuestionFailure? failure,
   }) = _HomeState;

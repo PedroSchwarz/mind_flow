@@ -14,7 +14,6 @@ class OnboardingCubit extends Cubit<OnboardingState> {
           username: '',
           interests: {},
           step: .username,
-          error: null,
           isSaving: false,
           isCompleted: false,
         ),

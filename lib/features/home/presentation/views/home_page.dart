@@ -4,6 +4,7 @@ import 'package:ai_app/app/design_system/app_spacing.dart';
 import 'package:ai_app/app/locator/locator.dart';
 import 'package:ai_app/features/home/presentation/bloc/home_cubit.dart';
 import 'package:ai_app/features/home/presentation/widgets/answer_view.dart';
+import 'package:ai_app/features/onboarding/domain/enums/user_interest.dart';
 import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -42,38 +43,93 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.homeTitle)),
       body: Padding(
-        padding: const .all(AppSpacing.md),
+        padding: const .symmetric(vertical: AppSpacing.md),
         child: SingleChildScrollView(
           child: Column(
             children: [
-              TextField(
-                onTapOutside: (_) {
-                  FocusManager.instance.primaryFocus?.unfocus();
-                },
-                onChanged: _cubit.questionChanged,
-                decoration: .new(
-                  hint: Text(l10n.questionHint),
-                  label: Text(l10n.questionLabel),
+              if (_cubit.user?.interests
+                  case final Set<UserInterest> interests?)
+                BlocSelector<HomeCubit, HomeState, Set<UserInterest>>(
+                  bloc: _cubit,
+                  selector: (state) => state.selectedInsterest,
+                  builder: (context, selectedInterests) {
+                    return SizedBox(
+                      height: 48,
+                      child: ListView.separated(
+                        scrollDirection: .horizontal,
+                        itemCount: interests.length,
+                        padding: const .symmetric(horizontal: AppSpacing.md),
+                        separatorBuilder: (_, _) => const Gap(AppSpacing.lg),
+                        itemBuilder: (context, index) {
+                          final UserInterest interest = interests
+                              .toList()[index];
+                          final bool isSelected = selectedInterests.contains(
+                            interest,
+                          );
+
+                          return FilterChip(
+                            label: Text(interest.name),
+                            selected: isSelected,
+                            onSelected: (_) {
+                              _cubit.toggleInterest(interest);
+                            },
+                          );
+                        },
+                      ),
+                    );
+                  },
                 ),
-                minLines: 1,
-                maxLines: 10,
-                textCapitalization: .sentences,
+              Padding(
+                padding: const .symmetric(horizontal: AppSpacing.md),
+                child: Column(
+                  crossAxisAlignment: .start,
+                  children: [
+                    BlocSelector<HomeCubit, HomeState, bool>(
+                      bloc: _cubit,
+                      selector: (state) => state.selectedInsterest.isNotEmpty,
+                      builder: (context, hasFilters) {
+                        return AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 400),
+                          child: hasFilters
+                              ? ActionChip(
+                                  onPressed: _cubit.clearInterests,
+                                  avatar: const Icon(Icons.close),
+                                  label: const Text('Clear filters'),
+                                )
+                              : const SizedBox.shrink(),
+                        );
+                      },
+                    ),
+                    TextField(
+                      onTapOutside: (_) {
+                        FocusManager.instance.primaryFocus?.unfocus();
+                      },
+                      onChanged: _cubit.questionChanged,
+                      decoration: .new(
+                        hint: Text(l10n.questionHint),
+                        label: Text(l10n.questionLabel),
+                      ),
+                      minLines: 1,
+                      maxLines: 10,
+                      textCapitalization: .sentences,
+                    ),
+                    const Gap(AppSpacing.xxxl),
+                    BlocBuilder<HomeCubit, HomeState>(
+                      bloc: _cubit,
+                      buildWhen: (previous, current) =>
+                          previous.status != current.status ||
+                          previous.answer != current.answer ||
+                          previous.failure != current.failure,
+                      builder: (context, state) {
+                        return AnswerView(
+                          state: state,
+                          placeholder: l10n.answerPlaceholder,
+                        );
+                      },
+                    ),
+                  ],
+                ),
               ),
-              const Gap(24),
-              BlocBuilder<HomeCubit, HomeState>(
-                bloc: _cubit,
-                buildWhen: (previous, current) =>
-                    previous.status != current.status ||
-                    previous.answer != current.answer ||
-                    previous.failure != current.failure,
-                builder: (context, state) {
-                  return AnswerView(
-                    state: state,
-                    placeholder: l10n.answerPlaceholder,
-                  );
-                },
-              ),
-              const Gap(24),
             ],
           ),
         ),

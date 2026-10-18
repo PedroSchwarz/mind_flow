@@ -10,9 +10,9 @@ abstract class OnboardingState with _$OnboardingState {
     required String username,
     required Set<UserInterest> interests,
     required OnboardingStep step,
-    required OnboardingFormError? error,
     required bool isSaving,
     required bool isCompleted,
+    OnboardingFormError? error,
   }) = _OnboardingState;
 
   const OnboardingState._();

@@ -12,7 +12,7 @@ class SplashCubit extends Cubit<SplashState> {
     Duration minimumDuration = const Duration(seconds: 1),
   }) : _userRepository = userRepository,
        _minimumDuration = minimumDuration,
-       super(const SplashState(navigation: null));
+       super(const SplashState());
 
   final UserRepository _userRepository;
   final Duration _minimumDuration;

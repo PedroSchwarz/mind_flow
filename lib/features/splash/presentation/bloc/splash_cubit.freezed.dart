@@ -206,7 +206,7 @@ return $default(_that.navigation);case _:
 
 
 class _SplashState implements SplashState {
-  const _SplashState({required this.navigation});
+  const _SplashState({this.navigation});
   
 
 @override final  SplashNavigation? navigation;

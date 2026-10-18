@@ -55,7 +55,10 @@ Future<void> configureDependencies() async {
       return OnboardingCubit(userRepository: locator<UserRepository>());
     })
     ..registerFactory<HomeCubit>(() {
-      return HomeCubit(questionRepository: locator<QuestionRepository>());
+      return HomeCubit(
+        userRepository: locator<UserRepository>(),
+        questionRepository: locator<QuestionRepository>(),
+      );
     });
 
   await locator.allReady();
