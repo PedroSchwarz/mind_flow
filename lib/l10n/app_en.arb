@@ -70,10 +70,6 @@
   "@errorUnknown": {
     "description": "Generic error shown when the answer could not be generated"
   },
-  "splashLoading": "Loading…",
-  "@splashLoading": {
-    "description": "Text shown on the splash screen while the app starts"
-  },
   "onboardingTitle": "Get started",
   "@onboardingTitle": {
     "description": "App bar title of the onboarding page"

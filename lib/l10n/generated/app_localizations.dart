@@ -188,12 +188,6 @@ abstract class AppLocalizations {
   /// **'Something went wrong. Please try again.'**
   String get errorUnknown;
 
-  /// Text shown on the splash screen while the app starts
-  ///
-  /// In en, this message translates to:
-  /// **'Loading…'**
-  String get splashLoading;
-
   /// App bar title of the onboarding page
   ///
   /// In en, this message translates to:

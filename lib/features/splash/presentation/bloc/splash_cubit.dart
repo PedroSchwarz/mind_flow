@@ -9,19 +9,26 @@ part 'splash_state.dart';
 class SplashCubit extends Cubit<SplashState> {
   SplashCubit({
     required UserRepository userRepository,
-    Duration minimumDuration = const Duration(seconds: 1),
+    Duration minimumDuration = defaultMinimumDuration,
   }) : _userRepository = userRepository,
        _minimumDuration = minimumDuration,
        super(const SplashState());
+
+  /// The splash intro takes 1.4 s; holding a little longer lets the finished
+  /// logo register before the next page.
+  static const Duration defaultMinimumDuration = Duration(milliseconds: 1800);
 
   final UserRepository _userRepository;
   final Duration _minimumDuration;
 
   /// Loads the stored user while the splash stays up for at least
-  /// [_minimumDuration], then goes home if onboarding was completed.
+  /// [_minimumDuration], then goes home if onboarding was completed. Both run
+  /// together, so a slow load doesn't add to the wait.
   Future<void> load() async {
-    final User? user = await _userRepository.load();
-    await Future<void>.delayed(_minimumDuration);
+    final (User? user, _) = await (
+      _userRepository.load(),
+      Future<void>.delayed(_minimumDuration),
+    ).wait;
     if (isClosed) return;
     emit(state.copyWith(navigation: user == null ? .onboarding : .home));
   }

@@ -67,9 +67,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorUnknown => 'Something went wrong. Please try again.';
 
   @override
-  String get splashLoading => 'Loading…';
-
-  @override
   String get onboardingTitle => 'Get started';
 
   @override

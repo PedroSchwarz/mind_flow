@@ -15,7 +15,6 @@
   "errorBlocked": "No se puede responder a este mensaje porque fue marcado por los filtros de seguridad.",
   "errorEmptyAnswer": "No se recibió ninguna respuesta. Intenta reformular tu mensaje.",
   "errorUnknown": "Algo salió mal. Inténtalo de nuevo.",
-  "splashLoading": "Cargando…",
   "onboardingTitle": "Comencemos",
   "onboardingUsernamePrompt": "¿Cómo te llamas?",
   "onboardingUsernameHint": "Juan Pérez",
