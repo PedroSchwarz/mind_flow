@@ -4,9 +4,23 @@
   "@appTitle": {
     "description": "Application title shown in the OS task switcher"
   },
-  "homeTitle": "Let''s talk about something",
+  "homeTitle": "What do you wanna talk about?",
   "@homeTitle": {
-    "description": "App bar title of the home page"
+    "description": "App bar subtitle of the home page, below the greeting"
+  },
+  "homeGreeting": "{period, select, morning{Good morning, {username}} afternoon{Good afternoon, {username}} other{Good evening, {username}}}",
+  "@homeGreeting": {
+    "description": "App bar title of the home page, greeting the user by the time of day",
+    "placeholders": {
+      "period": {
+        "type": "String",
+        "example": "morning"
+      },
+      "username": {
+        "type": "String",
+        "example": "Pedro"
+      }
+    }
   },
   "messageLabel": "Message",
   "@messageLabel": {

@@ -12,7 +12,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'AI App';
 
   @override
-  String get homeTitle => 'Let\'s talk about something';
+  String get homeTitle => 'What do you wanna talk about?';
+
+  @override
+  String homeGreeting(String period, String username) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'morning': 'Good morning, $username',
+      'afternoon': 'Good afternoon, $username',
+      'other': 'Good evening, $username',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get messageLabel => 'Message';

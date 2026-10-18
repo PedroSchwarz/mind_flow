@@ -4,6 +4,7 @@ import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gap/gap.dart';
 
 void main() {
   final music = Conversation(
@@ -72,5 +73,20 @@ void main() {
     await tester.tap(find.text('Best album?'));
 
     expect(tapped, music);
+  });
+
+  testWidgets('skeleton shows one placeholder row per count', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [ConversationHistorySkeleton(count: 5)],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(Gap), findsNWidgets(4));
+    expect(find.byType(ListTile), findsNothing);
   });
 }

@@ -8,6 +8,8 @@ import 'package:ai_app/features/user/presentation/extensions/user_interest_icon.
 import 'package:ai_app/features/user/presentation/extensions/user_interest_label.dart';
 import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
+import 'package:shimmer/shimmer.dart';
 
 /// Sliver with the most recent conversations, or [emptyMessage] when there
 /// are none. Place it inside a [CustomScrollView].
@@ -30,7 +32,11 @@ class ConversationHistory extends StatelessWidget {
         child: Center(
           child: Padding(
             padding: const .only(top: AppSpacing.xxxl),
-            child: Text(emptyMessage, style: context.textTheme.bodyLarge),
+            child: Text(
+              emptyMessage,
+              style: context.textTheme.bodyLarge,
+              textAlign: .center,
+            ),
           ),
         ),
       );
@@ -94,6 +100,52 @@ class ConversationHistory extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Sliver placeholder shown while the history is read: [count] shimmering
+/// rows the size of a conversation row.
+class ConversationHistorySkeleton extends StatelessWidget {
+  const ConversationHistorySkeleton({required this.count, super.key});
+
+  final int count;
+
+  static const double _rowHeight = 104;
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget row = SizedBox(
+      height: _rowHeight,
+      width: .infinity,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          // Opaque mask: the shimmer only paints where this is.
+          color: context.colors.backgroundCard,
+          borderRadius: const .all(.circular(AppSpacing.md)),
+        ),
+      ),
+    );
+
+    return SliverToBoxAdapter(
+      // One shimmer for every row, isolated so its per-frame repaint stays
+      // out of the rest of the scroll view.
+      child: RepaintBoundary(
+        child: ExcludeSemantics(
+          child: Shimmer.fromColors(
+            baseColor: context.colors.borderSubtle,
+            highlightColor: context.colors.borderDefault,
+            child: Column(
+              children: [
+                for (int i = 0; i < count; i++) ...[
+                  if (i > 0) const Gap(AppSpacing.md),
+                  row,
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

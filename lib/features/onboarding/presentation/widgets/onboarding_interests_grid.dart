@@ -42,9 +42,9 @@ class OnboardingInterestsGrid extends StatelessWidget {
               ),
             ),
             const Gap(AppSpacing.lg),
-            OutlinedButton(
+            ActionChip(
+              label: Text(l10n.onboardingSelectAll),
               onPressed: canSelectAll ? onSelectAll : null,
-              child: Text(l10n.onboardingSelectAll),
             ),
           ],
         ),

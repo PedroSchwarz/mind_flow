@@ -104,11 +104,17 @@ abstract class AppLocalizations {
   /// **'AI App'**
   String get appTitle;
 
-  /// App bar title of the home page
+  /// App bar subtitle of the home page, below the greeting
   ///
   /// In en, this message translates to:
-  /// **'Let\'\'s talk about something'**
+  /// **'What do you wanna talk about?'**
   String get homeTitle;
+
+  /// App bar title of the home page, greeting the user by the time of day
+  ///
+  /// In en, this message translates to:
+  /// **'{period, select, morning{Good morning, {username}} afternoon{Good afternoon, {username}} other{Good evening, {username}}}'**
+  String homeGreeting(String period, String username);
 
   /// Label of the text field where the user writes the message that starts a conversation
   ///

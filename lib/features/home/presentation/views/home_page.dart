@@ -1,9 +1,12 @@
 import 'dart:async';
 
+import 'package:ai_app/app/design_system/app_color_scheme.dart';
 import 'package:ai_app/app/design_system/app_spacing.dart';
 import 'package:ai_app/app/design_system/app_theme.dart';
 import 'package:ai_app/app/locator/locator.dart';
 import 'package:ai_app/features/conversation/data/models/conversation.dart';
+import 'package:ai_app/features/conversation/data/repositories/conversation_repository.dart';
+import 'package:ai_app/features/home/domain/enums/part_of_day.dart';
 import 'package:ai_app/features/home/presentation/bloc/home_cubit.dart';
 import 'package:ai_app/features/home/presentation/widgets/answer_view.dart';
 import 'package:ai_app/features/home/presentation/widgets/conversation_history.dart';
@@ -46,7 +49,33 @@ class _HomePageState extends State<HomePage> {
     final AppLocalizations l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.homeTitle)),
+      appBar: AppBar(
+        title: Column(
+          crossAxisAlignment: .start,
+          mainAxisSize: .min,
+          children: [
+            BlocSelector<HomeCubit, HomeState, String?>(
+              bloc: _cubit,
+              selector: (state) => state.user?.username,
+              builder: (context, username) {
+                if (username == null) return const SizedBox.shrink();
+                return Text(
+                  l10n.homeGreeting(
+                    PartOfDay.of(DateTime.now()).name,
+                    username,
+                  ),
+                );
+              },
+            ),
+            Text(
+              l10n.homeTitle,
+              style: context.textTheme.bodyMedium?.copyWith(
+                color: context.colors.textSecondary,
+              ),
+            ),
+          ],
+        ),
+      ),
       body: CustomScrollView(
         slivers: [
           const SliverGap(AppSpacing.md),
@@ -118,14 +147,42 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ),
                 const Gap(AppSpacing.xxxl),
-                Text(
-                  l10n.homeRecentConversations,
-                  style: context.textTheme.titleMedium,
-                ),
-                const Gap(AppSpacing.md),
               ],
             ),
           ),
+          const SliverToBoxAdapter(child: Divider()),
+          const SliverGap(AppSpacing.xl),
+          SliverPadding(
+            padding: const .symmetric(horizontal: AppSpacing.xl),
+            sliver: SliverToBoxAdapter(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.homeRecentConversations,
+                      style: context.textTheme.titleLarge,
+                    ),
+                  ),
+                  const Gap(AppSpacing.xl),
+                  BlocBuilder<HomeCubit, HomeState>(
+                    bloc: _cubit,
+                    buildWhen: (previous, current) =>
+                        previous.history != current.history ||
+                        previous.selectedInterest != current.selectedInterest,
+                    builder: (context, state) {
+                      return Text(
+                        (state.history?.length ?? 0).toString(),
+                        style: context.textTheme.bodyMedium?.copyWith(
+                          color: context.colors.textSecondary,
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SliverGap(AppSpacing.xl),
           // Keeps the last rows above the home indicator.
           SliverSafeArea(
             top: false,
@@ -144,9 +201,11 @@ class _HomePageState extends State<HomePage> {
                     previous.selectedInterest != current.selectedInterest,
                 builder: (context, state) {
                   final List<Conversation>? history = state.history;
-                  // Not read yet: the database answers within milliseconds,
-                  // so a spinner would only flash.
-                  if (history == null) return const SliverToBoxAdapter();
+                  if (history == null) {
+                    return const ConversationHistorySkeleton(
+                      count: ConversationRepository.recentLimit,
+                    );
+                  }
 
                   final UserInterest? interest = state.selectedInterest;
                   return ConversationHistory(

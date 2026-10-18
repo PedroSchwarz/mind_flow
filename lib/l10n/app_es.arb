@@ -1,7 +1,8 @@
 {
   "@@locale": "es",
   "appTitle": "AI App",
-  "homeTitle": "Hablemos de algo",
+  "homeTitle": "¿De qué quieres hablar?",
+  "homeGreeting": "{period, select, morning{Buenos días, {username}} afternoon{Buenas tardes, {username}} other{Buenas noches, {username}}}",
   "messageLabel": "Mensaje",
   "messageHint": "¿De qué quieres hablar?",
   "startConversation": "Iniciar conversación",
