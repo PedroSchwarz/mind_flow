@@ -11,7 +11,14 @@ abstract class OnboardingState with _$OnboardingState {
     required Set<UserInterest> interests,
     required OnboardingStep step,
     required OnboardingFormError? error,
+    required bool isCompleted,
   }) = _OnboardingState;
 
   const OnboardingState._();
+
+  bool get isUsernameValid => username.trim().isNotEmpty;
+
+  bool get hasInterests => interests.isNotEmpty;
+
+  bool get canSelectAll => interests.length < UserInterest.values.length;
 }

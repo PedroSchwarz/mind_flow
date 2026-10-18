@@ -1,6 +1,5 @@
 import 'package:ai_app/features/onboarding/domain/enums/user_interest.dart';
 import 'package:bloc/bloc.dart';
-import 'package:flutter/foundation.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'onboarding_cubit.freezed.dart';
@@ -14,11 +13,14 @@ class OnboardingCubit extends Cubit<OnboardingState> {
           interests: {},
           step: .username,
           error: null,
+          isCompleted: false,
         ),
       );
 
+  /// Stores the raw text; it's trimmed when the step is submitted so the
+  /// field and the state never disagree while typing.
   void updateUsername(String value) {
-    emit(state.copyWith(username: value.trim(), error: null));
+    emit(state.copyWith(username: value, error: null));
   }
 
   void toggleInterest(UserInterest interest) {
@@ -35,36 +37,37 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   }
 
   void selectAllInterests() {
-    emit(state.copyWith(interests: Set.from(UserInterest.values), error: null));
+    if (!state.canSelectAll) return;
+    emit(state.copyWith(interests: UserInterest.values.toSet(), error: null));
   }
 
   void handleBack() {
-    emit(state.copyWith(error: null));
-
     switch (state.step) {
       case .username:
-        break;
+        return;
       case .interests:
-        emit(state.copyWith(step: .username));
+        emit(state.copyWith(step: .username, error: null));
     }
   }
 
   void handleNext() {
-    emit(state.copyWith(error: null));
-
     switch (state.step) {
       case .username:
-        if (state.username.isEmpty) {
-          emit(state.copyWith(error: .username));
-        } else {
-          emit(state.copyWith(step: .interests));
-        }
+        emit(
+          state.isUsernameValid
+              ? state.copyWith(
+                  username: state.username.trim(),
+                  step: .interests,
+                  error: null,
+                )
+              : state.copyWith(error: .username),
+        );
       case .interests:
-        if (state.interests.isEmpty) {
-          emit(state.copyWith(error: .interests));
-        } else {
-          break;
-        }
+        emit(
+          state.hasInterests
+              ? state.copyWith(isCompleted: true, error: null)
+              : state.copyWith(error: .interests),
+        );
     }
   }
 }

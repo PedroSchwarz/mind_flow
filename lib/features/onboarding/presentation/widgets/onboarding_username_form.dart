@@ -3,6 +3,8 @@ import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 
+/// Owns the text while the user types; [initialValue] is only read once, so
+/// coming back to this step restores the name without fighting the cursor.
 class OnboardingUsernameForm extends StatefulWidget {
   const OnboardingUsernameForm({
     required this.initialValue,
@@ -29,14 +31,6 @@ class _OnboardingUsernameFormState extends State<OnboardingUsernameForm> {
   }
 
   @override
-  void didUpdateWidget(covariant OnboardingUsernameForm oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.initialValue != widget.initialValue) {
-      _controller.text = widget.initialValue;
-    }
-  }
-
-  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
@@ -59,8 +53,9 @@ class _OnboardingUsernameFormState extends State<OnboardingUsernameForm> {
           },
           decoration: .new(
             hint: Text(l10n.onboardingUsernameHint),
-            error: widget.error != null ? Text(widget.error!) : null,
+            errorText: widget.error,
           ),
+          textCapitalization: .words,
           onChanged: widget.onChanged,
         ),
       ],

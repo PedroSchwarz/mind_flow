@@ -12,9 +12,9 @@ part of 'onboarding_cubit.dart';
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
-mixin _$OnboardingState implements DiagnosticableTreeMixin {
+mixin _$OnboardingState {
 
- String get username; Set<UserInterest> get interests; OnboardingStep get step; OnboardingFormError? get error;
+ String get username; Set<UserInterest> get interests; OnboardingStep get step; OnboardingFormError? get error; bool get isCompleted;
 /// Create a copy of OnboardingState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -22,25 +22,19 @@ mixin _$OnboardingState implements DiagnosticableTreeMixin {
 $OnboardingStateCopyWith<OnboardingState> get copyWith => _$OnboardingStateCopyWithImpl<OnboardingState>(this as OnboardingState, _$identity);
 
 
-@override
-void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-  properties
-    ..add(DiagnosticsProperty('type', 'OnboardingState'))
-    ..add(DiagnosticsProperty('username', username))..add(DiagnosticsProperty('interests', interests))..add(DiagnosticsProperty('step', step))..add(DiagnosticsProperty('error', error));
-}
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingState&&(identical(other.username, username) || other.username == username)&&const DeepCollectionEquality().equals(other.interests, interests)&&(identical(other.step, step) || other.step == step)&&(identical(other.error, error) || other.error == error));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingState&&(identical(other.username, username) || other.username == username)&&const DeepCollectionEquality().equals(other.interests, interests)&&(identical(other.step, step) || other.step == step)&&(identical(other.error, error) || other.error == error)&&(identical(other.isCompleted, isCompleted) || other.isCompleted == isCompleted));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,username,const DeepCollectionEquality().hash(interests),step,error);
+int get hashCode => Object.hash(runtimeType,username,const DeepCollectionEquality().hash(interests),step,error,isCompleted);
 
 @override
-String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'OnboardingState(username: $username, interests: $interests, step: $step, error: $error)';
+String toString() {
+  return 'OnboardingState(username: $username, interests: $interests, step: $step, error: $error, isCompleted: $isCompleted)';
 }
 
 
@@ -51,7 +45,7 @@ abstract mixin class $OnboardingStateCopyWith<$Res>  {
   factory $OnboardingStateCopyWith(OnboardingState value, $Res Function(OnboardingState) _then) = _$OnboardingStateCopyWithImpl;
 @useResult
 $Res call({
- String username, Set<UserInterest> interests, OnboardingStep step, OnboardingFormError? error
+ String username, Set<UserInterest> interests, OnboardingStep step, OnboardingFormError? error, bool isCompleted
 });
 
 
@@ -68,13 +62,14 @@ class _$OnboardingStateCopyWithImpl<$Res>
 
 /// Create a copy of OnboardingState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? username = null,Object? interests = null,Object? step = null,Object? error = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? username = null,Object? interests = null,Object? step = null,Object? error = freezed,Object? isCompleted = null,}) {
   return _then(_self.copyWith(
 username: null == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
 as String,interests: null == interests ? _self.interests : interests // ignore: cast_nullable_to_non_nullable
 as Set<UserInterest>,step: null == step ? _self.step : step // ignore: cast_nullable_to_non_nullable
 as OnboardingStep,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as OnboardingFormError?,
+as OnboardingFormError?,isCompleted: null == isCompleted ? _self.isCompleted : isCompleted // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -159,10 +154,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String username,  Set<UserInterest> interests,  OnboardingStep step,  OnboardingFormError? error)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String username,  Set<UserInterest> interests,  OnboardingStep step,  OnboardingFormError? error,  bool isCompleted)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OnboardingState() when $default != null:
-return $default(_that.username,_that.interests,_that.step,_that.error);case _:
+return $default(_that.username,_that.interests,_that.step,_that.error,_that.isCompleted);case _:
   return orElse();
 
 }
@@ -180,10 +175,10 @@ return $default(_that.username,_that.interests,_that.step,_that.error);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String username,  Set<UserInterest> interests,  OnboardingStep step,  OnboardingFormError? error)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String username,  Set<UserInterest> interests,  OnboardingStep step,  OnboardingFormError? error,  bool isCompleted)  $default,) {final _that = this;
 switch (_that) {
 case _OnboardingState():
-return $default(_that.username,_that.interests,_that.step,_that.error);case _:
+return $default(_that.username,_that.interests,_that.step,_that.error,_that.isCompleted);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -200,10 +195,10 @@ return $default(_that.username,_that.interests,_that.step,_that.error);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String username,  Set<UserInterest> interests,  OnboardingStep step,  OnboardingFormError? error)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String username,  Set<UserInterest> interests,  OnboardingStep step,  OnboardingFormError? error,  bool isCompleted)?  $default,) {final _that = this;
 switch (_that) {
 case _OnboardingState() when $default != null:
-return $default(_that.username,_that.interests,_that.step,_that.error);case _:
+return $default(_that.username,_that.interests,_that.step,_that.error,_that.isCompleted);case _:
   return null;
 
 }
@@ -214,8 +209,8 @@ return $default(_that.username,_that.interests,_that.step,_that.error);case _:
 /// @nodoc
 
 
-class _OnboardingState extends OnboardingState with DiagnosticableTreeMixin {
-  const _OnboardingState({required this.username, required final  Set<UserInterest> interests, required this.step, required this.error}): _interests = interests,super._();
+class _OnboardingState extends OnboardingState {
+  const _OnboardingState({required this.username, required final  Set<UserInterest> interests, required this.step, required this.error, required this.isCompleted}): _interests = interests,super._();
   
 
 @override final  String username;
@@ -228,6 +223,7 @@ class _OnboardingState extends OnboardingState with DiagnosticableTreeMixin {
 
 @override final  OnboardingStep step;
 @override final  OnboardingFormError? error;
+@override final  bool isCompleted;
 
 /// Create a copy of OnboardingState
 /// with the given fields replaced by the non-null parameter values.
@@ -236,25 +232,19 @@ class _OnboardingState extends OnboardingState with DiagnosticableTreeMixin {
 _$OnboardingStateCopyWith<_OnboardingState> get copyWith => __$OnboardingStateCopyWithImpl<_OnboardingState>(this, _$identity);
 
 
-@override
-void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-  properties
-    ..add(DiagnosticsProperty('type', 'OnboardingState'))
-    ..add(DiagnosticsProperty('username', username))..add(DiagnosticsProperty('interests', interests))..add(DiagnosticsProperty('step', step))..add(DiagnosticsProperty('error', error));
-}
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _OnboardingState&&(identical(other.username, username) || other.username == username)&&const DeepCollectionEquality().equals(other._interests, _interests)&&(identical(other.step, step) || other.step == step)&&(identical(other.error, error) || other.error == error));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _OnboardingState&&(identical(other.username, username) || other.username == username)&&const DeepCollectionEquality().equals(other._interests, _interests)&&(identical(other.step, step) || other.step == step)&&(identical(other.error, error) || other.error == error)&&(identical(other.isCompleted, isCompleted) || other.isCompleted == isCompleted));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,username,const DeepCollectionEquality().hash(_interests),step,error);
+int get hashCode => Object.hash(runtimeType,username,const DeepCollectionEquality().hash(_interests),step,error,isCompleted);
 
 @override
-String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'OnboardingState(username: $username, interests: $interests, step: $step, error: $error)';
+String toString() {
+  return 'OnboardingState(username: $username, interests: $interests, step: $step, error: $error, isCompleted: $isCompleted)';
 }
 
 
@@ -265,7 +255,7 @@ abstract mixin class _$OnboardingStateCopyWith<$Res> implements $OnboardingState
   factory _$OnboardingStateCopyWith(_OnboardingState value, $Res Function(_OnboardingState) _then) = __$OnboardingStateCopyWithImpl;
 @override @useResult
 $Res call({
- String username, Set<UserInterest> interests, OnboardingStep step, OnboardingFormError? error
+ String username, Set<UserInterest> interests, OnboardingStep step, OnboardingFormError? error, bool isCompleted
 });
 
 
@@ -282,13 +272,14 @@ class __$OnboardingStateCopyWithImpl<$Res>
 
 /// Create a copy of OnboardingState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? username = null,Object? interests = null,Object? step = null,Object? error = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? username = null,Object? interests = null,Object? step = null,Object? error = freezed,Object? isCompleted = null,}) {
   return _then(_OnboardingState(
 username: null == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
 as String,interests: null == interests ? _self._interests : interests // ignore: cast_nullable_to_non_nullable
 as Set<UserInterest>,step: null == step ? _self.step : step // ignore: cast_nullable_to_non_nullable
 as OnboardingStep,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as OnboardingFormError?,
+as OnboardingFormError?,isCompleted: null == isCompleted ? _self.isCompleted : isCompleted // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
