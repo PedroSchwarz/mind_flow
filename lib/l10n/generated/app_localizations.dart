@@ -343,6 +343,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete'**
   String get conversationDeleteAction;
+
+  /// App bar title of the profile page
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profileTitle;
+
+  /// Tooltip of the avatar on the home page that opens the profile
+  ///
+  /// In en, this message translates to:
+  /// **'Open profile'**
+  String get profileOpen;
+
+  /// Button that saves the profile changes
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get profileSave;
+
+  /// Shown when the profile changes could not be saved
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'\'t save your changes. Please try again.'**
+  String get profileSaveError;
 }
 
 class _AppLocalizationsDelegate

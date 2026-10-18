@@ -5,8 +5,8 @@ import 'package:gap/gap.dart';
 
 /// Owns the text while the user types; [initialValue] is only read once, so
 /// coming back to this step restores the name without fighting the cursor.
-class OnboardingUsernameForm extends StatefulWidget {
-  const OnboardingUsernameForm({
+class UsernameForm extends StatefulWidget {
+  const UsernameForm({
     required this.initialValue,
     required this.onChanged,
     required this.error,
@@ -18,10 +18,10 @@ class OnboardingUsernameForm extends StatefulWidget {
   final String? error;
 
   @override
-  State<OnboardingUsernameForm> createState() => _OnboardingUsernameFormState();
+  State<UsernameForm> createState() => _UsernameFormState();
 }
 
-class _OnboardingUsernameFormState extends State<OnboardingUsernameForm> {
+class _UsernameFormState extends State<UsernameForm> {
   late final TextEditingController _controller;
 
   @override

@@ -4,8 +4,8 @@ import 'package:ai_app/app/design_system/design_system.dart';
 import 'package:ai_app/app/locator/locator.dart';
 import 'package:ai_app/features/home/presentation/views/home_page.dart';
 import 'package:ai_app/features/onboarding/presentation/bloc/onboarding_cubit.dart';
-import 'package:ai_app/features/onboarding/presentation/widgets/onboarding_interests_grid.dart';
-import 'package:ai_app/features/onboarding/presentation/widgets/onboarding_username_form.dart';
+import 'package:ai_app/features/user/presentation/widgets/interests_grid.dart';
+import 'package:ai_app/features/user/presentation/widgets/username_form.dart';
 import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -123,7 +123,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
       bloc: _cubit,
       selector: (state) => state.error,
       builder: (context, error) {
-        return OnboardingUsernameForm(
+        return UsernameForm(
           initialValue: _cubit.state.username,
           onChanged: _cubit.updateUsername,
           error: _buildError(error: error, l10n: l10n),
@@ -140,7 +140,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
           previous.interests != current.interests ||
           previous.error != current.error,
       builder: (context, state) {
-        return OnboardingInterestsGrid(
+        return InterestsGrid(
           interests: state.interests,
           canSelectAll: state.canSelectAll,
           onSelected: _cubit.toggleInterest,

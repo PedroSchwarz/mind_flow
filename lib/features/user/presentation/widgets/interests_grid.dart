@@ -6,8 +6,8 @@ import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 
-class OnboardingInterestsGrid extends StatelessWidget {
-  const OnboardingInterestsGrid({
+class InterestsGrid extends StatelessWidget {
+  const InterestsGrid({
     required this.interests,
     required this.canSelectAll,
     required this.onSelected,

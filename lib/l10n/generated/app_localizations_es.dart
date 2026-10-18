@@ -150,4 +150,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get conversationDeleteAction => 'Eliminar';
+
+  @override
+  String get profileTitle => 'Perfil';
+
+  @override
+  String get profileOpen => 'Abrir perfil';
+
+  @override
+  String get profileSave => 'Guardar';
+
+  @override
+  String get profileSaveError =>
+      'No se pudieron guardar los cambios. Inténtalo de nuevo.';
 }

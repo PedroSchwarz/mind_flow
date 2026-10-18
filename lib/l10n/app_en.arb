@@ -189,5 +189,21 @@
   "conversationDeleteAction": "Delete",
   "@conversationDeleteAction": {
     "description": "Button and icon label that deletes a conversation"
+  },
+  "profileTitle": "Profile",
+  "@profileTitle": {
+    "description": "App bar title of the profile page"
+  },
+  "profileOpen": "Open profile",
+  "@profileOpen": {
+    "description": "Tooltip of the avatar on the home page that opens the profile"
+  },
+  "profileSave": "Save",
+  "@profileSave": {
+    "description": "Button that saves the profile changes"
+  },
+  "profileSaveError": "Couldn''t save your changes. Please try again.",
+  "@profileSaveError": {
+    "description": "Shown when the profile changes could not be saved"
   }
 }

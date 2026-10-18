@@ -40,5 +40,9 @@
   "cancel": "Cancelar",
   "conversationDeleteTitle": "¿Eliminar conversación?",
   "conversationDeleteMessage": "Esta conversación se eliminará de forma permanente.",
-  "conversationDeleteAction": "Eliminar"
+  "conversationDeleteAction": "Eliminar",
+  "profileTitle": "Perfil",
+  "profileOpen": "Abrir perfil",
+  "profileSave": "Guardar",
+  "profileSaveError": "No se pudieron guardar los cambios. Inténtalo de nuevo."
 }

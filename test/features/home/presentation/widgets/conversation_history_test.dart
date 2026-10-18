@@ -5,6 +5,7 @@ import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gap/gap.dart';
+import 'package:go_router/go_router.dart';
 
 void main() {
   final music = Conversation(
@@ -21,21 +22,29 @@ void main() {
     ValueChanged<Conversation>? onTap,
     ValueChanged<Conversation>? onDelete,
   }) {
+    // A router, because the delete dialog closes with `context.pop()`.
     return tester.pumpWidget(
-      MaterialApp(
+      MaterialApp.router(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: CustomScrollView(
-            slivers: [
-              ConversationHistory(
-                onTap: onTap ?? (_) {},
-                onDelete: onDelete ?? (_) {},
-                conversations: conversations,
-                emptyMessage: 'Nothing yet',
+        routerConfig: GoRouter(
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (context, state) => Scaffold(
+                body: CustomScrollView(
+                  slivers: [
+                    ConversationHistory(
+                      onTap: onTap ?? (_) {},
+                      onDelete: onDelete ?? (_) {},
+                      conversations: conversations,
+                      emptyMessage: 'Nothing yet',
+                    ),
+                  ],
+                ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

@@ -4,6 +4,7 @@ import 'package:ai_app/features/conversation/data/repositories/conversation_repo
 import 'package:ai_app/features/conversation/data/stores/conversations_store.dart';
 import 'package:ai_app/features/home/presentation/bloc/home_cubit.dart';
 import 'package:ai_app/features/onboarding/presentation/bloc/onboarding_cubit.dart';
+import 'package:ai_app/features/profile/presentation/bloc/profile_cubit.dart';
 import 'package:ai_app/features/splash/presentation/bloc/splash_cubit.dart';
 import 'package:ai_app/features/user/data/repositories/user_repository.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -64,6 +65,9 @@ Future<void> configureDependencies() async {
     })
     ..registerFactory<OnboardingCubit>(() {
       return OnboardingCubit(userRepository: locator<UserRepository>());
+    })
+    ..registerFactory<ProfileCubit>(() {
+      return ProfileCubit(userRepository: locator<UserRepository>());
     })
     ..registerFactory<HomeCubit>(() {
       return HomeCubit(

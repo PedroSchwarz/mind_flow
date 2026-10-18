@@ -11,12 +11,14 @@ import 'package:ai_app/features/home/presentation/bloc/home_cubit.dart';
 import 'package:ai_app/features/home/presentation/widgets/answer_view.dart';
 import 'package:ai_app/features/home/presentation/widgets/conversation_history.dart';
 import 'package:ai_app/features/home/presentation/widgets/interest_filter_bar.dart';
+import 'package:ai_app/features/profile/presentation/views/profile_page.dart';
 import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:ai_app/features/user/presentation/extensions/user_interest_label.dart';
 import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
+import 'package:go_router/go_router.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -50,6 +52,26 @@ class _HomePageState extends State<HomePage> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: BlocSelector<HomeCubit, HomeState, String?>(
+          bloc: _cubit,
+          selector: (state) => state.user?.username,
+          builder: (context, username) {
+            if (username == null || username.isEmpty) {
+              return const SizedBox.shrink();
+            }
+            return IconButton(
+              tooltip: l10n.profileOpen,
+              onPressed: () =>
+                  unawaited(context.pushNamed<void>(ProfilePage.routeName)),
+              icon: CircleAvatar(
+                radius: AppSpacing.xl,
+                // characters: the first grapheme, so an emoji or accented
+                // initial isn't cut in half.
+                child: Text(username.characters.first.toUpperCase()),
+              ),
+            );
+          },
+        ),
         title: Column(
           crossAxisAlignment: .start,
           mainAxisSize: .min,

@@ -91,6 +91,38 @@ void main() {
     });
   });
 
+  group('update', () {
+    test('keeps the id and stores the new username and interests', () async {
+      when(() => uuid.v4()).thenReturn('id-1');
+      await repository.create(username: 'John', interests: user.interests);
+
+      final User updated = await repository.update(
+        username: ' Jane ',
+        interests: {UserInterest.gaming},
+      );
+
+      const expected = User(
+        id: 'id-1',
+        username: 'Jane',
+        interests: {UserInterest.gaming},
+      );
+      expect(updated, expected);
+      expect(repository.currentUser, expected);
+      verify(
+        () =>
+            storage.write(SecureStorageKey.user, jsonEncode(expected.toJson())),
+      ).called(1);
+    });
+
+    test('throws when there is no user', () async {
+      await expectLater(
+        repository.update(username: 'Jane', interests: user.interests),
+        throwsStateError,
+      );
+      verifyNever(() => storage.write(any(), any()));
+    });
+  });
+
   test('clear deletes the stored user', () async {
     await repository.clear();
 

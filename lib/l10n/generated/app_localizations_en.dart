@@ -150,4 +150,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get conversationDeleteAction => 'Delete';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get profileOpen => 'Open profile';
+
+  @override
+  String get profileSave => 'Save';
+
+  @override
+  String get profileSaveError =>
+      'Couldn\'t save your changes. Please try again.';
 }
