@@ -137,5 +137,23 @@
   "homeClearFilters": "Clear filters",
   "@homeClearFilters": {
     "description": "Chip that unselects every interest filter on the home page"
+  },
+  "homeRecentConversations": "Recent conversations",
+  "@homeRecentConversations": {
+    "description": "Header above the list of the most recent conversations on the home page"
+  },
+  "homeStartConversation": "Start a conversation about: {interest}",
+  "@homeStartConversation": {
+    "description": "Shown on the home page when the selected interest has no conversations yet",
+    "placeholders": {
+      "interest": {
+        "type": "String",
+        "example": "Music"
+      }
+    }
+  },
+  "homeNoConversations": "No conversations yet. Ask your first question.",
+  "@homeNoConversations": {
+    "description": "Shown on the home page when no interest is selected and there are no conversations yet"
   }
 }

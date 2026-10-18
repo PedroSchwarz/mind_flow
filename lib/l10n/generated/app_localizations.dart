@@ -289,6 +289,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear filters'**
   String get homeClearFilters;
+
+  /// Header above the list of the most recent conversations on the home page
+  ///
+  /// In en, this message translates to:
+  /// **'Recent conversations'**
+  String get homeRecentConversations;
+
+  /// Shown on the home page when the selected interest has no conversations yet
+  ///
+  /// In en, this message translates to:
+  /// **'Start a conversation about: {interest}'**
+  String homeStartConversation(String interest);
+
+  /// Shown on the home page when no interest is selected and there are no conversations yet
+  ///
+  /// In en, this message translates to:
+  /// **'No conversations yet. Ask your first question.'**
+  String get homeNoConversations;
 }
 
 class _AppLocalizationsDelegate

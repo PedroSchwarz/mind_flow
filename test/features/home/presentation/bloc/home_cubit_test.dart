@@ -1,6 +1,10 @@
+import 'dart:async';
+
+import 'package:ai_app/features/conversation/data/exceptions/question_exception.dart';
+import 'package:ai_app/features/conversation/data/models/conversation.dart';
+import 'package:ai_app/features/conversation/data/repositories/conversation_repository.dart';
+import 'package:ai_app/features/conversation/data/repositories/question_repository.dart';
 import 'package:ai_app/features/home/presentation/bloc/home_cubit.dart';
-import 'package:ai_app/features/question/data/exceptions/question_exception.dart';
-import 'package:ai_app/features/question/data/repositories/question_repository.dart';
 import 'package:ai_app/features/user/data/models/user.dart';
 import 'package:ai_app/features/user/data/repositories/user_repository.dart';
 import 'package:ai_app/features/user/domain/enums/user_interest.dart';
@@ -13,6 +17,9 @@ class _MockUserRepository extends Mock implements UserRepository {}
 
 class _MockQuestionRepository extends Mock implements QuestionRepository {}
 
+class _MockConversationRepository extends Mock
+    implements ConversationRepository {}
+
 void main() {
   const user = User(
     id: 'id-1',
@@ -20,44 +27,93 @@ void main() {
     interests: {UserInterest.music, UserInterest.food},
   );
 
-  const idle = HomeState(
-    status: HomeStatus.initial,
-    question: '',
-    user: user,
-    selectedInterests: {},
+  const idle = HomeState(status: HomeStatus.initial, question: '', user: user);
+
+  final musicTalk = Conversation(
+    id: 'c-1',
+    interest: UserInterest.music,
+    question: 'Best album?',
+    answer: 'Abbey Road',
+    createdAt: DateTime(2026),
+  );
+  final foodTalk = Conversation(
+    id: 'c-2',
+    interest: UserInterest.food,
+    question: 'Best pasta?',
+    answer: 'Carbonara',
+    createdAt: DateTime(2026, 2),
   );
 
   late _MockUserRepository userRepository;
   late _MockQuestionRepository questionRepository;
+  late _MockConversationRepository conversationRepository;
   late BehaviorSubject<User?> users;
 
-  setUpAll(() => registerFallbackValue(<UserInterest>{}));
+  /// Fake database: rows per filter (`null` = every interest).
+  late Map<UserInterest?, BehaviorSubject<List<Conversation>>> histories;
+
+  setUpAll(() => registerFallbackValue(UserInterest.music));
 
   setUp(() {
     userRepository = _MockUserRepository();
     questionRepository = _MockQuestionRepository();
+    conversationRepository = _MockConversationRepository();
     users = BehaviorSubject<User?>.seeded(user);
+    histories = {
+      null: BehaviorSubject.seeded([foodTalk, musicTalk]),
+      UserInterest.music: BehaviorSubject.seeded([musicTalk]),
+      UserInterest.food: BehaviorSubject.seeded([foodTalk]),
+    };
     when(() => userRepository.currentUser).thenAnswer((_) => users.value);
     when(() => userRepository.user).thenAnswer((_) => users.stream);
+    when(
+      () =>
+          conversationRepository.watchRecent(interest: any(named: 'interest')),
+    ).thenAnswer(
+      (invocation) =>
+          histories[invocation.namedArguments[#interest]]?.stream ??
+          Stream.value(const []),
+    );
+    when(
+      () => conversationRepository.save(
+        question: any(named: 'question'),
+        answer: any(named: 'answer'),
+        interest: any(named: 'interest'),
+      ),
+    ).thenAnswer((_) async => musicTalk);
   });
 
-  tearDown(() => users.close());
+  tearDown(() async {
+    await users.close();
+    for (final BehaviorSubject<List<Conversation>> history
+        in histories.values) {
+      await history.close();
+    }
+  });
 
   HomeCubit buildCubit() => HomeCubit(
     userRepository: userRepository,
     questionRepository: questionRepository,
+    conversationRepository: conversationRepository,
   );
+
+  /// After `load()`: the user and the unfiltered history are in.
+  ///
+  /// Unseeded, `load()` emits twice (a cubit's first emit always goes through,
+  /// even when equal); with a `seed` only the history emission is new, hence
+  /// `skip: 2` vs `skip: 1` below.
+  final HomeState loaded = idle.copyWith(history: [foodTalk, musicTalk]);
 
   void stubAnswer(Future<String> Function() answer) {
     when(
       () => questionRepository.generateAnswer(
         any(),
-        interests: any(named: 'interests'),
+        interest: any(named: 'interest'),
       ),
     ).thenAnswer((_) => answer());
   }
 
-  test('starts with the current user', () {
+  test('starts with the current user and no history', () {
     expect(buildCubit().state, idle);
   });
 
@@ -69,58 +125,158 @@ void main() {
     expect(state.userInterests, isEmpty);
   });
 
-  group('user changes', () {
+  group('load', () {
     blocTest<HomeCubit, HomeState>(
-      'follows user changes and drops selections the user lost',
+      'shows the most recent conversations of every interest',
       build: buildCubit,
-      seed: () => idle.copyWith(
-        selectedInterests: {UserInterest.music, UserInterest.food},
-      ),
-      act: (_) => users.add(
-        user.copyWith(
-          username: 'Jane',
-          interests: {UserInterest.music, UserInterest.gaming},
-        ),
-      ),
-      expect: () => [
-        idle.copyWith(
-          user: user.copyWith(
-            username: 'Jane',
-            interests: {UserInterest.music, UserInterest.gaming},
-          ),
-          selectedInterests: {UserInterest.music},
-        ),
-      ],
+      act: (cubit) => cubit.load(),
+      expect: () => [idle.copyWith(user: user), loaded],
+      verify: (_) =>
+          verify(() => conversationRepository.watchRecent()).called(1),
     );
 
     blocTest<HomeCubit, HomeState>(
-      'clears everything when the user is removed',
+      'follows new conversations',
       build: buildCubit,
-      seed: () => idle.copyWith(selectedInterests: {UserInterest.music}),
-      act: (_) => users.add(null),
-      expect: () => [idle.copyWith(user: null)],
+      act: (cubit) async {
+        cubit.load();
+        await Future<void>.delayed(Duration.zero);
+        histories[null]!.add([musicTalk]);
+      },
+      skip: 2,
+      expect: () => [
+        idle.copyWith(history: [musicTalk]),
+      ],
     );
   });
 
-  group('interest filters', () {
+  group('user changes', () {
     blocTest<HomeCubit, HomeState>(
-      'toggles an interest on and off',
+      'follows user changes and keeps a selection the user still has',
       build: buildCubit,
-      act: (cubit) => cubit
-        ..toggleInterest(UserInterest.music)
-        ..toggleInterest(UserInterest.music),
+      seed: () => idle.copyWith(selectedInterest: UserInterest.music),
+      act: (cubit) async {
+        cubit.load();
+        await Future<void>.delayed(Duration.zero);
+        users.add(user.copyWith(username: 'Jane'));
+      },
+      skip: 1,
       expect: () => [
-        idle.copyWith(selectedInterests: {UserInterest.music}),
-        idle,
+        idle.copyWith(
+          user: user.copyWith(username: 'Jane'),
+          selectedInterest: UserInterest.music,
+          history: [musicTalk],
+        ),
       ],
     );
 
     blocTest<HomeCubit, HomeState>(
-      'clears the selection',
+      'drops a selection the user lost and shows every interest',
       build: buildCubit,
-      seed: () => idle.copyWith(selectedInterests: {UserInterest.food}),
-      act: (cubit) => cubit.clearInterests(),
-      expect: () => [idle],
+      seed: () => idle.copyWith(selectedInterest: UserInterest.music),
+      act: (cubit) async {
+        cubit.load();
+        await Future<void>.delayed(Duration.zero);
+        users.add(user.copyWith(interests: {UserInterest.food}));
+      },
+      skip: 1,
+      expect: () {
+        final User changed = user.copyWith(interests: {UserInterest.food});
+        return [
+          idle.copyWith(user: changed),
+          idle.copyWith(user: changed, history: [foodTalk, musicTalk]),
+        ];
+      },
+    );
+  });
+
+  group('interest filter', () {
+    blocTest<HomeCubit, HomeState>(
+      'selecting an interest shows only its history',
+      build: buildCubit,
+      act: (cubit) async {
+        cubit.load();
+        await Future<void>.delayed(Duration.zero);
+        cubit.toggleInterest(UserInterest.music);
+      },
+      skip: 2,
+      expect: () => [
+        idle.copyWith(selectedInterest: UserInterest.music),
+        idle.copyWith(
+          selectedInterest: UserInterest.music,
+          history: [musicTalk],
+        ),
+      ],
+    );
+
+    blocTest<HomeCubit, HomeState>(
+      'selecting another interest replaces the selection',
+      build: buildCubit,
+      seed: () => idle.copyWith(selectedInterest: UserInterest.music),
+      act: (cubit) async {
+        cubit.load();
+        await Future<void>.delayed(Duration.zero);
+        cubit.toggleInterest(UserInterest.food);
+      },
+      skip: 1,
+      expect: () => [
+        idle.copyWith(selectedInterest: UserInterest.food),
+        idle.copyWith(selectedInterest: UserInterest.food, history: [foodTalk]),
+      ],
+    );
+
+    blocTest<HomeCubit, HomeState>(
+      'toggling the selected interest clears the filter',
+      build: buildCubit,
+      seed: () => idle.copyWith(selectedInterest: UserInterest.music),
+      act: (cubit) async {
+        cubit.load();
+        await Future<void>.delayed(Duration.zero);
+        cubit.toggleInterest(UserInterest.music);
+      },
+      skip: 1,
+      expect: () => [idle, loaded],
+    );
+
+    blocTest<HomeCubit, HomeState>(
+      'clearInterest shows every interest again',
+      build: buildCubit,
+      seed: () => idle.copyWith(selectedInterest: UserInterest.food),
+      act: (cubit) async {
+        cubit.load();
+        await Future<void>.delayed(Duration.zero);
+        cubit.clearInterest();
+      },
+      skip: 1,
+      expect: () => [idle, loaded],
+    );
+
+    blocTest<HomeCubit, HomeState>(
+      'an interest without history emits an empty list',
+      build: buildCubit,
+      act: (cubit) async {
+        cubit.load();
+        await Future<void>.delayed(Duration.zero);
+        cubit.toggleInterest(UserInterest.gaming);
+      },
+      skip: 2,
+      expect: () => [
+        idle.copyWith(selectedInterest: UserInterest.gaming),
+        idle.copyWith(selectedInterest: UserInterest.gaming, history: const []),
+      ],
+    );
+
+    blocTest<HomeCubit, HomeState>(
+      'stops following the previous filter',
+      build: buildCubit,
+      act: (cubit) async {
+        cubit.load();
+        await Future<void>.delayed(Duration.zero);
+        cubit.toggleInterest(UserInterest.music);
+        await Future<void>.delayed(Duration.zero);
+        histories[null]!.add(const []);
+      },
+      verify: (_) => expect(histories[null]!.hasListener, isFalse),
     );
   });
 
@@ -163,40 +319,80 @@ void main() {
       verify: (_) => verifyNever(
         () => questionRepository.generateAnswer(
           any(),
-          interests: any(named: 'interests'),
+          interest: any(named: 'interest'),
         ),
       ),
     );
 
     blocTest<HomeCubit, HomeState>(
-      'sends the trimmed question with the selected interests',
+      'asks about the selected interest and saves the conversation',
       setUp: () => stubAnswer(() async => '365'),
       build: buildCubit,
-      seed: () => idle.copyWith(
-        question: ' Q ',
-        selectedInterests: {UserInterest.music},
-      ),
+      seed: () =>
+          idle.copyWith(question: ' Q ', selectedInterest: UserInterest.music),
       act: (cubit) => cubit.submit(),
       expect: () {
         final HomeState ready = idle.copyWith(
           question: ' Q ',
-          selectedInterests: {UserInterest.music},
+          selectedInterest: UserInterest.music,
         );
         return [
           ready.copyWith(status: HomeStatus.loading),
           ready.copyWith(status: HomeStatus.success, answer: '365'),
         ];
       },
+      verify: (_) {
+        verify(
+          () => questionRepository.generateAnswer(
+            'Q',
+            interest: UserInterest.music,
+          ),
+        ).called(1);
+        verify(
+          () => conversationRepository.save(
+            question: 'Q',
+            answer: '365',
+            interest: UserInterest.music,
+          ),
+        ).called(1);
+      },
+    );
+
+    blocTest<HomeCubit, HomeState>(
+      'saves a conversation without an interest when none is selected',
+      setUp: () => stubAnswer(() async => 'A'),
+      build: buildCubit,
+      seed: () => idle.copyWith(question: 'Q'),
+      act: (cubit) => cubit.submit(),
       verify: (_) => verify(
-        () => questionRepository.generateAnswer(
-          'Q',
-          interests: {UserInterest.music},
-        ),
+        () => conversationRepository.save(question: 'Q', answer: 'A'),
       ).called(1),
     );
 
     blocTest<HomeCubit, HomeState>(
-      'emits the failure reported by the repository',
+      'keeps the answer when saving the conversation fails',
+      setUp: () {
+        stubAnswer(() async => 'A');
+        when(
+          () => conversationRepository.save(
+            question: any(named: 'question'),
+            answer: any(named: 'answer'),
+            interest: any(named: 'interest'),
+          ),
+        ).thenThrow(Exception('disk full'));
+      },
+      build: buildCubit,
+      seed: () => idle.copyWith(question: 'Q'),
+      act: (cubit) => cubit.submit(),
+      expect: () => [
+        idle.copyWith(question: 'Q', status: HomeStatus.loading),
+        idle.copyWith(question: 'Q', status: HomeStatus.success, answer: 'A'),
+      ],
+      errors: () => [isA<Exception>()],
+    );
+
+    blocTest<HomeCubit, HomeState>(
+      'emits the failure reported by the repository and saves nothing',
       setUp: () => stubAnswer(
         () async =>
             throw const QuestionException(QuestionFailure.quotaExceeded),
@@ -213,6 +409,13 @@ void main() {
         ),
       ],
       errors: () => [isA<QuestionException>()],
+      verify: (_) => verifyNever(
+        () => conversationRepository.save(
+          question: any(named: 'question'),
+          answer: any(named: 'answer'),
+          interest: any(named: 'interest'),
+        ),
+      ),
     );
 
     blocTest<HomeCubit, HomeState>(
@@ -258,10 +461,12 @@ void main() {
     );
   });
 
-  test('stops following the user after close', () async {
-    final HomeCubit cubit = buildCubit();
+  test('stops listening after close', () async {
+    final HomeCubit cubit = buildCubit()..load();
+    await Future<void>.delayed(Duration.zero);
     await cubit.close();
 
     expect(users.hasListener, isFalse);
+    expect(histories[null]!.hasListener, isFalse);
   });
 }

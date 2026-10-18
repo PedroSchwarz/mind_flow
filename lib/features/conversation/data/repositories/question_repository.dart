@@ -1,4 +1,4 @@
-import 'package:ai_app/features/question/data/exceptions/question_exception.dart';
+import 'package:ai_app/features/conversation/data/exceptions/question_exception.dart';
 import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:genkit/genkit.dart';
 import 'package:genkit_google_genai/genkit_google_genai.dart';
@@ -29,16 +29,16 @@ class QuestionRepository {
 
   /// Throws a [QuestionException] when the answer can't be generated.
   ///
-  /// When [interests] isn't empty, the model is told to focus on them.
+  /// When [interest] is set, the conversation is about that topic.
   Future<String> generateAnswer(
     String question, {
-    Set<UserInterest> interests = const {},
+    UserInterest? interest,
   }) async {
     final GenerateResponseHelper<dynamic> response;
     try {
       response = await _genkit.generate(
         model: googleAI.gemini(_model),
-        system: _systemPrompt(interests),
+        system: _systemPrompt(interest),
         prompt: question,
         use: [retry(maxRetries: 3)],
       );
@@ -66,12 +66,9 @@ class QuestionRepository {
     return answer;
   }
 
-  static String? _systemPrompt(Set<UserInterest> interests) {
-    if (interests.isEmpty) return null;
-    final String topics = [
-      for (final interest in interests) interest.name,
-    ].join(', ');
-    return 'The user is interested in: $topics. '
-        'Answer from the perspective of these topics when they are relevant.';
+  static String? _systemPrompt(UserInterest? interest) {
+    if (interest == null) return null;
+    return 'You are having a conversation about ${interest.name}. '
+        'Answer from the perspective of this topic.';
   }
 }

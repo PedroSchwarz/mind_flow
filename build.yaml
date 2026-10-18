@@ -1,0 +1,9 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          databases:
+            app_database: lib/app/database/app_database.dart
+          # ISO-8601 text keeps milliseconds, so ordering by createdAt is exact.
+          store_date_time_values_as_text: true

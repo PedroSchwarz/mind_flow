@@ -31,5 +31,8 @@
   "onboardingInterestsSelectedCount": "Seleccionaste {selected} de {total}",
   "onboardingSelectAll": "Seleccionar todo",
   "onboardingSaveError": "No se pudo guardar tu perfil. Inténtalo de nuevo.",
-  "homeClearFilters": "Borrar filtros"
+  "homeClearFilters": "Borrar filtros",
+  "homeRecentConversations": "Conversaciones recientes",
+  "homeStartConversation": "Inicia una conversación sobre: {interest}",
+  "homeNoConversations": "Aún no hay conversaciones. Haz tu primera pregunta."
 }

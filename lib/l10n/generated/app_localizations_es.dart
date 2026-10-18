@@ -112,4 +112,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get homeClearFilters => 'Borrar filtros';
+
+  @override
+  String get homeRecentConversations => 'Conversaciones recientes';
+
+  @override
+  String homeStartConversation(String interest) {
+    return 'Inicia una conversación sobre: $interest';
+  }
+
+  @override
+  String get homeNoConversations =>
+      'Aún no hay conversaciones. Haz tu primera pregunta.';
 }

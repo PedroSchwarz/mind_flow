@@ -8,7 +8,11 @@ abstract class HomeState with _$HomeState {
     required HomeStatus status,
     required String question,
     required User? user,
-    required Set<UserInterest> selectedInterests,
+    UserInterest? selectedInterest,
+
+    /// Most recent conversations for [selectedInterest] (all interests when
+    /// it's `null`). `null` until the first rows are read from the database.
+    List<Conversation>? history,
     String? answer,
     QuestionFailure? failure,
   }) = _HomeState;

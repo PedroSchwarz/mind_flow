@@ -1,7 +1,10 @@
+import 'package:ai_app/app/database/app_database.dart';
 import 'package:ai_app/app/storage/secure_storage.dart';
+import 'package:ai_app/features/conversation/data/repositories/conversation_repository.dart';
+import 'package:ai_app/features/conversation/data/repositories/question_repository.dart';
+import 'package:ai_app/features/conversation/data/stores/conversations_store.dart';
 import 'package:ai_app/features/home/presentation/bloc/home_cubit.dart';
 import 'package:ai_app/features/onboarding/presentation/bloc/onboarding_cubit.dart';
-import 'package:ai_app/features/question/data/repositories/question_repository.dart';
 import 'package:ai_app/features/splash/presentation/bloc/splash_cubit.dart';
 import 'package:ai_app/features/user/data/repositories/user_repository.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -40,6 +43,17 @@ Future<void> configureDependencies() async {
       () => UserRepository(storage: locator<SecureStorage>()),
       dispose: (repository) => repository.dispose(),
     )
+    // One database per app: several connections to the same file lock it.
+    ..registerLazySingleton<AppDatabase>(
+      AppDatabase.new,
+      dispose: (database) => database.close(),
+    )
+    ..registerLazySingleton<ConversationsStore>(
+      () => ConversationsStore(locator<AppDatabase>()),
+    )
+    ..registerLazySingleton<ConversationRepository>(
+      () => ConversationRepository(store: locator<ConversationsStore>()),
+    )
     ..registerLazySingleton<QuestionRepository>(() {
       return QuestionRepository(
         genkit: genkit,
@@ -58,6 +72,7 @@ Future<void> configureDependencies() async {
       return HomeCubit(
         userRepository: locator<UserRepository>(),
         questionRepository: locator<QuestionRepository>(),
+        conversationRepository: locator<ConversationRepository>(),
       );
     });
 

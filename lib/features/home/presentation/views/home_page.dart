@@ -1,9 +1,12 @@
 import 'dart:async';
 
 import 'package:ai_app/app/design_system/app_spacing.dart';
+import 'package:ai_app/app/design_system/app_theme.dart';
 import 'package:ai_app/app/locator/locator.dart';
+import 'package:ai_app/features/conversation/data/models/conversation.dart';
 import 'package:ai_app/features/home/presentation/bloc/home_cubit.dart';
 import 'package:ai_app/features/home/presentation/widgets/answer_view.dart';
+import 'package:ai_app/features/home/presentation/widgets/conversation_history.dart';
 import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:ai_app/features/user/presentation/extensions/user_interest_color.dart';
 import 'package:ai_app/features/user/presentation/extensions/user_interest_label.dart';
@@ -54,7 +57,7 @@ class _HomePageState extends State<HomePage> {
                 bloc: _cubit,
                 buildWhen: (previous, current) =>
                     previous.user?.interests != current.user?.interests ||
-                    previous.selectedInterests != current.selectedInterests,
+                    previous.selectedInterest != current.selectedInterest,
                 builder: (context, state) {
                   if (state.userInterests.isEmpty) {
                     return const SizedBox.shrink();
@@ -76,7 +79,7 @@ class _HomePageState extends State<HomePage> {
 
                         return FilterChip(
                           label: Text(interest.label(l10n)),
-                          selected: state.selectedInterests.contains(interest),
+                          selected: state.selectedInterest == interest,
                           onSelected: (_) => _cubit.toggleInterest(interest),
                           backgroundColor: interest.unselectedColor,
                           selectedColor: interest.selectedColor,
@@ -93,13 +96,13 @@ class _HomePageState extends State<HomePage> {
                   children: [
                     BlocSelector<HomeCubit, HomeState, bool>(
                       bloc: _cubit,
-                      selector: (state) => state.selectedInterests.isNotEmpty,
+                      selector: (state) => state.selectedInterest != null,
                       builder: (context, hasFilters) {
                         return AnimatedSwitcher(
                           duration: const Duration(milliseconds: 400),
                           child: hasFilters
                               ? ActionChip(
-                                  onPressed: _cubit.clearInterests,
+                                  onPressed: _cubit.clearInterest,
                                   avatar: const Icon(Icons.close),
                                   label: Text(l10n.homeClearFilters),
                                 )
@@ -131,6 +134,34 @@ class _HomePageState extends State<HomePage> {
                         return AnswerView(
                           state: state,
                           placeholder: l10n.answerPlaceholder,
+                        );
+                      },
+                    ),
+                    const Gap(AppSpacing.xxxl),
+                    Text(
+                      l10n.homeRecentConversations,
+                      style: context.textTheme.titleMedium,
+                    ),
+                    const Gap(AppSpacing.md),
+                    BlocBuilder<HomeCubit, HomeState>(
+                      bloc: _cubit,
+                      buildWhen: (previous, current) =>
+                          previous.history != current.history ||
+                          previous.selectedInterest != current.selectedInterest,
+                      builder: (context, state) {
+                        final List<Conversation>? history = state.history;
+                        // Not read yet: the database answers within
+                        // milliseconds, so a spinner would only flash.
+                        if (history == null) return const SizedBox.shrink();
+
+                        final UserInterest? interest = state.selectedInterest;
+                        return ConversationHistory(
+                          conversations: history,
+                          emptyMessage: interest == null
+                              ? l10n.homeNoConversations
+                              : l10n.homeStartConversation(
+                                  interest.label(l10n),
+                                ),
                         );
                       },
                     ),
