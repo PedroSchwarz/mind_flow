@@ -52,4 +52,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorUnknown => 'Something went wrong. Please try again.';
+
+  @override
+  String get splashLoading => 'Loading…';
+
+  @override
+  String get onboardingTitle => 'Get started';
+
+  @override
+  String get onboardingUsernamePrompt => 'What\'s your name?';
+
+  @override
+  String get onboardingUsernameHint => 'John Doe';
+
+  @override
+  String get onboardingUsernameError => 'Enter your name to continue';
+
+  @override
+  String get onboardingInterestsError => 'Select at least one interest';
+
+  @override
+  String get onboardingBack => 'Back';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get interestTechnology => 'Technology';
+
+  @override
+  String get interestHealth => 'Health';
+
+  @override
+  String get interestFitness => 'Fitness';
+
+  @override
+  String get interestMovies => 'Movies';
+
+  @override
+  String get interestMusic => 'Music';
+
+  @override
+  String get interestGaming => 'Gaming';
+
+  @override
+  String get interestFood => 'Food';
+
+  @override
+  String onboardingInterestsSelectedCount(int selected, int total) {
+    return 'You selected $selected out of $total';
+  }
+
+  @override
+  String get onboardingSelectAll => 'Select all';
 }

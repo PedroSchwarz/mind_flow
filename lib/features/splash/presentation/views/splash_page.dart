@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:ai_app/app/locator/locator.dart';
 import 'package:ai_app/features/home/presentation/views/home_page.dart';
+import 'package:ai_app/features/onboarding/presentation/views/onboarding_page.dart';
 import 'package:ai_app/features/splash/presentation/bloc/splash_cubit.dart';
+import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -42,11 +44,11 @@ class _SplashPageState extends State<SplashPage> {
         if (state.navigation case final SplashNavigation navigation?) {
           context.replaceNamed(switch (navigation) {
             .home => HomePage.routeName,
-            .login => 'login',
+            .onboarding => OnboardingPage.routeName,
           });
         }
       },
-      child: const Scaffold(body: Center(child: Text('Loading'))),
+      child: Scaffold(body: Center(child: Text(context.l10n.splashLoading))),
     );
   }
 }

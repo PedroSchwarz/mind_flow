@@ -175,6 +175,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong. Please try again.'**
   String get errorUnknown;
+
+  /// Text shown on the splash screen while the app starts
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get splashLoading;
+
+  /// App bar title of the onboarding page
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get onboardingTitle;
+
+  /// Prompt above the username field during onboarding
+  ///
+  /// In en, this message translates to:
+  /// **'What\'\'s your name?'**
+  String get onboardingUsernamePrompt;
+
+  /// Example name shown inside the empty username field
+  ///
+  /// In en, this message translates to:
+  /// **'John Doe'**
+  String get onboardingUsernameHint;
+
+  /// Error shown when moving on with an empty username
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name to continue'**
+  String get onboardingUsernameError;
+
+  /// Error shown when moving on without choosing an interest
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one interest'**
+  String get onboardingInterestsError;
+
+  /// Button that goes to the previous onboarding step
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get onboardingBack;
+
+  /// Button that goes to the next onboarding step
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get onboardingNext;
+
+  /// Name of the technology interest
+  ///
+  /// In en, this message translates to:
+  /// **'Technology'**
+  String get interestTechnology;
+
+  /// Name of the health interest
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get interestHealth;
+
+  /// Name of the fitness interest
+  ///
+  /// In en, this message translates to:
+  /// **'Fitness'**
+  String get interestFitness;
+
+  /// Name of the movies interest
+  ///
+  /// In en, this message translates to:
+  /// **'Movies'**
+  String get interestMovies;
+
+  /// Name of the music interest
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get interestMusic;
+
+  /// Name of the gaming interest
+  ///
+  /// In en, this message translates to:
+  /// **'Gaming'**
+  String get interestGaming;
+
+  /// Name of the food interest
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get interestFood;
+
+  /// How many interests are selected out of all available ones
+  ///
+  /// In en, this message translates to:
+  /// **'You selected {selected} out of {total}'**
+  String onboardingInterestsSelectedCount(int selected, int total);
+
+  /// Button that selects every interest during onboarding
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get onboardingSelectAll;
 }
 
 class _AppLocalizationsDelegate

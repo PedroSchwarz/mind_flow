@@ -57,6 +57,10 @@ abstract final class AppColors {
   static const blue700 = Color(0xFF244DA8);
   static const blue950 = Color(0xFF0D1B3A);
 
+  // Accents (categories, tags)
+  static const orange400 = Color(0xFFF2924A);
+  static const pink400 = Color(0xFFE87AAE);
+
   // Scrims.
   static const scrimLight = Color(0x66121016);
   static const scrimDark = Color(0xB3000000);

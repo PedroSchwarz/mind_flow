@@ -51,5 +51,83 @@
   "errorUnknown": "Something went wrong. Please try again.",
   "@errorUnknown": {
     "description": "Generic error shown when the answer could not be generated"
+  },
+  "splashLoading": "Loading…",
+  "@splashLoading": {
+    "description": "Text shown on the splash screen while the app starts"
+  },
+  "onboardingTitle": "Get started",
+  "@onboardingTitle": {
+    "description": "App bar title of the onboarding page"
+  },
+  "onboardingUsernamePrompt": "What''s your name?",
+  "@onboardingUsernamePrompt": {
+    "description": "Prompt above the username field during onboarding"
+  },
+  "onboardingUsernameHint": "John Doe",
+  "@onboardingUsernameHint": {
+    "description": "Example name shown inside the empty username field"
+  },
+  "onboardingUsernameError": "Enter your name to continue",
+  "@onboardingUsernameError": {
+    "description": "Error shown when moving on with an empty username"
+  },
+  "onboardingInterestsError": "Select at least one interest",
+  "@onboardingInterestsError": {
+    "description": "Error shown when moving on without choosing an interest"
+  },
+  "onboardingBack": "Back",
+  "@onboardingBack": {
+    "description": "Button that goes to the previous onboarding step"
+  },
+  "onboardingNext": "Next",
+  "@onboardingNext": {
+    "description": "Button that goes to the next onboarding step"
+  },
+  "interestTechnology": "Technology",
+  "@interestTechnology": {
+    "description": "Name of the technology interest"
+  },
+  "interestHealth": "Health",
+  "@interestHealth": {
+    "description": "Name of the health interest"
+  },
+  "interestFitness": "Fitness",
+  "@interestFitness": {
+    "description": "Name of the fitness interest"
+  },
+  "interestMovies": "Movies",
+  "@interestMovies": {
+    "description": "Name of the movies interest"
+  },
+  "interestMusic": "Music",
+  "@interestMusic": {
+    "description": "Name of the music interest"
+  },
+  "interestGaming": "Gaming",
+  "@interestGaming": {
+    "description": "Name of the gaming interest"
+  },
+  "interestFood": "Food",
+  "@interestFood": {
+    "description": "Name of the food interest"
+  },
+  "onboardingInterestsSelectedCount": "You selected {selected} out of {total}",
+  "@onboardingInterestsSelectedCount": {
+    "description": "How many interests are selected out of all available ones",
+    "placeholders": {
+      "selected": {
+        "type": "int",
+        "example": "2"
+      },
+      "total": {
+        "type": "int",
+        "example": "7"
+      }
+    }
+  },
+  "onboardingSelectAll": "Select all",
+  "@onboardingSelectAll": {
+    "description": "Button that selects every interest during onboarding"
   }
 }

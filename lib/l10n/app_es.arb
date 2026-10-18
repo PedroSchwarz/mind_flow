@@ -12,5 +12,22 @@
   "errorUnavailable": "El servicio de IA está ocupado. Inténtalo de nuevo en unos segundos.",
   "errorBlocked": "No se puede responder a esta pregunta porque fue marcada por los filtros de seguridad.",
   "errorEmptyAnswer": "No se recibió ninguna respuesta. Intenta reformular tu pregunta.",
-  "errorUnknown": "Algo salió mal. Inténtalo de nuevo."
+  "errorUnknown": "Algo salió mal. Inténtalo de nuevo.",
+  "splashLoading": "Cargando…",
+  "onboardingTitle": "Comencemos",
+  "onboardingUsernamePrompt": "¿Cómo te llamas?",
+  "onboardingUsernameHint": "Juan Pérez",
+  "onboardingUsernameError": "Ingresa tu nombre para continuar",
+  "onboardingInterestsError": "Selecciona al menos un interés",
+  "onboardingBack": "Atrás",
+  "onboardingNext": "Siguiente",
+  "interestTechnology": "Tecnología",
+  "interestHealth": "Salud",
+  "interestFitness": "Fitness",
+  "interestMovies": "Películas",
+  "interestMusic": "Música",
+  "interestGaming": "Videojuegos",
+  "interestFood": "Comida",
+  "onboardingInterestsSelectedCount": "Seleccionaste {selected} de {total}",
+  "onboardingSelectAll": "Seleccionar todo"
 }

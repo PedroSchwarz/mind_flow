@@ -10,6 +10,6 @@ class SplashCubit extends Cubit<SplashState> {
   Future<void> load() async {
     await Future<void>.delayed(const Duration(seconds: 1));
     if (isClosed) return;
-    emit(state.copyWith(navigation: .home));
+    emit(state.copyWith(navigation: .onboarding));
   }
 }

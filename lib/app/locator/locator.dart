@@ -1,4 +1,5 @@
 import 'package:ai_app/features/home/presentation/bloc/home_cubit.dart';
+import 'package:ai_app/features/onboarding/presentation/bloc/onboarding_cubit.dart';
 import 'package:ai_app/features/question/data/repositories/question_repository.dart';
 import 'package:ai_app/features/splash/presentation/bloc/splash_cubit.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -37,6 +38,9 @@ Future<void> configureDependencies() async {
     })
     ..registerFactory<SplashCubit>(() {
       return SplashCubit();
+    })
+    ..registerFactory<OnboardingCubit>(() {
+      return OnboardingCubit();
     })
     ..registerFactory<HomeCubit>(() {
       return HomeCubit(questionRepository: locator<QuestionRepository>());
