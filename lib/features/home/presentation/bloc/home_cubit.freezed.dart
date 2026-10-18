@@ -14,30 +14,64 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$HomeState {
 
-
+ HomeStatus get status; String get question; String? get answer; QuestionFailure? get failure;
+/// Create a copy of HomeState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$HomeStateCopyWith<HomeState> get copyWith => _$HomeStateCopyWithImpl<HomeState>(this as HomeState, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeState);
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeState&&(identical(other.status, status) || other.status == status)&&(identical(other.question, question) || other.question == question)&&(identical(other.answer, answer) || other.answer == answer)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode => Object.hash(runtimeType,status,question,answer,failure);
 
 @override
 String toString() {
-  return 'HomeState()';
+  return 'HomeState(status: $status, question: $question, answer: $answer, failure: $failure)';
 }
 
 
 }
 
 /// @nodoc
-class $HomeStateCopyWith<$Res>  {
-$HomeStateCopyWith(HomeState _, $Res Function(HomeState) __);
+abstract mixin class $HomeStateCopyWith<$Res>  {
+  factory $HomeStateCopyWith(HomeState value, $Res Function(HomeState) _then) = _$HomeStateCopyWithImpl;
+@useResult
+$Res call({
+ HomeStatus status, String question, String? answer, QuestionFailure? failure
+});
+
+
+
+
+}
+/// @nodoc
+class _$HomeStateCopyWithImpl<$Res>
+    implements $HomeStateCopyWith<$Res> {
+  _$HomeStateCopyWithImpl(this._self, this._then);
+
+  final HomeState _self;
+  final $Res Function(HomeState) _then;
+
+/// Create a copy of HomeState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? question = null,Object? answer = freezed,Object? failure = freezed,}) {
+  return _then(_self.copyWith(
+status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as HomeStatus,question: null == question ? _self.question : question // ignore: cast_nullable_to_non_nullable
+as String,answer: freezed == answer ? _self.answer : answer // ignore: cast_nullable_to_non_nullable
+as String?,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
+as QuestionFailure?,
+  ));
+}
+
 }
 
 
@@ -55,14 +89,11 @@ extension HomeStatePatterns on HomeState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( HomeStateInitial value)?  initial,TResult Function( HomeStateLoading value)?  loading,TResult Function( HomeStateSuccess value)?  success,TResult Function( HomeStateFailure value)?  failure,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _HomeState value)?  $default,{required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case HomeStateInitial() when initial != null:
-return initial(_that);case HomeStateLoading() when loading != null:
-return loading(_that);case HomeStateSuccess() when success != null:
-return success(_that);case HomeStateFailure() when failure != null:
-return failure(_that);case _:
+case _HomeState() when $default != null:
+return $default(_that);case _:
   return orElse();
 
 }
@@ -80,14 +111,14 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( HomeStateInitial value)  initial,required TResult Function( HomeStateLoading value)  loading,required TResult Function( HomeStateSuccess value)  success,required TResult Function( HomeStateFailure value)  failure,}){
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _HomeState value)  $default,){
 final _that = this;
 switch (_that) {
-case HomeStateInitial():
-return initial(_that);case HomeStateLoading():
-return loading(_that);case HomeStateSuccess():
-return success(_that);case HomeStateFailure():
-return failure(_that);}
+case _HomeState():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -101,14 +132,11 @@ return failure(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( HomeStateInitial value)?  initial,TResult? Function( HomeStateLoading value)?  loading,TResult? Function( HomeStateSuccess value)?  success,TResult? Function( HomeStateFailure value)?  failure,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _HomeState value)?  $default,){
 final _that = this;
 switch (_that) {
-case HomeStateInitial() when initial != null:
-return initial(_that);case HomeStateLoading() when loading != null:
-return loading(_that);case HomeStateSuccess() when success != null:
-return success(_that);case HomeStateFailure() when failure != null:
-return failure(_that);case _:
+case _HomeState() when $default != null:
+return $default(_that);case _:
   return null;
 
 }
@@ -125,13 +153,10 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( String answer)?  success,TResult Function( QuestionFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( HomeStatus status,  String question,  String? answer,  QuestionFailure? failure)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case HomeStateInitial() when initial != null:
-return initial();case HomeStateLoading() when loading != null:
-return loading();case HomeStateSuccess() when success != null:
-return success(_that.answer);case HomeStateFailure() when failure != null:
-return failure(_that.failure);case _:
+case _HomeState() when $default != null:
+return $default(_that.status,_that.question,_that.answer,_that.failure);case _:
   return orElse();
 
 }
@@ -149,13 +174,13 @@ return failure(_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( String answer)  success,required TResult Function( QuestionFailure failure)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( HomeStatus status,  String question,  String? answer,  QuestionFailure? failure)  $default,) {final _that = this;
 switch (_that) {
-case HomeStateInitial():
-return initial();case HomeStateLoading():
-return loading();case HomeStateSuccess():
-return success(_that.answer);case HomeStateFailure():
-return failure(_that.failure);}
+case _HomeState():
+return $default(_that.status,_that.question,_that.answer,_that.failure);case _:
+  throw StateError('Unexpected subclass');
+
+}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -169,13 +194,10 @@ return failure(_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( String answer)?  success,TResult? Function( QuestionFailure failure)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( HomeStatus status,  String question,  String? answer,  QuestionFailure? failure)?  $default,) {final _that = this;
 switch (_that) {
-case HomeStateInitial() when initial != null:
-return initial();case HomeStateLoading() when loading != null:
-return loading();case HomeStateSuccess() when success != null:
-return success(_that.answer);case HomeStateFailure() when failure != null:
-return failure(_that.failure);case _:
+case _HomeState() when $default != null:
+return $default(_that.status,_that.question,_that.answer,_that.failure);case _:
   return null;
 
 }
@@ -186,107 +208,46 @@ return failure(_that.failure);case _:
 /// @nodoc
 
 
-class HomeStateInitial implements HomeState {
-  const HomeStateInitial();
+class _HomeState extends HomeState {
+  const _HomeState({required this.status, required this.question, this.answer, this.failure}): super._();
   
 
-
-
-
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeStateInitial);
-}
-
-
-@override
-int get hashCode => runtimeType.hashCode;
-
-@override
-String toString() {
-  return 'HomeState.initial()';
-}
-
-
-}
-
-
-
-
-/// @nodoc
-
-
-class HomeStateLoading implements HomeState {
-  const HomeStateLoading();
-  
-
-
-
-
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeStateLoading);
-}
-
-
-@override
-int get hashCode => runtimeType.hashCode;
-
-@override
-String toString() {
-  return 'HomeState.loading()';
-}
-
-
-}
-
-
-
-
-/// @nodoc
-
-
-class HomeStateSuccess implements HomeState {
-  const HomeStateSuccess({required this.answer});
-  
-
- final  String answer;
+@override final  HomeStatus status;
+@override final  String question;
+@override final  String? answer;
+@override final  QuestionFailure? failure;
 
 /// Create a copy of HomeState
 /// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
+@override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$HomeStateSuccessCopyWith<HomeStateSuccess> get copyWith => _$HomeStateSuccessCopyWithImpl<HomeStateSuccess>(this, _$identity);
+_$HomeStateCopyWith<_HomeState> get copyWith => __$HomeStateCopyWithImpl<_HomeState>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeStateSuccess&&(identical(other.answer, answer) || other.answer == answer));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeState&&(identical(other.status, status) || other.status == status)&&(identical(other.question, question) || other.question == question)&&(identical(other.answer, answer) || other.answer == answer)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,answer);
+int get hashCode => Object.hash(runtimeType,status,question,answer,failure);
 
 @override
 String toString() {
-  return 'HomeState.success(answer: $answer)';
+  return 'HomeState(status: $status, question: $question, answer: $answer, failure: $failure)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $HomeStateSuccessCopyWith<$Res> implements $HomeStateCopyWith<$Res> {
-  factory $HomeStateSuccessCopyWith(HomeStateSuccess value, $Res Function(HomeStateSuccess) _then) = _$HomeStateSuccessCopyWithImpl;
-@useResult
+abstract mixin class _$HomeStateCopyWith<$Res> implements $HomeStateCopyWith<$Res> {
+  factory _$HomeStateCopyWith(_HomeState value, $Res Function(_HomeState) _then) = __$HomeStateCopyWithImpl;
+@override @useResult
 $Res call({
- String answer
+ HomeStatus status, String question, String? answer, QuestionFailure? failure
 });
 
 
@@ -294,85 +255,22 @@ $Res call({
 
 }
 /// @nodoc
-class _$HomeStateSuccessCopyWithImpl<$Res>
-    implements $HomeStateSuccessCopyWith<$Res> {
-  _$HomeStateSuccessCopyWithImpl(this._self, this._then);
+class __$HomeStateCopyWithImpl<$Res>
+    implements _$HomeStateCopyWith<$Res> {
+  __$HomeStateCopyWithImpl(this._self, this._then);
 
-  final HomeStateSuccess _self;
-  final $Res Function(HomeStateSuccess) _then;
-
-/// Create a copy of HomeState
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? answer = null,}) {
-  return _then(HomeStateSuccess(
-answer: null == answer ? _self.answer : answer // ignore: cast_nullable_to_non_nullable
-as String,
-  ));
-}
-
-
-}
-
-/// @nodoc
-
-
-class HomeStateFailure implements HomeState {
-  const HomeStateFailure({required this.failure});
-  
-
- final  QuestionFailure failure;
+  final _HomeState _self;
+  final $Res Function(_HomeState) _then;
 
 /// Create a copy of HomeState
 /// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$HomeStateFailureCopyWith<HomeStateFailure> get copyWith => _$HomeStateFailureCopyWithImpl<HomeStateFailure>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeStateFailure&&(identical(other.failure, failure) || other.failure == failure));
-}
-
-
-@override
-int get hashCode => Object.hash(runtimeType,failure);
-
-@override
-String toString() {
-  return 'HomeState.failure(failure: $failure)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class $HomeStateFailureCopyWith<$Res> implements $HomeStateCopyWith<$Res> {
-  factory $HomeStateFailureCopyWith(HomeStateFailure value, $Res Function(HomeStateFailure) _then) = _$HomeStateFailureCopyWithImpl;
-@useResult
-$Res call({
- QuestionFailure failure
-});
-
-
-
-
-}
-/// @nodoc
-class _$HomeStateFailureCopyWithImpl<$Res>
-    implements $HomeStateFailureCopyWith<$Res> {
-  _$HomeStateFailureCopyWithImpl(this._self, this._then);
-
-  final HomeStateFailure _self;
-  final $Res Function(HomeStateFailure) _then;
-
-/// Create a copy of HomeState
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? failure = null,}) {
-  return _then(HomeStateFailure(
-failure: null == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
-as QuestionFailure,
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? question = null,Object? answer = freezed,Object? failure = freezed,}) {
+  return _then(_HomeState(
+status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as HomeStatus,question: null == question ? _self.question : question // ignore: cast_nullable_to_non_nullable
+as String,answer: freezed == answer ? _self.answer : answer // ignore: cast_nullable_to_non_nullable
+as String?,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
+as QuestionFailure?,
   ));
 }
 

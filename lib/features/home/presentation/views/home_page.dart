@@ -20,24 +20,20 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   late final HomeCubit _cubit;
-  late final TextEditingController _controller;
 
   @override
   void initState() {
     super.initState();
     _cubit = locator<HomeCubit>();
-    _controller = .new();
   }
 
   @override
   void dispose() {
-    _controller.dispose();
-    // ignore: discarded_futures
-    _cubit.close();
+    unawaited(_cubit.close());
     super.dispose();
   }
 
-  void _submit() => unawaited(_cubit.submit(_controller.text));
+  void _submit() => unawaited(_cubit.submit());
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +50,7 @@ class _HomePageState extends State<HomePage> {
                 onTapOutside: (_) {
                   FocusManager.instance.primaryFocus?.unfocus();
                 },
-                controller: _controller,
+                onChanged: _cubit.questionChanged,
                 decoration: .new(
                   hint: Text(l10n.questionHint),
                   label: Text(l10n.questionLabel),
@@ -66,6 +62,10 @@ class _HomePageState extends State<HomePage> {
               const Gap(24),
               BlocBuilder<HomeCubit, HomeState>(
                 bloc: _cubit,
+                buildWhen: (previous, current) =>
+                    previous.status != current.status ||
+                    previous.answer != current.answer ||
+                    previous.failure != current.failure,
                 builder: (context, state) {
                   return AnswerView(
                     state: state,
@@ -78,21 +78,14 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
       ),
-      floatingActionButton: ValueListenableBuilder<TextEditingValue>(
-        valueListenable: _controller,
-        builder: (context, value, _) {
-          return BlocSelector<HomeCubit, HomeState, bool>(
-            bloc: _cubit,
-            selector: (state) => state is HomeStateLoading,
-            builder: (context, isLoading) {
-              final bool canSubmit = !isLoading && value.text.trim().isNotEmpty;
-
-              return FloatingActionButton(
-                onPressed: canSubmit ? _submit : null,
-                tooltip: l10n.generateAnswerTooltip,
-                child: const Icon(Icons.send),
-              );
-            },
+      floatingActionButton: BlocSelector<HomeCubit, HomeState, bool>(
+        bloc: _cubit,
+        selector: (state) => state.canSubmit,
+        builder: (context, canSubmit) {
+          return FloatingActionButton(
+            onPressed: canSubmit ? _submit : null,
+            tooltip: l10n.generateAnswerTooltip,
+            child: const Icon(Icons.send),
           );
         },
       ),

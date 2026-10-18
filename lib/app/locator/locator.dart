@@ -1,5 +1,6 @@
 import 'package:ai_app/features/home/presentation/bloc/home_cubit.dart';
 import 'package:ai_app/features/question/data/repositories/question_repository.dart';
+import 'package:ai_app/features/splash/presentation/bloc/splash_cubit.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:genkit/genkit.dart';
 import 'package:genkit_google_genai/genkit_google_genai.dart';
@@ -33,6 +34,9 @@ Future<void> configureDependencies() async {
             ? QuestionRepository.defaultModel
             : geminiModel,
       );
+    })
+    ..registerFactory<SplashCubit>(() {
+      return SplashCubit();
     })
     ..registerFactory<HomeCubit>(() {
       return HomeCubit(questionRepository: locator<QuestionRepository>());

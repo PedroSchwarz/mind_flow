@@ -13,18 +13,12 @@ class AnswerView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return switch (state) {
-      HomeStateInitial() => Text(
-        placeholder,
-        style: context.textTheme.bodyLarge,
-      ),
-      HomeStateLoading() => const CircularProgressIndicator(),
-      HomeStateSuccess(:final String answer) => MarkdownBody(
-        data: answer,
-        selectable: true,
-      ),
-      HomeStateFailure(:final QuestionFailure failure) => Text(
-        _failureMessage(context.l10n, failure),
+    return switch (state.status) {
+      .initial => Text(placeholder, style: context.textTheme.bodyLarge),
+      .loading => const CircularProgressIndicator(),
+      .success => MarkdownBody(data: state.answer ?? '', selectable: true),
+      .failure => Text(
+        _failureMessage(context.l10n, state.failure ?? .unknown),
         style: context.textTheme.bodyLarge,
       ),
     };

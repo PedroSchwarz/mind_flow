@@ -1,10 +1,18 @@
 part of 'home_cubit.dart';
 
+enum HomeStatus { initial, loading, success, failure }
+
 @freezed
-sealed class HomeState with _$HomeState {
-  const factory HomeState.initial() = HomeStateInitial;
-  const factory HomeState.loading() = HomeStateLoading;
-  const factory HomeState.success({required String answer}) = HomeStateSuccess;
-  const factory HomeState.failure({required QuestionFailure failure}) =
-      HomeStateFailure;
+abstract class HomeState with _$HomeState {
+  const factory HomeState({
+    required HomeStatus status,
+    required String question,
+    String? answer,
+    QuestionFailure? failure,
+  }) = _HomeState;
+
+  const HomeState._();
+
+  bool get canSubmit =>
+      status != HomeStatus.loading && question.trim().isNotEmpty;
 }

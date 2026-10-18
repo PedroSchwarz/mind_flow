@@ -9,28 +9,33 @@ part 'home_state.dart';
 class HomeCubit extends Cubit<HomeState> {
   HomeCubit({required QuestionRepository questionRepository})
     : _questionRepository = questionRepository,
-      super(const HomeState.initial());
+      super(const HomeState(status: .initial, question: ''));
 
   final QuestionRepository _questionRepository;
 
-  Future<void> submit(String question) async {
-    final String trimmed = question.trim();
-    if (trimmed.isEmpty || state is HomeStateLoading) return;
+  void questionChanged(String question) {
+    emit(state.copyWith(question: question));
+  }
 
-    emit(const HomeState.loading());
+  Future<void> submit() async {
+    if (!state.canSubmit) return;
+
+    emit(state.copyWith(status: .loading, failure: null));
 
     try {
-      final String answer = await _questionRepository.generateAnswer(trimmed);
+      final String answer = await _questionRepository.generateAnswer(
+        state.question.trim(),
+      );
       if (isClosed) return;
-      emit(HomeState.success(answer: answer));
+      emit(state.copyWith(status: .success, answer: answer));
     } on QuestionException catch (e, st) {
       addError(e, st);
       if (isClosed) return;
-      emit(HomeState.failure(failure: e.failure));
+      emit(state.copyWith(status: .failure, failure: e.failure));
     } on Exception catch (e, st) {
       addError(e, st);
       if (isClosed) return;
-      emit(const HomeState.failure(failure: QuestionFailure.unknown));
+      emit(state.copyWith(status: .failure, failure: QuestionFailure.unknown));
     }
   }
 }
