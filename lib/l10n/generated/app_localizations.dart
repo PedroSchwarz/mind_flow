@@ -1247,6 +1247,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{percent}% passes this step. Review the lesson and try again.'**
   String quizPathNotPassed(int percent);
+
+  /// Below the streak once today's goal is met
+  ///
+  /// In en, this message translates to:
+  /// **'Daily goal reached. See you tomorrow!'**
+  String get goalReachedToday;
+
+  /// Below the streak: what's left of today's goal
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more action to reach today\'\'s goal.} other{{count} more actions to reach today\'\'s goal.}}'**
+  String goalRemaining(int count);
+
+  /// Explains the daily goal on the progress page
+  ///
+  /// In en, this message translates to:
+  /// **'Daily goal: {count} actions. Each question, quiz and card review counts.'**
+  String goalDescription(int count);
+
+  /// Button that opens the daily goal picker
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get goalChange;
+
+  /// Title of the daily goal picker
+  ///
+  /// In en, this message translates to:
+  /// **'Daily goal'**
+  String get goalPickerTitle;
+
+  /// Smallest daily goal
+  ///
+  /// In en, this message translates to:
+  /// **'Casual'**
+  String get goalCasual;
+
+  /// Middle daily goal
+  ///
+  /// In en, this message translates to:
+  /// **'Regular'**
+  String get goalRegular;
+
+  /// Largest daily goal
+  ///
+  /// In en, this message translates to:
+  /// **'Serious'**
+  String get goalSerious;
+
+  /// How many learning actions a daily goal asks for
+  ///
+  /// In en, this message translates to:
+  /// **'{count} actions a day'**
+  String goalActionsPerDay(int count);
+
+  /// Screen reader value of a day that reached the daily goal
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached'**
+  String get goalDayMet;
+
+  /// Screen reader value of a day below the daily goal
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No learning} =1{1 action} other{{count} actions}}'**
+  String goalDayActions(int count);
+
+  /// Screen reader value of the streak chip on Home
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {goal} actions today'**
+  String goalTodayOf(int done, int goal);
 }
 
 class _AppLocalizationsDelegate

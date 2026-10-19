@@ -16,7 +16,9 @@ mixin _$StudyProgress {
 
 /// Days in a row with some learning, up to today (or yesterday, while
 /// today can still keep it going).
- int get streakDays;/// Every question asked: opening ones and follow-ups.
+ int get streakDays;/// Learning actions (questions asked, quizzes finished, cards reviewed)
+/// per local day for the last 7 days, oldest first: the last is today.
+ List<int> get weekActions;/// Every question asked: opening ones and follow-ups.
  int get questionCount; int get lessonCount; int get quizCount; int get quizCorrectCount; int get quizQuestionCount; int get cardCount; int get masteredCardCount; int get dueCardCount;/// Conversations per interest, most first; interests without any are
 /// left out.
  List<({UserInterest interest, int count})> get conversationsByInterest;
@@ -30,16 +32,16 @@ $StudyProgressCopyWith<StudyProgress> get copyWith => _$StudyProgressCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is StudyProgress&&(identical(other.streakDays, streakDays) || other.streakDays == streakDays)&&(identical(other.questionCount, questionCount) || other.questionCount == questionCount)&&(identical(other.lessonCount, lessonCount) || other.lessonCount == lessonCount)&&(identical(other.quizCount, quizCount) || other.quizCount == quizCount)&&(identical(other.quizCorrectCount, quizCorrectCount) || other.quizCorrectCount == quizCorrectCount)&&(identical(other.quizQuestionCount, quizQuestionCount) || other.quizQuestionCount == quizQuestionCount)&&(identical(other.cardCount, cardCount) || other.cardCount == cardCount)&&(identical(other.masteredCardCount, masteredCardCount) || other.masteredCardCount == masteredCardCount)&&(identical(other.dueCardCount, dueCardCount) || other.dueCardCount == dueCardCount)&&const DeepCollectionEquality().equals(other.conversationsByInterest, conversationsByInterest));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is StudyProgress&&(identical(other.streakDays, streakDays) || other.streakDays == streakDays)&&const DeepCollectionEquality().equals(other.weekActions, weekActions)&&(identical(other.questionCount, questionCount) || other.questionCount == questionCount)&&(identical(other.lessonCount, lessonCount) || other.lessonCount == lessonCount)&&(identical(other.quizCount, quizCount) || other.quizCount == quizCount)&&(identical(other.quizCorrectCount, quizCorrectCount) || other.quizCorrectCount == quizCorrectCount)&&(identical(other.quizQuestionCount, quizQuestionCount) || other.quizQuestionCount == quizQuestionCount)&&(identical(other.cardCount, cardCount) || other.cardCount == cardCount)&&(identical(other.masteredCardCount, masteredCardCount) || other.masteredCardCount == masteredCardCount)&&(identical(other.dueCardCount, dueCardCount) || other.dueCardCount == dueCardCount)&&const DeepCollectionEquality().equals(other.conversationsByInterest, conversationsByInterest));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,streakDays,questionCount,lessonCount,quizCount,quizCorrectCount,quizQuestionCount,cardCount,masteredCardCount,dueCardCount,const DeepCollectionEquality().hash(conversationsByInterest));
+int get hashCode => Object.hash(runtimeType,streakDays,const DeepCollectionEquality().hash(weekActions),questionCount,lessonCount,quizCount,quizCorrectCount,quizQuestionCount,cardCount,masteredCardCount,dueCardCount,const DeepCollectionEquality().hash(conversationsByInterest));
 
 @override
 String toString() {
-  return 'StudyProgress(streakDays: $streakDays, questionCount: $questionCount, lessonCount: $lessonCount, quizCount: $quizCount, quizCorrectCount: $quizCorrectCount, quizQuestionCount: $quizQuestionCount, cardCount: $cardCount, masteredCardCount: $masteredCardCount, dueCardCount: $dueCardCount, conversationsByInterest: $conversationsByInterest)';
+  return 'StudyProgress(streakDays: $streakDays, weekActions: $weekActions, questionCount: $questionCount, lessonCount: $lessonCount, quizCount: $quizCount, quizCorrectCount: $quizCorrectCount, quizQuestionCount: $quizQuestionCount, cardCount: $cardCount, masteredCardCount: $masteredCardCount, dueCardCount: $dueCardCount, conversationsByInterest: $conversationsByInterest)';
 }
 
 
@@ -50,7 +52,7 @@ abstract mixin class $StudyProgressCopyWith<$Res>  {
   factory $StudyProgressCopyWith(StudyProgress value, $Res Function(StudyProgress) _then) = _$StudyProgressCopyWithImpl;
 @useResult
 $Res call({
- int streakDays, int questionCount, int lessonCount, int quizCount, int quizCorrectCount, int quizQuestionCount, int cardCount, int masteredCardCount, int dueCardCount, List<({UserInterest interest, int count})> conversationsByInterest
+ int streakDays, List<int> weekActions, int questionCount, int lessonCount, int quizCount, int quizCorrectCount, int quizQuestionCount, int cardCount, int masteredCardCount, int dueCardCount, List<({UserInterest interest, int count})> conversationsByInterest
 });
 
 
@@ -67,10 +69,11 @@ class _$StudyProgressCopyWithImpl<$Res>
 
 /// Create a copy of StudyProgress
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? streakDays = null,Object? questionCount = null,Object? lessonCount = null,Object? quizCount = null,Object? quizCorrectCount = null,Object? quizQuestionCount = null,Object? cardCount = null,Object? masteredCardCount = null,Object? dueCardCount = null,Object? conversationsByInterest = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? streakDays = null,Object? weekActions = null,Object? questionCount = null,Object? lessonCount = null,Object? quizCount = null,Object? quizCorrectCount = null,Object? quizQuestionCount = null,Object? cardCount = null,Object? masteredCardCount = null,Object? dueCardCount = null,Object? conversationsByInterest = null,}) {
   return _then(_self.copyWith(
 streakDays: null == streakDays ? _self.streakDays : streakDays // ignore: cast_nullable_to_non_nullable
-as int,questionCount: null == questionCount ? _self.questionCount : questionCount // ignore: cast_nullable_to_non_nullable
+as int,weekActions: null == weekActions ? _self.weekActions : weekActions // ignore: cast_nullable_to_non_nullable
+as List<int>,questionCount: null == questionCount ? _self.questionCount : questionCount // ignore: cast_nullable_to_non_nullable
 as int,lessonCount: null == lessonCount ? _self.lessonCount : lessonCount // ignore: cast_nullable_to_non_nullable
 as int,quizCount: null == quizCount ? _self.quizCount : quizCount // ignore: cast_nullable_to_non_nullable
 as int,quizCorrectCount: null == quizCorrectCount ? _self.quizCorrectCount : quizCorrectCount // ignore: cast_nullable_to_non_nullable
@@ -164,10 +167,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int streakDays,  int questionCount,  int lessonCount,  int quizCount,  int quizCorrectCount,  int quizQuestionCount,  int cardCount,  int masteredCardCount,  int dueCardCount,  List<({UserInterest interest, int count})> conversationsByInterest)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int streakDays,  List<int> weekActions,  int questionCount,  int lessonCount,  int quizCount,  int quizCorrectCount,  int quizQuestionCount,  int cardCount,  int masteredCardCount,  int dueCardCount,  List<({UserInterest interest, int count})> conversationsByInterest)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _StudyProgress() when $default != null:
-return $default(_that.streakDays,_that.questionCount,_that.lessonCount,_that.quizCount,_that.quizCorrectCount,_that.quizQuestionCount,_that.cardCount,_that.masteredCardCount,_that.dueCardCount,_that.conversationsByInterest);case _:
+return $default(_that.streakDays,_that.weekActions,_that.questionCount,_that.lessonCount,_that.quizCount,_that.quizCorrectCount,_that.quizQuestionCount,_that.cardCount,_that.masteredCardCount,_that.dueCardCount,_that.conversationsByInterest);case _:
   return orElse();
 
 }
@@ -185,10 +188,10 @@ return $default(_that.streakDays,_that.questionCount,_that.lessonCount,_that.qui
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int streakDays,  int questionCount,  int lessonCount,  int quizCount,  int quizCorrectCount,  int quizQuestionCount,  int cardCount,  int masteredCardCount,  int dueCardCount,  List<({UserInterest interest, int count})> conversationsByInterest)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int streakDays,  List<int> weekActions,  int questionCount,  int lessonCount,  int quizCount,  int quizCorrectCount,  int quizQuestionCount,  int cardCount,  int masteredCardCount,  int dueCardCount,  List<({UserInterest interest, int count})> conversationsByInterest)  $default,) {final _that = this;
 switch (_that) {
 case _StudyProgress():
-return $default(_that.streakDays,_that.questionCount,_that.lessonCount,_that.quizCount,_that.quizCorrectCount,_that.quizQuestionCount,_that.cardCount,_that.masteredCardCount,_that.dueCardCount,_that.conversationsByInterest);case _:
+return $default(_that.streakDays,_that.weekActions,_that.questionCount,_that.lessonCount,_that.quizCount,_that.quizCorrectCount,_that.quizQuestionCount,_that.cardCount,_that.masteredCardCount,_that.dueCardCount,_that.conversationsByInterest);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -205,10 +208,10 @@ return $default(_that.streakDays,_that.questionCount,_that.lessonCount,_that.qui
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int streakDays,  int questionCount,  int lessonCount,  int quizCount,  int quizCorrectCount,  int quizQuestionCount,  int cardCount,  int masteredCardCount,  int dueCardCount,  List<({UserInterest interest, int count})> conversationsByInterest)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int streakDays,  List<int> weekActions,  int questionCount,  int lessonCount,  int quizCount,  int quizCorrectCount,  int quizQuestionCount,  int cardCount,  int masteredCardCount,  int dueCardCount,  List<({UserInterest interest, int count})> conversationsByInterest)?  $default,) {final _that = this;
 switch (_that) {
 case _StudyProgress() when $default != null:
-return $default(_that.streakDays,_that.questionCount,_that.lessonCount,_that.quizCount,_that.quizCorrectCount,_that.quizQuestionCount,_that.cardCount,_that.masteredCardCount,_that.dueCardCount,_that.conversationsByInterest);case _:
+return $default(_that.streakDays,_that.weekActions,_that.questionCount,_that.lessonCount,_that.quizCount,_that.quizCorrectCount,_that.quizQuestionCount,_that.cardCount,_that.masteredCardCount,_that.dueCardCount,_that.conversationsByInterest);case _:
   return null;
 
 }
@@ -220,12 +223,23 @@ return $default(_that.streakDays,_that.questionCount,_that.lessonCount,_that.qui
 
 
 class _StudyProgress extends StudyProgress {
-  const _StudyProgress({required this.streakDays, required this.questionCount, required this.lessonCount, required this.quizCount, required this.quizCorrectCount, required this.quizQuestionCount, required this.cardCount, required this.masteredCardCount, required this.dueCardCount, required final  List<({UserInterest interest, int count})> conversationsByInterest}): _conversationsByInterest = conversationsByInterest,super._();
+  const _StudyProgress({required this.streakDays, required final  List<int> weekActions, required this.questionCount, required this.lessonCount, required this.quizCount, required this.quizCorrectCount, required this.quizQuestionCount, required this.cardCount, required this.masteredCardCount, required this.dueCardCount, required final  List<({UserInterest interest, int count})> conversationsByInterest}): _weekActions = weekActions,_conversationsByInterest = conversationsByInterest,super._();
   
 
 /// Days in a row with some learning, up to today (or yesterday, while
 /// today can still keep it going).
 @override final  int streakDays;
+/// Learning actions (questions asked, quizzes finished, cards reviewed)
+/// per local day for the last 7 days, oldest first: the last is today.
+ final  List<int> _weekActions;
+/// Learning actions (questions asked, quizzes finished, cards reviewed)
+/// per local day for the last 7 days, oldest first: the last is today.
+@override List<int> get weekActions {
+  if (_weekActions is EqualUnmodifiableListView) return _weekActions;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_weekActions);
+}
+
 /// Every question asked: opening ones and follow-ups.
 @override final  int questionCount;
 @override final  int lessonCount;
@@ -257,16 +271,16 @@ _$StudyProgressCopyWith<_StudyProgress> get copyWith => __$StudyProgressCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _StudyProgress&&(identical(other.streakDays, streakDays) || other.streakDays == streakDays)&&(identical(other.questionCount, questionCount) || other.questionCount == questionCount)&&(identical(other.lessonCount, lessonCount) || other.lessonCount == lessonCount)&&(identical(other.quizCount, quizCount) || other.quizCount == quizCount)&&(identical(other.quizCorrectCount, quizCorrectCount) || other.quizCorrectCount == quizCorrectCount)&&(identical(other.quizQuestionCount, quizQuestionCount) || other.quizQuestionCount == quizQuestionCount)&&(identical(other.cardCount, cardCount) || other.cardCount == cardCount)&&(identical(other.masteredCardCount, masteredCardCount) || other.masteredCardCount == masteredCardCount)&&(identical(other.dueCardCount, dueCardCount) || other.dueCardCount == dueCardCount)&&const DeepCollectionEquality().equals(other._conversationsByInterest, _conversationsByInterest));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _StudyProgress&&(identical(other.streakDays, streakDays) || other.streakDays == streakDays)&&const DeepCollectionEquality().equals(other._weekActions, _weekActions)&&(identical(other.questionCount, questionCount) || other.questionCount == questionCount)&&(identical(other.lessonCount, lessonCount) || other.lessonCount == lessonCount)&&(identical(other.quizCount, quizCount) || other.quizCount == quizCount)&&(identical(other.quizCorrectCount, quizCorrectCount) || other.quizCorrectCount == quizCorrectCount)&&(identical(other.quizQuestionCount, quizQuestionCount) || other.quizQuestionCount == quizQuestionCount)&&(identical(other.cardCount, cardCount) || other.cardCount == cardCount)&&(identical(other.masteredCardCount, masteredCardCount) || other.masteredCardCount == masteredCardCount)&&(identical(other.dueCardCount, dueCardCount) || other.dueCardCount == dueCardCount)&&const DeepCollectionEquality().equals(other._conversationsByInterest, _conversationsByInterest));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,streakDays,questionCount,lessonCount,quizCount,quizCorrectCount,quizQuestionCount,cardCount,masteredCardCount,dueCardCount,const DeepCollectionEquality().hash(_conversationsByInterest));
+int get hashCode => Object.hash(runtimeType,streakDays,const DeepCollectionEquality().hash(_weekActions),questionCount,lessonCount,quizCount,quizCorrectCount,quizQuestionCount,cardCount,masteredCardCount,dueCardCount,const DeepCollectionEquality().hash(_conversationsByInterest));
 
 @override
 String toString() {
-  return 'StudyProgress(streakDays: $streakDays, questionCount: $questionCount, lessonCount: $lessonCount, quizCount: $quizCount, quizCorrectCount: $quizCorrectCount, quizQuestionCount: $quizQuestionCount, cardCount: $cardCount, masteredCardCount: $masteredCardCount, dueCardCount: $dueCardCount, conversationsByInterest: $conversationsByInterest)';
+  return 'StudyProgress(streakDays: $streakDays, weekActions: $weekActions, questionCount: $questionCount, lessonCount: $lessonCount, quizCount: $quizCount, quizCorrectCount: $quizCorrectCount, quizQuestionCount: $quizQuestionCount, cardCount: $cardCount, masteredCardCount: $masteredCardCount, dueCardCount: $dueCardCount, conversationsByInterest: $conversationsByInterest)';
 }
 
 
@@ -277,7 +291,7 @@ abstract mixin class _$StudyProgressCopyWith<$Res> implements $StudyProgressCopy
   factory _$StudyProgressCopyWith(_StudyProgress value, $Res Function(_StudyProgress) _then) = __$StudyProgressCopyWithImpl;
 @override @useResult
 $Res call({
- int streakDays, int questionCount, int lessonCount, int quizCount, int quizCorrectCount, int quizQuestionCount, int cardCount, int masteredCardCount, int dueCardCount, List<({UserInterest interest, int count})> conversationsByInterest
+ int streakDays, List<int> weekActions, int questionCount, int lessonCount, int quizCount, int quizCorrectCount, int quizQuestionCount, int cardCount, int masteredCardCount, int dueCardCount, List<({UserInterest interest, int count})> conversationsByInterest
 });
 
 
@@ -294,10 +308,11 @@ class __$StudyProgressCopyWithImpl<$Res>
 
 /// Create a copy of StudyProgress
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? streakDays = null,Object? questionCount = null,Object? lessonCount = null,Object? quizCount = null,Object? quizCorrectCount = null,Object? quizQuestionCount = null,Object? cardCount = null,Object? masteredCardCount = null,Object? dueCardCount = null,Object? conversationsByInterest = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? streakDays = null,Object? weekActions = null,Object? questionCount = null,Object? lessonCount = null,Object? quizCount = null,Object? quizCorrectCount = null,Object? quizQuestionCount = null,Object? cardCount = null,Object? masteredCardCount = null,Object? dueCardCount = null,Object? conversationsByInterest = null,}) {
   return _then(_StudyProgress(
 streakDays: null == streakDays ? _self.streakDays : streakDays // ignore: cast_nullable_to_non_nullable
-as int,questionCount: null == questionCount ? _self.questionCount : questionCount // ignore: cast_nullable_to_non_nullable
+as int,weekActions: null == weekActions ? _self._weekActions : weekActions // ignore: cast_nullable_to_non_nullable
+as List<int>,questionCount: null == questionCount ? _self.questionCount : questionCount // ignore: cast_nullable_to_non_nullable
 as int,lessonCount: null == lessonCount ? _self.lessonCount : lessonCount // ignore: cast_nullable_to_non_nullable
 as int,quizCount: null == quizCount ? _self.quizCount : quizCount // ignore: cast_nullable_to_non_nullable
 as int,quizCorrectCount: null == quizCorrectCount ? _self.quizCorrectCount : quizCorrectCount // ignore: cast_nullable_to_non_nullable

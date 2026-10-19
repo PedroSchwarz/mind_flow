@@ -2,13 +2,16 @@ import 'package:drift/drift.dart';
 import 'package:mindflow/app/database/app_database.dart';
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
 import 'package:mindflow/features/study/data/models/review_card.dart';
+import 'package:mindflow/features/study/domain/enums/review_grade.dart';
 import 'package:mindflow/features/study/domain/level/level_recommendation.dart';
 import 'package:mindflow/features/study/domain/scheduling/card_schedule.dart';
 import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 
 /// What progress is computed from, read in one go.
 typedef StudyRecords = ({
-  List<DateTime> activity,
+  /// When the learner did something: asked, finished a quiz or reviewed a
+  /// card. One entry each.
+  List<DateTime> actions,
   int questionCount,
   int lessonCount,
   int quizCount,
@@ -84,22 +87,37 @@ class StudyStore {
     });
   }
 
+  /// The card's next schedule and the review in the log, together.
   Future<void> updateSchedule(
     String cardId,
     CardSchedule schedule, {
+    required String reviewId,
+    required ReviewGrade grade,
     required DateTime reviewedAt,
   }) {
-    return (_db.update(
-      _db.reviewCards,
-    )..where((t) => t.id.equals(cardId))).write(
-      ReviewCardsCompanion(
-        easeFactor: Value(schedule.easeFactor),
-        intervalDays: Value(schedule.intervalDays),
-        repetitions: Value(schedule.repetitions),
-        dueAt: Value(schedule.dueAt),
-        lastReviewedAt: Value(reviewedAt),
-      ),
-    );
+    return _db.transaction(() async {
+      await (_db.update(
+        _db.reviewCards,
+      )..where((t) => t.id.equals(cardId))).write(
+        ReviewCardsCompanion(
+          easeFactor: Value(schedule.easeFactor),
+          intervalDays: Value(schedule.intervalDays),
+          repetitions: Value(schedule.repetitions),
+          dueAt: Value(schedule.dueAt),
+          lastReviewedAt: Value(reviewedAt),
+        ),
+      );
+      await _db
+          .into(_db.reviewLogs)
+          .insert(
+            ReviewLogsCompanion.insert(
+              id: reviewId,
+              cardId: cardId,
+              grade: Value(grade),
+              reviewedAt: reviewedAt,
+            ),
+          );
+    });
   }
 
   /// Read again after every change to anything progress counts.
@@ -112,6 +130,7 @@ class StudyStore {
             _db.conversationMessages,
             _db.quizResults,
             _db.reviewCards,
+            _db.reviewLogs,
           },
         )
         .watch()
@@ -131,6 +150,11 @@ class StudyStore {
       final List<MessageRow> messageRows = await _db.select(messages).get();
       final List<QuizResultRow> quizRows = await _db.select(quizzes).get();
       final List<ReviewCardRow> cardRows = await _db.select(cards).get();
+      final List<DateTime> reviewTimes =
+          await (_db.selectOnly(_db.reviewLogs)
+                ..addColumns([_db.reviewLogs.reviewedAt]))
+              .map((row) => row.read(_db.reviewLogs.reviewedAt)!)
+              .get();
 
       final Map<UserInterest, int> byInterest = {};
       for (final row in conversationRows) {
@@ -140,11 +164,12 @@ class StudyStore {
       }
 
       return (
-        activity: [
+        actions: [
           for (final ConversationRow row in conversationRows) row.createdAt,
-          for (final MessageRow row in messageRows) row.createdAt,
+          for (final MessageRow row in messageRows)
+            if (row.role == .user) row.createdAt,
           for (final QuizResultRow row in quizRows) row.createdAt,
-          for (final ReviewCardRow row in cardRows) ?row.lastReviewedAt,
+          ...reviewTimes,
         ],
         questionCount:
             conversationRows.length +
@@ -225,6 +250,7 @@ class StudyStore {
   Future<void> clear() {
     return _db.transaction(() async {
       await _db.delete(_db.quizResults).go();
+      await _db.delete(_db.reviewLogs).go();
       await _db.delete(_db.reviewCards).go();
     });
   }

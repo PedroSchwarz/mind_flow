@@ -155,6 +155,8 @@ void main() {
     expect(progress.dueCardCount, 1);
     expect(progress.masteredCardCount, 0);
     expect(progress.streakDays, 1);
+    // Every question (answers don't count) and the quiz.
+    expect(progress.todayActions, progress.questionCount + 1);
     expect(progress.conversationsByInterest, [
       (interest: UserInterest.music, count: 1),
     ]);
@@ -175,6 +177,63 @@ void main() {
 
     expect(await repository.watchCards().first, isEmpty);
     expect((await repository.watchProgress().first).quizCount, 0);
+  });
+
+  test('every review counts, even of the same card', () async {
+    await takeQuiz();
+    final ReviewCard card = (await repository.watchCards().first).first;
+
+    await repository.review(card, .again);
+    await repository.review(card, .good);
+
+    // The lesson asked in setUp, the quiz and both reviews.
+    expect((await repository.watchProgress().first).todayActions, 4);
+    final List<ReviewLogRow> log = await db.select(db.reviewLogs).get();
+    expect(log.map((row) => row.grade), [ReviewGrade.again, ReviewGrade.good]);
+  });
+
+  test("yesterday's reviews stay yesterday's when a card comes back", () async {
+    await takeQuiz();
+    final ReviewCard card = (await repository.watchCards().first).first;
+    await repository.review(card, .good);
+
+    now = now.add(const Duration(days: 1));
+    await repository.review(card, .good);
+
+    final StudyProgress progress = await repository.watchProgress().first;
+    // The lesson, the quiz and a review; then the second review.
+    expect(progress.weekActions.sublist(5), [3, 1]);
+    expect(progress.streakDays, 2);
+  });
+
+  group('actionsPerDay', () {
+    final today = DateTime(2026, 3, 10, 18);
+
+    test('counts the last 7 days, oldest first', () {
+      expect(
+        StudyRepository.actionsPerDay([
+          DateTime(2026, 3, 10, 8),
+          DateTime(2026, 3, 10, 23, 59),
+          DateTime(2026, 3, 9, 0, 1),
+          DateTime(2026, 3, 4),
+          // Too old.
+          DateTime(2026, 3, 3, 23),
+        ], now: today),
+        [1, 0, 0, 0, 0, 1, 2],
+      );
+    });
+
+    test('is all zeros without any learning', () {
+      expect(StudyRepository.actionsPerDay(const [], now: today), [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+      ]);
+    });
   });
 
   group('streakDays', () {

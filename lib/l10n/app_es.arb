@@ -189,5 +189,17 @@
   "quizPathStepPassed": "Paso superado. Siguiente: {step}",
   "quizPathStepPassedAlone": "Paso superado.",
   "quizPathComplete": "Ruta completada: superaste todos los pasos.",
-  "quizPathNotPassed": "Con un {percent} % superas este paso. Repasa la lección y vuelve a intentarlo."
+  "quizPathNotPassed": "Con un {percent} % superas este paso. Repasa la lección y vuelve a intentarlo.",
+  "goalReachedToday": "Meta diaria cumplida. ¡Hasta mañana!",
+  "goalRemaining": "{count, plural, =1{Te falta 1 acción para la meta de hoy.} other{Te faltan {count} acciones para la meta de hoy.}}",
+  "goalDescription": "Meta diaria: {count} acciones. Cuenta cada pregunta, cuestionario y repaso de tarjeta.",
+  "goalChange": "Cambiar",
+  "goalPickerTitle": "Meta diaria",
+  "goalCasual": "Tranquila",
+  "goalRegular": "Constante",
+  "goalSerious": "Intensa",
+  "goalActionsPerDay": "{count} acciones al día",
+  "goalDayMet": "Meta cumplida",
+  "goalDayActions": "{count, plural, =0{Sin actividad} =1{1 acción} other{{count} acciones}}",
+  "goalTodayOf": "{done} de {goal} acciones hoy"
 }

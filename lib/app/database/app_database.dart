@@ -14,6 +14,9 @@ import 'package:mindflow/features/paths/data/tables/learning_paths.dart';
 import 'package:mindflow/features/paths/data/tables/path_steps.dart';
 import 'package:mindflow/features/study/data/tables/quiz_results.dart';
 import 'package:mindflow/features/study/data/tables/review_cards.dart';
+import 'package:mindflow/features/study/data/tables/review_logs.dart';
+// The generated part maps `ReviewLogs.grade` to this enum.
+import 'package:mindflow/features/study/domain/enums/review_grade.dart';
 // The generated part maps `ConversationEntries.interest` to this enum.
 import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 import 'package:path_provider/path_provider.dart';
@@ -28,13 +31,14 @@ part 'app_database.g.dart';
     ReviewCards,
     LearningPaths,
     PathSteps,
+    ReviewLogs,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _open());
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -75,6 +79,16 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(schema.pathSteps);
         await m.createIndex(schema.pathStepPathPosition);
         await m.createIndex(schema.pathStepConversation);
+      },
+      from6To7: (m, schema) async {
+        await m.createTable(schema.reviewLogs);
+        await m.createIndex(schema.reviewLogReviewedAt);
+        // Cards kept only their latest review: log that one.
+        await customStatement(
+          'INSERT INTO review_logs (id, card_id, grade, reviewed_at) SELECT '
+          "'backfill-' || id, id, NULL, last_reviewed_at FROM review_cards "
+          'WHERE last_reviewed_at IS NOT NULL',
+        );
       },
     ),
     beforeOpen: (details) async {

@@ -79,6 +79,8 @@ class StudyRepository {
     return _store.updateSchedule(
       card.id,
       card.schedule.next(grade, now),
+      reviewId: _uuid.v4(),
+      grade: grade,
       reviewedAt: now,
     );
   }
@@ -94,7 +96,8 @@ class StudyRepository {
       ]..sort((a, b) => b.count.compareTo(a.count));
 
       return StudyProgress(
-        streakDays: streakDays(records.activity, now: now),
+        streakDays: streakDays(records.actions, now: now),
+        weekActions: actionsPerDay(records.actions, now: now),
         questionCount: records.questionCount,
         lessonCount: records.lessonCount,
         quizCount: records.quizCount,
@@ -126,16 +129,37 @@ class StudyRepository {
   /// Deletes every quiz result and card.
   Future<void> clear() => _store.clear();
 
+  /// How many [actions] fell on each of the [days] local calendar days
+  /// ending today, oldest first.
+  static List<int> actionsPerDay(
+    List<DateTime> actions, {
+    required DateTime now,
+    int days = 7,
+  }) {
+    final DateTime today = _day(now);
+    // Calendar days, not 24-hour spans, so DST changes don't skip one.
+    final Map<DateTime, int> slotOf = {
+      for (var offset = 0; offset < days; offset++)
+        DateTime(today.year, today.month, today.day - offset):
+            days - 1 - offset,
+    };
+    final List<int> counts = List.filled(days, 0);
+    for (final action in actions) {
+      if (slotOf[_day(action)] case final int slot?) counts[slot]++;
+    }
+    return counts;
+  }
+
+  static DateTime _day(DateTime time) {
+    final DateTime local = time.toLocal();
+    return DateTime(local.year, local.month, local.day);
+  }
+
   /// Local calendar days in a row with [activity], ending today. A streak
   /// that ended yesterday still counts: today can keep it going.
   static int streakDays(List<DateTime> activity, {required DateTime now}) {
-    DateTime day(DateTime time) {
-      final DateTime local = time.toLocal();
-      return DateTime(local.year, local.month, local.day);
-    }
-
-    final Set<DateTime> days = activity.map(day).toSet();
-    DateTime current = day(now);
+    final Set<DateTime> days = activity.map(_day).toSet();
+    DateTime current = _day(now);
     if (!days.contains(current)) {
       current = DateTime(current.year, current.month, current.day - 1);
     }

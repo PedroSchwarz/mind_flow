@@ -11,6 +11,10 @@ abstract class StudyProgress with _$StudyProgress {
     /// today can still keep it going).
     required int streakDays,
 
+    /// Learning actions (questions asked, quizzes finished, cards reviewed)
+    /// per local day for the last 7 days, oldest first: the last is today.
+    required List<int> weekActions,
+
     /// Every question asked: opening ones and follow-ups.
     required int questionCount,
     required int lessonCount,
@@ -27,6 +31,8 @@ abstract class StudyProgress with _$StudyProgress {
   }) = _StudyProgress;
 
   const StudyProgress._();
+
+  int get todayActions => weekActions.last;
 
   /// Share of quiz answers that were right, from 0 to 1; `null` before the
   /// first quiz.

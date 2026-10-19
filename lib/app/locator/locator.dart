@@ -23,6 +23,7 @@ import 'package:mindflow/features/reminders/data/repositories/reminder_repositor
 import 'package:mindflow/features/reminders/data/review_reminder_scheduler.dart';
 import 'package:mindflow/features/reminders/presentation/bloc/reminder_settings_cubit.dart';
 import 'package:mindflow/features/splash/presentation/bloc/splash_cubit.dart';
+import 'package:mindflow/features/study/data/repositories/daily_goal_repository.dart';
 import 'package:mindflow/features/study/data/repositories/study_repository.dart';
 import 'package:mindflow/features/study/data/stores/study_store.dart';
 import 'package:mindflow/features/study/presentation/progress/bloc/progress_cubit.dart';
@@ -134,8 +135,16 @@ Future<void> configureDependencies() async {
     ..registerFactory<ReviewCubit>(() {
       return ReviewCubit(studyRepository: locator<StudyRepository>());
     })
+    ..registerSingletonAsync<DailyGoalRepository>(() async {
+      final repository = DailyGoalRepository();
+      await repository.load();
+      return repository;
+    }, dispose: (repository) => repository.dispose())
     ..registerFactory<ProgressCubit>(() {
-      return ProgressCubit(studyRepository: locator<StudyRepository>());
+      return ProgressCubit(
+        studyRepository: locator<StudyRepository>(),
+        dailyGoalRepository: locator<DailyGoalRepository>(),
+      );
     })
     ..registerFactory<SplashCubit>(() {
       return SplashCubit(
@@ -162,6 +171,7 @@ Future<void> configureDependencies() async {
         studyRepository: locator<StudyRepository>(),
         reminderRepository: locator<ReminderRepository>(),
         pathRepository: locator<PathRepository>(),
+        dailyGoalRepository: locator<DailyGoalRepository>(),
       );
     })
     ..registerFactory<ConversationThreadCubit>(() {

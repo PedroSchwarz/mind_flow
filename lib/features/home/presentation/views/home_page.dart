@@ -18,6 +18,9 @@ import 'package:mindflow/features/home/presentation/widgets/answer_view.dart';
 import 'package:mindflow/features/home/presentation/widgets/conversation_history.dart';
 import 'package:mindflow/features/home/presentation/widgets/interest_filter_bar.dart';
 import 'package:mindflow/features/profile/presentation/views/profile_page.dart';
+import 'package:mindflow/features/study/presentation/progress/bloc/progress_cubit.dart';
+import 'package:mindflow/features/study/presentation/progress/views/progress_page.dart';
+import 'package:mindflow/features/study/presentation/progress/widgets/streak_chip.dart';
 import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 import 'package:mindflow/features/user/presentation/extensions/user_interest_label.dart';
 import 'package:mindflow/l10n/l10n.dart';
@@ -34,6 +37,9 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   late final HomeCubit _cubit;
 
+  /// The streak and today's goal, for the chip.
+  late final ProgressCubit _progressCubit;
+
   /// Owned here so the field can be cleared when the cubit resets the
   /// question.
   final TextEditingController _questionController = TextEditingController();
@@ -42,11 +48,13 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     _cubit = locator<HomeCubit>()..load();
+    _progressCubit = locator<ProgressCubit>()..load();
   }
 
   @override
   void dispose() {
     unawaited(_cubit.close());
+    unawaited(_progressCubit.close());
     _questionController.dispose();
     super.dispose();
   }
@@ -132,6 +140,17 @@ class _HomePageState extends State<HomePage> {
               ),
             ],
           ),
+          actions: [
+            BlocBuilder<ProgressCubit, ProgressState>(
+              bloc: _progressCubit,
+              builder: (context, state) => StreakChip(
+                state: state,
+                onTap: () =>
+                    unawaited(context.pushNamed<void>(ProgressPage.routeName)),
+              ),
+            ),
+            const Gap(AppSpacing.lg),
+          ],
         ),
         body: CustomScrollView(
           slivers: [

@@ -3114,6 +3114,329 @@ class PathStepsCompanion extends UpdateCompanion<PathStepRow> {
   }
 }
 
+class $ReviewLogsTable extends ReviewLogs
+    with TableInfo<$ReviewLogsTable, ReviewLogRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ReviewLogsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cardIdMeta = const VerificationMeta('cardId');
+  @override
+  late final GeneratedColumn<String> cardId = GeneratedColumn<String>(
+    'card_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES review_cards (id) ON DELETE CASCADE',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<ReviewGrade?, String> grade =
+      GeneratedColumn<String>(
+        'grade',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<ReviewGrade?>($ReviewLogsTable.$convertergraden);
+  static const VerificationMeta _reviewedAtMeta = const VerificationMeta(
+    'reviewedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> reviewedAt = GeneratedColumn<DateTime>(
+    'reviewed_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, cardId, grade, reviewedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'review_logs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ReviewLogRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('card_id')) {
+      context.handle(
+        _cardIdMeta,
+        cardId.isAcceptableOrUnknown(data['card_id']!, _cardIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cardIdMeta);
+    }
+    if (data.containsKey('reviewed_at')) {
+      context.handle(
+        _reviewedAtMeta,
+        reviewedAt.isAcceptableOrUnknown(data['reviewed_at']!, _reviewedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_reviewedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ReviewLogRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReviewLogRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      cardId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}card_id'],
+      )!,
+      grade: $ReviewLogsTable.$convertergraden.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}grade'],
+        ),
+      ),
+      reviewedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}reviewed_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ReviewLogsTable createAlias(String alias) {
+    return $ReviewLogsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<ReviewGrade, String, String> $convertergrade =
+      const EnumNameConverter<ReviewGrade>(ReviewGrade.values);
+  static JsonTypeConverter2<ReviewGrade?, String?, String?> $convertergraden =
+      JsonTypeConverter2.asNullable($convertergrade);
+}
+
+class ReviewLogRow extends DataClass implements Insertable<ReviewLogRow> {
+  final String id;
+  final String cardId;
+
+  /// `null` for reviews from before the log, which kept no grade.
+  final ReviewGrade? grade;
+  final DateTime reviewedAt;
+  const ReviewLogRow({
+    required this.id,
+    required this.cardId,
+    this.grade,
+    required this.reviewedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['card_id'] = Variable<String>(cardId);
+    if (!nullToAbsent || grade != null) {
+      map['grade'] = Variable<String>(
+        $ReviewLogsTable.$convertergraden.toSql(grade),
+      );
+    }
+    map['reviewed_at'] = Variable<DateTime>(reviewedAt);
+    return map;
+  }
+
+  ReviewLogsCompanion toCompanion(bool nullToAbsent) {
+    return ReviewLogsCompanion(
+      id: Value(id),
+      cardId: Value(cardId),
+      grade: grade == null && nullToAbsent
+          ? const Value.absent()
+          : Value(grade),
+      reviewedAt: Value(reviewedAt),
+    );
+  }
+
+  factory ReviewLogRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReviewLogRow(
+      id: serializer.fromJson<String>(json['id']),
+      cardId: serializer.fromJson<String>(json['cardId']),
+      grade: $ReviewLogsTable.$convertergraden.fromJson(
+        serializer.fromJson<String?>(json['grade']),
+      ),
+      reviewedAt: serializer.fromJson<DateTime>(json['reviewedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'cardId': serializer.toJson<String>(cardId),
+      'grade': serializer.toJson<String?>(
+        $ReviewLogsTable.$convertergraden.toJson(grade),
+      ),
+      'reviewedAt': serializer.toJson<DateTime>(reviewedAt),
+    };
+  }
+
+  ReviewLogRow copyWith({
+    String? id,
+    String? cardId,
+    Value<ReviewGrade?> grade = const Value.absent(),
+    DateTime? reviewedAt,
+  }) => ReviewLogRow(
+    id: id ?? this.id,
+    cardId: cardId ?? this.cardId,
+    grade: grade.present ? grade.value : this.grade,
+    reviewedAt: reviewedAt ?? this.reviewedAt,
+  );
+  ReviewLogRow copyWithCompanion(ReviewLogsCompanion data) {
+    return ReviewLogRow(
+      id: data.id.present ? data.id.value : this.id,
+      cardId: data.cardId.present ? data.cardId.value : this.cardId,
+      grade: data.grade.present ? data.grade.value : this.grade,
+      reviewedAt: data.reviewedAt.present
+          ? data.reviewedAt.value
+          : this.reviewedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReviewLogRow(')
+          ..write('id: $id, ')
+          ..write('cardId: $cardId, ')
+          ..write('grade: $grade, ')
+          ..write('reviewedAt: $reviewedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, cardId, grade, reviewedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReviewLogRow &&
+          other.id == this.id &&
+          other.cardId == this.cardId &&
+          other.grade == this.grade &&
+          other.reviewedAt == this.reviewedAt);
+}
+
+class ReviewLogsCompanion extends UpdateCompanion<ReviewLogRow> {
+  final Value<String> id;
+  final Value<String> cardId;
+  final Value<ReviewGrade?> grade;
+  final Value<DateTime> reviewedAt;
+  final Value<int> rowid;
+  const ReviewLogsCompanion({
+    this.id = const Value.absent(),
+    this.cardId = const Value.absent(),
+    this.grade = const Value.absent(),
+    this.reviewedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ReviewLogsCompanion.insert({
+    required String id,
+    required String cardId,
+    this.grade = const Value.absent(),
+    required DateTime reviewedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       cardId = Value(cardId),
+       reviewedAt = Value(reviewedAt);
+  static Insertable<ReviewLogRow> custom({
+    Expression<String>? id,
+    Expression<String>? cardId,
+    Expression<String>? grade,
+    Expression<DateTime>? reviewedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (cardId != null) 'card_id': cardId,
+      if (grade != null) 'grade': grade,
+      if (reviewedAt != null) 'reviewed_at': reviewedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ReviewLogsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? cardId,
+    Value<ReviewGrade?>? grade,
+    Value<DateTime>? reviewedAt,
+    Value<int>? rowid,
+  }) {
+    return ReviewLogsCompanion(
+      id: id ?? this.id,
+      cardId: cardId ?? this.cardId,
+      grade: grade ?? this.grade,
+      reviewedAt: reviewedAt ?? this.reviewedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (cardId.present) {
+      map['card_id'] = Variable<String>(cardId.value);
+    }
+    if (grade.present) {
+      map['grade'] = Variable<String>(
+        $ReviewLogsTable.$convertergraden.toSql(grade.value),
+      );
+    }
+    if (reviewedAt.present) {
+      map['reviewed_at'] = Variable<DateTime>(reviewedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReviewLogsCompanion(')
+          ..write('id: $id, ')
+          ..write('cardId: $cardId, ')
+          ..write('grade: $grade, ')
+          ..write('reviewedAt: $reviewedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3125,6 +3448,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ReviewCardsTable reviewCards = $ReviewCardsTable(this);
   late final $LearningPathsTable learningPaths = $LearningPathsTable(this);
   late final $PathStepsTable pathSteps = $PathStepsTable(this);
+  late final $ReviewLogsTable reviewLogs = $ReviewLogsTable(this);
   late final Index conversationInterestCreatedAt = Index(
     'conversation_interest_created_at',
     'CREATE INDEX conversation_interest_created_at ON conversation_entries (interest, created_at)',
@@ -3141,6 +3465,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'path_step_conversation',
     'CREATE INDEX path_step_conversation ON path_steps (conversation_id)',
   );
+  late final Index reviewLogReviewedAt = Index(
+    'review_log_reviewed_at',
+    'CREATE INDEX review_log_reviewed_at ON review_logs (reviewed_at)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3152,10 +3480,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     reviewCards,
     learningPaths,
     pathSteps,
+    reviewLogs,
     conversationInterestCreatedAt,
     messageConversationCreatedAt,
     pathStepPathPosition,
     pathStepConversation,
+    reviewLogReviewedAt,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -3193,6 +3523,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('path_steps', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'review_cards',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('review_logs', kind: UpdateKind.delete)],
     ),
   ]);
   @override
@@ -4628,6 +4965,24 @@ final class $$ReviewCardsTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static MultiTypedResultKey<$ReviewLogsTable, List<ReviewLogRow>>
+  _reviewLogsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.reviewLogs,
+    aliasName: 'review_cards__id__review_logs__card_id',
+  );
+
+  $$ReviewLogsTableProcessedTableManager get reviewLogsRefs {
+    final manager = $$ReviewLogsTableTableManager(
+      $_db,
+      $_db.reviewLogs,
+    ).filter((f) => f.cardId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_reviewLogsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$ReviewCardsTableFilterComposer
@@ -4711,6 +5066,31 @@ class $$ReviewCardsTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> reviewLogsRefs(
+    Expression<bool> Function($$ReviewLogsTableFilterComposer f) f,
+  ) {
+    final $$ReviewLogsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.reviewLogs,
+      getReferencedColumn: (t) => t.cardId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReviewLogsTableFilterComposer(
+            $db: $db,
+            $table: $db.reviewLogs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 }
 
@@ -4868,6 +5248,31 @@ class $$ReviewCardsTableAnnotationComposer
         );
     return composer;
   }
+
+  Expression<T> reviewLogsRefs<T extends Object>(
+    Expression<T> Function($$ReviewLogsTableAnnotationComposer a) f,
+  ) {
+    final $$ReviewLogsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.reviewLogs,
+      getReferencedColumn: (t) => t.cardId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReviewLogsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.reviewLogs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ReviewCardsTableTableManager
@@ -4883,7 +5288,7 @@ class $$ReviewCardsTableTableManager
           $$ReviewCardsTableUpdateCompanionBuilder,
           (ReviewCardRow, $$ReviewCardsTableReferences),
           ReviewCardRow,
-          PrefetchHooks Function({bool conversationId})
+          PrefetchHooks Function({bool conversationId, bool reviewLogsRefs})
         > {
   $$ReviewCardsTableTableManager(_$AppDatabase db, $ReviewCardsTable table)
     : super(
@@ -4960,47 +5365,72 @@ class $$ReviewCardsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({conversationId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (conversationId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.conversationId,
-                                referencedTable: $$ReviewCardsTableReferences
-                                    ._conversationIdTable(db),
-                                referencedColumn: $$ReviewCardsTableReferences
-                                    ._conversationIdTable(db)
-                                    .id,
-                              )
-                              as T;
-                    }
+          prefetchHooksCallback:
+              ({conversationId = false, reviewLogsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [if (reviewLogsRefs) db.reviewLogs],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (conversationId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.conversationId,
+                                    referencedTable:
+                                        $$ReviewCardsTableReferences
+                                            ._conversationIdTable(db),
+                                    referencedColumn:
+                                        $$ReviewCardsTableReferences
+                                            ._conversationIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (reviewLogsRefs)
+                        await $_getPrefetchedData<
+                          ReviewCardRow,
+                          $ReviewCardsTable,
+                          ReviewLogRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ReviewCardsTableReferences
+                              ._reviewLogsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ReviewCardsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).reviewLogsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.cardId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -5017,7 +5447,7 @@ typedef $$ReviewCardsTableProcessedTableManager =
       $$ReviewCardsTableUpdateCompanionBuilder,
       (ReviewCardRow, $$ReviewCardsTableReferences),
       ReviewCardRow,
-      PrefetchHooks Function({bool conversationId})
+      PrefetchHooks Function({bool conversationId, bool reviewLogsRefs})
     >;
 typedef $$LearningPathsTableCreateCompanionBuilder =
     LearningPathsCompanion Function({
@@ -5827,6 +6257,307 @@ typedef $$PathStepsTableProcessedTableManager =
       PathStepRow,
       PrefetchHooks Function({bool pathId, bool conversationId})
     >;
+typedef $$ReviewLogsTableCreateCompanionBuilder =
+    ReviewLogsCompanion Function({
+      required String id,
+      required String cardId,
+      Value<ReviewGrade?> grade,
+      required DateTime reviewedAt,
+      Value<int> rowid,
+    });
+typedef $$ReviewLogsTableUpdateCompanionBuilder =
+    ReviewLogsCompanion Function({
+      Value<String> id,
+      Value<String> cardId,
+      Value<ReviewGrade?> grade,
+      Value<DateTime> reviewedAt,
+      Value<int> rowid,
+    });
+
+final class $$ReviewLogsTableReferences
+    extends BaseReferences<_$AppDatabase, $ReviewLogsTable, ReviewLogRow> {
+  $$ReviewLogsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $ReviewCardsTable _cardIdTable(_$AppDatabase db) =>
+      db.reviewCards.createAlias('review_logs__card_id__review_cards__id');
+
+  $$ReviewCardsTableProcessedTableManager get cardId {
+    final $_column = $_itemColumn<String>('card_id')!;
+
+    final manager = $$ReviewCardsTableTableManager(
+      $_db,
+      $_db.reviewCards,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_cardIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ReviewLogsTableFilterComposer
+    extends Composer<_$AppDatabase, $ReviewLogsTable> {
+  $$ReviewLogsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<ReviewGrade?, ReviewGrade, String> get grade =>
+      $composableBuilder(
+        column: $table.grade,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<DateTime> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ReviewCardsTableFilterComposer get cardId {
+    final $$ReviewCardsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.cardId,
+      referencedTable: $db.reviewCards,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReviewCardsTableFilterComposer(
+            $db: $db,
+            $table: $db.reviewCards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReviewLogsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ReviewLogsTable> {
+  $$ReviewLogsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get grade => $composableBuilder(
+    column: $table.grade,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ReviewCardsTableOrderingComposer get cardId {
+    final $$ReviewCardsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.cardId,
+      referencedTable: $db.reviewCards,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReviewCardsTableOrderingComposer(
+            $db: $db,
+            $table: $db.reviewCards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReviewLogsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ReviewLogsTable> {
+  $$ReviewLogsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<ReviewGrade?, String> get grade =>
+      $composableBuilder(column: $table.grade, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => column,
+  );
+
+  $$ReviewCardsTableAnnotationComposer get cardId {
+    final $$ReviewCardsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.cardId,
+      referencedTable: $db.reviewCards,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReviewCardsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.reviewCards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReviewLogsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ReviewLogsTable,
+          ReviewLogRow,
+          $$ReviewLogsTableFilterComposer,
+          $$ReviewLogsTableOrderingComposer,
+          $$ReviewLogsTableAnnotationComposer,
+          $$ReviewLogsTableCreateCompanionBuilder,
+          $$ReviewLogsTableUpdateCompanionBuilder,
+          (ReviewLogRow, $$ReviewLogsTableReferences),
+          ReviewLogRow,
+          PrefetchHooks Function({bool cardId})
+        > {
+  $$ReviewLogsTableTableManager(_$AppDatabase db, $ReviewLogsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ReviewLogsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ReviewLogsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ReviewLogsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> cardId = const Value.absent(),
+                Value<ReviewGrade?> grade = const Value.absent(),
+                Value<DateTime> reviewedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReviewLogsCompanion(
+                id: id,
+                cardId: cardId,
+                grade: grade,
+                reviewedAt: reviewedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String cardId,
+                Value<ReviewGrade?> grade = const Value.absent(),
+                required DateTime reviewedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => ReviewLogsCompanion.insert(
+                id: id,
+                cardId: cardId,
+                grade: grade,
+                reviewedAt: reviewedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$ReviewLogsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({cardId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (cardId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.cardId,
+                                referencedTable: $$ReviewLogsTableReferences
+                                    ._cardIdTable(db),
+                                referencedColumn: $$ReviewLogsTableReferences
+                                    ._cardIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ReviewLogsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ReviewLogsTable,
+      ReviewLogRow,
+      $$ReviewLogsTableFilterComposer,
+      $$ReviewLogsTableOrderingComposer,
+      $$ReviewLogsTableAnnotationComposer,
+      $$ReviewLogsTableCreateCompanionBuilder,
+      $$ReviewLogsTableUpdateCompanionBuilder,
+      (ReviewLogRow, $$ReviewLogsTableReferences),
+      ReviewLogRow,
+      PrefetchHooks Function({bool cardId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5843,4 +6574,6 @@ class $AppDatabaseManager {
       $$LearningPathsTableTableManager(_db, _db.learningPaths);
   $$PathStepsTableTableManager get pathSteps =>
       $$PathStepsTableTableManager(_db, _db.pathSteps);
+  $$ReviewLogsTableTableManager get reviewLogs =>
+      $$ReviewLogsTableTableManager(_db, _db.reviewLogs);
 }

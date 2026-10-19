@@ -11,6 +11,8 @@ import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
+import 'generated/schema_v6.dart' as v6;
+import 'generated/schema_v7.dart' as v7;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -191,6 +193,47 @@ void main() {
           ('q-1', 'expert'),
           ('q-2', null),
           ('q-3', null),
+        ]);
+      },
+    );
+  });
+
+  test('v6 to v7 logs the latest review of every reviewed card', () async {
+    v6.ReviewCardsData card(String id, {String? lastReviewedAt}) =>
+        v6.ReviewCardsData(
+          id: id,
+          front: 'Q',
+          back: 'A',
+          easeFactor: 2.5,
+          intervalDays: 1,
+          repetitions: 1,
+          dueAt: '2026-01-03T00:00:00.000',
+          lastReviewedAt: lastReviewedAt,
+          createdAt: '2026-01-01T00:00:00.000',
+        );
+
+    await verifier.testWithDataIntegrity(
+      oldVersion: 6,
+      newVersion: 7,
+      createOld: v6.DatabaseAtV6.new,
+      createNew: v7.DatabaseAtV7.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insertAll(oldDb.reviewCards, [
+          card('r-1', lastReviewedAt: '2026-01-02T00:00:00.000'),
+          card('r-2'),
+        ]);
+      },
+      validateItems: (newDb) async {
+        final List<v7.ReviewLogsData> log = await newDb
+            .select(newDb.reviewLogs)
+            .get();
+        expect(log, [
+          const v7.ReviewLogsData(
+            id: 'backfill-r-1',
+            cardId: 'r-1',
+            reviewedAt: '2026-01-02T00:00:00.000',
+          ),
         ]);
       },
     );

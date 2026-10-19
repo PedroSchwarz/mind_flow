@@ -981,5 +981,81 @@
         "type": "int"
       }
     }
+  },
+  "goalReachedToday": "Daily goal reached. See you tomorrow!",
+  "@goalReachedToday": {
+    "description": "Below the streak once today's goal is met"
+  },
+  "goalRemaining": "{count, plural, =1{1 more action to reach today''s goal.} other{{count} more actions to reach today''s goal.}}",
+  "@goalRemaining": {
+    "description": "Below the streak: what's left of today's goal",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalDescription": "Daily goal: {count} actions. Each question, quiz and card review counts.",
+  "@goalDescription": {
+    "description": "Explains the daily goal on the progress page",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalChange": "Change",
+  "@goalChange": {
+    "description": "Button that opens the daily goal picker"
+  },
+  "goalPickerTitle": "Daily goal",
+  "@goalPickerTitle": {
+    "description": "Title of the daily goal picker"
+  },
+  "goalCasual": "Casual",
+  "@goalCasual": {
+    "description": "Smallest daily goal"
+  },
+  "goalRegular": "Regular",
+  "@goalRegular": {
+    "description": "Middle daily goal"
+  },
+  "goalSerious": "Serious",
+  "@goalSerious": {
+    "description": "Largest daily goal"
+  },
+  "goalActionsPerDay": "{count} actions a day",
+  "@goalActionsPerDay": {
+    "description": "How many learning actions a daily goal asks for",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalDayMet": "Goal reached",
+  "@goalDayMet": {
+    "description": "Screen reader value of a day that reached the daily goal"
+  },
+  "goalDayActions": "{count, plural, =0{No learning} =1{1 action} other{{count} actions}}",
+  "@goalDayActions": {
+    "description": "Screen reader value of a day below the daily goal",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalTodayOf": "{done} of {goal} actions today",
+  "@goalTodayOf": {
+    "description": "Screen reader value of the streak chip on Home",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
   }
 }

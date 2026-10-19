@@ -6,11 +6,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mindflow/app/locator/locator.dart';
 import 'package:mindflow/features/home/presentation/bloc/home_cubit.dart';
 import 'package:mindflow/features/home/presentation/views/home_page.dart';
+import 'package:mindflow/features/study/domain/enums/daily_goal.dart';
+import 'package:mindflow/features/study/presentation/progress/bloc/progress_cubit.dart';
 import 'package:mindflow/features/user/data/models/user.dart';
 import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 import 'package:mindflow/l10n/l10n.dart';
 
 class _MockHomeCubit extends MockCubit<HomeState> implements HomeCubit {}
+
+class _MockProgressCubit extends MockCubit<ProgressState>
+    implements ProgressCubit {}
 
 void main() {
   const idle = HomeState(
@@ -28,6 +33,13 @@ void main() {
     states = StreamController<HomeState>();
     whenListen(cubit, states.stream, initialState: idle);
     locator.registerFactory<HomeCubit>(() => cubit);
+    final progress = _MockProgressCubit();
+    whenListen(
+      progress,
+      const Stream<ProgressState>.empty(),
+      initialState: const ProgressState(goal: DailyGoal.casual),
+    );
+    locator.registerFactory<ProgressCubit>(() => progress);
   });
 
   tearDown(() async {

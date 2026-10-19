@@ -6,15 +6,17 @@ import 'package:gap/gap.dart';
 import 'package:mindflow/app/design_system/design_system.dart';
 import 'package:mindflow/app/locator/locator.dart';
 import 'package:mindflow/features/study/data/models/study_progress.dart';
+import 'package:mindflow/features/study/domain/enums/daily_goal.dart';
 import 'package:mindflow/features/study/presentation/progress/bloc/progress_cubit.dart';
+import 'package:mindflow/features/study/presentation/progress/widgets/streak_goal_card.dart';
 import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 import 'package:mindflow/features/user/presentation/extensions/user_interest_color.dart';
 import 'package:mindflow/features/user/presentation/extensions/user_interest_icon.dart';
 import 'package:mindflow/features/user/presentation/extensions/user_interest_label.dart';
 import 'package:mindflow/l10n/l10n.dart';
 
-/// The streak, what was asked, quizzed and memorized, and the topics
-/// explored most.
+/// The streak and daily goal, what was asked, quizzed and memorized, and
+/// the topics explored most.
 class ProgressPage extends StatefulWidget {
   const ProgressPage({super.key});
 
@@ -39,24 +41,36 @@ class _ProgressPageState extends State<ProgressPage> {
     super.dispose();
   }
 
+  Future<void> _changeGoal() async {
+    final DailyGoal? goal = await showDailyGoalPicker(
+      context,
+      selected: _cubit.state.goal,
+    );
+    if (goal != null) await _cubit.setGoal(goal);
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.progressTitle)),
-      body: BlocBuilder<ProgressCubit, StudyProgress?>(
+      body: BlocBuilder<ProgressCubit, ProgressState>(
         bloc: _cubit,
-        builder: (context, progress) {
+        builder: (context, state) {
           // Not read yet: the database answers within milliseconds, so a
           // spinner would only flash.
+          final StudyProgress? progress = state.progress;
           if (progress == null) return const SizedBox.shrink();
           final double? accuracy = progress.quizAccuracy;
 
           return ListView(
             padding: const .all(AppSpacing.xl),
             children: [
-              _StreakCard(days: progress.streakDays),
+              StreakGoalCard(
+                state: state,
+                onChangeGoal: () => unawaited(_changeGoal()),
+              ),
               const Gap(AppSpacing.xl),
               _StatGrid(
                 stats: [
@@ -119,56 +133,6 @@ class _ProgressPageState extends State<ProgressPage> {
             ],
           );
         },
-      ),
-    );
-  }
-}
-
-class _StreakCard extends StatelessWidget {
-  const _StreakCard({required this.days});
-
-  final int days;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = context.l10n;
-    final AppColorScheme colors = context.colors;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.statusWarningBg,
-        borderRadius: const .all(.circular(AppSpacing.xxl)),
-      ),
-      child: Padding(
-        padding: const .all(AppSpacing.xl),
-        child: Row(
-          children: [
-            Icon(
-              Icons.local_fire_department,
-              size: 48,
-              color: days > 0 ? colors.statusWarning : colors.textTertiary,
-            ),
-            const Gap(AppSpacing.lg),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: .start,
-                children: [
-                  Text(
-                    l10n.progressStreak(days),
-                    style: context.textTheme.titleLarge,
-                  ),
-                  const Gap(AppSpacing.xs),
-                  Text(
-                    l10n.progressStreakMessage,
-                    style: context.textTheme.bodyMedium?.copyWith(
-                      color: colors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

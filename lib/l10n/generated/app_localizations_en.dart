@@ -740,4 +740,63 @@ class AppLocalizationsEn extends AppLocalizations {
   String quizPathNotPassed(int percent) {
     return '$percent% passes this step. Review the lesson and try again.';
   }
+
+  @override
+  String get goalReachedToday => 'Daily goal reached. See you tomorrow!';
+
+  @override
+  String goalRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more actions to reach today\'s goal.',
+      one: '1 more action to reach today\'s goal.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalDescription(int count) {
+    return 'Daily goal: $count actions. Each question, quiz and card review counts.';
+  }
+
+  @override
+  String get goalChange => 'Change';
+
+  @override
+  String get goalPickerTitle => 'Daily goal';
+
+  @override
+  String get goalCasual => 'Casual';
+
+  @override
+  String get goalRegular => 'Regular';
+
+  @override
+  String get goalSerious => 'Serious';
+
+  @override
+  String goalActionsPerDay(int count) {
+    return '$count actions a day';
+  }
+
+  @override
+  String get goalDayMet => 'Goal reached';
+
+  @override
+  String goalDayActions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count actions',
+      one: '1 action',
+      zero: 'No learning',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalTodayOf(int done, int goal) {
+    return '$done of $goal actions today';
+  }
 }

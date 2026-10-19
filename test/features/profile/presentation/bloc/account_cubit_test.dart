@@ -4,6 +4,7 @@ import 'package:mindflow/features/conversation/data/repositories/conversation_re
 import 'package:mindflow/features/paths/data/repositories/path_repository.dart';
 import 'package:mindflow/features/profile/presentation/bloc/account_cubit.dart';
 import 'package:mindflow/features/reminders/data/repositories/reminder_repository.dart';
+import 'package:mindflow/features/study/data/repositories/daily_goal_repository.dart';
 import 'package:mindflow/features/study/data/repositories/study_repository.dart';
 import 'package:mindflow/features/user/data/repositories/user_repository.dart';
 import 'package:mocktail/mocktail.dart';
@@ -20,12 +21,15 @@ class _MockReminderRepository extends Mock implements ReminderRepository {}
 
 class _MockPathRepository extends Mock implements PathRepository {}
 
+class _MockDailyGoalRepository extends Mock implements DailyGoalRepository {}
+
 void main() {
   late _MockUserRepository userRepository;
   late _MockConversationRepository conversationRepository;
   late _MockStudyRepository studyRepository;
   late _MockReminderRepository reminderRepository;
   late _MockPathRepository pathRepository;
+  late _MockDailyGoalRepository dailyGoalRepository;
   late BehaviorSubject<int> count;
 
   setUp(() {
@@ -34,6 +38,7 @@ void main() {
     studyRepository = _MockStudyRepository();
     reminderRepository = _MockReminderRepository();
     pathRepository = _MockPathRepository();
+    dailyGoalRepository = _MockDailyGoalRepository();
     count = BehaviorSubject.seeded(3);
     when(
       () => conversationRepository.watchCount(),
@@ -42,6 +47,7 @@ void main() {
     when(() => studyRepository.clear()).thenAnswer((_) async {});
     when(() => reminderRepository.clear()).thenAnswer((_) async {});
     when(() => pathRepository.clear()).thenAnswer((_) async {});
+    when(() => dailyGoalRepository.clear()).thenAnswer((_) async {});
     when(() => userRepository.clear()).thenAnswer((_) async {});
   });
 
@@ -53,6 +59,7 @@ void main() {
     studyRepository: studyRepository,
     reminderRepository: reminderRepository,
     pathRepository: pathRepository,
+    dailyGoalRepository: dailyGoalRepository,
   );
 
   const loaded = AccountState(conversationCount: 3);
@@ -124,6 +131,7 @@ void main() {
       () => studyRepository.clear(),
       () => pathRepository.clear(),
       () => reminderRepository.clear(),
+      () => dailyGoalRepository.clear(),
       () => userRepository.clear(),
     ]),
   );
