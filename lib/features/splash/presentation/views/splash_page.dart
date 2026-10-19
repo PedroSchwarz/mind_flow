@@ -9,6 +9,7 @@ import 'package:mindflow/app/locator/locator.dart';
 import 'package:mindflow/features/home/presentation/views/home_page.dart';
 import 'package:mindflow/features/onboarding/presentation/views/onboarding_page.dart';
 import 'package:mindflow/features/splash/presentation/bloc/splash_cubit.dart';
+import 'package:mindflow/features/study/presentation/review/views/review_page.dart';
 import 'package:mindflow/gen/assets.gen.dart';
 import 'package:mindflow/l10n/l10n.dart';
 
@@ -86,6 +87,7 @@ class _SplashPageState extends State<SplashPage>
           context.goNamed(switch (navigation) {
             .home => HomePage.routeName,
             .onboarding => OnboardingPage.routeName,
+            .review => ReviewPage.routeName,
           });
         }
       },

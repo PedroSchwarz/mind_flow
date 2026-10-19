@@ -10,6 +10,8 @@ import 'package:mindflow/features/profile/presentation/bloc/profile_cubit.dart';
 import 'package:mindflow/features/profile/presentation/views/account_page.dart';
 import 'package:mindflow/features/profile/presentation/views/edit_interests_page.dart';
 import 'package:mindflow/features/profile/presentation/views/edit_username_page.dart';
+import 'package:mindflow/features/reminders/data/notifications/review_notifications.dart';
+import 'package:mindflow/features/reminders/presentation/views/reminder_settings_page.dart';
 import 'package:mindflow/features/study/presentation/progress/views/progress_page.dart';
 import 'package:mindflow/features/user/data/models/user.dart';
 import 'package:mindflow/features/user/domain/enums/user_interest.dart';
@@ -86,6 +88,16 @@ class _ProfilePageState extends State<ProfilePage> {
                 onTap: () => _open(ProgressPage.routeName),
               ),
               const Divider(),
+              // Only where notifications can be scheduled.
+              if (locator<ReviewNotifications>().isSupported) ...[
+                _MenuTile(
+                  icon: Icons.notifications_outlined,
+                  title: l10n.profileReminders,
+                  subtitle: l10n.profileRemindersSubtitle,
+                  onTap: () => _open(ReminderSettingsPage.routeName),
+                ),
+                const Divider(),
+              ],
               _MenuTile(
                 icon: Icons.manage_accounts_outlined,
                 title: l10n.profileAccount,

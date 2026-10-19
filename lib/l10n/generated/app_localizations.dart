@@ -961,6 +961,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ask about one of your interests to see it here.'**
   String get progressNoTopics;
+
+  /// Profile menu row and app bar title of the page that sets up review reminders
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get profileReminders;
+
+  /// Below the Reminders row in the profile menu
+  ///
+  /// In en, this message translates to:
+  /// **'Get a nudge when cards are due'**
+  String get profileRemindersSubtitle;
+
+  /// App bar title of the reminder settings page
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get remindersTitle;
+
+  /// Switch that turns the daily review reminder on or off
+  ///
+  /// In en, this message translates to:
+  /// **'Review reminders'**
+  String get remindersEnabled;
+
+  /// Below the review reminders switch
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day, only when cards are due'**
+  String get remindersEnabledSubtitle;
+
+  /// Row that picks the time of day of the reminder
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get remindersTime;
+
+  /// Shown when turning reminders on but notifications are not allowed
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for Mindflow. Turn them on in your device settings to get reminders.'**
+  String get remindersPermissionDenied;
+
+  /// Title of the review reminder notification
+  ///
+  /// In en, this message translates to:
+  /// **'Time to review'**
+  String get reminderNotificationTitle;
+
+  /// Body of the review reminder notification: how many cards are due
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 card is ready. A quick review keeps it fresh.} other{{count} cards are ready. A quick review keeps them fresh.}}'**
+  String reminderNotificationBody(int count);
 }
 
 class _AppLocalizationsDelegate

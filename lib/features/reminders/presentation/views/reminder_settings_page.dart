@@ -1,0 +1,108 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mindflow/app/locator/locator.dart';
+import 'package:mindflow/features/reminders/data/models/reminder_settings.dart';
+import 'package:mindflow/features/reminders/presentation/bloc/reminder_settings_cubit.dart';
+import 'package:mindflow/l10n/l10n.dart';
+
+/// Whether to be reminded about due cards, and when.
+class ReminderSettingsPage extends StatefulWidget {
+  const ReminderSettingsPage({super.key});
+
+  static const String routeName = 'reminders';
+
+  @override
+  State<ReminderSettingsPage> createState() => _ReminderSettingsPageState();
+}
+
+class _ReminderSettingsPageState extends State<ReminderSettingsPage> {
+  late final ReminderSettingsCubit _cubit;
+
+  @override
+  void initState() {
+    super.initState();
+    _cubit = locator<ReminderSettingsCubit>()..load();
+  }
+
+  @override
+  void dispose() {
+    unawaited(_cubit.close());
+    super.dispose();
+  }
+
+  Future<void> _pickTime(ReminderSettings settings) async {
+    final TimeOfDay? time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: settings.hour, minute: settings.minute),
+    );
+    if (time == null) return;
+    await _cubit.setTime(hour: time.hour, minute: time.minute);
+  }
+
+  void _onStatusChanged(BuildContext context, ReminderSettingsState state) {
+    final AppLocalizations l10n = context.l10n;
+    final String? message = switch (state.status) {
+      .permissionDenied => l10n.remindersPermissionDenied,
+      .saveFailed => l10n.profileSaveError,
+      .idle || .saving => null,
+    };
+    if (message == null) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+
+    return BlocListener<ReminderSettingsCubit, ReminderSettingsState>(
+      bloc: _cubit,
+      listenWhen: (previous, current) => previous.status != current.status,
+      listener: _onStatusChanged,
+      child: Scaffold(
+        appBar: AppBar(title: Text(l10n.remindersTitle)),
+        body: BlocBuilder<ReminderSettingsCubit, ReminderSettingsState>(
+          bloc: _cubit,
+          builder: (context, state) {
+            final ReminderSettings settings = state.settings;
+
+            return ListView(
+              children: [
+                SwitchListTile(
+                  secondary: const Icon(Icons.notifications_outlined),
+                  title: Text(l10n.remindersEnabled),
+                  subtitle: Text(l10n.remindersEnabledSubtitle),
+                  value: settings.isEnabled,
+                  onChanged: state.isBusy
+                      ? null
+                      : (isEnabled) =>
+                            unawaited(_cubit.setEnabled(isEnabled: isEnabled)),
+                ),
+                const Divider(),
+                ListTile(
+                  enabled: settings.isEnabled && !state.isBusy,
+                  leading: const Icon(Icons.schedule_outlined),
+                  title: Text(l10n.remindersTime),
+                  subtitle: Text(formatReminderTime(context, settings)),
+                  onTap: () => unawaited(_pickTime(settings)),
+                ),
+                const Divider(),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// The reminder time the way the device writes times: 7:00 PM or 19:00.
+String formatReminderTime(BuildContext context, ReminderSettings settings) {
+  return MaterialLocalizations.of(context).formatTimeOfDay(
+    TimeOfDay(hour: settings.hour, minute: settings.minute),
+    alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+  );
+}

@@ -548,4 +548,43 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get progressNoTopics =>
       'Pregunta sobre uno de tus intereses para verlo aquí.';
+
+  @override
+  String get profileReminders => 'Recordatorios';
+
+  @override
+  String get profileRemindersSubtitle =>
+      'Recibe un aviso cuando tengas tarjetas pendientes';
+
+  @override
+  String get remindersTitle => 'Recordatorios';
+
+  @override
+  String get remindersEnabled => 'Recordatorios de repaso';
+
+  @override
+  String get remindersEnabledSubtitle =>
+      'Una vez al día, solo si hay tarjetas pendientes';
+
+  @override
+  String get remindersTime => 'Hora';
+
+  @override
+  String get remindersPermissionDenied =>
+      'Las notificaciones de Mindflow están desactivadas. Actívalas en los ajustes del dispositivo para recibir recordatorios.';
+
+  @override
+  String get reminderNotificationTitle => 'Hora de repasar';
+
+  @override
+  String reminderNotificationBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Tienes $count tarjetas listas. Un repaso rápido las mantiene frescas.',
+      one: 'Tienes 1 tarjeta lista. Un repaso rápido la mantiene fresca.',
+    );
+    return '$_temp0';
+  }
 }

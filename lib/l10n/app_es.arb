@@ -143,5 +143,14 @@
   "progressCardsDue": "Tarjetas pendientes",
   "progressMasteredOf": "{mastered} de {total}",
   "progressByTopic": "Por tema",
-  "progressNoTopics": "Pregunta sobre uno de tus intereses para verlo aquí."
+  "progressNoTopics": "Pregunta sobre uno de tus intereses para verlo aquí.",
+  "profileReminders": "Recordatorios",
+  "profileRemindersSubtitle": "Recibe un aviso cuando tengas tarjetas pendientes",
+  "remindersTitle": "Recordatorios",
+  "remindersEnabled": "Recordatorios de repaso",
+  "remindersEnabledSubtitle": "Una vez al día, solo si hay tarjetas pendientes",
+  "remindersTime": "Hora",
+  "remindersPermissionDenied": "Las notificaciones de Mindflow están desactivadas. Actívalas en los ajustes del dispositivo para recibir recordatorios.",
+  "reminderNotificationTitle": "Hora de repasar",
+  "reminderNotificationBody": "{count, plural, =1{Tienes 1 tarjeta lista. Un repaso rápido la mantiene fresca.} other{Tienes {count} tarjetas listas. Un repaso rápido las mantiene frescas.}}"
 }

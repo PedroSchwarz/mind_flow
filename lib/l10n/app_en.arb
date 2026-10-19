@@ -684,5 +684,46 @@
   "progressNoTopics": "Ask about one of your interests to see it here.",
   "@progressNoTopics": {
     "description": "Shown when no conversation has an interest"
+  },
+  "profileReminders": "Reminders",
+  "@profileReminders": {
+    "description": "Profile menu row and app bar title of the page that sets up review reminders"
+  },
+  "profileRemindersSubtitle": "Get a nudge when cards are due",
+  "@profileRemindersSubtitle": {
+    "description": "Below the Reminders row in the profile menu"
+  },
+  "remindersTitle": "Reminders",
+  "@remindersTitle": {
+    "description": "App bar title of the reminder settings page"
+  },
+  "remindersEnabled": "Review reminders",
+  "@remindersEnabled": {
+    "description": "Switch that turns the daily review reminder on or off"
+  },
+  "remindersEnabledSubtitle": "Once a day, only when cards are due",
+  "@remindersEnabledSubtitle": {
+    "description": "Below the review reminders switch"
+  },
+  "remindersTime": "Time",
+  "@remindersTime": {
+    "description": "Row that picks the time of day of the reminder"
+  },
+  "remindersPermissionDenied": "Notifications are off for Mindflow. Turn them on in your device settings to get reminders.",
+  "@remindersPermissionDenied": {
+    "description": "Shown when turning reminders on but notifications are not allowed"
+  },
+  "reminderNotificationTitle": "Time to review",
+  "@reminderNotificationTitle": {
+    "description": "Title of the review reminder notification"
+  },
+  "reminderNotificationBody": "{count, plural, =1{1 card is ready. A quick review keeps it fresh.} other{{count} cards are ready. A quick review keeps them fresh.}}",
+  "@reminderNotificationBody": {
+    "description": "Body of the review reminder notification: how many cards are due",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

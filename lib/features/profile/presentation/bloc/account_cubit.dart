@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
+import 'package:mindflow/features/reminders/data/repositories/reminder_repository.dart';
 import 'package:mindflow/features/study/data/repositories/study_repository.dart';
 import 'package:mindflow/features/user/data/repositories/user_repository.dart';
 
@@ -16,14 +17,17 @@ class AccountCubit extends Cubit<AccountState> {
     required UserRepository userRepository,
     required ConversationRepository conversationRepository,
     required StudyRepository studyRepository,
+    required ReminderRepository reminderRepository,
   }) : _userRepository = userRepository,
        _conversationRepository = conversationRepository,
        _studyRepository = studyRepository,
+       _reminderRepository = reminderRepository,
        super(const AccountState());
 
   final UserRepository _userRepository;
   final ConversationRepository _conversationRepository;
   final StudyRepository _studyRepository;
+  final ReminderRepository _reminderRepository;
   StreamSubscription<int>? _countSubscription;
 
   void load() {
@@ -58,6 +62,8 @@ class AccountCubit extends Cubit<AccountState> {
       // instead of signed out with their history left behind.
       await _conversationRepository.clear();
       await _studyRepository.clear();
+      // Whoever onboards next opts in to reminders on their own.
+      await _reminderRepository.clear();
       await _userRepository.clear();
       if (isClosed) return;
       emit(state.copyWith(status: .loggedOut));

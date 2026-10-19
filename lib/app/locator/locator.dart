@@ -15,6 +15,10 @@ import 'package:mindflow/features/profile/presentation/bloc/account_cubit.dart';
 import 'package:mindflow/features/profile/presentation/bloc/edit_interests_cubit.dart';
 import 'package:mindflow/features/profile/presentation/bloc/edit_username_cubit.dart';
 import 'package:mindflow/features/profile/presentation/bloc/profile_cubit.dart';
+import 'package:mindflow/features/reminders/data/notifications/review_notifications.dart';
+import 'package:mindflow/features/reminders/data/repositories/reminder_repository.dart';
+import 'package:mindflow/features/reminders/data/review_reminder_scheduler.dart';
+import 'package:mindflow/features/reminders/presentation/bloc/reminder_settings_cubit.dart';
 import 'package:mindflow/features/splash/presentation/bloc/splash_cubit.dart';
 import 'package:mindflow/features/study/data/repositories/study_repository.dart';
 import 'package:mindflow/features/study/data/stores/study_store.dart';
@@ -77,6 +81,32 @@ Future<void> configureDependencies() async {
     ..registerLazySingleton<StudyRepository>(
       () => StudyRepository(store: locator<StudyStore>()),
     )
+    // Async init: the time zone and launch details are read once, before
+    // anything schedules or asks how the app was opened.
+    ..registerSingletonAsync<ReviewNotifications>(() async {
+      final notifications = ReviewNotifications();
+      await notifications.init();
+      return notifications;
+    }, dispose: (notifications) => notifications.dispose())
+    ..registerSingletonAsync<ReminderRepository>(() async {
+      final repository = ReminderRepository();
+      await repository.load();
+      return repository;
+    }, dispose: (repository) => repository.dispose())
+    ..registerLazySingleton<ReviewReminderScheduler>(
+      () => ReviewReminderScheduler(
+        reminderRepository: locator<ReminderRepository>(),
+        studyRepository: locator<StudyRepository>(),
+        notifications: locator<ReviewNotifications>(),
+      ),
+      dispose: (scheduler) => scheduler.dispose(),
+    )
+    ..registerFactory<ReminderSettingsCubit>(() {
+      return ReminderSettingsCubit(
+        reminderRepository: locator<ReminderRepository>(),
+        notifications: locator<ReviewNotifications>(),
+      );
+    })
     ..registerFactory<QuizCubit>(() {
       return QuizCubit(
         conversationRepository: locator<ConversationRepository>(),
@@ -90,7 +120,10 @@ Future<void> configureDependencies() async {
       return ProgressCubit(studyRepository: locator<StudyRepository>());
     })
     ..registerFactory<SplashCubit>(() {
-      return SplashCubit(userRepository: locator<UserRepository>());
+      return SplashCubit(
+        userRepository: locator<UserRepository>(),
+        notifications: locator<ReviewNotifications>(),
+      );
     })
     ..registerFactory<OnboardingCubit>(() {
       return OnboardingCubit(userRepository: locator<UserRepository>());
@@ -109,6 +142,7 @@ Future<void> configureDependencies() async {
         userRepository: locator<UserRepository>(),
         conversationRepository: locator<ConversationRepository>(),
         studyRepository: locator<StudyRepository>(),
+        reminderRepository: locator<ReminderRepository>(),
       );
     })
     ..registerFactory<ConversationThreadCubit>(() {

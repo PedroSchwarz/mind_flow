@@ -545,4 +545,40 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get progressNoTopics =>
       'Ask about one of your interests to see it here.';
+
+  @override
+  String get profileReminders => 'Reminders';
+
+  @override
+  String get profileRemindersSubtitle => 'Get a nudge when cards are due';
+
+  @override
+  String get remindersTitle => 'Reminders';
+
+  @override
+  String get remindersEnabled => 'Review reminders';
+
+  @override
+  String get remindersEnabledSubtitle => 'Once a day, only when cards are due';
+
+  @override
+  String get remindersTime => 'Time';
+
+  @override
+  String get remindersPermissionDenied =>
+      'Notifications are off for Mindflow. Turn them on in your device settings to get reminders.';
+
+  @override
+  String get reminderNotificationTitle => 'Time to review';
+
+  @override
+  String reminderNotificationBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cards are ready. A quick review keeps them fresh.',
+      one: '1 card is ready. A quick review keeps it fresh.',
+    );
+    return '$_temp0';
+  }
 }

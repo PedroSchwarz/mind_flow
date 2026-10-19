@@ -10,6 +10,7 @@ import 'package:mindflow/features/profile/presentation/views/account_page.dart';
 import 'package:mindflow/features/profile/presentation/views/edit_interests_page.dart';
 import 'package:mindflow/features/profile/presentation/views/edit_username_page.dart';
 import 'package:mindflow/features/profile/presentation/views/profile_page.dart';
+import 'package:mindflow/features/reminders/presentation/views/reminder_settings_page.dart';
 import 'package:mindflow/features/splash/presentation/views/splash_page.dart';
 import 'package:mindflow/features/study/presentation/progress/views/progress_page.dart';
 import 'package:mindflow/features/study/presentation/quiz/views/quiz_page.dart';
@@ -92,6 +93,11 @@ final GoRouter appRouter = GoRouter(
           path: ProgressPage.routeName,
           name: ProgressPage.routeName,
           builder: (context, state) => const ProgressPage(),
+        ),
+        GoRoute(
+          path: ReminderSettingsPage.routeName,
+          name: ReminderSettingsPage.routeName,
+          builder: (context, state) => const ReminderSettingsPage(),
         ),
         GoRoute(
           path: AccountPage.routeName,
