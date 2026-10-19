@@ -1,5 +1,5 @@
-import 'package:ai_app/app/design_system/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:mindflow/app/design_system/app_colors.dart';
 
 @immutable
 class AppColorScheme extends ThemeExtension<AppColorScheme> {

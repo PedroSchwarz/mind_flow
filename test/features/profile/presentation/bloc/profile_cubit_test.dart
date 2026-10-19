@@ -1,9 +1,9 @@
-import 'package:ai_app/features/profile/presentation/bloc/profile_cubit.dart';
-import 'package:ai_app/features/user/data/models/user.dart';
-import 'package:ai_app/features/user/data/repositories/user_repository.dart';
-import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mindflow/features/profile/presentation/bloc/profile_cubit.dart';
+import 'package:mindflow/features/user/data/models/user.dart';
+import 'package:mindflow/features/user/data/repositories/user_repository.dart';
+import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rxdart/rxdart.dart';
 

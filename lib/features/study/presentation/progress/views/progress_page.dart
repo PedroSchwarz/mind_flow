@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:ai_app/app/design_system/design_system.dart';
-import 'package:ai_app/app/locator/locator.dart';
-import 'package:ai_app/features/study/data/models/study_progress.dart';
-import 'package:ai_app/features/study/presentation/progress/bloc/progress_cubit.dart';
-import 'package:ai_app/features/user/domain/enums/user_interest.dart';
-import 'package:ai_app/features/user/presentation/extensions/user_interest_color.dart';
-import 'package:ai_app/features/user/presentation/extensions/user_interest_icon.dart';
-import 'package:ai_app/features/user/presentation/extensions/user_interest_label.dart';
-import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
+import 'package:mindflow/app/design_system/design_system.dart';
+import 'package:mindflow/app/locator/locator.dart';
+import 'package:mindflow/features/study/data/models/study_progress.dart';
+import 'package:mindflow/features/study/presentation/progress/bloc/progress_cubit.dart';
+import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/user/presentation/extensions/user_interest_color.dart';
+import 'package:mindflow/features/user/presentation/extensions/user_interest_icon.dart';
+import 'package:mindflow/features/user/presentation/extensions/user_interest_label.dart';
+import 'package:mindflow/l10n/l10n.dart';
 
 /// The streak, what was asked, quizzed and memorized, and the topics
 /// explored most.

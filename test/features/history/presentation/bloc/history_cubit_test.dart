@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:ai_app/features/conversation/data/models/conversation.dart';
-import 'package:ai_app/features/conversation/data/models/conversation_summary.dart';
-import 'package:ai_app/features/conversation/data/repositories/conversation_repository.dart';
-import 'package:ai_app/features/history/presentation/bloc/history_cubit.dart';
-import 'package:ai_app/features/user/data/models/user.dart';
-import 'package:ai_app/features/user/data/repositories/user_repository.dart';
-import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mindflow/features/conversation/data/models/conversation.dart';
+import 'package:mindflow/features/conversation/data/models/conversation_summary.dart';
+import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
+import 'package:mindflow/features/history/presentation/bloc/history_cubit.dart';
+import 'package:mindflow/features/user/data/models/user.dart';
+import 'package:mindflow/features/user/data/repositories/user_repository.dart';
+import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rxdart/rxdart.dart';
 

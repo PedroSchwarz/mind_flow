@@ -1,20 +1,20 @@
 import 'dart:async';
 
-import 'package:ai_app/app/design_system/app_spacing.dart';
-import 'package:ai_app/app/design_system/app_theme.dart';
-import 'package:ai_app/app/locator/locator.dart';
-import 'package:ai_app/features/conversation/data/exceptions/question_exception.dart';
-import 'package:ai_app/features/conversation/data/models/lesson_request.dart';
-import 'package:ai_app/features/conversation/presentation/bloc/conversation_thread_cubit.dart';
-import 'package:ai_app/features/conversation/presentation/extensions/question_failure_message.dart';
-import 'package:ai_app/features/conversation/presentation/widgets/thread_composer.dart';
-import 'package:ai_app/features/conversation/presentation/widgets/thread_message_list.dart';
-import 'package:ai_app/features/study/presentation/quiz/views/quiz_page.dart';
-import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mindflow/app/design_system/app_spacing.dart';
+import 'package:mindflow/app/design_system/app_theme.dart';
+import 'package:mindflow/app/locator/locator.dart';
+import 'package:mindflow/features/conversation/data/exceptions/question_exception.dart';
+import 'package:mindflow/features/conversation/data/models/lesson_request.dart';
+import 'package:mindflow/features/conversation/presentation/bloc/conversation_thread_cubit.dart';
+import 'package:mindflow/features/conversation/presentation/extensions/question_failure_message.dart';
+import 'package:mindflow/features/conversation/presentation/widgets/thread_composer.dart';
+import 'package:mindflow/features/conversation/presentation/widgets/thread_message_list.dart';
+import 'package:mindflow/features/study/presentation/quiz/views/quiz_page.dart';
+import 'package:mindflow/l10n/l10n.dart';
 
 /// Continues a saved conversation; the model gets the whole thread as
 /// context. Opened with a [lesson] instead, it starts that lesson first.

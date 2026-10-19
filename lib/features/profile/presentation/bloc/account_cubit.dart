@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:ai_app/features/conversation/data/repositories/conversation_repository.dart';
-import 'package:ai_app/features/study/data/repositories/study_repository.dart';
-import 'package:ai_app/features/user/data/repositories/user_repository.dart';
 import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
+import 'package:mindflow/features/study/data/repositories/study_repository.dart';
+import 'package:mindflow/features/user/data/repositories/user_repository.dart';
 
 part 'account_cubit.freezed.dart';
 part 'account_state.dart';

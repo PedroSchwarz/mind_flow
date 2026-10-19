@@ -1,7 +1,7 @@
-import 'package:ai_app/features/conversation/data/exceptions/question_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:genkit/genkit.dart';
 import 'package:http/http.dart' as http;
+import 'package:mindflow/features/conversation/data/exceptions/question_exception.dart';
 
 void main() {
   group('QuestionException.fromGenkit', () {

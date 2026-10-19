@@ -1,7 +1,7 @@
-import 'package:ai_app/app/design_system/app_spacing.dart';
-import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:mindflow/app/design_system/app_spacing.dart';
+import 'package:mindflow/l10n/l10n.dart';
 
 /// Owns the text while the user types; [initialValue] is only read once, so
 /// coming back to this step restores the name without fighting the cursor.

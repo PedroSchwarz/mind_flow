@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:ai_app/app/locator/locator.dart';
-import 'package:ai_app/features/home/presentation/bloc/home_cubit.dart';
-import 'package:ai_app/features/home/presentation/views/home_page.dart';
-import 'package:ai_app/features/user/data/models/user.dart';
-import 'package:ai_app/features/user/domain/enums/user_interest.dart';
-import 'package:ai_app/l10n/l10n.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mindflow/app/locator/locator.dart';
+import 'package:mindflow/features/home/presentation/bloc/home_cubit.dart';
+import 'package:mindflow/features/home/presentation/views/home_page.dart';
+import 'package:mindflow/features/user/data/models/user.dart';
+import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/l10n/l10n.dart';
 
 class _MockHomeCubit extends MockCubit<HomeState> implements HomeCubit {}
 

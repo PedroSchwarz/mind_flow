@@ -1,6 +1,6 @@
-import 'package:ai_app/features/conversation/domain/enums/learning_level.dart';
-import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
+import 'package:mindflow/l10n/l10n.dart';
 
 extension LearningLevelLabel on LearningLevel {
   String label(AppLocalizations l10n) {

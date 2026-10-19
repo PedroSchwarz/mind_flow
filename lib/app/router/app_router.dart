@@ -1,19 +1,19 @@
-import 'package:ai_app/app/router/app_shell.dart';
-import 'package:ai_app/features/conversation/data/models/lesson_request.dart';
-import 'package:ai_app/features/conversation/presentation/views/conversation_thread_page.dart';
-import 'package:ai_app/features/history/presentation/views/history_page.dart';
-import 'package:ai_app/features/home/presentation/views/home_page.dart';
-import 'package:ai_app/features/learn/presentation/views/learn_page.dart';
-import 'package:ai_app/features/onboarding/presentation/views/onboarding_page.dart';
-import 'package:ai_app/features/profile/presentation/views/account_page.dart';
-import 'package:ai_app/features/profile/presentation/views/edit_interests_page.dart';
-import 'package:ai_app/features/profile/presentation/views/edit_username_page.dart';
-import 'package:ai_app/features/profile/presentation/views/profile_page.dart';
-import 'package:ai_app/features/splash/presentation/views/splash_page.dart';
-import 'package:ai_app/features/study/presentation/progress/views/progress_page.dart';
-import 'package:ai_app/features/study/presentation/quiz/views/quiz_page.dart';
-import 'package:ai_app/features/study/presentation/review/views/review_page.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mindflow/app/router/app_shell.dart';
+import 'package:mindflow/features/conversation/data/models/lesson_request.dart';
+import 'package:mindflow/features/conversation/presentation/views/conversation_thread_page.dart';
+import 'package:mindflow/features/history/presentation/views/history_page.dart';
+import 'package:mindflow/features/home/presentation/views/home_page.dart';
+import 'package:mindflow/features/learn/presentation/views/learn_page.dart';
+import 'package:mindflow/features/onboarding/presentation/views/onboarding_page.dart';
+import 'package:mindflow/features/profile/presentation/views/account_page.dart';
+import 'package:mindflow/features/profile/presentation/views/edit_interests_page.dart';
+import 'package:mindflow/features/profile/presentation/views/edit_username_page.dart';
+import 'package:mindflow/features/profile/presentation/views/profile_page.dart';
+import 'package:mindflow/features/splash/presentation/views/splash_page.dart';
+import 'package:mindflow/features/study/presentation/progress/views/progress_page.dart';
+import 'package:mindflow/features/study/presentation/quiz/views/quiz_page.dart';
+import 'package:mindflow/features/study/presentation/review/views/review_page.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/${SplashPage.routeName}',

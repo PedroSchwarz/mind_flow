@@ -1,6 +1,6 @@
-import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mindflow/l10n/l10n.dart';
 
 /// The bottom navigation around the tabs. Each tab keeps its own state and
 /// scroll position while another one is shown.

@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:ai_app/features/study/data/models/study_progress.dart';
-import 'package:ai_app/features/study/data/repositories/study_repository.dart';
 import 'package:bloc/bloc.dart';
+import 'package:mindflow/features/study/data/models/study_progress.dart';
+import 'package:mindflow/features/study/data/repositories/study_repository.dart';
 
 /// Follows the learning progress; `null` until it's first read.
 class ProgressCubit extends Cubit<StudyProgress?> {

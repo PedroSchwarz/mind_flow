@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:ai_app/app/design_system/design_system.dart';
-import 'package:ai_app/app/locator/locator.dart';
-import 'package:ai_app/features/conversation/data/exceptions/question_exception.dart';
-import 'package:ai_app/features/conversation/presentation/extensions/question_failure_message.dart';
-import 'package:ai_app/features/study/data/models/quiz.dart';
-import 'package:ai_app/features/study/presentation/quiz/bloc/quiz_cubit.dart';
-import 'package:ai_app/features/study/presentation/quiz/widgets/quiz_option_tile.dart';
-import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mindflow/app/design_system/design_system.dart';
+import 'package:mindflow/app/locator/locator.dart';
+import 'package:mindflow/features/conversation/data/exceptions/question_exception.dart';
+import 'package:mindflow/features/conversation/presentation/extensions/question_failure_message.dart';
+import 'package:mindflow/features/study/data/models/quiz.dart';
+import 'package:mindflow/features/study/presentation/quiz/bloc/quiz_cubit.dart';
+import 'package:mindflow/features/study/presentation/quiz/widgets/quiz_option_tile.dart';
+import 'package:mindflow/l10n/l10n.dart';
 import 'package:shimmer/shimmer.dart';
 
 /// A multiple-choice quiz on one conversation, one question at a time, with

@@ -1,9 +1,9 @@
-import 'package:ai_app/features/conversation/data/repositories/conversation_repository.dart';
-import 'package:ai_app/features/profile/presentation/bloc/account_cubit.dart';
-import 'package:ai_app/features/study/data/repositories/study_repository.dart';
-import 'package:ai_app/features/user/data/repositories/user_repository.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
+import 'package:mindflow/features/profile/presentation/bloc/account_cubit.dart';
+import 'package:mindflow/features/study/data/repositories/study_repository.dart';
+import 'package:mindflow/features/user/data/repositories/user_repository.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rxdart/rxdart.dart';
 

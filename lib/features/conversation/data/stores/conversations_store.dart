@@ -1,10 +1,10 @@
-import 'package:ai_app/app/database/app_database.dart';
-import 'package:ai_app/features/conversation/data/models/answer_insights.dart';
-import 'package:ai_app/features/conversation/data/models/conversation.dart';
-import 'package:ai_app/features/conversation/data/models/conversation_message.dart';
-import 'package:ai_app/features/conversation/data/models/conversation_summary.dart';
-import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:drift/drift.dart';
+import 'package:mindflow/app/database/app_database.dart';
+import 'package:mindflow/features/conversation/data/models/answer_insights.dart';
+import 'package:mindflow/features/conversation/data/models/conversation.dart';
+import 'package:mindflow/features/conversation/data/models/conversation_message.dart';
+import 'package:mindflow/features/conversation/data/models/conversation_summary.dart';
+import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 
 /// All SQL for conversations. Repositories use this, never the table directly.
 class ConversationsStore {

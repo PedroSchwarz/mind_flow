@@ -1,11 +1,11 @@
-import 'package:ai_app/app/design_system/design_system.dart';
-import 'package:ai_app/features/conversation/data/models/answer_insights.dart';
-import 'package:ai_app/features/conversation/data/models/conversation_message.dart';
-import 'package:ai_app/features/conversation/presentation/widgets/study_notes.dart';
-import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:gap/gap.dart';
+import 'package:mindflow/app/design_system/design_system.dart';
+import 'package:mindflow/features/conversation/data/models/answer_insights.dart';
+import 'package:mindflow/features/conversation/data/models/conversation_message.dart';
+import 'package:mindflow/features/conversation/presentation/widgets/study_notes.dart';
+import 'package:mindflow/l10n/l10n.dart';
 import 'package:shimmer/shimmer.dart';
 
 /// The thread, oldest message at the top.

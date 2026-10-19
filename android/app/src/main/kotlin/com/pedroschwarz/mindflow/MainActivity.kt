@@ -1,4 +1,4 @@
-package com.example.ai_app
+package com.pedroschwarz.mindflow
 
 import io.flutter.embedding.android.FlutterActivity
 

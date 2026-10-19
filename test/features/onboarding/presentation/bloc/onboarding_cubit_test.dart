@@ -1,10 +1,10 @@
-import 'package:ai_app/features/onboarding/presentation/bloc/onboarding_cubit.dart';
-import 'package:ai_app/features/user/data/models/user.dart';
-import 'package:ai_app/features/user/data/repositories/user_repository.dart';
-import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mindflow/features/onboarding/presentation/bloc/onboarding_cubit.dart';
+import 'package:mindflow/features/user/data/models/user.dart';
+import 'package:mindflow/features/user/data/repositories/user_repository.dart';
+import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockUserRepository extends Mock implements UserRepository {}

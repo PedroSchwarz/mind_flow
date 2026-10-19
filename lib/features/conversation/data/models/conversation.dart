@@ -1,7 +1,7 @@
-import 'package:ai_app/features/conversation/data/models/answer_insights.dart';
-import 'package:ai_app/features/conversation/domain/enums/learning_level.dart';
-import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:mindflow/features/conversation/data/models/answer_insights.dart';
+import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
+import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 
 part 'conversation.freezed.dart';
 

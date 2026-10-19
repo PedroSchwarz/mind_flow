@@ -1,7 +1,7 @@
-import 'package:ai_app/features/user/data/models/user.dart';
-import 'package:ai_app/features/user/data/repositories/user_repository.dart';
 import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:mindflow/features/user/data/models/user.dart';
+import 'package:mindflow/features/user/data/repositories/user_repository.dart';
 
 part 'edit_username_cubit.freezed.dart';
 part 'edit_username_state.dart';

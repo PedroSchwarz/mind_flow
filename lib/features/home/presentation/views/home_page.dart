@@ -1,26 +1,26 @@
 import 'dart:async';
 
-import 'package:ai_app/app/design_system/app_color_scheme.dart';
-import 'package:ai_app/app/design_system/app_spacing.dart';
-import 'package:ai_app/app/design_system/app_theme.dart';
-import 'package:ai_app/app/locator/locator.dart';
-import 'package:ai_app/features/conversation/data/models/conversation.dart';
-import 'package:ai_app/features/conversation/data/repositories/conversation_repository.dart';
-import 'package:ai_app/features/conversation/presentation/views/conversation_thread_page.dart';
-import 'package:ai_app/features/history/presentation/views/history_page.dart';
-import 'package:ai_app/features/home/domain/enums/part_of_day.dart';
-import 'package:ai_app/features/home/presentation/bloc/home_cubit.dart';
-import 'package:ai_app/features/home/presentation/widgets/answer_view.dart';
-import 'package:ai_app/features/home/presentation/widgets/conversation_history.dart';
-import 'package:ai_app/features/home/presentation/widgets/interest_filter_bar.dart';
-import 'package:ai_app/features/profile/presentation/views/profile_page.dart';
-import 'package:ai_app/features/user/domain/enums/user_interest.dart';
-import 'package:ai_app/features/user/presentation/extensions/user_interest_label.dart';
-import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mindflow/app/design_system/app_color_scheme.dart';
+import 'package:mindflow/app/design_system/app_spacing.dart';
+import 'package:mindflow/app/design_system/app_theme.dart';
+import 'package:mindflow/app/locator/locator.dart';
+import 'package:mindflow/features/conversation/data/models/conversation.dart';
+import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
+import 'package:mindflow/features/conversation/presentation/views/conversation_thread_page.dart';
+import 'package:mindflow/features/history/presentation/views/history_page.dart';
+import 'package:mindflow/features/home/domain/enums/part_of_day.dart';
+import 'package:mindflow/features/home/presentation/bloc/home_cubit.dart';
+import 'package:mindflow/features/home/presentation/widgets/answer_view.dart';
+import 'package:mindflow/features/home/presentation/widgets/conversation_history.dart';
+import 'package:mindflow/features/home/presentation/widgets/interest_filter_bar.dart';
+import 'package:mindflow/features/profile/presentation/views/profile_page.dart';
+import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/user/presentation/extensions/user_interest_label.dart';
+import 'package:mindflow/l10n/l10n.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});

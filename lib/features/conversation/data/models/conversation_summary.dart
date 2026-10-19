@@ -1,5 +1,5 @@
-import 'package:ai_app/features/conversation/data/models/conversation.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:mindflow/features/conversation/data/models/conversation.dart';
 
 part 'conversation_summary.freezed.dart';
 

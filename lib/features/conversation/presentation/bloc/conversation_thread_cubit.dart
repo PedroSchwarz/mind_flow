@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:ai_app/features/conversation/data/exceptions/question_exception.dart';
-import 'package:ai_app/features/conversation/data/models/conversation.dart';
-import 'package:ai_app/features/conversation/data/models/conversation_thread.dart';
-import 'package:ai_app/features/conversation/data/models/lesson_request.dart';
-import 'package:ai_app/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:mindflow/features/conversation/data/exceptions/question_exception.dart';
+import 'package:mindflow/features/conversation/data/models/conversation.dart';
+import 'package:mindflow/features/conversation/data/models/conversation_thread.dart';
+import 'package:mindflow/features/conversation/data/models/lesson_request.dart';
+import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
 
 part 'conversation_thread_cubit.freezed.dart';
 part 'conversation_thread_state.dart';

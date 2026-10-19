@@ -1,9 +1,9 @@
-import 'package:ai_app/app/design_system/design_system.dart';
-import 'package:ai_app/features/conversation/domain/enums/learning_level.dart';
-import 'package:ai_app/features/conversation/presentation/extensions/learning_level_label.dart';
-import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:mindflow/app/design_system/design_system.dart';
+import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
+import 'package:mindflow/features/conversation/presentation/extensions/learning_level_label.dart';
+import 'package:mindflow/l10n/l10n.dart';
 
 /// The levels side by side, with what the [selected] one means below.
 class LevelSelector extends StatelessWidget {

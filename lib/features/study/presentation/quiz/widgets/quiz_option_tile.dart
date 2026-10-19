@@ -1,6 +1,6 @@
-import 'package:ai_app/app/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:mindflow/app/design_system/design_system.dart';
 
 /// How an option looks once the right answer is revealed.
 enum QuizOptionStatus {

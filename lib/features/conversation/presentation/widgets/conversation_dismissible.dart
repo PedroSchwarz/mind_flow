@@ -1,7 +1,7 @@
-import 'package:ai_app/app/design_system/app_spacing.dart';
-import 'package:ai_app/app/widgets/confirm_dialog.dart';
-import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:mindflow/app/design_system/app_spacing.dart';
+import 'package:mindflow/app/widgets/confirm_dialog.dart';
+import 'package:mindflow/l10n/l10n.dart';
 
 /// Swipe [child] to the start to delete the conversation [id], after the
 /// user confirms in a dialog.

@@ -1,7 +1,7 @@
-import 'package:ai_app/features/conversation/data/converters/answer_insights_converter.dart';
-import 'package:ai_app/features/conversation/domain/enums/learning_level.dart';
-import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:drift/drift.dart';
+import 'package:mindflow/features/conversation/data/converters/answer_insights_converter.dart';
+import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
+import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 
 /// One question/answer exchange, optionally about one of the user's interests.
 ///

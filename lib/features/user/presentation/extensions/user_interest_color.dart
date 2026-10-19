@@ -1,6 +1,6 @@
-import 'package:ai_app/app/design_system/app_colors.dart';
-import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:flutter/painting.dart';
+import 'package:mindflow/app/design_system/app_colors.dart';
+import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 
 extension UserInterestColor on UserInterest {
   /// Accent hue for the interest. Use it as a translucent tint (e.g.

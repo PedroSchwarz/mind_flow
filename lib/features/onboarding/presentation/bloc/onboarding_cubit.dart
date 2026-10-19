@@ -1,7 +1,7 @@
-import 'package:ai_app/features/user/data/repositories/user_repository.dart';
-import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:mindflow/features/user/data/repositories/user_repository.dart';
+import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 
 part 'onboarding_cubit.freezed.dart';
 part 'onboarding_state.dart';

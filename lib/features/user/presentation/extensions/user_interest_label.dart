@@ -1,5 +1,5 @@
-import 'package:ai_app/features/user/domain/enums/user_interest.dart';
-import 'package:ai_app/l10n/l10n.dart';
+import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/l10n/l10n.dart';
 
 extension UserInterestLabel on UserInterest {
   String label(AppLocalizations l10n) {

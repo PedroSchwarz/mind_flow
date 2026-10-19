@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// Application title shown in the OS task switcher
   ///
   /// In en, this message translates to:
-  /// **'AI App'**
+  /// **'Mindflow'**
   String get appTitle;
 
   /// App bar subtitle of the home page, below the greeting

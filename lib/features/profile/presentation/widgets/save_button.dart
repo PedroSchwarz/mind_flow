@@ -1,6 +1,6 @@
-import 'package:ai_app/app/design_system/design_system.dart';
-import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:mindflow/app/design_system/design_system.dart';
+import 'package:mindflow/l10n/l10n.dart';
 
 /// Disabled when [onPressed] is `null`; a spinner while [isSaving].
 class SaveButton extends StatelessWidget {

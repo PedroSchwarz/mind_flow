@@ -1,6 +1,6 @@
-import 'package:ai_app/features/study/domain/enums/review_grade.dart';
-import 'package:ai_app/features/study/domain/scheduling/card_schedule.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mindflow/features/study/domain/enums/review_grade.dart';
+import 'package:mindflow/features/study/domain/scheduling/card_schedule.dart';
 
 void main() {
   final now = DateTime(2026, 3, 10, 9);

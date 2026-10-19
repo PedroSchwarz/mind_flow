@@ -1,11 +1,11 @@
-import 'package:ai_app/app/design_system/design_system.dart';
-import 'package:ai_app/features/study/data/models/review_card.dart';
-import 'package:ai_app/features/user/presentation/extensions/user_interest_color.dart';
-import 'package:ai_app/features/user/presentation/extensions/user_interest_label.dart';
-import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:gap/gap.dart';
+import 'package:mindflow/app/design_system/design_system.dart';
+import 'package:mindflow/features/study/data/models/review_card.dart';
+import 'package:mindflow/features/user/presentation/extensions/user_interest_color.dart';
+import 'package:mindflow/features/user/presentation/extensions/user_interest_label.dart';
+import 'package:mindflow/l10n/l10n.dart';
 
 /// A card's question, and its answer once [isRevealed].
 class Flashcard extends StatelessWidget {

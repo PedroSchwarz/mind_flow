@@ -1,16 +1,16 @@
 import 'dart:async';
 
-import 'package:ai_app/app/design_system/design_system.dart';
-import 'package:ai_app/app/locator/locator.dart';
-import 'package:ai_app/features/home/presentation/views/home_page.dart';
-import 'package:ai_app/features/onboarding/presentation/views/onboarding_page.dart';
-import 'package:ai_app/features/splash/presentation/bloc/splash_cubit.dart';
-import 'package:ai_app/gen/assets.gen.dart';
-import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mindflow/app/design_system/design_system.dart';
+import 'package:mindflow/app/locator/locator.dart';
+import 'package:mindflow/features/home/presentation/views/home_page.dart';
+import 'package:mindflow/features/onboarding/presentation/views/onboarding_page.dart';
+import 'package:mindflow/features/splash/presentation/bloc/splash_cubit.dart';
+import 'package:mindflow/gen/assets.gen.dart';
+import 'package:mindflow/l10n/l10n.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});

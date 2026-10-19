@@ -1,4 +1,4 @@
-# ai_app
+# Mindflow
 
 A new Flutter project.
 

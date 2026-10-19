@@ -1,9 +1,9 @@
-import 'package:ai_app/features/study/domain/enums/review_grade.dart';
-import 'package:ai_app/features/study/domain/scheduling/card_schedule.dart';
-import 'package:ai_app/features/study/presentation/review/widgets/grade_buttons.dart';
-import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mindflow/features/study/domain/enums/review_grade.dart';
+import 'package:mindflow/features/study/domain/scheduling/card_schedule.dart';
+import 'package:mindflow/features/study/presentation/review/widgets/grade_buttons.dart';
+import 'package:mindflow/l10n/l10n.dart';
 
 void main() {
   testWidgets('shows when the card comes back with each grade', (tester) async {

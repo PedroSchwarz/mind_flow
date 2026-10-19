@@ -1,7 +1,7 @@
-import 'package:ai_app/features/conversation/data/converters/answer_insights_converter.dart';
-import 'package:ai_app/features/conversation/data/tables/conversation_entries.dart';
-import 'package:ai_app/features/conversation/domain/enums/message_role.dart';
 import 'package:drift/drift.dart';
+import 'package:mindflow/features/conversation/data/converters/answer_insights_converter.dart';
+import 'package:mindflow/features/conversation/data/tables/conversation_entries.dart';
+import 'package:mindflow/features/conversation/domain/enums/message_role.dart';
 
 /// Follow-up messages of a conversation. The first question and answer stay
 /// in [ConversationEntries]; deleting the conversation deletes these too.

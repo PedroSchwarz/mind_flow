@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:ai_app/features/conversation/data/models/answer_insights.dart';
 import 'package:drift/drift.dart';
+import 'package:mindflow/features/conversation/data/models/answer_insights.dart';
 
 /// Stores [AnswerInsights] as JSON text.
 class AnswerInsightsConverter extends TypeConverter<AnswerInsights, String> {

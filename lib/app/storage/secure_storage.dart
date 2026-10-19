@@ -1,11 +1,11 @@
 import 'dart:developer';
 
-import 'package:ai_app/app/storage/secure_storage_key.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:mindflow/app/storage/secure_storage_key.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-export 'package:ai_app/app/storage/secure_storage_key.dart';
+export 'package:mindflow/app/storage/secure_storage_key.dart';
 
 /// Encrypted key-value storage that is wiped on a fresh install.
 ///

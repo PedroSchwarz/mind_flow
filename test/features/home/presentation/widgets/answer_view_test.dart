@@ -1,13 +1,13 @@
-import 'package:ai_app/features/conversation/data/models/answer_insights.dart';
-import 'package:ai_app/features/conversation/data/models/conversation.dart';
-import 'package:ai_app/features/conversation/data/models/conversation_message.dart';
-import 'package:ai_app/features/conversation/data/models/conversation_thread.dart';
-import 'package:ai_app/features/conversation/domain/enums/message_role.dart';
-import 'package:ai_app/features/home/presentation/bloc/home_cubit.dart';
-import 'package:ai_app/features/home/presentation/widgets/answer_view.dart';
-import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mindflow/features/conversation/data/models/answer_insights.dart';
+import 'package:mindflow/features/conversation/data/models/conversation.dart';
+import 'package:mindflow/features/conversation/data/models/conversation_message.dart';
+import 'package:mindflow/features/conversation/data/models/conversation_thread.dart';
+import 'package:mindflow/features/conversation/domain/enums/message_role.dart';
+import 'package:mindflow/features/home/presentation/bloc/home_cubit.dart';
+import 'package:mindflow/features/home/presentation/widgets/answer_view.dart';
+import 'package:mindflow/l10n/l10n.dart';
 
 void main() {
   final conversation = Conversation(

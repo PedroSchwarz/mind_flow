@@ -1,10 +1,10 @@
-import 'package:ai_app/features/conversation/data/models/answer_insights.dart';
-import 'package:ai_app/features/conversation/data/models/conversation_message.dart';
-import 'package:ai_app/features/conversation/domain/enums/message_role.dart';
-import 'package:ai_app/features/conversation/presentation/widgets/thread_message_list.dart';
-import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mindflow/features/conversation/data/models/answer_insights.dart';
+import 'package:mindflow/features/conversation/data/models/conversation_message.dart';
+import 'package:mindflow/features/conversation/domain/enums/message_role.dart';
+import 'package:mindflow/features/conversation/presentation/widgets/thread_message_list.dart';
+import 'package:mindflow/l10n/l10n.dart';
 
 void main() {
   final List<ConversationMessage> messages = [

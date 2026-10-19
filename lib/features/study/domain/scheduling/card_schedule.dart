@@ -1,5 +1,5 @@
-import 'package:ai_app/features/study/domain/enums/review_grade.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:mindflow/features/study/domain/enums/review_grade.dart';
 
 part 'card_schedule.freezed.dart';
 

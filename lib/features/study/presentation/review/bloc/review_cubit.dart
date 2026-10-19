@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:ai_app/features/study/data/models/review_card.dart';
-import 'package:ai_app/features/study/data/repositories/study_repository.dart';
-import 'package:ai_app/features/study/domain/enums/review_grade.dart';
 import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:mindflow/features/study/data/models/review_card.dart';
+import 'package:mindflow/features/study/data/repositories/study_repository.dart';
+import 'package:mindflow/features/study/domain/enums/review_grade.dart';
 
 part 'review_cubit.freezed.dart';
 part 'review_state.dart';

@@ -1,9 +1,9 @@
-import 'package:ai_app/app/design_system/design_system.dart';
-import 'package:ai_app/features/study/domain/enums/review_grade.dart';
-import 'package:ai_app/features/study/domain/scheduling/card_schedule.dart';
-import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:mindflow/app/design_system/design_system.dart';
+import 'package:mindflow/features/study/domain/enums/review_grade.dart';
+import 'package:mindflow/features/study/domain/scheduling/card_schedule.dart';
+import 'package:mindflow/l10n/l10n.dart';
 
 /// Again, Hard, Good and Easy, each with when the card would come back.
 class GradeButtons extends StatelessWidget {

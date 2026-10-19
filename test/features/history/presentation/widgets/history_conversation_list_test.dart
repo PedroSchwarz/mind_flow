@@ -1,12 +1,12 @@
-import 'package:ai_app/features/conversation/data/models/conversation.dart';
-import 'package:ai_app/features/conversation/data/models/conversation_summary.dart';
-import 'package:ai_app/features/history/presentation/bloc/history_cubit.dart';
-import 'package:ai_app/features/history/presentation/widgets/history_conversation_list.dart';
-import 'package:ai_app/features/user/domain/enums/user_interest.dart';
-import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mindflow/features/conversation/data/models/conversation.dart';
+import 'package:mindflow/features/conversation/data/models/conversation_summary.dart';
+import 'package:mindflow/features/history/presentation/bloc/history_cubit.dart';
+import 'package:mindflow/features/history/presentation/widgets/history_conversation_list.dart';
+import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/l10n/l10n.dart';
 
 void main() {
   final today = DateTime(2026, 3, 10);

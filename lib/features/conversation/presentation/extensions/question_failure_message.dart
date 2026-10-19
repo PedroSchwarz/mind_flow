@@ -1,5 +1,5 @@
-import 'package:ai_app/features/conversation/data/exceptions/question_exception.dart';
-import 'package:ai_app/l10n/l10n.dart';
+import 'package:mindflow/features/conversation/data/exceptions/question_exception.dart';
+import 'package:mindflow/l10n/l10n.dart';
 
 extension QuestionFailureMessage on QuestionFailure {
   String message(AppLocalizations l10n) {

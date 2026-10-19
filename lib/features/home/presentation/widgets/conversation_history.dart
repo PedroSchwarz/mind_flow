@@ -1,13 +1,13 @@
-import 'package:ai_app/app/design_system/design_system.dart';
-import 'package:ai_app/features/conversation/data/models/conversation.dart';
-import 'package:ai_app/features/conversation/presentation/widgets/conversation_dismissible.dart';
-import 'package:ai_app/features/user/domain/enums/user_interest.dart';
-import 'package:ai_app/features/user/presentation/extensions/user_interest_color.dart';
-import 'package:ai_app/features/user/presentation/extensions/user_interest_icon.dart';
-import 'package:ai_app/features/user/presentation/extensions/user_interest_label.dart';
-import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:mindflow/app/design_system/design_system.dart';
+import 'package:mindflow/features/conversation/data/models/conversation.dart';
+import 'package:mindflow/features/conversation/presentation/widgets/conversation_dismissible.dart';
+import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/user/presentation/extensions/user_interest_color.dart';
+import 'package:mindflow/features/user/presentation/extensions/user_interest_icon.dart';
+import 'package:mindflow/features/user/presentation/extensions/user_interest_label.dart';
+import 'package:mindflow/l10n/l10n.dart';
 import 'package:shimmer/shimmer.dart';
 
 /// Sliver with the most recent conversations, or [emptyMessage] when there

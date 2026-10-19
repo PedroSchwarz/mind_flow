@@ -5,18 +5,18 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "ai_app",
+            "name": "mindflow",
             "request": "launch",
             "type": "dart"
         },
         {
-            "name": "ai_app (profile mode)",
+            "name": "mindflow (profile mode)",
             "request": "launch",
             "type": "dart",
             "flutterMode": "profile"
         },
         {
-            "name": "ai_app (release mode)",
+            "name": "mindflow (release mode)",
             "request": "launch",
             "type": "dart",
             "flutterMode": "release"

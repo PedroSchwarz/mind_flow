@@ -1,18 +1,18 @@
 import 'dart:async';
 
-import 'package:ai_app/features/conversation/data/exceptions/question_exception.dart';
-import 'package:ai_app/features/conversation/data/models/answer_insights.dart';
-import 'package:ai_app/features/conversation/data/models/conversation.dart';
-import 'package:ai_app/features/conversation/data/models/conversation_message.dart';
-import 'package:ai_app/features/conversation/data/models/conversation_thread.dart';
-import 'package:ai_app/features/conversation/data/repositories/conversation_repository.dart';
-import 'package:ai_app/features/conversation/domain/enums/message_role.dart';
-import 'package:ai_app/features/home/presentation/bloc/home_cubit.dart';
-import 'package:ai_app/features/user/data/models/user.dart';
-import 'package:ai_app/features/user/data/repositories/user_repository.dart';
-import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mindflow/features/conversation/data/exceptions/question_exception.dart';
+import 'package:mindflow/features/conversation/data/models/answer_insights.dart';
+import 'package:mindflow/features/conversation/data/models/conversation.dart';
+import 'package:mindflow/features/conversation/data/models/conversation_message.dart';
+import 'package:mindflow/features/conversation/data/models/conversation_thread.dart';
+import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
+import 'package:mindflow/features/conversation/domain/enums/message_role.dart';
+import 'package:mindflow/features/home/presentation/bloc/home_cubit.dart';
+import 'package:mindflow/features/user/data/models/user.dart';
+import 'package:mindflow/features/user/data/repositories/user_repository.dart';
+import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rxdart/rxdart.dart';
 

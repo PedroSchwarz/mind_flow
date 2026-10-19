@@ -1,8 +1,8 @@
-import 'package:ai_app/app/design_system/design_system.dart';
-import 'package:ai_app/features/conversation/data/models/answer_insights.dart';
-import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:mindflow/app/design_system/design_system.dart';
+import 'package:mindflow/features/conversation/data/models/answer_insights.dart';
+import 'package:mindflow/l10n/l10n.dart';
 import 'package:shimmer/shimmer.dart';
 
 /// The key takeaways of an answer and, with [onFollowUp], the questions to

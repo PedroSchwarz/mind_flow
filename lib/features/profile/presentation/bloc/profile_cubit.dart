@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:ai_app/features/user/data/models/user.dart';
-import 'package:ai_app/features/user/data/repositories/user_repository.dart';
 import 'package:bloc/bloc.dart';
+import 'package:mindflow/features/user/data/models/user.dart';
+import 'package:mindflow/features/user/data/repositories/user_repository.dart';
 
 /// The current user, as the profile menu shows it.
 class ProfileCubit extends Cubit<User?> {

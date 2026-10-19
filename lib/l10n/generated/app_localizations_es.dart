@@ -9,7 +9,7 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
-  String get appTitle => 'AI App';
+  String get appTitle => 'Mindflow';
 
   @override
   String get homeTitle => '¿De qué quieres hablar?';

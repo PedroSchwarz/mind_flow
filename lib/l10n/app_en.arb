@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "AI App",
+  "appTitle": "Mindflow",
   "@appTitle": {
     "description": "Application title shown in the OS task switcher"
   },

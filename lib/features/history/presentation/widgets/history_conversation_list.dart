@@ -1,20 +1,20 @@
-import 'package:ai_app/app/design_system/app_color_scheme.dart';
-import 'package:ai_app/app/design_system/app_spacing.dart';
-import 'package:ai_app/app/design_system/app_theme.dart';
-import 'package:ai_app/features/conversation/data/models/conversation.dart';
-import 'package:ai_app/features/conversation/data/models/conversation_summary.dart';
-import 'package:ai_app/features/conversation/domain/enums/learning_level.dart';
-import 'package:ai_app/features/conversation/presentation/extensions/learning_level_label.dart';
-import 'package:ai_app/features/conversation/presentation/widgets/conversation_dismissible.dart';
-import 'package:ai_app/features/history/presentation/bloc/history_cubit.dart';
-import 'package:ai_app/features/user/domain/enums/user_interest.dart';
-import 'package:ai_app/features/user/presentation/extensions/user_interest_color.dart';
-import 'package:ai_app/features/user/presentation/extensions/user_interest_icon.dart';
-import 'package:ai_app/features/user/presentation/extensions/user_interest_label.dart';
-import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:intl/intl.dart';
+import 'package:mindflow/app/design_system/app_color_scheme.dart';
+import 'package:mindflow/app/design_system/app_spacing.dart';
+import 'package:mindflow/app/design_system/app_theme.dart';
+import 'package:mindflow/features/conversation/data/models/conversation.dart';
+import 'package:mindflow/features/conversation/data/models/conversation_summary.dart';
+import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
+import 'package:mindflow/features/conversation/presentation/extensions/learning_level_label.dart';
+import 'package:mindflow/features/conversation/presentation/widgets/conversation_dismissible.dart';
+import 'package:mindflow/features/history/presentation/bloc/history_cubit.dart';
+import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/user/presentation/extensions/user_interest_color.dart';
+import 'package:mindflow/features/user/presentation/extensions/user_interest_icon.dart';
+import 'package:mindflow/features/user/presentation/extensions/user_interest_label.dart';
+import 'package:mindflow/l10n/l10n.dart';
 
 /// Sliver with the conversations grouped by day. Each day's header stays
 /// pinned while its conversations scroll, then leaves with them. Place it

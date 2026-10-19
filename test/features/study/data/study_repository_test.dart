@@ -1,19 +1,19 @@
-import 'package:ai_app/app/database/app_database.dart';
-import 'package:ai_app/features/conversation/data/models/conversation.dart';
-import 'package:ai_app/features/conversation/data/models/conversation_message.dart';
-import 'package:ai_app/features/conversation/data/stores/conversations_store.dart';
-import 'package:ai_app/features/conversation/domain/enums/learning_level.dart';
-import 'package:ai_app/features/conversation/domain/enums/message_role.dart';
-import 'package:ai_app/features/study/data/models/quiz.dart';
-import 'package:ai_app/features/study/data/models/review_card.dart';
-import 'package:ai_app/features/study/data/models/study_progress.dart';
-import 'package:ai_app/features/study/data/repositories/study_repository.dart';
-import 'package:ai_app/features/study/data/stores/study_store.dart';
-import 'package:ai_app/features/study/domain/enums/review_grade.dart';
-import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mindflow/app/database/app_database.dart';
+import 'package:mindflow/features/conversation/data/models/conversation.dart';
+import 'package:mindflow/features/conversation/data/models/conversation_message.dart';
+import 'package:mindflow/features/conversation/data/stores/conversations_store.dart';
+import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
+import 'package:mindflow/features/conversation/domain/enums/message_role.dart';
+import 'package:mindflow/features/study/data/models/quiz.dart';
+import 'package:mindflow/features/study/data/models/review_card.dart';
+import 'package:mindflow/features/study/data/models/study_progress.dart';
+import 'package:mindflow/features/study/data/repositories/study_repository.dart';
+import 'package:mindflow/features/study/data/stores/study_store.dart';
+import 'package:mindflow/features/study/domain/enums/review_grade.dart';
+import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 
 void main() {
   late AppDatabase db;

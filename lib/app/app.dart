@@ -1,7 +1,7 @@
-import 'package:ai_app/app/design_system/app_theme.dart';
-import 'package:ai_app/app/router/app_router.dart';
-import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:mindflow/app/design_system/app_theme.dart';
+import 'package:mindflow/app/router/app_router.dart';
+import 'package:mindflow/l10n/l10n.dart';
 
 class App extends StatelessWidget {
   const App({super.key});

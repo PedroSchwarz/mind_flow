@@ -1,7 +1,7 @@
-import 'package:ai_app/app/design_system/app_color_scheme.dart';
-import 'package:ai_app/app/design_system/app_colors.dart';
-import 'package:ai_app/app/design_system/app_spacing.dart';
 import 'package:flutter/material.dart';
+import 'package:mindflow/app/design_system/app_color_scheme.dart';
+import 'package:mindflow/app/design_system/app_colors.dart';
+import 'package:mindflow/app/design_system/app_spacing.dart';
 
 abstract final class AppTheme {
   static ThemeData get light => _build(.light, AppColorScheme.light);

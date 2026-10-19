@@ -1,6 +1,6 @@
-import 'package:ai_app/features/conversation/data/tables/conversation_entries.dart';
-import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:drift/drift.dart';
+import 'package:mindflow/features/conversation/data/tables/conversation_entries.dart';
+import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 
 /// One finished quiz. Kept when its conversation is deleted, for progress.
 ///

@@ -1,5 +1,5 @@
-import 'package:ai_app/features/home/domain/enums/part_of_day.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mindflow/features/home/domain/enums/part_of_day.dart';
 
 void main() {
   PartOfDay at(int hour, [int minute = 0]) =>

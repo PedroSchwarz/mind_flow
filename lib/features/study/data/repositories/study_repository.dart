@@ -1,10 +1,10 @@
-import 'package:ai_app/features/study/data/models/quiz.dart';
-import 'package:ai_app/features/study/data/models/review_card.dart';
-import 'package:ai_app/features/study/data/models/study_progress.dart';
-import 'package:ai_app/features/study/data/stores/study_store.dart';
-import 'package:ai_app/features/study/domain/enums/review_grade.dart';
-import 'package:ai_app/features/study/domain/scheduling/card_schedule.dart';
-import 'package:ai_app/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/study/data/models/quiz.dart';
+import 'package:mindflow/features/study/data/models/review_card.dart';
+import 'package:mindflow/features/study/data/models/study_progress.dart';
+import 'package:mindflow/features/study/data/stores/study_store.dart';
+import 'package:mindflow/features/study/domain/enums/review_grade.dart';
+import 'package:mindflow/features/study/domain/scheduling/card_schedule.dart';
+import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 import 'package:uuid/uuid.dart';
 
 /// Quiz results, review cards and the progress they add up to, kept on the

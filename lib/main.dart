@@ -1,10 +1,10 @@
-import 'package:ai_app/app/app.dart';
-import 'package:ai_app/app/locator/locator.dart';
-import 'package:ai_app/app/observability/app_bloc_observer.dart';
 import 'package:bloc/bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
+import 'package:mindflow/app/app.dart';
+import 'package:mindflow/app/locator/locator.dart';
+import 'package:mindflow/app/observability/app_bloc_observer.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

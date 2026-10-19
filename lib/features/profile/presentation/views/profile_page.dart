@@ -1,20 +1,20 @@
 import 'dart:async';
 
-import 'package:ai_app/app/design_system/design_system.dart';
-import 'package:ai_app/app/locator/locator.dart';
-import 'package:ai_app/features/profile/presentation/bloc/profile_cubit.dart';
-import 'package:ai_app/features/profile/presentation/views/account_page.dart';
-import 'package:ai_app/features/profile/presentation/views/edit_interests_page.dart';
-import 'package:ai_app/features/profile/presentation/views/edit_username_page.dart';
-import 'package:ai_app/features/study/presentation/progress/views/progress_page.dart';
-import 'package:ai_app/features/user/data/models/user.dart';
-import 'package:ai_app/features/user/domain/enums/user_interest.dart';
-import 'package:ai_app/features/user/presentation/extensions/user_interest_label.dart';
-import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mindflow/app/design_system/design_system.dart';
+import 'package:mindflow/app/locator/locator.dart';
+import 'package:mindflow/features/profile/presentation/bloc/profile_cubit.dart';
+import 'package:mindflow/features/profile/presentation/views/account_page.dart';
+import 'package:mindflow/features/profile/presentation/views/edit_interests_page.dart';
+import 'package:mindflow/features/profile/presentation/views/edit_username_page.dart';
+import 'package:mindflow/features/study/presentation/progress/views/progress_page.dart';
+import 'package:mindflow/features/user/data/models/user.dart';
+import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/user/presentation/extensions/user_interest_label.dart';
+import 'package:mindflow/l10n/l10n.dart';
 
 /// The profile menu: each row opens the page that changes it.
 class ProfilePage extends StatefulWidget {

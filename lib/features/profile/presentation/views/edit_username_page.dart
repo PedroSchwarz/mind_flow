@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:ai_app/app/design_system/design_system.dart';
-import 'package:ai_app/app/locator/locator.dart';
-import 'package:ai_app/features/profile/presentation/bloc/edit_username_cubit.dart';
-import 'package:ai_app/features/profile/presentation/widgets/save_button.dart';
-import 'package:ai_app/features/user/presentation/widgets/username_form.dart';
-import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mindflow/app/design_system/design_system.dart';
+import 'package:mindflow/app/locator/locator.dart';
+import 'package:mindflow/features/profile/presentation/bloc/edit_username_cubit.dart';
+import 'package:mindflow/features/profile/presentation/widgets/save_button.dart';
+import 'package:mindflow/features/user/presentation/widgets/username_form.dart';
+import 'package:mindflow/l10n/l10n.dart';
 
 class EditUsernamePage extends StatefulWidget {
   const EditUsernamePage({super.key});

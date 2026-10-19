@@ -1,6 +1,6 @@
-import 'package:ai_app/features/study/domain/scheduling/card_schedule.dart';
-import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:mindflow/features/study/domain/scheduling/card_schedule.dart';
+import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 
 part 'review_card.freezed.dart';
 

@@ -1,23 +1,23 @@
 import 'dart:async';
 
-import 'package:ai_app/app/design_system/design_system.dart';
-import 'package:ai_app/app/locator/locator.dart';
-import 'package:ai_app/features/conversation/data/models/conversation.dart';
-import 'package:ai_app/features/conversation/data/models/conversation_summary.dart';
-import 'package:ai_app/features/conversation/domain/enums/learning_level.dart';
-import 'package:ai_app/features/conversation/presentation/views/conversation_thread_page.dart';
-import 'package:ai_app/features/conversation/presentation/widgets/conversation_dismissible.dart';
-import 'package:ai_app/features/history/presentation/widgets/history_conversation_list.dart';
-import 'package:ai_app/features/home/presentation/widgets/conversation_history.dart';
-import 'package:ai_app/features/home/presentation/widgets/interest_filter_bar.dart';
-import 'package:ai_app/features/learn/presentation/bloc/learn_cubit.dart';
-import 'package:ai_app/features/learn/presentation/widgets/level_selector.dart';
-import 'package:ai_app/features/user/domain/enums/user_interest.dart';
-import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mindflow/app/design_system/design_system.dart';
+import 'package:mindflow/app/locator/locator.dart';
+import 'package:mindflow/features/conversation/data/models/conversation.dart';
+import 'package:mindflow/features/conversation/data/models/conversation_summary.dart';
+import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
+import 'package:mindflow/features/conversation/presentation/views/conversation_thread_page.dart';
+import 'package:mindflow/features/conversation/presentation/widgets/conversation_dismissible.dart';
+import 'package:mindflow/features/history/presentation/widgets/history_conversation_list.dart';
+import 'package:mindflow/features/home/presentation/widgets/conversation_history.dart';
+import 'package:mindflow/features/home/presentation/widgets/interest_filter_bar.dart';
+import 'package:mindflow/features/learn/presentation/bloc/learn_cubit.dart';
+import 'package:mindflow/features/learn/presentation/widgets/level_selector.dart';
+import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/l10n/l10n.dart';
 
 /// Guided lessons: a topic, an interest and a level start one in the thread
 /// page. Quick questions stay on Home.

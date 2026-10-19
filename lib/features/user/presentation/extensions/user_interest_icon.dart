@@ -1,5 +1,5 @@
-import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:flutter/material.dart';
+import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 
 extension UserInterestIcon on UserInterest {
   IconData get icon {

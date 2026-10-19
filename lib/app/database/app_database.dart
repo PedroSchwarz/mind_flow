@@ -1,19 +1,19 @@
-import 'package:ai_app/app/database/app_database.steps.dart';
-import 'package:ai_app/features/conversation/data/converters/answer_insights_converter.dart';
-// The generated part maps the `insights` columns to this model.
-import 'package:ai_app/features/conversation/data/models/answer_insights.dart';
-import 'package:ai_app/features/conversation/data/tables/conversation_entries.dart';
-import 'package:ai_app/features/conversation/data/tables/conversation_messages.dart';
-// The generated part maps `ConversationEntries.level` to this enum.
-import 'package:ai_app/features/conversation/domain/enums/learning_level.dart';
-// The generated part maps `ConversationMessages.role` to this enum.
-import 'package:ai_app/features/conversation/domain/enums/message_role.dart';
-import 'package:ai_app/features/study/data/tables/quiz_results.dart';
-import 'package:ai_app/features/study/data/tables/review_cards.dart';
-// The generated part maps `ConversationEntries.interest` to this enum.
-import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:mindflow/app/database/app_database.steps.dart';
+import 'package:mindflow/features/conversation/data/converters/answer_insights_converter.dart';
+// The generated part maps the `insights` columns to this model.
+import 'package:mindflow/features/conversation/data/models/answer_insights.dart';
+import 'package:mindflow/features/conversation/data/tables/conversation_entries.dart';
+import 'package:mindflow/features/conversation/data/tables/conversation_messages.dart';
+// The generated part maps `ConversationEntries.level` to this enum.
+import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
+// The generated part maps `ConversationMessages.role` to this enum.
+import 'package:mindflow/features/conversation/domain/enums/message_role.dart';
+import 'package:mindflow/features/study/data/tables/quiz_results.dart';
+import 'package:mindflow/features/study/data/tables/review_cards.dart';
+// The generated part maps `ConversationEntries.interest` to this enum.
+import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 import 'package:path_provider/path_provider.dart';
 
 part 'app_database.g.dart';

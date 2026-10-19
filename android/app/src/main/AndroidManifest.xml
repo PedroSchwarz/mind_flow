@@ -2,7 +2,7 @@
     <application
         android:allowBackup="false"
         android:fullBackupContent="false"
-        android:label="ai_app"
+        android:label="Mindflow"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

@@ -1,6 +1,6 @@
-import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mindflow/l10n/l10n.dart';
 
 /// Asks the user to confirm [action] in a dialog with a cancel button.
 ///

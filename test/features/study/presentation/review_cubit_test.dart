@@ -1,10 +1,10 @@
-import 'package:ai_app/features/study/data/models/review_card.dart';
-import 'package:ai_app/features/study/data/repositories/study_repository.dart';
-import 'package:ai_app/features/study/domain/enums/review_grade.dart';
-import 'package:ai_app/features/study/domain/scheduling/card_schedule.dart';
-import 'package:ai_app/features/study/presentation/review/bloc/review_cubit.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mindflow/features/study/data/models/review_card.dart';
+import 'package:mindflow/features/study/data/repositories/study_repository.dart';
+import 'package:mindflow/features/study/domain/enums/review_grade.dart';
+import 'package:mindflow/features/study/domain/scheduling/card_schedule.dart';
+import 'package:mindflow/features/study/presentation/review/bloc/review_cubit.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rxdart/rxdart.dart';
 

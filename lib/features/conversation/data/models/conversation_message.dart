@@ -1,6 +1,6 @@
-import 'package:ai_app/features/conversation/data/models/answer_insights.dart';
-import 'package:ai_app/features/conversation/domain/enums/message_role.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:mindflow/features/conversation/data/models/answer_insights.dart';
+import 'package:mindflow/features/conversation/domain/enums/message_role.dart';
 
 part 'conversation_message.freezed.dart';
 

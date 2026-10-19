@@ -1,6 +1,6 @@
-import 'package:ai_app/features/conversation/data/tables/conversation_entries.dart';
-import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:drift/drift.dart';
+import 'package:mindflow/features/conversation/data/tables/conversation_entries.dart';
+import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 
 /// Cards to review with spaced repetition. Kept when their conversation is
 /// deleted: what was learned stays.

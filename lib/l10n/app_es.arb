@@ -1,6 +1,6 @@
 {
   "@@locale": "es",
-  "appTitle": "AI App",
+  "appTitle": "Mindflow",
   "homeTitle": "¿De qué quieres hablar?",
   "homeGreeting": "{period, select, morning{Buenos días, {username}} afternoon{Buenas tardes, {username}} other{Buenas noches, {username}}}",
   "messageLabel": "Mensaje",

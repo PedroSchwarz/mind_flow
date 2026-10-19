@@ -1,17 +1,17 @@
-import 'package:ai_app/app/design_system/app_color_scheme.dart';
-import 'package:ai_app/app/design_system/app_spacing.dart';
-import 'package:ai_app/app/design_system/app_theme.dart';
-import 'package:ai_app/features/conversation/data/exceptions/question_exception.dart';
-import 'package:ai_app/features/conversation/data/models/answer_insights.dart';
-import 'package:ai_app/features/conversation/data/models/conversation.dart';
-import 'package:ai_app/features/conversation/data/models/conversation_thread.dart';
-import 'package:ai_app/features/conversation/presentation/extensions/question_failure_message.dart';
-import 'package:ai_app/features/conversation/presentation/widgets/study_notes.dart';
-import 'package:ai_app/features/home/presentation/bloc/home_cubit.dart';
-import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:gap/gap.dart';
+import 'package:mindflow/app/design_system/app_color_scheme.dart';
+import 'package:mindflow/app/design_system/app_spacing.dart';
+import 'package:mindflow/app/design_system/app_theme.dart';
+import 'package:mindflow/features/conversation/data/exceptions/question_exception.dart';
+import 'package:mindflow/features/conversation/data/models/answer_insights.dart';
+import 'package:mindflow/features/conversation/data/models/conversation.dart';
+import 'package:mindflow/features/conversation/data/models/conversation_thread.dart';
+import 'package:mindflow/features/conversation/presentation/extensions/question_failure_message.dart';
+import 'package:mindflow/features/conversation/presentation/widgets/study_notes.dart';
+import 'package:mindflow/features/home/presentation/bloc/home_cubit.dart';
+import 'package:mindflow/l10n/l10n.dart';
 import 'package:shimmer/shimmer.dart';
 
 /// Sliver with the answer section: a skeleton until the answer starts, the

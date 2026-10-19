@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:ai_app/app/design_system/design_system.dart';
-import 'package:ai_app/app/locator/locator.dart';
-import 'package:ai_app/features/study/data/models/review_card.dart';
-import 'package:ai_app/features/study/domain/enums/review_grade.dart';
-import 'package:ai_app/features/study/presentation/review/bloc/review_cubit.dart';
-import 'package:ai_app/features/study/presentation/review/widgets/flashcard.dart';
-import 'package:ai_app/features/study/presentation/review/widgets/grade_buttons.dart';
-import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:intl/intl.dart';
+import 'package:mindflow/app/design_system/design_system.dart';
+import 'package:mindflow/app/locator/locator.dart';
+import 'package:mindflow/features/study/data/models/review_card.dart';
+import 'package:mindflow/features/study/domain/enums/review_grade.dart';
+import 'package:mindflow/features/study/presentation/review/bloc/review_cubit.dart';
+import 'package:mindflow/features/study/presentation/review/widgets/flashcard.dart';
+import 'package:mindflow/features/study/presentation/review/widgets/grade_buttons.dart';
+import 'package:mindflow/l10n/l10n.dart';
 
 /// Spaced repetition: the cards due now, one at a time. Quizzes add them.
 class ReviewPage extends StatefulWidget {
