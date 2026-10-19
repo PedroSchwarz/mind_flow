@@ -142,17 +142,13 @@ class StudyStore {
   /// Read again after every change to anything progress counts.
   Stream<StudyRecords> watchRecords() {
     return _db
-        .customSelect(
-          'SELECT 1',
-          readsFrom: {
-            _db.conversationEntries,
-            _db.conversationMessages,
-            _db.quizResults,
-            _db.reviewCards,
-            _db.reviewLogs,
-          },
-        )
-        .watch()
+        .watchTables([
+          _db.conversationEntries,
+          _db.conversationMessages,
+          _db.quizResults,
+          _db.reviewCards,
+          _db.reviewLogs,
+        ])
         .asyncMap((_) => _readRecords());
   }
 
@@ -216,8 +212,7 @@ class StudyStore {
     UserInterest? interest,
   }) {
     return _db
-        .customSelect('SELECT 1', readsFrom: {_db.quizResults, _db.reviewCards})
-        .watch()
+        .watchTables([_db.quizResults, _db.reviewCards])
         .asyncMap((_) => _readLevelSignals(interest));
   }
 

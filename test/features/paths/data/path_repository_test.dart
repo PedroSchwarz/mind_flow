@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart' hide isNotNull, isNull;
@@ -13,6 +14,7 @@ import 'package:mindflow/features/conversation/domain/enums/learning_level.dart'
 import 'package:mindflow/features/paths/data/models/learning_path.dart';
 import 'package:mindflow/features/paths/data/repositories/path_repository.dart';
 import 'package:mindflow/features/paths/data/stores/paths_store.dart';
+import 'package:mindflow/features/study/data/stores/study_store.dart';
 import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 
 void main() {
@@ -296,6 +298,27 @@ void main() {
 
     expect(await repository.watch(path.id).first, isNull);
     expect(await db.select(db.pathSteps).get(), isEmpty);
+  });
+
+  test('the list drops a deleted path, next to study watchers', () async {
+    final LearningPath path = await repository.create(request);
+    // Progress watches other tables; it must not swallow path changes.
+    final StreamSubscription<void> study = StudyStore(
+      db,
+    ).watchLevelSignals().listen((_) {});
+    await pumpEventQueue();
+    final List<List<LearningPath>> lists = [];
+    final StreamSubscription<void> sub = repository.watchAll().listen(
+      lists.add,
+    );
+    await pumpEventQueue();
+
+    await repository.delete(path.id);
+    await pumpEventQueue();
+    await sub.cancel();
+    await study.cancel();
+
+    expect(lists.map((l) => l.length), [1, 0]);
   });
 
   test('lists paths newest first', () async {

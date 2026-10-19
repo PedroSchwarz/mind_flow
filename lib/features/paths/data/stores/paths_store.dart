@@ -97,9 +97,7 @@ class PathsStore {
   Future<void> clear() => _db.delete(_db.learningPaths).go();
 
   Stream<void> _changes() {
-    return _db
-        .customSelect('SELECT 1', readsFrom: {_db.learningPaths, _db.pathSteps})
-        .watch();
+    return _db.watchTables([_db.learningPaths, _db.pathSteps]);
   }
 
   /// Paths newest first with their steps in order; only [id] when given.

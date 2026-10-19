@@ -20,6 +20,7 @@ import 'package:mindflow/features/study/domain/enums/review_grade.dart';
 // The generated part maps `ConversationEntries.interest` to this enum.
 import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:rxdart/rxdart.dart';
 
 part 'app_database.g.dart';
 
@@ -39,6 +40,18 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   int get schemaVersion => 7;
+
+  /// Emits right away and after every write to [tables], for streams that
+  /// read several tables themselves.
+  ///
+  /// Not a watched `SELECT 1`: drift shares watched queries by their SQL
+  /// alone, so two of those on different tables would share one stream and
+  /// miss each other's writes.
+  Stream<void> watchTables(Iterable<TableInfo<Table, Object?>> tables) {
+    return tableUpdates(
+      TableUpdateQuery.onAllTables(tables),
+    ).map((_) {}).startWith(null);
+  }
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
