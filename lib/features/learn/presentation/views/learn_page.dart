@@ -275,58 +275,48 @@ class _LearnPageState extends State<LearnPage> {
                 ),
               ),
             ),
-            // Keeps the last rows above the home indicator.
-            SliverSafeArea(
-              top: false,
-              sliver: SliverPadding(
-                // Bottom space so the last row can scroll clear of the FAB.
-                padding: const .only(bottom: AppSpacing.xxxxl * 2),
-                sliver:
-                    BlocSelector<
-                      LearnCubit,
-                      LearnState,
-                      List<ConversationSummary>?
-                    >(
-                      bloc: _cubit,
-                      selector: (state) => state.lessons,
-                      builder: (context, lessons) {
-                        if (lessons == null) {
-                          return const ConversationHistorySkeleton(count: 3);
-                        }
-                        if (lessons.isEmpty) {
-                          return SliverPadding(
-                            padding: const .symmetric(
-                              horizontal: AppSpacing.xl,
-                            ),
-                            sliver: SliverToBoxAdapter(
-                              child: Text(
-                                l10n.learnNoLessons,
-                                style: context.textTheme.bodyMedium?.copyWith(
-                                  color: context.colors.textSecondary,
-                                ),
-                              ),
-                            ),
-                          );
-                        }
-                        return SliverList.separated(
-                          itemCount: lessons.length,
-                          separatorBuilder: (context, index) => const Divider(),
-                          itemBuilder: (context, index) {
-                            final ConversationSummary lesson = lessons[index];
-                            return ConversationDismissible(
-                              id: lesson.conversation.id,
-                              onDelete: () =>
-                                  unawaited(_cubit.deleteLesson(lesson)),
-                              child: HistoryConversationTile(
-                                summary: lesson,
-                                onTap: () => _openLesson(lesson.conversation),
-                              ),
-                            );
-                          },
-                        );
-                      },
+            BlocSelector<LearnCubit, LearnState, List<ConversationSummary>?>(
+              bloc: _cubit,
+              selector: (state) => state.lessons,
+              builder: (context, lessons) {
+                if (lessons == null) {
+                  return const ConversationHistorySkeleton(count: 3);
+                }
+                if (lessons.isEmpty) {
+                  return SliverPadding(
+                    padding: const .symmetric(horizontal: AppSpacing.xl),
+                    sliver: SliverToBoxAdapter(
+                      child: Text(
+                        l10n.learnNoLessons,
+                        style: context.textTheme.bodyMedium?.copyWith(
+                          color: context.colors.textSecondary,
+                        ),
+                      ),
                     ),
-              ),
+                  );
+                }
+                return SliverList.separated(
+                  itemCount: lessons.length,
+                  separatorBuilder: (context, index) => const Divider(),
+                  itemBuilder: (context, index) {
+                    final ConversationSummary lesson = lessons[index];
+                    return ConversationDismissible(
+                      id: lesson.conversation.id,
+                      onDelete: () => unawaited(_cubit.deleteLesson(lesson)),
+                      child: HistoryConversationTile(
+                        summary: lesson,
+                        onTap: () => _openLesson(lesson.conversation),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+            // Room for the last row to scroll clear of the FAB. View padding,
+            // not padding: the navigation bar consumes the padding, so a
+            // safe area added nothing here.
+            SliverGap(
+              AppSpacing.xxxxl * 2 + MediaQuery.viewPaddingOf(context).bottom,
             ),
           ],
         ),

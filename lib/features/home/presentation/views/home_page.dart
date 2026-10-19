@@ -274,43 +274,36 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
             ),
-            // Keeps the last rows above the home indicator.
-            SliverSafeArea(
-              top: false,
-              sliver: SliverPadding(
-                // Bottom space so the last row can scroll clear of the FAB.
-                padding: const .fromLTRB(
-                  AppSpacing.none,
-                  AppSpacing.none,
-                  AppSpacing.none,
-                  AppSpacing.xxxxl * 2,
-                ),
-                sliver: BlocBuilder<HomeCubit, HomeState>(
-                  bloc: _cubit,
-                  buildWhen: (previous, current) =>
-                      previous.history != current.history ||
-                      previous.selectedInterest != current.selectedInterest,
-                  builder: (context, state) {
-                    final List<Conversation>? history = state.history;
-                    if (history == null) {
-                      return const ConversationHistorySkeleton(
-                        count: ConversationRepository.recentLimit,
-                      );
-                    }
+            BlocBuilder<HomeCubit, HomeState>(
+              bloc: _cubit,
+              buildWhen: (previous, current) =>
+                  previous.history != current.history ||
+                  previous.selectedInterest != current.selectedInterest,
+              builder: (context, state) {
+                final List<Conversation>? history = state.history;
+                if (history == null) {
+                  return const ConversationHistorySkeleton(
+                    count: ConversationRepository.recentLimit,
+                  );
+                }
 
-                    final UserInterest? interest = state.selectedInterest;
-                    return ConversationHistory(
-                      onTap: _cubit.conversationChanged,
-                      onDelete: (conversation) =>
-                          unawaited(_cubit.deleteConversation(conversation)),
-                      conversations: history,
-                      emptyMessage: interest == null
-                          ? l10n.homeNoConversations
-                          : l10n.homeStartConversation(interest.label(l10n)),
-                    );
-                  },
-                ),
-              ),
+                final UserInterest? interest = state.selectedInterest;
+                return ConversationHistory(
+                  onTap: _cubit.conversationChanged,
+                  onDelete: (conversation) =>
+                      unawaited(_cubit.deleteConversation(conversation)),
+                  conversations: history,
+                  emptyMessage: interest == null
+                      ? l10n.homeNoConversations
+                      : l10n.homeStartConversation(interest.label(l10n)),
+                );
+              },
+            ),
+            // Room for the last row to scroll clear of the FAB. View padding,
+            // not padding: the navigation bar consumes the padding, so a
+            // safe area added nothing here.
+            SliverGap(
+              AppSpacing.xxxxl * 2 + MediaQuery.viewPaddingOf(context).bottom,
             ),
           ],
         ),
