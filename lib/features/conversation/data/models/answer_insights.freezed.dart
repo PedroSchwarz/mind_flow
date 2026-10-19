@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AnswerInsights {
 
- List<String> get takeaways; List<String> get followUps;
+ List<String> get takeaways; List<String> get followUps;/// `null` when the answer has no process, cycle or breakdown to draw.
+@LessonDiagramConverter() LessonDiagram? get diagram;
 /// Create a copy of AnswerInsights
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +29,16 @@ $AnswerInsightsCopyWith<AnswerInsights> get copyWith => _$AnswerInsightsCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AnswerInsights&&const DeepCollectionEquality().equals(other.takeaways, takeaways)&&const DeepCollectionEquality().equals(other.followUps, followUps));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AnswerInsights&&const DeepCollectionEquality().equals(other.takeaways, takeaways)&&const DeepCollectionEquality().equals(other.followUps, followUps)&&(identical(other.diagram, diagram) || other.diagram == diagram));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(takeaways),const DeepCollectionEquality().hash(followUps));
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(takeaways),const DeepCollectionEquality().hash(followUps),diagram);
 
 @override
 String toString() {
-  return 'AnswerInsights(takeaways: $takeaways, followUps: $followUps)';
+  return 'AnswerInsights(takeaways: $takeaways, followUps: $followUps, diagram: $diagram)';
 }
 
 
@@ -48,11 +49,11 @@ abstract mixin class $AnswerInsightsCopyWith<$Res>  {
   factory $AnswerInsightsCopyWith(AnswerInsights value, $Res Function(AnswerInsights) _then) = _$AnswerInsightsCopyWithImpl;
 @useResult
 $Res call({
- List<String> takeaways, List<String> followUps
+ List<String> takeaways, List<String> followUps,@LessonDiagramConverter() LessonDiagram? diagram
 });
 
 
-
+$LessonDiagramCopyWith<$Res>? get diagram;
 
 }
 /// @nodoc
@@ -65,14 +66,27 @@ class _$AnswerInsightsCopyWithImpl<$Res>
 
 /// Create a copy of AnswerInsights
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? takeaways = null,Object? followUps = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? takeaways = null,Object? followUps = null,Object? diagram = freezed,}) {
   return _then(_self.copyWith(
 takeaways: null == takeaways ? _self.takeaways : takeaways // ignore: cast_nullable_to_non_nullable
 as List<String>,followUps: null == followUps ? _self.followUps : followUps // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as List<String>,diagram: freezed == diagram ? _self.diagram : diagram // ignore: cast_nullable_to_non_nullable
+as LessonDiagram?,
   ));
 }
+/// Create a copy of AnswerInsights
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$LessonDiagramCopyWith<$Res>? get diagram {
+    if (_self.diagram == null) {
+    return null;
+  }
 
+  return $LessonDiagramCopyWith<$Res>(_self.diagram!, (value) {
+    return _then(_self.copyWith(diagram: value));
+  });
+}
 }
 
 
@@ -154,10 +168,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<String> takeaways,  List<String> followUps)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<String> takeaways,  List<String> followUps, @LessonDiagramConverter()  LessonDiagram? diagram)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AnswerInsights() when $default != null:
-return $default(_that.takeaways,_that.followUps);case _:
+return $default(_that.takeaways,_that.followUps,_that.diagram);case _:
   return orElse();
 
 }
@@ -175,10 +189,10 @@ return $default(_that.takeaways,_that.followUps);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<String> takeaways,  List<String> followUps)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<String> takeaways,  List<String> followUps, @LessonDiagramConverter()  LessonDiagram? diagram)  $default,) {final _that = this;
 switch (_that) {
 case _AnswerInsights():
-return $default(_that.takeaways,_that.followUps);case _:
+return $default(_that.takeaways,_that.followUps,_that.diagram);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -195,10 +209,10 @@ return $default(_that.takeaways,_that.followUps);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<String> takeaways,  List<String> followUps)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<String> takeaways,  List<String> followUps, @LessonDiagramConverter()  LessonDiagram? diagram)?  $default,) {final _that = this;
 switch (_that) {
 case _AnswerInsights() when $default != null:
-return $default(_that.takeaways,_that.followUps);case _:
+return $default(_that.takeaways,_that.followUps,_that.diagram);case _:
   return null;
 
 }
@@ -210,7 +224,7 @@ return $default(_that.takeaways,_that.followUps);case _:
 @JsonSerializable()
 
 class _AnswerInsights implements AnswerInsights {
-  const _AnswerInsights({required final  List<String> takeaways, required final  List<String> followUps}): _takeaways = takeaways,_followUps = followUps;
+  const _AnswerInsights({required final  List<String> takeaways, required final  List<String> followUps, @LessonDiagramConverter() this.diagram}): _takeaways = takeaways,_followUps = followUps;
   factory _AnswerInsights.fromJson(Map<String, dynamic> json) => _$AnswerInsightsFromJson(json);
 
  final  List<String> _takeaways;
@@ -227,6 +241,8 @@ class _AnswerInsights implements AnswerInsights {
   return EqualUnmodifiableListView(_followUps);
 }
 
+/// `null` when the answer has no process, cycle or breakdown to draw.
+@override@LessonDiagramConverter() final  LessonDiagram? diagram;
 
 /// Create a copy of AnswerInsights
 /// with the given fields replaced by the non-null parameter values.
@@ -241,16 +257,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AnswerInsights&&const DeepCollectionEquality().equals(other._takeaways, _takeaways)&&const DeepCollectionEquality().equals(other._followUps, _followUps));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AnswerInsights&&const DeepCollectionEquality().equals(other._takeaways, _takeaways)&&const DeepCollectionEquality().equals(other._followUps, _followUps)&&(identical(other.diagram, diagram) || other.diagram == diagram));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_takeaways),const DeepCollectionEquality().hash(_followUps));
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_takeaways),const DeepCollectionEquality().hash(_followUps),diagram);
 
 @override
 String toString() {
-  return 'AnswerInsights(takeaways: $takeaways, followUps: $followUps)';
+  return 'AnswerInsights(takeaways: $takeaways, followUps: $followUps, diagram: $diagram)';
 }
 
 
@@ -261,11 +277,11 @@ abstract mixin class _$AnswerInsightsCopyWith<$Res> implements $AnswerInsightsCo
   factory _$AnswerInsightsCopyWith(_AnswerInsights value, $Res Function(_AnswerInsights) _then) = __$AnswerInsightsCopyWithImpl;
 @override @useResult
 $Res call({
- List<String> takeaways, List<String> followUps
+ List<String> takeaways, List<String> followUps,@LessonDiagramConverter() LessonDiagram? diagram
 });
 
 
-
+@override $LessonDiagramCopyWith<$Res>? get diagram;
 
 }
 /// @nodoc
@@ -278,15 +294,28 @@ class __$AnswerInsightsCopyWithImpl<$Res>
 
 /// Create a copy of AnswerInsights
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? takeaways = null,Object? followUps = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? takeaways = null,Object? followUps = null,Object? diagram = freezed,}) {
   return _then(_AnswerInsights(
 takeaways: null == takeaways ? _self._takeaways : takeaways // ignore: cast_nullable_to_non_nullable
 as List<String>,followUps: null == followUps ? _self._followUps : followUps // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as List<String>,diagram: freezed == diagram ? _self.diagram : diagram // ignore: cast_nullable_to_non_nullable
+as LessonDiagram?,
   ));
 }
 
+/// Create a copy of AnswerInsights
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$LessonDiagramCopyWith<$Res>? get diagram {
+    if (_self.diagram == null) {
+    return null;
+  }
 
+  return $LessonDiagramCopyWith<$Res>(_self.diagram!, (value) {
+    return _then(_self.copyWith(diagram: value));
+  });
+}
 }
 
 // dart format on

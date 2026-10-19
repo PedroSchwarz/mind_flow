@@ -581,4 +581,23 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get diagramTitle => 'Diagram';
+
+  @override
+  String get diagramExpand => 'Full screen';
+
+  @override
+  String get diagramTapHint => 'Tap a step to learn more about it';
+
+  @override
+  String diagramExplainNode(String step) {
+    return 'Explain “$step” in more detail';
+  }
+
+  @override
+  String diagramLeadsTo(String steps) {
+    return 'Leads to $steps';
+  }
 }

@@ -152,5 +152,10 @@
   "remindersTime": "Hora",
   "remindersPermissionDenied": "Las notificaciones de Mindflow están desactivadas. Actívalas en los ajustes del dispositivo para recibir recordatorios.",
   "reminderNotificationTitle": "Hora de repasar",
-  "reminderNotificationBody": "{count, plural, =1{Tienes 1 tarjeta lista. Un repaso rápido la mantiene fresca.} other{Tienes {count} tarjetas listas. Un repaso rápido las mantiene frescas.}}"
+  "reminderNotificationBody": "{count, plural, =1{Tienes 1 tarjeta lista. Un repaso rápido la mantiene fresca.} other{Tienes {count} tarjetas listas. Un repaso rápido las mantiene frescas.}}",
+  "diagramTitle": "Diagrama",
+  "diagramExpand": "Pantalla completa",
+  "diagramTapHint": "Toca un paso para saber más",
+  "diagramExplainNode": "Explica «{step}» con más detalle",
+  "diagramLeadsTo": "Lleva a {steps}"
 }

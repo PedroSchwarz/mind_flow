@@ -1015,6 +1015,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 card is ready. A quick review keeps it fresh.} other{{count} cards are ready. A quick review keeps them fresh.}}'**
   String reminderNotificationBody(int count);
+
+  /// Header of an answer's diagram when it has no title of its own
+  ///
+  /// In en, this message translates to:
+  /// **'Diagram'**
+  String get diagramTitle;
+
+  /// Tooltip of the button that opens a diagram full screen
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen'**
+  String get diagramExpand;
+
+  /// Below a diagram whose steps can be tapped
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a step to learn more about it'**
+  String get diagramTapHint;
+
+  /// Follow-up question sent when a diagram step is tapped
+  ///
+  /// In en, this message translates to:
+  /// **'Explain “{step}” in more detail'**
+  String diagramExplainNode(String step);
+
+  /// Screen reader hint of a diagram step: the steps its arrows point to
+  ///
+  /// In en, this message translates to:
+  /// **'Leads to {steps}'**
+  String diagramLeadsTo(String steps);
 }
 
 class _AppLocalizationsDelegate

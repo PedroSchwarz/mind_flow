@@ -177,6 +177,7 @@ class ConversationRepository {
     final insights = AnswerInsights(
       takeaways: output.takeaways.take(5).toList(),
       followUps: output.followUps.take(3).toList(),
+      diagram: output.diagram?.sanitized(),
     );
 
     final ConversationMessage? answer = thread.replies.lastOrNull;
@@ -337,7 +338,10 @@ class ConversationRepository {
       'give 3 to 5 key takeaways (one short sentence each, the facts or '
       'ideas worth remembering) and 3 follow-up questions the learner could '
       'ask next to go deeper, each under 80 characters and written as the '
-      'learner would ask them. Use the language of the question.';
+      'learner would ask them. When the answer explains a process, a cycle '
+      'or how something breaks down into parts, also give a diagram of it '
+      'with short labels; leave it out when a diagram would only repeat the '
+      'text. Use the language of the question.';
 
   static String _quizPrompt(LearningLevel? level) {
     final String audience = level == null ? 'the learner' : _audience(level);

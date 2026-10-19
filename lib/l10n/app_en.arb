@@ -725,5 +725,35 @@
         "type": "int"
       }
     }
+  },
+  "diagramTitle": "Diagram",
+  "@diagramTitle": {
+    "description": "Header of an answer's diagram when it has no title of its own"
+  },
+  "diagramExpand": "Full screen",
+  "@diagramExpand": {
+    "description": "Tooltip of the button that opens a diagram full screen"
+  },
+  "diagramTapHint": "Tap a step to learn more about it",
+  "@diagramTapHint": {
+    "description": "Below a diagram whose steps can be tapped"
+  },
+  "diagramExplainNode": "Explain “{step}” in more detail",
+  "@diagramExplainNode": {
+    "description": "Follow-up question sent when a diagram step is tapped",
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "diagramLeadsTo": "Leads to {steps}",
+  "@diagramLeadsTo": {
+    "description": "Screen reader hint of a diagram step: the steps its arrows point to",
+    "placeholders": {
+      "steps": {
+        "type": "String"
+      }
+    }
   }
 }
