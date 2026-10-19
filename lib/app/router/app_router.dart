@@ -10,6 +10,9 @@ import 'package:ai_app/features/profile/presentation/views/edit_interests_page.d
 import 'package:ai_app/features/profile/presentation/views/edit_username_page.dart';
 import 'package:ai_app/features/profile/presentation/views/profile_page.dart';
 import 'package:ai_app/features/splash/presentation/views/splash_page.dart';
+import 'package:ai_app/features/study/presentation/progress/views/progress_page.dart';
+import 'package:ai_app/features/study/presentation/quiz/views/quiz_page.dart';
+import 'package:ai_app/features/study/presentation/review/views/review_page.dart';
 import 'package:go_router/go_router.dart';
 
 final GoRouter appRouter = GoRouter(
@@ -25,8 +28,8 @@ final GoRouter appRouter = GoRouter(
       name: OnboardingPage.routeName,
       builder: (context, state) => const OnboardingPage(),
     ),
-    // The tabs. Pages pushed from them (profile, threads, lessons) are
-    // top-level routes, so they cover the navigation bar.
+    // The tabs. Pages pushed from them (profile, threads, lessons, quizzes)
+    // are top-level routes, so they cover the navigation bar.
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) =>
           AppShell(navigationShell: navigationShell),
@@ -46,6 +49,15 @@ final GoRouter appRouter = GoRouter(
               path: '/${LearnPage.routeName}',
               name: LearnPage.routeName,
               builder: (context, state) => const LearnPage(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/${ReviewPage.routeName}',
+              name: ReviewPage.routeName,
+              builder: (context, state) => const ReviewPage(),
             ),
           ],
         ),
@@ -77,6 +89,11 @@ final GoRouter appRouter = GoRouter(
           builder: (context, state) => const EditInterestsPage(),
         ),
         GoRoute(
+          path: ProgressPage.routeName,
+          name: ProgressPage.routeName,
+          builder: (context, state) => const ProgressPage(),
+        ),
+        GoRoute(
           path: AccountPage.routeName,
           name: AccountPage.routeName,
           builder: (context, state) => const AccountPage(),
@@ -90,6 +107,12 @@ final GoRouter appRouter = GoRouter(
         conversationId: state.pathParameters['id']!,
         ask: state.uri.queryParameters[ConversationThreadPage.askParameter],
       ),
+    ),
+    GoRoute(
+      path: '/${QuizPage.routeName}/:id',
+      name: QuizPage.routeName,
+      builder: (context, state) =>
+          QuizPage(conversationId: state.pathParameters['id']!),
     ),
     // The lesson comes as `extra`, so it's lost when the route is restored:
     // the page then shows that there's nothing to open.

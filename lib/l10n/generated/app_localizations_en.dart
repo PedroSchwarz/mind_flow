@@ -347,4 +347,202 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insightsWriting => 'Writing study notes…';
+
+  @override
+  String get navReview => 'Review';
+
+  @override
+  String get quizAction => 'Quiz me';
+
+  @override
+  String get quizTitle => 'Quiz';
+
+  @override
+  String get quizLoading => 'Writing your quiz…';
+
+  @override
+  String quizProgress(int current, int total) {
+    return 'Question $current of $total';
+  }
+
+  @override
+  String get quizCorrect => 'Correct!';
+
+  @override
+  String get quizIncorrect => 'Not quite';
+
+  @override
+  String get quizNext => 'Next question';
+
+  @override
+  String get quizFinish => 'See results';
+
+  @override
+  String quizScore(int correct, int total) {
+    return '$correct of $total right';
+  }
+
+  @override
+  String get quizResultGreat => 'Excellent! You really know this.';
+
+  @override
+  String get quizResultGood => 'Nice work, with a few ideas to revisit.';
+
+  @override
+  String get quizResultLow => 'Good start. Review the cards to make it stick.';
+
+  @override
+  String quizCardsAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cards added to Review',
+      one: '1 card added to Review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quizRetake => 'New quiz';
+
+  @override
+  String get quizDone => 'Done';
+
+  @override
+  String get quizRetry => 'Try again';
+
+  @override
+  String get reviewTitle => 'Review';
+
+  @override
+  String reviewDueCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cards due',
+      one: '1 card due',
+      zero: 'Nothing due',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewEmptyTitle => 'No cards yet';
+
+  @override
+  String get reviewEmptyMessage =>
+      'Take a quiz from any conversation: its questions come back here, spaced out so they stick.';
+
+  @override
+  String get reviewDoneTitle => 'All caught up';
+
+  @override
+  String reviewNextDue(String date) {
+    return 'The next card is due $date.';
+  }
+
+  @override
+  String reviewSessionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cards reviewed',
+      one: '1 card reviewed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewShowAnswer => 'Show answer';
+
+  @override
+  String get reviewRecallPrompt => 'Try to recall the answer first.';
+
+  @override
+  String get reviewAgain => 'Again';
+
+  @override
+  String get reviewHard => 'Hard';
+
+  @override
+  String get reviewGood => 'Good';
+
+  @override
+  String get reviewEasy => 'Easy';
+
+  @override
+  String reviewInMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String reviewInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reviewRemaining(int count) {
+    return '$count left';
+  }
+
+  @override
+  String get profileProgress => 'Progress';
+
+  @override
+  String get profileProgressSubtitle => 'Your streak, quizzes and cards';
+
+  @override
+  String get progressTitle => 'Progress';
+
+  @override
+  String progressStreak(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count-day streak',
+      one: '1-day streak',
+      zero: 'No streak yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get progressStreakMessage =>
+      'Learn something every day to keep it going.';
+
+  @override
+  String get progressQuestions => 'Questions asked';
+
+  @override
+  String get progressLessons => 'Lessons';
+
+  @override
+  String get progressQuizzes => 'Quizzes taken';
+
+  @override
+  String get progressAccuracy => 'Quiz accuracy';
+
+  @override
+  String get progressCardsMastered => 'Cards mastered';
+
+  @override
+  String get progressCardsDue => 'Cards due';
+
+  @override
+  String progressMasteredOf(int mastered, int total) {
+    return '$mastered of $total';
+  }
+
+  @override
+  String get progressByTopic => 'By topic';
+
+  @override
+  String get progressNoTopics =>
+      'Ask about one of your interests to see it here.';
 }

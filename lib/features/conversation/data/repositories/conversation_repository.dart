@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:ai_app/features/conversation/data/exceptions/question_exception.dart';
 import 'package:ai_app/features/conversation/data/models/answer_insights.dart';
 import 'package:ai_app/features/conversation/data/models/conversation.dart';
@@ -7,6 +9,7 @@ import 'package:ai_app/features/conversation/data/models/conversation_thread.dar
 import 'package:ai_app/features/conversation/data/stores/conversations_store.dart';
 import 'package:ai_app/features/conversation/domain/enums/learning_level.dart';
 import 'package:ai_app/features/conversation/domain/enums/message_role.dart';
+import 'package:ai_app/features/study/data/models/quiz.dart';
 import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:genkit/genkit.dart';
 import 'package:genkit_google_genai/genkit_google_genai.dart';
@@ -27,14 +30,17 @@ class ConversationRepository {
     String model = defaultModel,
     Uuid uuid = const Uuid(),
     DateTime Function()? clock,
+    Random? random,
   }) : _genkit = genkit,
        _store = store,
        _model = model,
        _uuid = uuid,
-       _clock = clock ?? DateTime.now;
+       _clock = clock ?? DateTime.now,
+       _random = random ?? Random();
 
   static const String defaultModel = 'gemini-3.8-flash';
   static const int recentLimit = 5;
+  static const int quizLength = 5;
 
   // Gemini finish reasons (lowercased by the plugin) that mean the answer was
   // withheld rather than completed.
@@ -52,6 +58,9 @@ class ConversationRepository {
   final String _model;
   final Uuid _uuid;
   final DateTime Function() _clock;
+
+  /// Shuffles quiz options, so the right one isn't always in the same place.
+  final Random _random;
 
   /// Throws a [QuestionException] when the answer can't be generated.
   ///
@@ -179,6 +188,56 @@ class ConversationRepository {
     return insights;
   }
 
+  /// Up to [quizLength] multiple-choice questions on the whole thread, at
+  /// the conversation's level.
+  ///
+  /// Throws a [QuestionException] when they can't be generated.
+  Future<Quiz> generateQuiz(String conversationId) async {
+    final ConversationThread? thread = await watchThread(conversationId).first;
+    if (thread == null) {
+      throw QuestionException(
+        QuestionFailure.unknown,
+        cause: 'Conversation $conversationId no longer exists',
+      );
+    }
+
+    final GenerateResponseHelper<Quiz> response = await _call(
+      () => _genkit.generate(
+        model: googleAI.gemini(_model),
+        system: _quizPrompt(thread.conversation.level),
+        prompt: thread.messages.map(_transcriptLine).join('\n\n'),
+        outputSchema: Quiz.schema,
+        outputConstrained: true,
+        use: [retry(maxRetries: 3)],
+      ),
+    );
+    final List<QuizQuestion> questions = [
+      for (final QuizQuestion question
+          in response.output?.questions ?? const <QuizQuestion>[])
+        if (question.isValid) _shuffled(question),
+    ].take(quizLength).toList();
+    if (questions.isEmpty) {
+      throw const QuestionException(QuestionFailure.emptyAnswer);
+    }
+    return Quiz(questions: questions);
+  }
+
+  static String _transcriptLine(ConversationMessage message) {
+    final String speaker = switch (message.role) {
+      MessageRole.user => 'Learner',
+      MessageRole.model => 'Answer',
+    };
+    return '$speaker:\n${message.text}';
+  }
+
+  QuizQuestion _shuffled(QuizQuestion question) {
+    final List<String> options = [...question.options]..shuffle(_random);
+    return question.copyWith(
+      options: options,
+      correctIndex: options.indexOf(question.correctAnswer),
+    );
+  }
+
   Future<String> _generate({
     required String prompt,
     required UserInterest? interest,
@@ -279,6 +338,16 @@ class ConversationRepository {
       'ideas worth remembering) and 3 follow-up questions the learner could '
       'ask next to go deeper, each under 80 characters and written as the '
       'learner would ask them. Use the language of the question.';
+
+  static String _quizPrompt(LearningLevel? level) {
+    final String audience = level == null ? 'the learner' : _audience(level);
+    return 'You write quizzes that check what a learner understood from a '
+        'conversation. Write $quizLength multiple-choice questions for '
+        '$audience about the most important ideas in it, from recall to '
+        'applying them. Each has four plausible options with exactly one '
+        'correct, and a one-sentence explanation of why. Use the language of '
+        'the conversation.';
+  }
 
   static const String _formatting =
       'Format with Markdown (short paragraphs, lists, bold key terms) when '

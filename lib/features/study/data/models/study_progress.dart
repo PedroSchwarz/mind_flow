@@ -1,0 +1,35 @@
+import 'package:ai_app/features/user/domain/enums/user_interest.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'study_progress.freezed.dart';
+
+/// Everything learned on this device, at a glance.
+@freezed
+abstract class StudyProgress with _$StudyProgress {
+  const factory StudyProgress({
+    /// Days in a row with some learning, up to today (or yesterday, while
+    /// today can still keep it going).
+    required int streakDays,
+
+    /// Every question asked: opening ones and follow-ups.
+    required int questionCount,
+    required int lessonCount,
+    required int quizCount,
+    required int quizCorrectCount,
+    required int quizQuestionCount,
+    required int cardCount,
+    required int masteredCardCount,
+    required int dueCardCount,
+
+    /// Conversations per interest, most first; interests without any are
+    /// left out.
+    required List<({UserInterest interest, int count})> conversationsByInterest,
+  }) = _StudyProgress;
+
+  const StudyProgress._();
+
+  /// Share of quiz answers that were right, from 0 to 1; `null` before the
+  /// first quiz.
+  double? get quizAccuracy =>
+      quizQuestionCount == 0 ? null : quizCorrectCount / quizQuestionCount;
+}

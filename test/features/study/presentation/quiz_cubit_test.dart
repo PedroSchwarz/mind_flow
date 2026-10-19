@@ -1,0 +1,152 @@
+import 'package:ai_app/features/conversation/data/exceptions/question_exception.dart';
+import 'package:ai_app/features/conversation/data/models/conversation.dart';
+import 'package:ai_app/features/conversation/data/models/conversation_thread.dart';
+import 'package:ai_app/features/conversation/data/repositories/conversation_repository.dart';
+import 'package:ai_app/features/study/data/models/quiz.dart';
+import 'package:ai_app/features/study/data/repositories/study_repository.dart';
+import 'package:ai_app/features/study/presentation/quiz/bloc/quiz_cubit.dart';
+import 'package:ai_app/features/user/domain/enums/user_interest.dart';
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockConversationRepository extends Mock
+    implements ConversationRepository {}
+
+class _MockStudyRepository extends Mock implements StudyRepository {}
+
+void main() {
+  const quiz = Quiz(
+    questions: [
+      QuizQuestion(
+        question: 'One?',
+        options: ['a', 'b'],
+        correctIndex: 0,
+        explanation: 'a.',
+      ),
+      QuizQuestion(
+        question: 'Two?',
+        options: ['c', 'd'],
+        correctIndex: 1,
+        explanation: 'd.',
+      ),
+    ],
+  );
+  final thread = ConversationThread(
+    conversation: Conversation(
+      id: 'c-1',
+      interest: UserInterest.music,
+      question: 'Q',
+      answer: 'A',
+      createdAt: DateTime(2026),
+    ),
+    replies: const [],
+  );
+
+  late _MockConversationRepository conversationRepository;
+  late _MockStudyRepository studyRepository;
+
+  setUpAll(() => registerFallbackValue(quiz));
+
+  setUp(() {
+    conversationRepository = _MockConversationRepository();
+    studyRepository = _MockStudyRepository();
+    when(
+      () => conversationRepository.generateQuiz('c-1'),
+    ).thenAnswer((_) async => quiz);
+    when(
+      () => conversationRepository.watchThread('c-1'),
+    ).thenAnswer((_) => Stream.value(thread));
+    when(
+      () => studyRepository.saveQuizResult(
+        quiz: any(named: 'quiz'),
+        answers: any(named: 'answers'),
+        conversationId: any(named: 'conversationId'),
+        interest: any(named: 'interest'),
+      ),
+    ).thenAnswer((_) async {});
+  });
+
+  QuizCubit build() => QuizCubit(
+    conversationRepository: conversationRepository,
+    studyRepository: studyRepository,
+  );
+
+  blocTest<QuizCubit, QuizState>(
+    'writes the quiz and starts at the first question',
+    build: build,
+    act: (cubit) => cubit.start('c-1'),
+    expect: () => [
+      const QuizState.loading(),
+      const QuizState.answering(quiz: quiz, answers: []),
+    ],
+  );
+
+  blocTest<QuizCubit, QuizState>(
+    'shows the failure when the quiz can not be written',
+    setUp: () => when(
+      () => conversationRepository.generateQuiz('c-1'),
+    ).thenThrow(const QuestionException(QuestionFailure.network)),
+    build: build,
+    act: (cubit) => cubit.start('c-1'),
+    expect: () => [
+      const QuizState.loading(),
+      const QuizState.failure(QuestionFailure.network),
+    ],
+    errors: () => [isA<QuestionException>()],
+  );
+
+  blocTest<QuizCubit, QuizState>(
+    'the first pick counts, and next waits for one',
+    build: build,
+    seed: () => const QuizState.answering(quiz: quiz, answers: []),
+    act: (cubit) async {
+      await cubit.next();
+      cubit
+        ..select(1)
+        ..select(0);
+      await cubit.next();
+    },
+    expect: () => [
+      const QuizState.answering(quiz: quiz, answers: [], selected: 1),
+      const QuizState.answering(quiz: quiz, answers: [1]),
+    ],
+  );
+
+  blocTest<QuizCubit, QuizState>(
+    'finishing stores the result with the conversation interest',
+    build: build,
+    act: (cubit) async {
+      await cubit.start('c-1');
+      cubit.select(0);
+      await cubit.next();
+      cubit.select(0);
+      await cubit.next();
+    },
+    skip: 4,
+    expect: () => [
+      const QuizState.answering(quiz: quiz, answers: [0], selected: 0),
+      const QuizState.finished(quiz: quiz, answers: [0, 0]),
+    ],
+    verify: (cubit) {
+      expect((cubit.state as QuizFinished).correctCount, 1);
+      verify(
+        () => studyRepository.saveQuizResult(
+          quiz: quiz,
+          answers: [0, 0],
+          conversationId: 'c-1',
+          interest: UserInterest.music,
+        ),
+      ).called(1);
+    },
+  );
+
+  test('the answering state knows its question', () {
+    const answering = QuizAnswering(quiz: quiz, answers: [0]);
+
+    expect(answering.index, 1);
+    expect(answering.question.question, 'Two?');
+    expect(answering.isLast, isTrue);
+    expect(answering.isRevealed, isFalse);
+  });
+}

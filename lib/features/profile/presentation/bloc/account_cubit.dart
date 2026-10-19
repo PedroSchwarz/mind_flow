@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:ai_app/features/conversation/data/repositories/conversation_repository.dart';
+import 'package:ai_app/features/study/data/repositories/study_repository.dart';
 import 'package:ai_app/features/user/data/repositories/user_repository.dart';
 import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -14,12 +15,15 @@ class AccountCubit extends Cubit<AccountState> {
   AccountCubit({
     required UserRepository userRepository,
     required ConversationRepository conversationRepository,
+    required StudyRepository studyRepository,
   }) : _userRepository = userRepository,
        _conversationRepository = conversationRepository,
+       _studyRepository = studyRepository,
        super(const AccountState());
 
   final UserRepository _userRepository;
   final ConversationRepository _conversationRepository;
+  final StudyRepository _studyRepository;
   StreamSubscription<int>? _countSubscription;
 
   void load() {
@@ -53,6 +57,7 @@ class AccountCubit extends Cubit<AccountState> {
       // Conversations first: if that fails the user is still signed in,
       // instead of signed out with their history left behind.
       await _conversationRepository.clear();
+      await _studyRepository.clear();
       await _userRepository.clear();
       if (isClosed) return;
       emit(state.copyWith(status: .loggedOut));

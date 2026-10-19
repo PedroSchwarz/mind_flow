@@ -1,0 +1,193 @@
+import 'package:ai_app/app/database/app_database.dart';
+import 'package:ai_app/features/study/data/models/review_card.dart';
+import 'package:ai_app/features/study/domain/scheduling/card_schedule.dart';
+import 'package:ai_app/features/user/domain/enums/user_interest.dart';
+import 'package:drift/drift.dart';
+
+/// What progress is computed from, read in one go.
+typedef StudyRecords = ({
+  List<DateTime> activity,
+  int questionCount,
+  int lessonCount,
+  int quizCount,
+  int quizCorrectCount,
+  int quizQuestionCount,
+  List<CardSchedule> schedules,
+  Map<UserInterest, int> conversationsByInterest,
+});
+
+/// All SQL for quizzes, review cards and progress. Repositories use this,
+/// never the tables directly.
+class StudyStore {
+  StudyStore(this._db);
+
+  final AppDatabase _db;
+
+  /// Every card, soonest due first.
+  Stream<List<ReviewCard>> watchCards() {
+    final SimpleSelectStatement<$ReviewCardsTable, ReviewCardRow> query =
+        _db.select(_db.reviewCards)..orderBy([
+          // As epoch seconds: dates are stored as ISO text with an offset,
+          // which doesn't sort as text across time zones.
+          (t) => OrderingTerm.asc(t.dueAt.unixepoch),
+          (t) => OrderingTerm.asc(t.createdAt),
+          (t) => OrderingTerm.asc(t.id),
+        ]);
+    return query.watch().map((rows) => rows.map(_toCard).toList());
+  }
+
+  /// One transaction, so watchers see the result and its cards together.
+  Future<void> insertQuizResult({
+    required String id,
+    required String? conversationId,
+    required UserInterest? interest,
+    required int correctCount,
+    required int questionCount,
+    required DateTime createdAt,
+    required List<ReviewCard> cards,
+  }) {
+    return _db.transaction(() async {
+      await _db
+          .into(_db.quizResults)
+          .insert(
+            QuizResultsCompanion.insert(
+              id: id,
+              conversationId: Value(conversationId),
+              interest: Value(interest),
+              correctCount: correctCount,
+              questionCount: questionCount,
+              createdAt: createdAt,
+            ),
+          );
+      await _db.batch((batch) {
+        batch.insertAll(_db.reviewCards, [
+          for (final ReviewCard card in cards)
+            ReviewCardsCompanion.insert(
+              id: card.id,
+              conversationId: Value(card.conversationId),
+              interest: Value(card.interest),
+              front: card.front,
+              back: card.back,
+              easeFactor: card.schedule.easeFactor,
+              intervalDays: card.schedule.intervalDays,
+              repetitions: card.schedule.repetitions,
+              dueAt: card.schedule.dueAt,
+              lastReviewedAt: Value(card.lastReviewedAt),
+              createdAt: card.createdAt,
+            ),
+        ]);
+      });
+    });
+  }
+
+  Future<void> updateSchedule(
+    String cardId,
+    CardSchedule schedule, {
+    required DateTime reviewedAt,
+  }) {
+    return (_db.update(
+      _db.reviewCards,
+    )..where((t) => t.id.equals(cardId))).write(
+      ReviewCardsCompanion(
+        easeFactor: Value(schedule.easeFactor),
+        intervalDays: Value(schedule.intervalDays),
+        repetitions: Value(schedule.repetitions),
+        dueAt: Value(schedule.dueAt),
+        lastReviewedAt: Value(reviewedAt),
+      ),
+    );
+  }
+
+  /// Read again after every change to anything progress counts.
+  Stream<StudyRecords> watchRecords() {
+    return _db
+        .customSelect(
+          'SELECT 1',
+          readsFrom: {
+            _db.conversationEntries,
+            _db.conversationMessages,
+            _db.quizResults,
+            _db.reviewCards,
+          },
+        )
+        .watch()
+        .asyncMap((_) => _readRecords());
+  }
+
+  Future<StudyRecords> _readRecords() {
+    return _db.transaction(() async {
+      final $ConversationEntriesTable conversations = _db.conversationEntries;
+      final $ConversationMessagesTable messages = _db.conversationMessages;
+      final $QuizResultsTable quizzes = _db.quizResults;
+      final $ReviewCardsTable cards = _db.reviewCards;
+
+      final List<ConversationRow> conversationRows = await _db
+          .select(conversations)
+          .get();
+      final List<MessageRow> messageRows = await _db.select(messages).get();
+      final List<QuizResultRow> quizRows = await _db.select(quizzes).get();
+      final List<ReviewCardRow> cardRows = await _db.select(cards).get();
+
+      final Map<UserInterest, int> byInterest = {};
+      for (final row in conversationRows) {
+        if (row.interest case final UserInterest interest?) {
+          byInterest.update(interest, (count) => count + 1, ifAbsent: () => 1);
+        }
+      }
+
+      return (
+        activity: [
+          for (final ConversationRow row in conversationRows) row.createdAt,
+          for (final MessageRow row in messageRows) row.createdAt,
+          for (final QuizResultRow row in quizRows) row.createdAt,
+          for (final ReviewCardRow row in cardRows) ?row.lastReviewedAt,
+        ],
+        questionCount:
+            conversationRows.length +
+            messageRows.where((row) => row.role == .user).length,
+        lessonCount: conversationRows.where((row) => row.level != null).length,
+        quizCount: quizRows.length,
+        quizCorrectCount: quizRows.fold(
+          0,
+          (sum, row) => sum + row.correctCount,
+        ),
+        quizQuestionCount: quizRows.fold(
+          0,
+          (sum, row) => sum + row.questionCount,
+        ),
+        schedules: cardRows.map(_toSchedule).toList(),
+        conversationsByInterest: byInterest,
+      );
+    });
+  }
+
+  /// Deletes every quiz result and card.
+  Future<void> clear() {
+    return _db.transaction(() async {
+      await _db.delete(_db.quizResults).go();
+      await _db.delete(_db.reviewCards).go();
+    });
+  }
+
+  static CardSchedule _toSchedule(ReviewCardRow row) {
+    return CardSchedule(
+      easeFactor: row.easeFactor,
+      intervalDays: row.intervalDays,
+      repetitions: row.repetitions,
+      dueAt: row.dueAt,
+    );
+  }
+
+  static ReviewCard _toCard(ReviewCardRow row) {
+    return ReviewCard(
+      id: row.id,
+      conversationId: row.conversationId,
+      interest: row.interest,
+      front: row.front,
+      back: row.back,
+      schedule: _toSchedule(row),
+      createdAt: row.createdAt,
+      lastReviewedAt: row.lastReviewedAt,
+    );
+  }
+}

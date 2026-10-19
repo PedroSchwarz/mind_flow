@@ -1,0 +1,411 @@
+import 'dart:async';
+
+import 'package:ai_app/app/design_system/design_system.dart';
+import 'package:ai_app/app/locator/locator.dart';
+import 'package:ai_app/features/conversation/data/exceptions/question_exception.dart';
+import 'package:ai_app/features/conversation/presentation/extensions/question_failure_message.dart';
+import 'package:ai_app/features/study/data/models/quiz.dart';
+import 'package:ai_app/features/study/presentation/quiz/bloc/quiz_cubit.dart';
+import 'package:ai_app/features/study/presentation/quiz/widgets/quiz_option_tile.dart';
+import 'package:ai_app/l10n/l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gap/gap.dart';
+import 'package:go_router/go_router.dart';
+import 'package:shimmer/shimmer.dart';
+
+/// A multiple-choice quiz on one conversation, one question at a time, with
+/// the right answer and why after each pick.
+class QuizPage extends StatefulWidget {
+  const QuizPage({required this.conversationId, super.key});
+
+  static const String routeName = 'quiz';
+
+  final String conversationId;
+
+  @override
+  State<QuizPage> createState() => _QuizPageState();
+}
+
+class _QuizPageState extends State<QuizPage> {
+  late final QuizCubit _cubit;
+
+  @override
+  void initState() {
+    super.initState();
+    _cubit = locator<QuizCubit>();
+    unawaited(_cubit.start(widget.conversationId));
+  }
+
+  @override
+  void dispose() {
+    unawaited(_cubit.close());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(context.l10n.quizTitle)),
+      body: BlocBuilder<QuizCubit, QuizState>(
+        bloc: _cubit,
+        builder: (context, state) {
+          // Fades between loading, questions and results.
+          return AnimatedSwitcher(
+            duration: const Duration(milliseconds: 250),
+            child: switch (state) {
+              QuizLoading() => const _QuizSkeleton(),
+              QuizFailure(:final QuestionFailure failure) => _QuizFailed(
+                failure: failure,
+                onRetry: () => unawaited(_cubit.retry()),
+              ),
+              final QuizAnswering answering => _QuestionView(
+                // A new key per question, so each one fades in.
+                key: ValueKey(answering.index),
+                state: answering,
+                onSelect: _cubit.select,
+                onNext: () => unawaited(_cubit.next()),
+              ),
+              final QuizFinished finished => _Results(
+                state: finished,
+                onDone: context.pop,
+                onRetake: () => unawaited(_cubit.retry()),
+              ),
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _QuestionView extends StatelessWidget {
+  const _QuestionView({
+    required this.state,
+    required this.onSelect,
+    required this.onNext,
+    super.key,
+  });
+
+  final QuizAnswering state;
+  final ValueChanged<int> onSelect;
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    final QuizQuestion question = state.question;
+    final int total = state.quiz.questions.length;
+    final int? selected = state.selected;
+
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        Expanded(
+          child: ListView(
+            padding: const .all(AppSpacing.xl),
+            children: [
+              ClipRRect(
+                borderRadius: const .all(.circular(AppSpacing.sm)),
+                child: LinearProgressIndicator(
+                  value: (state.index + (state.isRevealed ? 1 : 0)) / total,
+                  minHeight: AppSpacing.md,
+                ),
+              ),
+              const Gap(AppSpacing.lg),
+              Text(
+                l10n.quizProgress(state.index + 1, total),
+                style: context.textTheme.labelLarge?.copyWith(
+                  color: context.colors.textSecondary,
+                ),
+              ),
+              const Gap(AppSpacing.md),
+              Text(question.question, style: context.textTheme.titleLarge),
+              const Gap(AppSpacing.xxxl),
+              for (final (int index, String option)
+                  in question.options.indexed) ...[
+                QuizOptionTile(
+                  index: index,
+                  text: option,
+                  status: switch (selected) {
+                    null => .open,
+                    _ when index == question.correctIndex => .correct,
+                    _ when index == selected => .wrong,
+                    _ => .dimmed,
+                  },
+                  onTap: () => onSelect(index),
+                ),
+                const Gap(AppSpacing.md),
+              ],
+              AnimatedSize(
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeOut,
+                alignment: .topCenter,
+                child: selected == null
+                    ? const SizedBox(width: .infinity)
+                    : Padding(
+                        padding: const .only(top: AppSpacing.md),
+                        child: _Feedback(
+                          isCorrect: selected == question.correctIndex,
+                          explanation: question.explanation,
+                        ),
+                      ),
+              ),
+            ],
+          ),
+        ),
+        SafeArea(
+          top: false,
+          child: Padding(
+            padding: const .fromLTRB(
+              AppSpacing.xl,
+              AppSpacing.md,
+              AppSpacing.xl,
+              AppSpacing.xl,
+            ),
+            child: FilledButton(
+              onPressed: state.isRevealed ? onNext : null,
+              child: Text(state.isLast ? l10n.quizFinish : l10n.quizNext),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Feedback extends StatelessWidget {
+  const _Feedback({required this.isCorrect, required this.explanation});
+
+  final bool isCorrect;
+  final String explanation;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppColorScheme colors = context.colors;
+    final Color accent = isCorrect ? colors.statusSuccess : colors.statusError;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: isCorrect ? colors.statusSuccessBg : colors.statusErrorBg,
+        borderRadius: const .all(.circular(AppSpacing.lg)),
+      ),
+      child: Padding(
+        padding: const .all(AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: .start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  isCorrect ? Icons.celebration_outlined : Icons.info_outline,
+                  color: accent,
+                ),
+                const Gap(AppSpacing.md),
+                Text(
+                  isCorrect
+                      ? context.l10n.quizCorrect
+                      : context.l10n.quizIncorrect,
+                  style: context.textTheme.titleSmall?.copyWith(color: accent),
+                ),
+              ],
+            ),
+            const Gap(AppSpacing.md),
+            Text(explanation, style: context.textTheme.bodyMedium),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Results extends StatelessWidget {
+  const _Results({
+    required this.state,
+    required this.onDone,
+    required this.onRetake,
+  });
+
+  final QuizFinished state;
+  final VoidCallback onDone;
+  final VoidCallback onRetake;
+
+  static const double _scoreSize = 160;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    final int correct = state.correctCount;
+    final int total = state.quiz.questions.length;
+    final double ratio = correct / total;
+
+    return SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const .all(AppSpacing.xxxl),
+          child: Column(
+            mainAxisSize: .min,
+            children: [
+              // Fills up to the score.
+              TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: ratio),
+                duration: const Duration(milliseconds: 900),
+                curve: Curves.easeOutCubic,
+                builder: (context, value, child) => SizedBox.square(
+                  dimension: _scoreSize,
+                  child: Stack(
+                    fit: .expand,
+                    children: [
+                      CircularProgressIndicator(
+                        value: value,
+                        strokeWidth: AppSpacing.lg,
+                        strokeCap: .round,
+                        backgroundColor: context.colors.backgroundMuted,
+                      ),
+                      Center(child: child),
+                    ],
+                  ),
+                ),
+                child: Text(
+                  '$correct/$total',
+                  style: context.textTheme.displaySmall,
+                ),
+              ),
+              const Gap(AppSpacing.xxxl),
+              Text(
+                l10n.quizScore(correct, total),
+                style: context.textTheme.titleLarge,
+              ),
+              const Gap(AppSpacing.md),
+              Text(
+                switch (ratio) {
+                  >= 0.8 => l10n.quizResultGreat,
+                  >= 0.5 => l10n.quizResultGood,
+                  _ => l10n.quizResultLow,
+                },
+                textAlign: .center,
+                style: context.textTheme.bodyLarge?.copyWith(
+                  color: context.colors.textSecondary,
+                ),
+              ),
+              const Gap(AppSpacing.xl),
+              Row(
+                mainAxisSize: .min,
+                children: [
+                  Icon(
+                    Icons.style_outlined,
+                    size: AppSpacing.xl,
+                    color: context.colors.textBrand,
+                  ),
+                  const Gap(AppSpacing.md),
+                  Text(
+                    l10n.quizCardsAdded(total),
+                    style: context.textTheme.labelLarge?.copyWith(
+                      color: context.colors.textBrand,
+                    ),
+                  ),
+                ],
+              ),
+              const Gap(AppSpacing.xxxl),
+              FilledButton(onPressed: onDone, child: Text(l10n.quizDone)),
+              const Gap(AppSpacing.md),
+              OutlinedButton.icon(
+                onPressed: onRetake,
+                icon: const Icon(Icons.refresh),
+                label: Text(l10n.quizRetake),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _QuizSkeleton extends StatelessWidget {
+  const _QuizSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget bar(double height, {double width = .infinity}) => SizedBox(
+      height: height,
+      width: width,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          // Opaque mask: the shimmer only paints where this is.
+          color: context.colors.backgroundCard,
+          borderRadius: const .all(.circular(AppSpacing.lg)),
+        ),
+      ),
+    );
+
+    return ListView(
+      padding: const .all(AppSpacing.xl),
+      children: [
+        Text(
+          context.l10n.quizLoading,
+          style: context.textTheme.labelLarge?.copyWith(
+            color: context.colors.textSecondary,
+          ),
+        ),
+        const Gap(AppSpacing.xl),
+        // The shimmer repaints every frame; keep that inside the skeleton.
+        RepaintBoundary(
+          child: ExcludeSemantics(
+            child: Shimmer.fromColors(
+              baseColor: context.colors.borderSubtle,
+              highlightColor: context.colors.borderDefault,
+              child: Column(
+                crossAxisAlignment: .start,
+                children: [
+                  bar(AppSpacing.xxxl),
+                  const Gap(AppSpacing.md),
+                  bar(AppSpacing.xxxl, width: 200),
+                  const Gap(AppSpacing.xxxl),
+                  for (int i = 0; i < 4; i++) ...[
+                    bar(56),
+                    const Gap(AppSpacing.md),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _QuizFailed extends StatelessWidget {
+  const _QuizFailed({required this.failure, required this.onRetry});
+
+  final QuestionFailure failure;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+
+    return Center(
+      child: Padding(
+        padding: const .all(AppSpacing.xxxl),
+        child: Column(
+          mainAxisSize: .min,
+          children: [
+            Text(
+              failure.message(l10n),
+              textAlign: .center,
+              style: context.textTheme.bodyLarge,
+            ),
+            const Gap(AppSpacing.xl),
+            FilledButton.tonalIcon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh),
+              label: Text(l10n.quizRetry),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

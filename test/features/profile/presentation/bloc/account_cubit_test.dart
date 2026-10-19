@@ -1,5 +1,6 @@
 import 'package:ai_app/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:ai_app/features/profile/presentation/bloc/account_cubit.dart';
+import 'package:ai_app/features/study/data/repositories/study_repository.dart';
 import 'package:ai_app/features/user/data/repositories/user_repository.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,19 +12,24 @@ class _MockUserRepository extends Mock implements UserRepository {}
 class _MockConversationRepository extends Mock
     implements ConversationRepository {}
 
+class _MockStudyRepository extends Mock implements StudyRepository {}
+
 void main() {
   late _MockUserRepository userRepository;
   late _MockConversationRepository conversationRepository;
+  late _MockStudyRepository studyRepository;
   late BehaviorSubject<int> count;
 
   setUp(() {
     userRepository = _MockUserRepository();
     conversationRepository = _MockConversationRepository();
+    studyRepository = _MockStudyRepository();
     count = BehaviorSubject.seeded(3);
     when(
       () => conversationRepository.watchCount(),
     ).thenAnswer((_) => count.stream);
     when(() => conversationRepository.clear()).thenAnswer((_) async {});
+    when(() => studyRepository.clear()).thenAnswer((_) async {});
     when(() => userRepository.clear()).thenAnswer((_) async {});
   });
 
@@ -32,6 +38,7 @@ void main() {
   AccountCubit build() => AccountCubit(
     userRepository: userRepository,
     conversationRepository: conversationRepository,
+    studyRepository: studyRepository,
   );
 
   const loaded = AccountState(conversationCount: 3);
@@ -68,6 +75,8 @@ void main() {
     ],
     verify: (_) {
       verify(() => conversationRepository.clear()).called(1);
+      // Cards and quiz results are what was learned: they stay.
+      verifyNever(() => studyRepository.clear());
       verifyNever(() => userRepository.clear());
     },
   );
@@ -88,7 +97,7 @@ void main() {
   );
 
   blocTest<AccountCubit, AccountState>(
-    'logout deletes the conversations, then the user',
+    'logout deletes the conversations and study data, then the user',
     build: build,
     seed: () => loaded,
     act: (cubit) => cubit.logout(),
@@ -98,6 +107,7 @@ void main() {
     ],
     verify: (_) => verifyInOrder([
       () => conversationRepository.clear(),
+      () => studyRepository.clear(),
       () => userRepository.clear(),
     ]),
   );

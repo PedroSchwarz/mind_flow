@@ -8,6 +8,8 @@ import 'package:ai_app/features/conversation/data/tables/conversation_messages.d
 import 'package:ai_app/features/conversation/domain/enums/learning_level.dart';
 // The generated part maps `ConversationMessages.role` to this enum.
 import 'package:ai_app/features/conversation/domain/enums/message_role.dart';
+import 'package:ai_app/features/study/data/tables/quiz_results.dart';
+import 'package:ai_app/features/study/data/tables/review_cards.dart';
 // The generated part maps `ConversationEntries.interest` to this enum.
 import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:drift/drift.dart';
@@ -16,12 +18,14 @@ import 'package:path_provider/path_provider.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(tables: [ConversationEntries, ConversationMessages])
+@DriftDatabase(
+  tables: [ConversationEntries, ConversationMessages, QuizResults, ReviewCards],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _open());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -44,6 +48,10 @@ class AppDatabase extends _$AppDatabase {
           schema.conversationMessages,
           schema.conversationMessages.insights,
         );
+      },
+      from3To4: (m, schema) async {
+        await m.createTable(schema.quizResults);
+        await m.createTable(schema.reviewCards);
       },
     ),
     beforeOpen: (details) async {

@@ -34,6 +34,11 @@ class AppShell extends StatelessWidget {
             label: l10n.navLearn,
           ),
           NavigationDestination(
+            icon: const Icon(Icons.style_outlined),
+            selectedIcon: const Icon(Icons.style),
+            label: l10n.navReview,
+          ),
+          NavigationDestination(
             icon: const Icon(Icons.history),
             label: l10n.navHistory,
           ),

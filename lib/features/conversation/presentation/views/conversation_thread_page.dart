@@ -9,10 +9,12 @@ import 'package:ai_app/features/conversation/presentation/bloc/conversation_thre
 import 'package:ai_app/features/conversation/presentation/extensions/question_failure_message.dart';
 import 'package:ai_app/features/conversation/presentation/widgets/thread_composer.dart';
 import 'package:ai_app/features/conversation/presentation/widgets/thread_message_list.dart';
+import 'package:ai_app/features/study/presentation/quiz/views/quiz_page.dart';
 import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
+import 'package:go_router/go_router.dart';
 
 /// Continues a saved conversation; the model gets the whole thread as
 /// context. Opened with a [lesson] instead, it starts that lesson first.
@@ -99,6 +101,30 @@ class _ConversationThreadPageState extends State<ConversationThreadPage> {
                 builder: (context, title) =>
                     Text(title ?? '', maxLines: 1, overflow: .ellipsis),
               ),
+          actions: [
+            BlocSelector<
+              ConversationThreadCubit,
+              ConversationThreadState,
+              String?
+            >(
+              bloc: _cubit,
+              // Only between replies: a quiz covers the whole thread.
+              selector: (state) =>
+                  state.isSending ? null : state.thread?.conversation.id,
+              builder: (context, conversationId) => IconButton(
+                tooltip: l10n.quizAction,
+                onPressed: conversationId == null
+                    ? null
+                    : () => unawaited(
+                        context.pushNamed<void>(
+                          QuizPage.routeName,
+                          pathParameters: {'id': conversationId},
+                        ),
+                      ),
+                icon: const Icon(Icons.quiz_outlined),
+              ),
+            ),
+          ],
         ),
         body: Column(
           children: [

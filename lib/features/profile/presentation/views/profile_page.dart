@@ -6,6 +6,7 @@ import 'package:ai_app/features/profile/presentation/bloc/profile_cubit.dart';
 import 'package:ai_app/features/profile/presentation/views/account_page.dart';
 import 'package:ai_app/features/profile/presentation/views/edit_interests_page.dart';
 import 'package:ai_app/features/profile/presentation/views/edit_username_page.dart';
+import 'package:ai_app/features/study/presentation/progress/views/progress_page.dart';
 import 'package:ai_app/features/user/data/models/user.dart';
 import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:ai_app/features/user/presentation/extensions/user_interest_label.dart';
@@ -76,6 +77,13 @@ class _ProfilePageState extends State<ProfilePage> {
                     .map((interest) => interest.label(l10n))
                     .join(', '),
                 onTap: () => _open(EditInterestsPage.routeName),
+              ),
+              const Divider(),
+              _MenuTile(
+                icon: Icons.insights_outlined,
+                title: l10n.profileProgress,
+                subtitle: l10n.profileProgressSubtitle,
+                onTap: () => _open(ProgressPage.routeName),
               ),
               const Divider(),
               _MenuTile(

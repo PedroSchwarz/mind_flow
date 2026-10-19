@@ -350,4 +350,202 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get insightsWriting => 'Preparando notas de estudio…';
+
+  @override
+  String get navReview => 'Repasar';
+
+  @override
+  String get quizAction => 'Ponme a prueba';
+
+  @override
+  String get quizTitle => 'Cuestionario';
+
+  @override
+  String get quizLoading => 'Preparando tu cuestionario…';
+
+  @override
+  String quizProgress(int current, int total) {
+    return 'Pregunta $current de $total';
+  }
+
+  @override
+  String get quizCorrect => '¡Correcto!';
+
+  @override
+  String get quizIncorrect => 'No exactamente';
+
+  @override
+  String get quizNext => 'Siguiente pregunta';
+
+  @override
+  String get quizFinish => 'Ver resultados';
+
+  @override
+  String quizScore(int correct, int total) {
+    return '$correct de $total correctas';
+  }
+
+  @override
+  String get quizResultGreat => '¡Excelente! Lo dominas.';
+
+  @override
+  String get quizResultGood => 'Buen trabajo, con algunas ideas que repasar.';
+
+  @override
+  String get quizResultLow =>
+      'Buen comienzo. Repasa las tarjetas para afianzarlo.';
+
+  @override
+  String quizCardsAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tarjetas añadidas a Repasar',
+      one: '1 tarjeta añadida a Repasar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quizRetake => 'Nuevo cuestionario';
+
+  @override
+  String get quizDone => 'Listo';
+
+  @override
+  String get quizRetry => 'Reintentar';
+
+  @override
+  String get reviewTitle => 'Repasar';
+
+  @override
+  String reviewDueCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tarjetas pendientes',
+      one: '1 tarjeta pendiente',
+      zero: 'Nada pendiente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewEmptyTitle => 'Aún no hay tarjetas';
+
+  @override
+  String get reviewEmptyMessage =>
+      'Haz un cuestionario desde cualquier conversación: sus preguntas volverán aquí, espaciadas para que se te queden.';
+
+  @override
+  String get reviewDoneTitle => 'Todo al día';
+
+  @override
+  String reviewNextDue(String date) {
+    return 'La próxima tarjeta toca el $date.';
+  }
+
+  @override
+  String reviewSessionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tarjetas repasadas',
+      one: '1 tarjeta repasada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewShowAnswer => 'Mostrar respuesta';
+
+  @override
+  String get reviewRecallPrompt => 'Intenta recordar la respuesta primero.';
+
+  @override
+  String get reviewAgain => 'Otra vez';
+
+  @override
+  String get reviewHard => 'Difícil';
+
+  @override
+  String get reviewGood => 'Bien';
+
+  @override
+  String get reviewEasy => 'Fácil';
+
+  @override
+  String reviewInMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String reviewInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días',
+      one: '1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reviewRemaining(int count) {
+    return 'Quedan $count';
+  }
+
+  @override
+  String get profileProgress => 'Progreso';
+
+  @override
+  String get profileProgressSubtitle => 'Tu racha, cuestionarios y tarjetas';
+
+  @override
+  String get progressTitle => 'Progreso';
+
+  @override
+  String progressStreak(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Racha de $count días',
+      one: 'Racha de 1 día',
+      zero: 'Aún sin racha',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get progressStreakMessage => 'Aprende algo cada día para mantenerla.';
+
+  @override
+  String get progressQuestions => 'Preguntas hechas';
+
+  @override
+  String get progressLessons => 'Lecciones';
+
+  @override
+  String get progressQuizzes => 'Cuestionarios';
+
+  @override
+  String get progressAccuracy => 'Precisión';
+
+  @override
+  String get progressCardsMastered => 'Tarjetas dominadas';
+
+  @override
+  String get progressCardsDue => 'Tarjetas pendientes';
+
+  @override
+  String progressMasteredOf(int mastered, int total) {
+    return '$mastered de $total';
+  }
+
+  @override
+  String get progressByTopic => 'Por tema';
+
+  @override
+  String get progressNoTopics =>
+      'Pregunta sobre uno de tus intereses para verlo aquí.';
 }

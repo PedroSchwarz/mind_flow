@@ -1,0 +1,202 @@
+import 'package:ai_app/app/database/app_database.dart';
+import 'package:ai_app/features/conversation/data/models/conversation.dart';
+import 'package:ai_app/features/conversation/data/models/conversation_message.dart';
+import 'package:ai_app/features/conversation/data/stores/conversations_store.dart';
+import 'package:ai_app/features/conversation/domain/enums/learning_level.dart';
+import 'package:ai_app/features/conversation/domain/enums/message_role.dart';
+import 'package:ai_app/features/study/data/models/quiz.dart';
+import 'package:ai_app/features/study/data/models/review_card.dart';
+import 'package:ai_app/features/study/data/models/study_progress.dart';
+import 'package:ai_app/features/study/data/repositories/study_repository.dart';
+import 'package:ai_app/features/study/data/stores/study_store.dart';
+import 'package:ai_app/features/study/domain/enums/review_grade.dart';
+import 'package:ai_app/features/user/domain/enums/user_interest.dart';
+import 'package:drift/drift.dart' hide isNotNull, isNull;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  late AppDatabase db;
+  late ConversationsStore conversations;
+  late StudyRepository repository;
+  late DateTime now;
+
+  const quiz = Quiz(
+    questions: [
+      QuizQuestion(
+        question: 'Who produced Abbey Road?',
+        options: ['George Martin', 'Phil Spector'],
+        correctIndex: 0,
+        explanation: 'He produced most Beatles records.',
+      ),
+      QuizQuestion(
+        question: 'When was it released?',
+        options: ['1969', '1970'],
+        correctIndex: 0,
+        explanation: 'September 1969.',
+      ),
+    ],
+  );
+
+  setUp(() async {
+    db = AppDatabase(
+      DatabaseConnection(
+        NativeDatabase.memory(),
+        closeStreamsSynchronously: true,
+      ),
+    );
+    conversations = ConversationsStore(db);
+    now = DateTime(2026, 3, 10, 9);
+    repository = StudyRepository(store: StudyStore(db), clock: () => now);
+    await conversations.insert(
+      Conversation(
+        id: 'c-1',
+        interest: UserInterest.music,
+        question: 'Best album?',
+        answer: 'Abbey Road',
+        createdAt: now,
+        level: LearningLevel.student,
+      ),
+    );
+  });
+
+  tearDown(() => db.close());
+
+  Future<void> takeQuiz({List<int> answers = const [0, 1]}) {
+    return repository.saveQuizResult(
+      quiz: quiz,
+      answers: answers,
+      conversationId: 'c-1',
+      interest: UserInterest.music,
+    );
+  }
+
+  group('saveQuizResult', () {
+    test('turns every question into a card: missed ones due now', () async {
+      await takeQuiz();
+
+      final List<ReviewCard> cards = await repository.watchCards().first;
+      expect(cards.map((c) => c.front), [
+        'When was it released?',
+        'Who produced Abbey Road?',
+      ]);
+      final ReviewCard missed = cards.first;
+      expect(missed.schedule.isDue(now), isTrue);
+      expect(missed.back, '**1969**\n\nSeptember 1969.');
+      expect(missed.interest, UserInterest.music);
+      // Right: back tomorrow.
+      expect(cards.last.schedule.dueAt, now.add(const Duration(days: 1)));
+    });
+
+    test('keeps cards and results when the conversation goes', () async {
+      await takeQuiz();
+
+      await conversations.delete('c-1');
+
+      final List<ReviewCard> cards = await repository.watchCards().first;
+      expect(cards, hasLength(2));
+      expect(cards.every((c) => c.conversationId == null), isTrue);
+      expect((await repository.watchProgress().first).quizCount, 1);
+    });
+  });
+
+  test('review reschedules the card', () async {
+    await takeQuiz();
+    final ReviewCard missed = (await repository.watchCards().first).first;
+
+    await repository.review(missed, ReviewGrade.good);
+
+    final ReviewCard reviewed = (await repository.watchCards().first)
+        .firstWhere((c) => c.id == missed.id);
+    expect(reviewed.schedule.intervalDays, 1);
+    expect(reviewed.lastReviewedAt, isNotNull);
+    expect(reviewed.lastReviewedAt!.isAtSameMomentAs(now), isTrue);
+  });
+
+  test('progress adds up conversations, quizzes and cards', () async {
+    await conversations.insertMessages('c-1', [
+      ConversationMessage(
+        id: 'm-1',
+        role: MessageRole.user,
+        text: 'Why?',
+        createdAt: now,
+      ),
+      ConversationMessage(
+        id: 'm-2',
+        role: MessageRole.model,
+        text: 'Because.',
+        createdAt: now,
+      ),
+    ]);
+    await conversations.insert(
+      Conversation(
+        id: 'c-2',
+        interest: null,
+        question: 'Hi?',
+        answer: 'Hello',
+        createdAt: now,
+      ),
+    );
+    await takeQuiz();
+
+    final StudyProgress progress = await repository.watchProgress().first;
+
+    expect(progress.questionCount, 3);
+    expect(progress.lessonCount, 1);
+    expect(progress.quizCount, 1);
+    expect(progress.quizAccuracy, 0.5);
+    expect(progress.cardCount, 2);
+    expect(progress.dueCardCount, 1);
+    expect(progress.masteredCardCount, 0);
+    expect(progress.streakDays, 1);
+    expect(progress.conversationsByInterest, [
+      (interest: UserInterest.music, count: 1),
+    ]);
+  });
+
+  test('progress follows new quizzes', () async {
+    expect((await repository.watchProgress().first).quizAccuracy, isNull);
+
+    await takeQuiz(answers: [0, 0]);
+
+    expect((await repository.watchProgress().first).quizAccuracy, 1);
+  });
+
+  test('clear deletes every card and result', () async {
+    await takeQuiz();
+
+    await repository.clear();
+
+    expect(await repository.watchCards().first, isEmpty);
+    expect((await repository.watchProgress().first).quizCount, 0);
+  });
+
+  group('streakDays', () {
+    final today = DateTime(2026, 3, 10, 18);
+
+    int streak(List<DateTime> activity) =>
+        StudyRepository.streakDays(activity, now: today);
+
+    test('counts days in a row up to today', () {
+      expect(
+        streak([
+          DateTime(2026, 3, 10, 8),
+          DateTime(2026, 3, 9, 23),
+          DateTime(2026, 3, 9, 7),
+          DateTime(2026, 3, 8, 12),
+          DateTime(2026, 3, 6),
+        ]),
+        3,
+      );
+    });
+
+    test('still counts a streak that ended yesterday', () {
+      expect(streak([DateTime(2026, 3, 9), DateTime(2026, 3, 8)]), 2);
+    });
+
+    test('is broken by a missed day', () {
+      expect(streak([DateTime(2026, 3, 8)]), 0);
+      expect(streak(const []), 0);
+    });
+  });
+}

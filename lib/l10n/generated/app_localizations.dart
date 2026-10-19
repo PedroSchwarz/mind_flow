@@ -679,6 +679,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Writing study notes…'**
   String get insightsWriting;
+
+  /// Bottom navigation destination for reviewing cards
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get navReview;
+
+  /// Thread page button that opens a quiz about the conversation
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz me'**
+  String get quizAction;
+
+  /// Title of the quiz page
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz'**
+  String get quizTitle;
+
+  /// Shown while the quiz is generated
+  ///
+  /// In en, this message translates to:
+  /// **'Writing your quiz…'**
+  String get quizLoading;
+
+  /// Which quiz question is shown
+  ///
+  /// In en, this message translates to:
+  /// **'Question {current} of {total}'**
+  String quizProgress(int current, int total);
+
+  /// Shown after picking the right quiz answer
+  ///
+  /// In en, this message translates to:
+  /// **'Correct!'**
+  String get quizCorrect;
+
+  /// Shown after picking a wrong quiz answer
+  ///
+  /// In en, this message translates to:
+  /// **'Not quite'**
+  String get quizIncorrect;
+
+  /// Button that moves to the next quiz question
+  ///
+  /// In en, this message translates to:
+  /// **'Next question'**
+  String get quizNext;
+
+  /// Button after the last quiz question
+  ///
+  /// In en, this message translates to:
+  /// **'See results'**
+  String get quizFinish;
+
+  /// Quiz score on the results
+  ///
+  /// In en, this message translates to:
+  /// **'{correct} of {total} right'**
+  String quizScore(int correct, int total);
+
+  /// Results message for a perfect or near-perfect quiz
+  ///
+  /// In en, this message translates to:
+  /// **'Excellent! You really know this.'**
+  String get quizResultGreat;
+
+  /// Results message for a good quiz
+  ///
+  /// In en, this message translates to:
+  /// **'Nice work, with a few ideas to revisit.'**
+  String get quizResultGood;
+
+  /// Results message for a low quiz score
+  ///
+  /// In en, this message translates to:
+  /// **'Good start. Review the cards to make it stick.'**
+  String get quizResultLow;
+
+  /// Results note: the quiz questions became review cards
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 card added to Review} other{{count} cards added to Review}}'**
+  String quizCardsAdded(int count);
+
+  /// Button that generates another quiz
+  ///
+  /// In en, this message translates to:
+  /// **'New quiz'**
+  String get quizRetake;
+
+  /// Button that closes the quiz results
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get quizDone;
+
+  /// Button that generates the quiz again after it failed
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get quizRetry;
+
+  /// Title of the Review tab
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get reviewTitle;
+
+  /// Below the Review title
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing due} =1{1 card due} other{{count} cards due}}'**
+  String reviewDueCount(int count);
+
+  /// Review tab title when there are no cards
+  ///
+  /// In en, this message translates to:
+  /// **'No cards yet'**
+  String get reviewEmptyTitle;
+
+  /// Review tab message when there are no cards
+  ///
+  /// In en, this message translates to:
+  /// **'Take a quiz from any conversation: its questions come back here, spaced out so they stick.'**
+  String get reviewEmptyMessage;
+
+  /// Review tab title when no card is due
+  ///
+  /// In en, this message translates to:
+  /// **'All caught up'**
+  String get reviewDoneTitle;
+
+  /// When the next card is due, on the Review tab
+  ///
+  /// In en, this message translates to:
+  /// **'The next card is due {date}.'**
+  String reviewNextDue(String date);
+
+  /// How many cards were reviewed since the tab was opened
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 card reviewed} other{{count} cards reviewed}}'**
+  String reviewSessionCount(int count);
+
+  /// Button that reveals the back of a card
+  ///
+  /// In en, this message translates to:
+  /// **'Show answer'**
+  String get reviewShowAnswer;
+
+  /// Below a card before its answer is shown
+  ///
+  /// In en, this message translates to:
+  /// **'Try to recall the answer first.'**
+  String get reviewRecallPrompt;
+
+  /// Grade: the card was forgotten
+  ///
+  /// In en, this message translates to:
+  /// **'Again'**
+  String get reviewAgain;
+
+  /// Grade: recalled with difficulty
+  ///
+  /// In en, this message translates to:
+  /// **'Hard'**
+  String get reviewHard;
+
+  /// Grade: recalled
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get reviewGood;
+
+  /// Grade: recalled effortlessly
+  ///
+  /// In en, this message translates to:
+  /// **'Easy'**
+  String get reviewEasy;
+
+  /// When a card comes back, in minutes, under a grade button
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String reviewInMinutes(int count);
+
+  /// When a card comes back, in days, under a grade button
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String reviewInDays(int count);
+
+  /// Cards due still to review
+  ///
+  /// In en, this message translates to:
+  /// **'{count} left'**
+  String reviewRemaining(int count);
+
+  /// Profile menu row that opens the progress page
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get profileProgress;
+
+  /// Below the Progress row in the profile menu
+  ///
+  /// In en, this message translates to:
+  /// **'Your streak, quizzes and cards'**
+  String get profileProgressSubtitle;
+
+  /// Title of the progress page
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get progressTitle;
+
+  /// Days in a row with some learning
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No streak yet} =1{1-day streak} other{{count}-day streak}}'**
+  String progressStreak(int count);
+
+  /// Below the streak
+  ///
+  /// In en, this message translates to:
+  /// **'Learn something every day to keep it going.'**
+  String get progressStreakMessage;
+
+  /// Progress stat: every question asked
+  ///
+  /// In en, this message translates to:
+  /// **'Questions asked'**
+  String get progressQuestions;
+
+  /// Progress stat: lessons started
+  ///
+  /// In en, this message translates to:
+  /// **'Lessons'**
+  String get progressLessons;
+
+  /// Progress stat: quizzes finished
+  ///
+  /// In en, this message translates to:
+  /// **'Quizzes taken'**
+  String get progressQuizzes;
+
+  /// Progress stat: share of right quiz answers
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz accuracy'**
+  String get progressAccuracy;
+
+  /// Progress stat: cards remembered for 3 weeks or more
+  ///
+  /// In en, this message translates to:
+  /// **'Cards mastered'**
+  String get progressCardsMastered;
+
+  /// Progress stat: cards to review now
+  ///
+  /// In en, this message translates to:
+  /// **'Cards due'**
+  String get progressCardsDue;
+
+  /// Mastered cards out of all of them
+  ///
+  /// In en, this message translates to:
+  /// **'{mastered} of {total}'**
+  String progressMasteredOf(int mastered, int total);
+
+  /// Header of the conversations per interest
+  ///
+  /// In en, this message translates to:
+  /// **'By topic'**
+  String get progressByTopic;
+
+  /// Shown when no conversation has an interest
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about one of your interests to see it here.'**
+  String get progressNoTopics;
 }
 
 class _AppLocalizationsDelegate

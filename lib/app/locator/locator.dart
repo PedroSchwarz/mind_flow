@@ -12,6 +12,11 @@ import 'package:ai_app/features/profile/presentation/bloc/edit_interests_cubit.d
 import 'package:ai_app/features/profile/presentation/bloc/edit_username_cubit.dart';
 import 'package:ai_app/features/profile/presentation/bloc/profile_cubit.dart';
 import 'package:ai_app/features/splash/presentation/bloc/splash_cubit.dart';
+import 'package:ai_app/features/study/data/repositories/study_repository.dart';
+import 'package:ai_app/features/study/data/stores/study_store.dart';
+import 'package:ai_app/features/study/presentation/progress/bloc/progress_cubit.dart';
+import 'package:ai_app/features/study/presentation/quiz/bloc/quiz_cubit.dart';
+import 'package:ai_app/features/study/presentation/review/bloc/review_cubit.dart';
 import 'package:ai_app/features/user/data/repositories/user_repository.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:genkit/genkit.dart';
@@ -66,6 +71,24 @@ Future<void> configureDependencies() async {
             : geminiModel,
       );
     })
+    ..registerLazySingleton<StudyStore>(
+      () => StudyStore(locator<AppDatabase>()),
+    )
+    ..registerLazySingleton<StudyRepository>(
+      () => StudyRepository(store: locator<StudyStore>()),
+    )
+    ..registerFactory<QuizCubit>(() {
+      return QuizCubit(
+        conversationRepository: locator<ConversationRepository>(),
+        studyRepository: locator<StudyRepository>(),
+      );
+    })
+    ..registerFactory<ReviewCubit>(() {
+      return ReviewCubit(studyRepository: locator<StudyRepository>());
+    })
+    ..registerFactory<ProgressCubit>(() {
+      return ProgressCubit(studyRepository: locator<StudyRepository>());
+    })
     ..registerFactory<SplashCubit>(() {
       return SplashCubit(userRepository: locator<UserRepository>());
     })
@@ -85,6 +108,7 @@ Future<void> configureDependencies() async {
       return AccountCubit(
         userRepository: locator<UserRepository>(),
         conversationRepository: locator<ConversationRepository>(),
+        studyRepository: locator<StudyRepository>(),
       );
     })
     ..registerFactory<ConversationThreadCubit>(() {

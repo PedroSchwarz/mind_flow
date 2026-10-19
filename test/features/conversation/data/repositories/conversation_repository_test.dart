@@ -8,6 +8,7 @@ import 'package:ai_app/features/conversation/data/repositories/conversation_repo
 import 'package:ai_app/features/conversation/data/stores/conversations_store.dart';
 import 'package:ai_app/features/conversation/domain/enums/learning_level.dart';
 import 'package:ai_app/features/conversation/domain/enums/message_role.dart';
+import 'package:ai_app/features/study/data/models/quiz.dart';
 import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
@@ -533,6 +534,65 @@ void main() {
       expect(
         (await repository.watchThread(conversation.id).first)?.latestInsights,
         isNull,
+      );
+    });
+  });
+
+  group('generateQuiz', () {
+    test(
+      'keeps the valid questions, with the right answer still right',
+      () async {
+        final Conversation lesson = await repository.save(
+          question: 'Best album?',
+          answer: 'Abbey Road',
+          level: LearningLevel.beginner,
+        );
+        respond = () async => answering(
+          '{"questions": [ '
+          '{"question": "Who produced it?", '
+          '"options": ["Martin", "Spector", "Eno", "Visconti"], '
+          '"correctIndex": 0, "explanation": "George Martin did."}, '
+          '{"question": "Broken", "options": ["A"], "correctIndex": 3, '
+          '"explanation": "Only one option."} '
+          ']}',
+        );
+
+        final Quiz quiz = await repository.generateQuiz(lesson.id);
+
+        final QuizQuestion question = quiz.questions.single;
+        expect(question.correctAnswer, 'Martin');
+        expect(question.options.toSet(), {
+          'Martin',
+          'Spector',
+          'Eno',
+          'Visconti',
+        });
+        final ModelRequest request = requests.single;
+        expect(systemPrompt(request), contains('beginner'));
+        final String transcript = request.messages.last.content
+            .map((part) => part.text)
+            .join();
+        expect(transcript, contains('Learner:\nBest album?'));
+        expect(transcript, contains('Answer:\nAbbey Road'));
+      },
+    );
+
+    test('fails when no question is usable', () async {
+      final Conversation conversation = await repository.save(
+        question: 'Q',
+        answer: 'A',
+      );
+      respond = () async => answering('{"questions": []}');
+
+      await expectLater(
+        repository.generateQuiz(conversation.id),
+        throwsA(
+          isA<QuestionException>().having(
+            (e) => e.failure,
+            'failure',
+            QuestionFailure.emptyAnswer,
+          ),
+        ),
       );
     });
   });

@@ -431,5 +431,258 @@
   "insightsWriting": "Writing study notes…",
   "@insightsWriting": {
     "description": "Shown under an answer while its key takeaways are generated"
+  },
+  "navReview": "Review",
+  "@navReview": {
+    "description": "Bottom navigation destination for reviewing cards"
+  },
+  "quizAction": "Quiz me",
+  "@quizAction": {
+    "description": "Thread page button that opens a quiz about the conversation"
+  },
+  "quizTitle": "Quiz",
+  "@quizTitle": {
+    "description": "Title of the quiz page"
+  },
+  "quizLoading": "Writing your quiz…",
+  "@quizLoading": {
+    "description": "Shown while the quiz is generated"
+  },
+  "quizProgress": "Question {current} of {total}",
+  "@quizProgress": {
+    "description": "Which quiz question is shown",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "quizCorrect": "Correct!",
+  "@quizCorrect": {
+    "description": "Shown after picking the right quiz answer"
+  },
+  "quizIncorrect": "Not quite",
+  "@quizIncorrect": {
+    "description": "Shown after picking a wrong quiz answer"
+  },
+  "quizNext": "Next question",
+  "@quizNext": {
+    "description": "Button that moves to the next quiz question"
+  },
+  "quizFinish": "See results",
+  "@quizFinish": {
+    "description": "Button after the last quiz question"
+  },
+  "quizScore": "{correct} of {total} right",
+  "@quizScore": {
+    "description": "Quiz score on the results",
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "quizResultGreat": "Excellent! You really know this.",
+  "@quizResultGreat": {
+    "description": "Results message for a perfect or near-perfect quiz"
+  },
+  "quizResultGood": "Nice work, with a few ideas to revisit.",
+  "@quizResultGood": {
+    "description": "Results message for a good quiz"
+  },
+  "quizResultLow": "Good start. Review the cards to make it stick.",
+  "@quizResultLow": {
+    "description": "Results message for a low quiz score"
+  },
+  "quizCardsAdded": "{count, plural, =1{1 card added to Review} other{{count} cards added to Review}}",
+  "@quizCardsAdded": {
+    "description": "Results note: the quiz questions became review cards",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quizRetake": "New quiz",
+  "@quizRetake": {
+    "description": "Button that generates another quiz"
+  },
+  "quizDone": "Done",
+  "@quizDone": {
+    "description": "Button that closes the quiz results"
+  },
+  "quizRetry": "Try again",
+  "@quizRetry": {
+    "description": "Button that generates the quiz again after it failed"
+  },
+  "reviewTitle": "Review",
+  "@reviewTitle": {
+    "description": "Title of the Review tab"
+  },
+  "reviewDueCount": "{count, plural, =0{Nothing due} =1{1 card due} other{{count} cards due}}",
+  "@reviewDueCount": {
+    "description": "Below the Review title",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewEmptyTitle": "No cards yet",
+  "@reviewEmptyTitle": {
+    "description": "Review tab title when there are no cards"
+  },
+  "reviewEmptyMessage": "Take a quiz from any conversation: its questions come back here, spaced out so they stick.",
+  "@reviewEmptyMessage": {
+    "description": "Review tab message when there are no cards"
+  },
+  "reviewDoneTitle": "All caught up",
+  "@reviewDoneTitle": {
+    "description": "Review tab title when no card is due"
+  },
+  "reviewNextDue": "The next card is due {date}.",
+  "@reviewNextDue": {
+    "description": "When the next card is due, on the Review tab",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Tue, Oct 20, 9:30 AM"
+      }
+    }
+  },
+  "reviewSessionCount": "{count, plural, =1{1 card reviewed} other{{count} cards reviewed}}",
+  "@reviewSessionCount": {
+    "description": "How many cards were reviewed since the tab was opened",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewShowAnswer": "Show answer",
+  "@reviewShowAnswer": {
+    "description": "Button that reveals the back of a card"
+  },
+  "reviewRecallPrompt": "Try to recall the answer first.",
+  "@reviewRecallPrompt": {
+    "description": "Below a card before its answer is shown"
+  },
+  "reviewAgain": "Again",
+  "@reviewAgain": {
+    "description": "Grade: the card was forgotten"
+  },
+  "reviewHard": "Hard",
+  "@reviewHard": {
+    "description": "Grade: recalled with difficulty"
+  },
+  "reviewGood": "Good",
+  "@reviewGood": {
+    "description": "Grade: recalled"
+  },
+  "reviewEasy": "Easy",
+  "@reviewEasy": {
+    "description": "Grade: recalled effortlessly"
+  },
+  "reviewInMinutes": "{count} min",
+  "@reviewInMinutes": {
+    "description": "When a card comes back, in minutes, under a grade button",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewInDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@reviewInDays": {
+    "description": "When a card comes back, in days, under a grade button",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewRemaining": "{count} left",
+  "@reviewRemaining": {
+    "description": "Cards due still to review",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileProgress": "Progress",
+  "@profileProgress": {
+    "description": "Profile menu row that opens the progress page"
+  },
+  "profileProgressSubtitle": "Your streak, quizzes and cards",
+  "@profileProgressSubtitle": {
+    "description": "Below the Progress row in the profile menu"
+  },
+  "progressTitle": "Progress",
+  "@progressTitle": {
+    "description": "Title of the progress page"
+  },
+  "progressStreak": "{count, plural, =0{No streak yet} =1{1-day streak} other{{count}-day streak}}",
+  "@progressStreak": {
+    "description": "Days in a row with some learning",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "progressStreakMessage": "Learn something every day to keep it going.",
+  "@progressStreakMessage": {
+    "description": "Below the streak"
+  },
+  "progressQuestions": "Questions asked",
+  "@progressQuestions": {
+    "description": "Progress stat: every question asked"
+  },
+  "progressLessons": "Lessons",
+  "@progressLessons": {
+    "description": "Progress stat: lessons started"
+  },
+  "progressQuizzes": "Quizzes taken",
+  "@progressQuizzes": {
+    "description": "Progress stat: quizzes finished"
+  },
+  "progressAccuracy": "Quiz accuracy",
+  "@progressAccuracy": {
+    "description": "Progress stat: share of right quiz answers"
+  },
+  "progressCardsMastered": "Cards mastered",
+  "@progressCardsMastered": {
+    "description": "Progress stat: cards remembered for 3 weeks or more"
+  },
+  "progressCardsDue": "Cards due",
+  "@progressCardsDue": {
+    "description": "Progress stat: cards to review now"
+  },
+  "progressMasteredOf": "{mastered} of {total}",
+  "@progressMasteredOf": {
+    "description": "Mastered cards out of all of them",
+    "placeholders": {
+      "mastered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "progressByTopic": "By topic",
+  "@progressByTopic": {
+    "description": "Header of the conversations per interest"
+  },
+  "progressNoTopics": "Ask about one of your interests to see it here.",
+  "@progressNoTopics": {
+    "description": "Shown when no conversation has an interest"
   }
 }
