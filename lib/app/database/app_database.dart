@@ -1,6 +1,11 @@
 import 'package:ai_app/app/database/app_database.steps.dart';
+import 'package:ai_app/features/conversation/data/converters/answer_insights_converter.dart';
+// The generated part maps the `insights` columns to this model.
+import 'package:ai_app/features/conversation/data/models/answer_insights.dart';
 import 'package:ai_app/features/conversation/data/tables/conversation_entries.dart';
 import 'package:ai_app/features/conversation/data/tables/conversation_messages.dart';
+// The generated part maps `ConversationEntries.level` to this enum.
+import 'package:ai_app/features/conversation/domain/enums/learning_level.dart';
 // The generated part maps `ConversationMessages.role` to this enum.
 import 'package:ai_app/features/conversation/domain/enums/message_role.dart';
 // The generated part maps `ConversationEntries.interest` to this enum.
@@ -16,7 +21,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _open());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -25,6 +30,20 @@ class AppDatabase extends _$AppDatabase {
       from1To2: (m, schema) async {
         await m.createTable(schema.conversationMessages);
         await m.createIndex(schema.messageConversationCreatedAt);
+      },
+      from2To3: (m, schema) async {
+        await m.addColumn(
+          schema.conversationEntries,
+          schema.conversationEntries.level,
+        );
+        await m.addColumn(
+          schema.conversationEntries,
+          schema.conversationEntries.insights,
+        );
+        await m.addColumn(
+          schema.conversationMessages,
+          schema.conversationMessages.insights,
+        );
       },
     ),
     beforeOpen: (details) async {

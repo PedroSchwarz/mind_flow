@@ -3,6 +3,8 @@ import 'package:ai_app/app/design_system/app_spacing.dart';
 import 'package:ai_app/app/design_system/app_theme.dart';
 import 'package:ai_app/features/conversation/data/models/conversation.dart';
 import 'package:ai_app/features/conversation/data/models/conversation_summary.dart';
+import 'package:ai_app/features/conversation/domain/enums/learning_level.dart';
+import 'package:ai_app/features/conversation/presentation/extensions/learning_level_label.dart';
 import 'package:ai_app/features/conversation/presentation/widgets/conversation_dismissible.dart';
 import 'package:ai_app/features/history/presentation/bloc/history_cubit.dart';
 import 'package:ai_app/features/user/domain/enums/user_interest.dart';
@@ -114,8 +116,8 @@ class _DayHeader extends StatelessWidget {
   }
 }
 
-/// One conversation: its interest, when it was last active, the opening
-/// question and answer, and how many follow-ups it had.
+/// One conversation: its interest (and level, for a lesson), when it was last
+/// active, the opening question and answer, and how many follow-ups it had.
 class HistoryConversationTile extends StatelessWidget {
   const HistoryConversationTile({
     required this.summary,
@@ -131,6 +133,7 @@ class HistoryConversationTile extends StatelessWidget {
     final AppLocalizations l10n = context.l10n;
     final Conversation conversation = summary.conversation;
     final UserInterest? interest = conversation.interest;
+    final LearningLevel? level = conversation.level;
     final Color secondary = context.colors.textSecondary;
     final String time = DateFormat.jm(
       Localizations.localeOf(context).toString(),
@@ -158,7 +161,11 @@ class HistoryConversationTile extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            interest?.label(l10n) ?? l10n.interestGeneral,
+                            [
+                              interest?.label(l10n) ?? l10n.interestGeneral,
+                              if (level != null)
+                                l10n.lessonLevel(level.label(l10n)),
+                            ].join(' · '),
                             style: context.textTheme.labelMedium?.copyWith(
                               color: secondary,
                             ),

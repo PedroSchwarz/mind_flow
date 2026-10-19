@@ -281,4 +281,73 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get accountLogoutError =>
       'No se pudo cerrar sesión. Inténtalo de nuevo.';
+
+  @override
+  String get navLearn => 'Aprender';
+
+  @override
+  String get learnTitle => 'Aprende algo nuevo';
+
+  @override
+  String get learnSubtitle => 'Lecciones guiadas a tu nivel';
+
+  @override
+  String get learnInterestTitle => 'Tema';
+
+  @override
+  String get learnLevelTitle => 'Tu nivel';
+
+  @override
+  String get levelBeginner => 'Principiante';
+
+  @override
+  String get levelStudent => 'Estudiante';
+
+  @override
+  String get levelExpert => 'Experto';
+
+  @override
+  String get levelBeginnerDescription =>
+      'Palabras sencillas, sin jerga y con muchos ejemplos.';
+
+  @override
+  String get levelStudentDescription =>
+      'Los términos correctos y el razonamiento detrás de ellos.';
+
+  @override
+  String get levelExpertDescription =>
+      'Preciso y técnico, con los matices y sus compromisos.';
+
+  @override
+  String get learnTopicLabel => '¿Qué quieres aprender?';
+
+  @override
+  String get learnTopicHint =>
+      'p. ej., ¿Cómo entrenan las vacunas al sistema inmunitario?';
+
+  @override
+  String get learnStart => 'Empezar lección';
+
+  @override
+  String get learnLessonsTitle => 'Tus lecciones';
+
+  @override
+  String get learnNoLessons => 'Tus lecciones aparecerán aquí.';
+
+  @override
+  String lessonLevel(String level) {
+    return 'Lección · $level';
+  }
+
+  @override
+  String get lessonRetry => 'Reintentar';
+
+  @override
+  String get insightsTakeaways => 'Ideas clave';
+
+  @override
+  String get insightsKeepExploring => 'Sigue explorando';
+
+  @override
+  String get insightsWriting => 'Preparando notas de estudio…';
 }

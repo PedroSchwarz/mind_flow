@@ -1,3 +1,4 @@
+import 'package:ai_app/features/conversation/data/models/answer_insights.dart';
 import 'package:ai_app/features/conversation/data/models/conversation.dart';
 import 'package:ai_app/features/conversation/data/models/conversation_message.dart';
 import 'package:ai_app/features/conversation/domain/enums/message_role.dart';
@@ -20,6 +21,14 @@ abstract class ConversationThread with _$ConversationThread {
 
   /// The most recent answer: the opening one until there are follow-ups.
   String get latestAnswer => _latest(MessageRole.model, conversation.answer);
+
+  /// Study notes for [latestAnswer]; `null` until they're generated.
+  AnswerInsights? get latestInsights {
+    for (final ConversationMessage message in replies.reversed) {
+      if (message.role == MessageRole.model) return message.insights;
+    }
+    return conversation.insights;
+  }
 
   /// Questions asked after the opening one.
   int get followUpCount =>
@@ -45,6 +54,7 @@ abstract class ConversationThread with _$ConversationThread {
       role: MessageRole.model,
       text: conversation.answer,
       createdAt: conversation.createdAt,
+      insights: conversation.insights,
     ),
     ...replies,
   ];

@@ -5,6 +5,7 @@ import 'package:ai_app/features/conversation/data/stores/conversations_store.dar
 import 'package:ai_app/features/conversation/presentation/bloc/conversation_thread_cubit.dart';
 import 'package:ai_app/features/history/presentation/bloc/history_cubit.dart';
 import 'package:ai_app/features/home/presentation/bloc/home_cubit.dart';
+import 'package:ai_app/features/learn/presentation/bloc/learn_cubit.dart';
 import 'package:ai_app/features/onboarding/presentation/bloc/onboarding_cubit.dart';
 import 'package:ai_app/features/profile/presentation/bloc/account_cubit.dart';
 import 'package:ai_app/features/profile/presentation/bloc/edit_interests_cubit.dart';
@@ -86,13 +87,17 @@ Future<void> configureDependencies() async {
         conversationRepository: locator<ConversationRepository>(),
       );
     })
-    // The conversation id is passed as param1 by the page.
-    ..registerFactoryParam<ConversationThreadCubit, String, void>(
-      (conversationId, _) => ConversationThreadCubit(
-        conversationId: conversationId,
+    ..registerFactory<ConversationThreadCubit>(() {
+      return ConversationThreadCubit(
         conversationRepository: locator<ConversationRepository>(),
-      ),
-    )
+      );
+    })
+    ..registerFactory<LearnCubit>(() {
+      return LearnCubit(
+        userRepository: locator<UserRepository>(),
+        conversationRepository: locator<ConversationRepository>(),
+      );
+    })
     ..registerFactory<HistoryCubit>(() {
       return HistoryCubit(
         userRepository: locator<UserRepository>(),

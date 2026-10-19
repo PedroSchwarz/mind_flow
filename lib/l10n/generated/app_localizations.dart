@@ -553,6 +553,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'\'t log out. Please try again.'**
   String get accountLogoutError;
+
+  /// Bottom navigation destination for guided lessons
+  ///
+  /// In en, this message translates to:
+  /// **'Learn'**
+  String get navLearn;
+
+  /// Title of the Learn tab
+  ///
+  /// In en, this message translates to:
+  /// **'Learn something new'**
+  String get learnTitle;
+
+  /// Below the Learn tab title
+  ///
+  /// In en, this message translates to:
+  /// **'Guided lessons at your level'**
+  String get learnSubtitle;
+
+  /// Header of the interest chips on the Learn tab
+  ///
+  /// In en, this message translates to:
+  /// **'Topic'**
+  String get learnInterestTitle;
+
+  /// Header of the level selector on the Learn tab
+  ///
+  /// In en, this message translates to:
+  /// **'Your level'**
+  String get learnLevelTitle;
+
+  /// Learning level for someone new to a topic
+  ///
+  /// In en, this message translates to:
+  /// **'Beginner'**
+  String get levelBeginner;
+
+  /// Learning level for someone with some background
+  ///
+  /// In en, this message translates to:
+  /// **'Student'**
+  String get levelStudent;
+
+  /// Learning level for an expert
+  ///
+  /// In en, this message translates to:
+  /// **'Expert'**
+  String get levelExpert;
+
+  /// Explains the beginner level below the level selector
+  ///
+  /// In en, this message translates to:
+  /// **'Plain words, no jargon and plenty of examples.'**
+  String get levelBeginnerDescription;
+
+  /// Explains the student level below the level selector
+  ///
+  /// In en, this message translates to:
+  /// **'The proper terms and the reasoning behind them.'**
+  String get levelStudentDescription;
+
+  /// Explains the expert level below the level selector
+  ///
+  /// In en, this message translates to:
+  /// **'Precise and technical, with the nuances and trade-offs.'**
+  String get levelExpertDescription;
+
+  /// Label of the lesson topic field
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to learn?'**
+  String get learnTopicLabel;
+
+  /// Hint of the lesson topic field
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. How do vaccines train the immune system?'**
+  String get learnTopicHint;
+
+  /// Button that starts a lesson
+  ///
+  /// In en, this message translates to:
+  /// **'Start lesson'**
+  String get learnStart;
+
+  /// Header of the lesson list on the Learn tab
+  ///
+  /// In en, this message translates to:
+  /// **'Your lessons'**
+  String get learnLessonsTitle;
+
+  /// Shown on the Learn tab when there are no lessons
+  ///
+  /// In en, this message translates to:
+  /// **'Your lessons will show up here.'**
+  String get learnNoLessons;
+
+  /// Label of a lesson in lists, with its level
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson · {level}'**
+  String lessonLevel(String level);
+
+  /// Button that starts a lesson again after it failed
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get lessonRetry;
+
+  /// Header of the key points under an answer
+  ///
+  /// In en, this message translates to:
+  /// **'Key takeaways'**
+  String get insightsTakeaways;
+
+  /// Header of the suggested follow-up questions under an answer
+  ///
+  /// In en, this message translates to:
+  /// **'Keep exploring'**
+  String get insightsKeepExploring;
+
+  /// Shown under an answer while its key takeaways are generated
+  ///
+  /// In en, this message translates to:
+  /// **'Writing study notes…'**
+  String get insightsWriting;
 }
 
 class _AppLocalizationsDelegate

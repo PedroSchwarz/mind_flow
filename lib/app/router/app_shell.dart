@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 /// The bottom navigation around the tabs. Each tab keeps its own state and
-/// scroll position while the other one is shown.
+/// scroll position while another one is shown.
 class AppShell extends StatelessWidget {
   const AppShell({required this.navigationShell, super.key});
 
@@ -27,6 +27,11 @@ class AppShell extends StatelessWidget {
             icon: const Icon(Icons.chat_bubble_outline),
             selectedIcon: const Icon(Icons.chat_bubble),
             label: l10n.navHome,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.school_outlined),
+            selectedIcon: const Icon(Icons.school),
+            label: l10n.navLearn,
           ),
           NavigationDestination(
             icon: const Icon(Icons.history),

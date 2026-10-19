@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
+import 'generated/schema_v3.dart' as v3;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -80,4 +81,55 @@ void main() {
       );
     },
   );
+
+  test('v2 to v3 keeps every conversation and message, as quick questions '
+      'without notes', () async {
+    const conversation = v2.ConversationEntriesData(
+      id: 'c-1',
+      interest: 'music',
+      question: 'Best album?',
+      answer: 'Abbey Road',
+      createdAt: '2026-01-01T00:00:00.000',
+    );
+    const reply = v2.ConversationMessagesData(
+      id: 'm-1',
+      conversationId: 'c-1',
+      role: 'model',
+      body: 'Because.',
+      createdAt: '2026-01-02T00:00:00.000',
+    );
+
+    await verifier.testWithDataIntegrity(
+      oldVersion: 2,
+      newVersion: 3,
+      createOld: v2.DatabaseAtV2.new,
+      createNew: v3.DatabaseAtV3.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch
+          ..insert(oldDb.conversationEntries, conversation)
+          ..insert(oldDb.conversationMessages, reply);
+      },
+      validateItems: (newDb) async {
+        expect(await newDb.select(newDb.conversationEntries).get(), [
+          v3.ConversationEntriesData(
+            id: conversation.id,
+            interest: conversation.interest,
+            question: conversation.question,
+            answer: conversation.answer,
+            createdAt: conversation.createdAt,
+          ),
+        ]);
+        expect(await newDb.select(newDb.conversationMessages).get(), [
+          v3.ConversationMessagesData(
+            id: reply.id,
+            conversationId: reply.conversationId,
+            role: reply.role,
+            body: reply.body,
+            createdAt: reply.createdAt,
+          ),
+        ]);
+      },
+    );
+  });
 }

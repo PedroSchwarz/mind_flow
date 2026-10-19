@@ -15,7 +15,17 @@ abstract class ConversationThreadState with _$ConversationThreadState {
     /// The message being answered: shown at the bottom of the thread until
     /// the reply is stored.
     String? pending,
+
+    /// The answer to [pending] written so far.
+    @Default('') String partialAnswer,
+
+    /// Study notes are being written for the latest answer.
+    @Default(false) bool isWritingNotes,
     QuestionFailure? failure,
+
+    /// The lesson being started, until its first answer is saved. Kept after
+    /// a failure so it can be retried.
+    LessonRequest? lesson,
   }) = _ConversationThreadState;
 
   const ConversationThreadState._();
@@ -23,4 +33,9 @@ abstract class ConversationThreadState with _$ConversationThreadState {
   bool get isSending => pending != null;
 
   bool get canSend => thread != null && !isSending && draft.trim().isNotEmpty;
+
+  /// The lesson couldn't start: nothing to show but a retry.
+  bool get lessonFailed => thread == null && lesson != null && !isSending;
+
+  String? get title => thread?.conversation.question ?? lesson?.topic;
 }

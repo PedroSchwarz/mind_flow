@@ -1,7 +1,10 @@
 import 'dart:async';
 
+import 'package:ai_app/app/design_system/app_spacing.dart';
 import 'package:ai_app/app/design_system/app_theme.dart';
 import 'package:ai_app/app/locator/locator.dart';
+import 'package:ai_app/features/conversation/data/exceptions/question_exception.dart';
+import 'package:ai_app/features/conversation/data/models/lesson_request.dart';
 import 'package:ai_app/features/conversation/presentation/bloc/conversation_thread_cubit.dart';
 import 'package:ai_app/features/conversation/presentation/extensions/question_failure_message.dart';
 import 'package:ai_app/features/conversation/presentation/widgets/thread_composer.dart';
@@ -9,15 +12,33 @@ import 'package:ai_app/features/conversation/presentation/widgets/thread_message
 import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gap/gap.dart';
 
 /// Continues a saved conversation; the model gets the whole thread as
-/// context.
+/// context. Opened with a [lesson] instead, it starts that lesson first.
 class ConversationThreadPage extends StatefulWidget {
-  const ConversationThreadPage({required this.conversationId, super.key});
+  const ConversationThreadPage({
+    required String this.conversationId,
+    this.ask,
+    super.key,
+  }) : lesson = null;
+
+  /// [lesson] is `null` when the route was restored without it.
+  const ConversationThreadPage.lesson({required this.lesson, super.key})
+    : conversationId = null,
+      ask = null;
 
   static const String routeName = 'conversation';
+  static const String lessonRouteName = 'lesson';
 
-  final String conversationId;
+  /// Query parameter of [routeName] with a question to send on opening.
+  static const String askParameter = 'ask';
+
+  final String? conversationId;
+
+  /// Sent as a reply once the thread is read.
+  final String? ask;
+  final LessonRequest? lesson;
 
   @override
   State<ConversationThreadPage> createState() => _ConversationThreadPageState();
@@ -30,8 +51,12 @@ class _ConversationThreadPageState extends State<ConversationThreadPage> {
   @override
   void initState() {
     super.initState();
-    _cubit = locator<ConversationThreadCubit>(param1: widget.conversationId)
-      ..load();
+    _cubit = locator<ConversationThreadCubit>();
+    if (widget.conversationId case final String id?) {
+      _cubit.open(id, ask: widget.ask);
+    } else if (widget.lesson case final LessonRequest lesson?) {
+      unawaited(_cubit.startLesson(lesson));
+    }
   }
 
   @override
@@ -70,9 +95,9 @@ class _ConversationThreadPageState extends State<ConversationThreadPage> {
                 String?
               >(
                 bloc: _cubit,
-                selector: (state) => state.thread?.conversation.question,
-                builder: (context, question) =>
-                    Text(question ?? '', maxLines: 1, overflow: .ellipsis),
+                selector: (state) => state.title,
+                builder: (context, title) =>
+                    Text(title ?? '', maxLines: 1, overflow: .ellipsis),
               ),
         ),
         body: Column(
@@ -84,12 +109,29 @@ class _ConversationThreadPageState extends State<ConversationThreadPage> {
                     buildWhen: (previous, current) =>
                         previous.isLoaded != current.isLoaded ||
                         previous.thread != current.thread ||
-                        previous.pending != current.pending,
+                        previous.pending != current.pending ||
+                        previous.partialAnswer != current.partialAnswer ||
+                        previous.isWritingNotes != current.isWritingNotes ||
+                        previous.lessonFailed != current.lessonFailed,
                     builder: (context, state) {
+                      if (state.lessonFailed) {
+                        return _LessonFailed(
+                          failure: state.failure ?? .unknown,
+                          onRetry: () =>
+                              unawaited(_cubit.startLesson(state.lesson!)),
+                        );
+                      }
+                      // A restored lesson route lost its lesson: there's
+                      // nothing to open.
+                      final bool isMissing =
+                          widget.conversationId == null &&
+                          widget.lesson == null;
                       // Not read yet: the database answers within
                       // milliseconds, so a spinner would only flash.
-                      if (!state.isLoaded) return const SizedBox.shrink();
-                      if (state.thread == null) {
+                      if (!state.isLoaded && !isMissing) {
+                        return const SizedBox.shrink();
+                      }
+                      if (state.thread == null && !state.isSending) {
                         return Center(
                           child: Text(
                             l10n.threadNotFound,
@@ -98,8 +140,12 @@ class _ConversationThreadPageState extends State<ConversationThreadPage> {
                         );
                       }
                       return ThreadMessageList(
-                        messages: state.thread!.messages,
+                        messages: state.thread?.messages ?? const [],
                         pending: state.pending,
+                        partialAnswer: state.partialAnswer,
+                        isWritingNotes: state.isWritingNotes,
+                        onFollowUp: (question) =>
+                            unawaited(_cubit.askFollowUp(question)),
                       );
                     },
                   ),
@@ -117,6 +163,40 @@ class _ConversationThreadPageState extends State<ConversationThreadPage> {
                 onChanged: _cubit.draftChanged,
                 onSend: _send,
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LessonFailed extends StatelessWidget {
+  const _LessonFailed({required this.failure, required this.onRetry});
+
+  final QuestionFailure failure;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+
+    return Center(
+      child: Padding(
+        padding: const .all(AppSpacing.xxxl),
+        child: Column(
+          mainAxisSize: .min,
+          children: [
+            Text(
+              failure.message(l10n),
+              textAlign: .center,
+              style: context.textTheme.bodyLarge,
+            ),
+            const Gap(AppSpacing.xl),
+            FilledButton.tonalIcon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh),
+              label: Text(l10n.lessonRetry),
             ),
           ],
         ),

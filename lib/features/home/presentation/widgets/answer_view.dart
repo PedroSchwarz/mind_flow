@@ -2,9 +2,11 @@ import 'package:ai_app/app/design_system/app_color_scheme.dart';
 import 'package:ai_app/app/design_system/app_spacing.dart';
 import 'package:ai_app/app/design_system/app_theme.dart';
 import 'package:ai_app/features/conversation/data/exceptions/question_exception.dart';
+import 'package:ai_app/features/conversation/data/models/answer_insights.dart';
 import 'package:ai_app/features/conversation/data/models/conversation.dart';
 import 'package:ai_app/features/conversation/data/models/conversation_thread.dart';
 import 'package:ai_app/features/conversation/presentation/extensions/question_failure_message.dart';
+import 'package:ai_app/features/conversation/presentation/widgets/study_notes.dart';
 import 'package:ai_app/features/home/presentation/bloc/home_cubit.dart';
 import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -12,8 +14,9 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:gap/gap.dart';
 import 'package:shimmer/shimmer.dart';
 
-/// Sliver with the answer section: a skeleton while loading, a new or past
-/// answer, or the failure message. Nothing before the first question. Place
+/// Sliver with the answer section: a skeleton until the answer starts, the
+/// answer as it's written, a new or past answer with its study notes, or the
+/// failure message. Nothing before the first question. Place
 /// it inside a [CustomScrollView].
 ///
 /// The title and close button of an answer stay pinned while its card is on
@@ -24,6 +27,7 @@ class AnswerView extends StatelessWidget {
     required this.onDismissAnswer,
     required this.onDismissConversation,
     required this.onContinueConversation,
+    required this.onAskFollowUp,
     super.key,
   });
 
@@ -31,6 +35,10 @@ class AnswerView extends StatelessWidget {
   final VoidCallback onDismissAnswer;
   final VoidCallback onDismissConversation;
   final ValueChanged<Conversation> onContinueConversation;
+
+  /// Called with a suggested question tapped under the answer, to ask it in
+  /// [Conversation]'s thread.
+  final void Function(Conversation conversation, String question) onAskFollowUp;
 
   static const BorderRadius _cardRadius = .all(.circular(AppSpacing.xxl));
 
@@ -40,6 +48,10 @@ class AnswerView extends StatelessWidget {
 
     return switch (answer) {
       AnswerInitial() => const SliverToBoxAdapter(),
+      AnswerLoading(:final String partial) when partial.isNotEmpty => _Section(
+        title: l10n.answerTitle,
+        child: _AnswerCard(answer: partial),
+      ),
       AnswerLoading() => _Section(
         title: l10n.answerLoadingTitle,
         // The shimmer repaints every frame; the boundary keeps that from
@@ -64,16 +76,26 @@ class AnswerView extends StatelessWidget {
           ),
         ),
       ),
-      AnswerSuccess(:final String answer, :final Conversation? conversation) =>
+      AnswerSuccess(
+        :final String answer,
+        :final Conversation? conversation,
+        :final AnswerInsights? insights,
+        :final bool isWritingNotes,
+      ) =>
         _Section(
           title: l10n.answerTitle,
           onClose: onDismissAnswer,
           child: _AnswerCard(
             answer: answer,
+            insights: insights,
+            isWritingNotes: isWritingNotes,
             // Hidden until the answer is saved: there's nothing to continue.
             onContinue: conversation == null
                 ? null
                 : () => onContinueConversation(conversation),
+            onFollowUp: conversation == null
+                ? null
+                : (question) => onAskFollowUp(conversation, question),
           ),
         ),
       // The latest exchange: that's where "continue" picks up.
@@ -83,7 +105,10 @@ class AnswerView extends StatelessWidget {
         child: _AnswerCard(
           answer: thread.latestAnswer,
           followUpCount: thread.followUpCount,
+          insights: thread.latestInsights,
           onContinue: () => onContinueConversation(thread.conversation),
+          onFollowUp: (question) =>
+              onAskFollowUp(thread.conversation, question),
         ),
       ),
       AnswerFailure(:final QuestionFailure failure) => SliverPadding(
@@ -182,14 +207,22 @@ class _AnswerCard extends StatelessWidget {
   const _AnswerCard({
     required this.answer,
     this.followUpCount = 0,
+    this.insights,
+    this.isWritingNotes = false,
     this.onContinue,
+    this.onFollowUp,
   });
 
   final String answer;
 
   /// Shown above the answer when it's not the conversation's first one.
   final int followUpCount;
+  final AnswerInsights? insights;
+
+  /// Study notes are being written: a placeholder stands in for them.
+  final bool isWritingNotes;
   final VoidCallback? onContinue;
+  final ValueChanged<String>? onFollowUp;
 
   @override
   Widget build(BuildContext context) {
@@ -223,6 +256,22 @@ class _AnswerCard extends StatelessWidget {
               const Gap(AppSpacing.md),
             ],
             MarkdownBody(data: answer, selectable: true),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeOut,
+              alignment: .topCenter,
+              child: switch ((insights, isWritingNotes)) {
+                (final AnswerInsights insights?, _) => Padding(
+                  padding: const .only(top: AppSpacing.xl),
+                  child: StudyNotes(insights: insights, onFollowUp: onFollowUp),
+                ),
+                (null, true) => const Padding(
+                  padding: .only(top: AppSpacing.xl),
+                  child: StudyNotesPlaceholder(),
+                ),
+                (null, false) => const SizedBox(width: .infinity),
+              },
+            ),
             if (onContinue case final VoidCallback onContinue?) ...[
               const Gap(AppSpacing.xl),
               Align(

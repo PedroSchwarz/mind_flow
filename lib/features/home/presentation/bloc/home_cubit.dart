@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:ai_app/features/conversation/data/exceptions/question_exception.dart';
+import 'package:ai_app/features/conversation/data/models/answer_insights.dart';
 import 'package:ai_app/features/conversation/data/models/conversation.dart';
 import 'package:ai_app/features/conversation/data/models/conversation_thread.dart';
 import 'package:ai_app/features/conversation/data/repositories/conversation_repository.dart';
@@ -163,6 +164,11 @@ class HomeCubit extends Cubit<HomeState> {
       answer = await _conversationRepository.generateAnswer(
         question,
         interest: interest,
+        onPartial: (partial) {
+          // Only while this answer is the one on screen.
+          if (isClosed || state.answer is! AnswerLoading) return;
+          emit(state.copyWith(answer: .loading(partial: partial)));
+        },
       );
     } on QuestionException catch (e, st) {
       addError(e, st);
@@ -195,12 +201,49 @@ class HomeCubit extends Cubit<HomeState> {
     }
 
     if (isClosed) return;
-    // Only if that answer is still the one on screen.
-    if (state.answer == AnswerState.success(answer)) {
-      emit(
-        state.copyWith(answer: .success(answer, conversation: conversation)),
-      );
+    if (!_isShowing(answer, conversation: null)) return;
+    emit(
+      state.copyWith(
+        answer: .success(
+          answer,
+          conversation: conversation,
+          isWritingNotes: true,
+        ),
+      ),
+    );
+
+    // Study notes are a bonus: without them the answer is still complete.
+    AnswerInsights? insights;
+    try {
+      insights = await _conversationRepository.addInsights(conversation.id);
+    } on Exception catch (e, st) {
+      addError(e, st);
     }
+
+    if (isClosed) return;
+    if (!_isShowing(answer, conversation: conversation)) return;
+    emit(
+      state.copyWith(
+        answer: .success(
+          answer,
+          conversation: conversation,
+          insights: insights,
+        ),
+      ),
+    );
+  }
+
+  /// Whether the answer section still shows the new [answer], saved as
+  /// [conversation] (`null`: not saved yet).
+  bool _isShowing(String answer, {required Conversation? conversation}) {
+    return switch (state.answer) {
+      AnswerSuccess(
+        answer: final String shown,
+        conversation: final Conversation? saved,
+      ) =>
+        shown == answer && saved == conversation,
+      _ => false,
+    };
   }
 
   @override

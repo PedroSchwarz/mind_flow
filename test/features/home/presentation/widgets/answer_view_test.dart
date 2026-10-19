@@ -1,3 +1,4 @@
+import 'package:ai_app/features/conversation/data/models/answer_insights.dart';
 import 'package:ai_app/features/conversation/data/models/conversation.dart';
 import 'package:ai_app/features/conversation/data/models/conversation_message.dart';
 import 'package:ai_app/features/conversation/data/models/conversation_thread.dart';
@@ -39,15 +40,22 @@ void main() {
     ],
   );
 
+  const insights = AnswerInsights(
+    takeaways: ['Recorded in 1969'],
+    followUps: ['Who produced it?'],
+  );
+
   late ScrollController controller;
   late int dismissed;
   Conversation? continued;
+  (Conversation, String)? asked;
 
   Future<void> pump(WidgetTester tester, AnswerState answer) {
     controller = ScrollController();
     addTearDown(controller.dispose);
     dismissed = 0;
     continued = null;
+    asked = null;
     return tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -61,6 +69,7 @@ void main() {
                 onDismissAnswer: () => dismissed++,
                 onDismissConversation: () => dismissed++,
                 onContinueConversation: (c) => continued = c,
+                onAskFollowUp: (c, question) => asked = (c, question),
               ),
               // What follows the answer on the home page.
               const SliverToBoxAdapter(
@@ -137,5 +146,65 @@ void main() {
     expect(find.text('Thinking…'), findsOneWidget);
     expect(find.byTooltip('Close'), findsNothing);
     expect(find.byType(PinnedHeaderSliver), findsNothing);
+  });
+
+  testWidgets('shows the answer as it is written, without a close button', (
+    tester,
+  ) async {
+    await pump(tester, const AnswerState.loading(partial: 'Abbey'));
+
+    expect(find.text("Here's the answer"), findsOneWidget);
+    expect(find.text('Abbey'), findsOneWidget);
+    expect(find.text('Thinking…'), findsNothing);
+    expect(find.byTooltip('Close'), findsNothing);
+  });
+
+  testWidgets('shows a placeholder while the study notes are written', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      AnswerState.success(
+        'Abbey Road',
+        conversation: conversation,
+        isWritingNotes: true,
+      ),
+    );
+
+    expect(find.text('Writing study notes…'), findsOneWidget);
+  });
+
+  testWidgets('asks a suggested question in the saved conversation', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      AnswerState.success(
+        'Abbey Road',
+        conversation: conversation,
+        insights: insights,
+      ),
+    );
+
+    expect(find.text('Key takeaways'), findsOneWidget);
+    expect(find.text('Recorded in 1969'), findsOneWidget);
+    await tester.tap(find.text('Who produced it?'));
+
+    expect(asked, (conversation, 'Who produced it?'));
+  });
+
+  testWidgets('shows the study notes of a past conversation', (tester) async {
+    await pump(
+      tester,
+      AnswerState.history(
+        ConversationThread(
+          conversation: conversation.copyWith(insights: insights),
+          replies: const [],
+        ),
+      ),
+    );
+
+    expect(find.text('Recorded in 1969'), findsOneWidget);
+    expect(find.text('Who produced it?'), findsOneWidget);
   });
 }

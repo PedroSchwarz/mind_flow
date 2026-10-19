@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:ai_app/features/conversation/data/exceptions/question_exception.dart';
+import 'package:ai_app/features/conversation/data/models/answer_insights.dart';
 import 'package:ai_app/features/conversation/data/models/conversation.dart';
 import 'package:ai_app/features/conversation/data/models/conversation_message.dart';
 import 'package:ai_app/features/conversation/data/models/conversation_thread.dart';
@@ -83,6 +84,11 @@ void main() {
   /// Fake database: each conversation's thread, by id.
   late Map<String, BehaviorSubject<ConversationThread?>> threads;
 
+  const insights = AnswerInsights(
+    takeaways: ['Takeaway'],
+    followUps: ['Next?'],
+  );
+
   setUpAll(() => registerFallbackValue(UserInterest.music));
 
   setUp(() {
@@ -118,6 +124,9 @@ void main() {
         interest: any(named: 'interest'),
       ),
     ).thenAnswer((_) async => musicTalk);
+    when(
+      () => conversationRepository.addInsights(any()),
+    ).thenAnswer((_) async => insights);
   });
 
   tearDown(() async {
@@ -143,13 +152,38 @@ void main() {
   /// `skip: 2` vs `skip: 1` below.
   final HomeState loaded = idle.copyWith(history: [foodTalk, musicTalk]);
 
+  /// After a new [answer] is shown: saved, then with its study notes.
+  List<HomeState> saved(String answer) => [
+    idle.copyWith(
+      answer: AnswerState.success(
+        answer,
+        conversation: musicTalk,
+        isWritingNotes: true,
+      ),
+    ),
+    idle.copyWith(
+      answer: AnswerState.success(
+        answer,
+        conversation: musicTalk,
+        insights: insights,
+      ),
+    ),
+  ];
+
+  /// Answers with [answer], writing "…" first.
   void stubAnswer(Future<String> Function() answer) {
     when(
       () => conversationRepository.generateAnswer(
         any(),
         interest: any(named: 'interest'),
+        onPartial: any(named: 'onPartial'),
       ),
-    ).thenAnswer((_) => answer());
+    ).thenAnswer((invocation) {
+      final onPartial =
+          invocation.namedArguments[#onPartial] as PartialAnswerCallback?;
+      onPartial?.call('…');
+      return answer();
+    });
   }
 
   test('starts with the current user and no history', () {
@@ -452,10 +486,12 @@ void main() {
         idle.copyWith(answer: AnswerState.history(musicThread)),
         idle.copyWith(question: 'Q', answer: AnswerState.history(musicThread)),
         idle.copyWith(question: 'Q', answer: const AnswerState.loading()),
-        idle.copyWith(answer: const AnswerState.success('A')),
         idle.copyWith(
-          answer: AnswerState.success('A', conversation: musicTalk),
+          question: 'Q',
+          answer: const AnswerState.loading(partial: '…'),
         ),
+        idle.copyWith(answer: const AnswerState.success('A')),
+        ...saved('A'),
       ],
     );
   });
@@ -548,6 +584,7 @@ void main() {
         () => conversationRepository.generateAnswer(
           any(),
           interest: any(named: 'interest'),
+          onPartial: any(named: 'onPartial'),
         ),
       ),
     );
@@ -566,15 +603,14 @@ void main() {
         );
         return [
           ready.copyWith(answer: const AnswerState.loading()),
+          ready.copyWith(answer: const AnswerState.loading(partial: '…')),
           ready.copyWith(
             question: '',
             answer: const AnswerState.success('365'),
           ),
-          // Saved: the answer can now be continued.
-          ready.copyWith(
-            question: '',
-            answer: AnswerState.success('365', conversation: musicTalk),
-          ),
+          // Saved: the answer can now be continued; then its notes come.
+          for (final HomeState state in saved('365'))
+            state.copyWith(selectedInterest: UserInterest.music),
         ];
       },
       verify: (_) {
@@ -582,6 +618,7 @@ void main() {
           () => conversationRepository.generateAnswer(
             'Q',
             interest: UserInterest.music,
+            onPartial: any(named: 'onPartial'),
           ),
         ).called(1);
         verify(
@@ -591,7 +628,35 @@ void main() {
             interest: UserInterest.music,
           ),
         ).called(1);
+        verify(() => conversationRepository.addInsights('c-1')).called(1);
       },
+    );
+
+    blocTest<HomeCubit, HomeState>(
+      'keeps the saved answer when its notes fail',
+      setUp: () {
+        stubAnswer(() async => 'A');
+        when(
+          () => conversationRepository.addInsights(any()),
+        ).thenAnswer((_) async => throw Exception('offline'));
+      },
+      build: buildCubit,
+      seed: () => idle.copyWith(question: 'Q'),
+      act: (cubit) => cubit.submit(),
+      skip: 3,
+      expect: () => [
+        idle.copyWith(
+          answer: AnswerState.success(
+            'A',
+            conversation: musicTalk,
+            isWritingNotes: true,
+          ),
+        ),
+        idle.copyWith(
+          answer: AnswerState.success('A', conversation: musicTalk),
+        ),
+      ],
+      errors: () => [isA<Exception>()],
     );
 
     blocTest<HomeCubit, HomeState>(
@@ -622,6 +687,10 @@ void main() {
       act: (cubit) => cubit.submit(),
       expect: () => [
         idle.copyWith(question: 'Q', answer: const AnswerState.loading()),
+        idle.copyWith(
+          question: 'Q',
+          answer: const AnswerState.loading(partial: '…'),
+        ),
         idle.copyWith(answer: const AnswerState.success('A')),
       ],
       errors: () => [isA<Exception>()],
@@ -638,6 +707,10 @@ void main() {
       act: (cubit) => cubit.submit(),
       expect: () => [
         idle.copyWith(question: 'Q', answer: const AnswerState.loading()),
+        idle.copyWith(
+          question: 'Q',
+          answer: const AnswerState.loading(partial: '…'),
+        ),
         idle.copyWith(
           answer: const AnswerState.failure(QuestionFailure.quotaExceeded),
         ),
@@ -661,6 +734,10 @@ void main() {
       expect: () => [
         idle.copyWith(question: 'Q', answer: const AnswerState.loading()),
         idle.copyWith(
+          question: 'Q',
+          answer: const AnswerState.loading(partial: '…'),
+        ),
+        idle.copyWith(
           answer: const AnswerState.failure(QuestionFailure.unknown),
         ),
       ],
@@ -678,10 +755,12 @@ void main() {
       act: (cubit) => cubit.submit(),
       expect: () => [
         idle.copyWith(question: 'Q', answer: const AnswerState.loading()),
-        idle.copyWith(answer: const AnswerState.success('new')),
         idle.copyWith(
-          answer: AnswerState.success('new', conversation: musicTalk),
+          question: 'Q',
+          answer: const AnswerState.loading(partial: '…'),
         ),
+        idle.copyWith(answer: const AnswerState.success('new')),
+        ...saved('new'),
       ],
     );
 

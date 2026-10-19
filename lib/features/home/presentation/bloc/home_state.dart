@@ -7,13 +7,18 @@ sealed class AnswerState with _$AnswerState {
   /// Nothing asked yet.
   const factory AnswerState.initial() = AnswerInitial;
 
-  const factory AnswerState.loading() = AnswerLoading;
+  /// The answer while it's written: [partial] grows until it's complete.
+  const factory AnswerState.loading({@Default('') String partial}) =
+      AnswerLoading;
 
   /// A newly generated answer. [conversation] is set once it's saved, which
-  /// is what lets it be continued.
+  /// is what lets it be continued; [insights] once its study notes are
+  /// written.
   const factory AnswerState.success(
     String answer, {
     Conversation? conversation,
+    AnswerInsights? insights,
+    @Default(false) bool isWritingNotes,
   }) = AnswerSuccess;
 
   /// A past conversation opened from the history list, kept in sync with

@@ -1,10 +1,12 @@
 import 'package:ai_app/app/database/app_database.dart';
 import 'package:ai_app/features/conversation/data/exceptions/question_exception.dart';
+import 'package:ai_app/features/conversation/data/models/answer_insights.dart';
 import 'package:ai_app/features/conversation/data/models/conversation.dart';
 import 'package:ai_app/features/conversation/data/models/conversation_summary.dart';
 import 'package:ai_app/features/conversation/data/models/conversation_thread.dart';
 import 'package:ai_app/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:ai_app/features/conversation/data/stores/conversations_store.dart';
+import 'package:ai_app/features/conversation/domain/enums/learning_level.dart';
 import 'package:ai_app/features/conversation/domain/enums/message_role.dart';
 import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:drift/drift.dart' hide isNull;
@@ -22,6 +24,9 @@ void main() {
   late List<ModelRequest> requests;
   late Future<ModelResponse> Function() respond;
 
+  /// Sent as chunks before the response, when the caller streams.
+  late List<String> chunks;
+
   setUp(() {
     db = AppDatabase(
       DatabaseConnection(
@@ -34,6 +39,7 @@ void main() {
     // `retry` middleware, as in the app.
     genkit = Genkit(plugins: [RetryPlugin()], isDevEnv: false, promptDir: null);
     requests = [];
+    chunks = [];
     respond = () async => ModelResponse(
       finishReason: FinishReason.stop,
       message: Message(
@@ -44,8 +50,15 @@ void main() {
     // Stands in for Gemini: `googleAI.gemini('fake')` resolves to it.
     genkit.defineModel(
       name: 'googleai/fake',
-      fn: (request, _) {
+      fn: (request, context) {
         requests.add(request);
+        if (context.streamingRequested) {
+          for (final chunk in chunks) {
+            context.sendChunk(
+              ModelResponseChunk(content: [TextPart(text: chunk)]),
+            );
+          }
+        }
         return respond();
       },
     );
@@ -360,6 +373,167 @@ void main() {
       await repository.delete(id);
 
       expect(await repository.watchAll().first, isEmpty);
+    });
+  });
+
+  /// The system prompt of [request], or `null` when there's none.
+  String? systemPrompt(ModelRequest request) {
+    for (final Message message in request.messages) {
+      if (message.role == Role.system) {
+        return message.content.map((part) => part.text).join();
+      }
+    }
+    return null;
+  }
+
+  ModelResponse answering(String text) => ModelResponse(
+    finishReason: FinishReason.stop,
+    message: Message(
+      role: Role.model,
+      content: [TextPart(text: text)],
+    ),
+  );
+
+  group('generateAnswer', () {
+    test('reports the answer as it is written', () async {
+      chunks = ['Abbey', ' Road'];
+      respond = () async => answering('Abbey Road');
+      final List<String> partials = [];
+
+      final String answer = await repository.generateAnswer(
+        'Best album?',
+        onPartial: partials.add,
+      );
+
+      expect(partials, ['Abbey', 'Abbey Road']);
+      expect(answer, 'Abbey Road');
+    });
+
+    test('a quick question gets a brief answer', () async {
+      await repository.generateAnswer('Best album?');
+
+      final String? system = systemPrompt(requests.single);
+      expect(system, contains('brief'));
+      expect(system, isNot(contains('tutor')));
+    });
+
+    test('a lesson is taught at its level', () async {
+      await repository.generateAnswer(
+        'Best album?',
+        interest: UserInterest.music,
+        level: LearningLevel.beginner,
+      );
+
+      final String? system = systemPrompt(requests.single);
+      expect(system, contains('tutor'));
+      expect(system, contains('beginner'));
+      expect(system, contains('music'));
+    });
+  });
+
+  group('lessons', () {
+    test('keep their level, and replies are taught at it', () async {
+      final Conversation lesson = await repository.save(
+        question: 'Q',
+        answer: 'A',
+        level: LearningLevel.expert,
+      );
+
+      await repository.reply(lesson.id, 'Why?');
+
+      expect(
+        (await repository.watchThread(lesson.id).first)?.conversation.level,
+        LearningLevel.expert,
+      );
+      expect(systemPrompt(requests.single), contains('expert'));
+    });
+
+    test('watchLessons lists only lessons', () async {
+      await repository.save(question: 'Quick', answer: 'A');
+      await repository.save(
+        question: 'Lesson',
+        answer: 'A',
+        level: LearningLevel.student,
+      );
+
+      final List<ConversationSummary> lessons = await repository
+          .watchLessons()
+          .first;
+
+      expect(lessons.map((l) => l.conversation.question), ['Lesson']);
+    });
+  });
+
+  group('addInsights', () {
+    setUp(() {
+      respond = () async => answering(
+        '{"takeaways": ["One", "Two", "Three", "Four", "Five", "Six"], '
+        '"followUps": ["A?", "B?", "C?", "D?"]}',
+      );
+    });
+
+    const expected = AnswerInsights(
+      takeaways: ['One', 'Two', 'Three', 'Four', 'Five'],
+      followUps: ['A?', 'B?', 'C?'],
+    );
+
+    test('stores notes for the opening answer, at most 5 and 3', () async {
+      final Conversation conversation = await repository.save(
+        question: 'Best album?',
+        answer: 'Abbey Road',
+      );
+
+      final AnswerInsights insights = await repository.addInsights(
+        conversation.id,
+      );
+
+      expect(insights, expected);
+      final String prompt = requests.single.messages.last.content
+          .map((part) => part.text)
+          .join();
+      expect(prompt, contains('Best album?'));
+      expect(prompt, contains('Abbey Road'));
+      expect(
+        (await repository.watchThread(conversation.id).first)?.latestInsights,
+        expected,
+      );
+    });
+
+    test('stores notes for the latest reply', () async {
+      final Conversation conversation = await repository.save(
+        question: 'Best album?',
+        answer: 'Abbey Road',
+      );
+      final notes = respond;
+      respond = () async => answering('Because');
+      await repository.reply(conversation.id, 'Why?');
+      respond = notes;
+
+      await repository.addInsights(conversation.id);
+
+      final ConversationThread? thread = await repository
+          .watchThread(conversation.id)
+          .first;
+      expect(thread?.conversation.insights, isNull);
+      expect(thread?.replies.last.insights, expected);
+      expect(thread?.latestInsights, expected);
+    });
+
+    test('fails without takeaways and stores nothing', () async {
+      respond = () async => answering('{"takeaways": [], "followUps": ["A?"]}');
+      final Conversation conversation = await repository.save(
+        question: 'Q',
+        answer: 'A',
+      );
+
+      await expectLater(
+        repository.addInsights(conversation.id),
+        throwsA(isA<QuestionException>()),
+      );
+      expect(
+        (await repository.watchThread(conversation.id).first)?.latestInsights,
+        isNull,
+      );
     });
   });
 }

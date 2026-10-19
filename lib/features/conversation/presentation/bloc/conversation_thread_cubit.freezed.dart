@@ -19,7 +19,11 @@ mixin _$ConversationThreadState {
  ConversationThread? get thread;/// What's typed in the composer. Restored there when a reply fails.
  String get draft;/// The message being answered: shown at the bottom of the thread until
 /// the reply is stored.
- String? get pending; QuestionFailure? get failure;
+ String? get pending;/// The answer to [pending] written so far.
+ String get partialAnswer;/// Study notes are being written for the latest answer.
+ bool get isWritingNotes; QuestionFailure? get failure;/// The lesson being started, until its first answer is saved. Kept after
+/// a failure so it can be retried.
+ LessonRequest? get lesson;
 /// Create a copy of ConversationThreadState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,16 +34,16 @@ $ConversationThreadStateCopyWith<ConversationThreadState> get copyWith => _$Conv
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationThreadState&&(identical(other.isLoaded, isLoaded) || other.isLoaded == isLoaded)&&(identical(other.thread, thread) || other.thread == thread)&&(identical(other.draft, draft) || other.draft == draft)&&(identical(other.pending, pending) || other.pending == pending)&&(identical(other.failure, failure) || other.failure == failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationThreadState&&(identical(other.isLoaded, isLoaded) || other.isLoaded == isLoaded)&&(identical(other.thread, thread) || other.thread == thread)&&(identical(other.draft, draft) || other.draft == draft)&&(identical(other.pending, pending) || other.pending == pending)&&(identical(other.partialAnswer, partialAnswer) || other.partialAnswer == partialAnswer)&&(identical(other.isWritingNotes, isWritingNotes) || other.isWritingNotes == isWritingNotes)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.lesson, lesson) || other.lesson == lesson));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,isLoaded,thread,draft,pending,failure);
+int get hashCode => Object.hash(runtimeType,isLoaded,thread,draft,pending,partialAnswer,isWritingNotes,failure,lesson);
 
 @override
 String toString() {
-  return 'ConversationThreadState(isLoaded: $isLoaded, thread: $thread, draft: $draft, pending: $pending, failure: $failure)';
+  return 'ConversationThreadState(isLoaded: $isLoaded, thread: $thread, draft: $draft, pending: $pending, partialAnswer: $partialAnswer, isWritingNotes: $isWritingNotes, failure: $failure, lesson: $lesson)';
 }
 
 
@@ -50,11 +54,11 @@ abstract mixin class $ConversationThreadStateCopyWith<$Res>  {
   factory $ConversationThreadStateCopyWith(ConversationThreadState value, $Res Function(ConversationThreadState) _then) = _$ConversationThreadStateCopyWithImpl;
 @useResult
 $Res call({
- bool isLoaded, ConversationThread? thread, String draft, String? pending, QuestionFailure? failure
+ bool isLoaded, ConversationThread? thread, String draft, String? pending, String partialAnswer, bool isWritingNotes, QuestionFailure? failure, LessonRequest? lesson
 });
 
 
-$ConversationThreadCopyWith<$Res>? get thread;
+$ConversationThreadCopyWith<$Res>? get thread;$LessonRequestCopyWith<$Res>? get lesson;
 
 }
 /// @nodoc
@@ -67,14 +71,17 @@ class _$ConversationThreadStateCopyWithImpl<$Res>
 
 /// Create a copy of ConversationThreadState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? isLoaded = null,Object? thread = freezed,Object? draft = null,Object? pending = freezed,Object? failure = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? isLoaded = null,Object? thread = freezed,Object? draft = null,Object? pending = freezed,Object? partialAnswer = null,Object? isWritingNotes = null,Object? failure = freezed,Object? lesson = freezed,}) {
   return _then(_self.copyWith(
 isLoaded: null == isLoaded ? _self.isLoaded : isLoaded // ignore: cast_nullable_to_non_nullable
 as bool,thread: freezed == thread ? _self.thread : thread // ignore: cast_nullable_to_non_nullable
 as ConversationThread?,draft: null == draft ? _self.draft : draft // ignore: cast_nullable_to_non_nullable
 as String,pending: freezed == pending ? _self.pending : pending // ignore: cast_nullable_to_non_nullable
-as String?,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
-as QuestionFailure?,
+as String?,partialAnswer: null == partialAnswer ? _self.partialAnswer : partialAnswer // ignore: cast_nullable_to_non_nullable
+as String,isWritingNotes: null == isWritingNotes ? _self.isWritingNotes : isWritingNotes // ignore: cast_nullable_to_non_nullable
+as bool,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
+as QuestionFailure?,lesson: freezed == lesson ? _self.lesson : lesson // ignore: cast_nullable_to_non_nullable
+as LessonRequest?,
   ));
 }
 /// Create a copy of ConversationThreadState
@@ -88,6 +95,18 @@ $ConversationThreadCopyWith<$Res>? get thread {
 
   return $ConversationThreadCopyWith<$Res>(_self.thread!, (value) {
     return _then(_self.copyWith(thread: value));
+  });
+}/// Create a copy of ConversationThreadState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$LessonRequestCopyWith<$Res>? get lesson {
+    if (_self.lesson == null) {
+    return null;
+  }
+
+  return $LessonRequestCopyWith<$Res>(_self.lesson!, (value) {
+    return _then(_self.copyWith(lesson: value));
   });
 }
 }
@@ -171,10 +190,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool isLoaded,  ConversationThread? thread,  String draft,  String? pending,  QuestionFailure? failure)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool isLoaded,  ConversationThread? thread,  String draft,  String? pending,  String partialAnswer,  bool isWritingNotes,  QuestionFailure? failure,  LessonRequest? lesson)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ConversationThreadState() when $default != null:
-return $default(_that.isLoaded,_that.thread,_that.draft,_that.pending,_that.failure);case _:
+return $default(_that.isLoaded,_that.thread,_that.draft,_that.pending,_that.partialAnswer,_that.isWritingNotes,_that.failure,_that.lesson);case _:
   return orElse();
 
 }
@@ -192,10 +211,10 @@ return $default(_that.isLoaded,_that.thread,_that.draft,_that.pending,_that.fail
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool isLoaded,  ConversationThread? thread,  String draft,  String? pending,  QuestionFailure? failure)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool isLoaded,  ConversationThread? thread,  String draft,  String? pending,  String partialAnswer,  bool isWritingNotes,  QuestionFailure? failure,  LessonRequest? lesson)  $default,) {final _that = this;
 switch (_that) {
 case _ConversationThreadState():
-return $default(_that.isLoaded,_that.thread,_that.draft,_that.pending,_that.failure);case _:
+return $default(_that.isLoaded,_that.thread,_that.draft,_that.pending,_that.partialAnswer,_that.isWritingNotes,_that.failure,_that.lesson);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -212,10 +231,10 @@ return $default(_that.isLoaded,_that.thread,_that.draft,_that.pending,_that.fail
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool isLoaded,  ConversationThread? thread,  String draft,  String? pending,  QuestionFailure? failure)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool isLoaded,  ConversationThread? thread,  String draft,  String? pending,  String partialAnswer,  bool isWritingNotes,  QuestionFailure? failure,  LessonRequest? lesson)?  $default,) {final _that = this;
 switch (_that) {
 case _ConversationThreadState() when $default != null:
-return $default(_that.isLoaded,_that.thread,_that.draft,_that.pending,_that.failure);case _:
+return $default(_that.isLoaded,_that.thread,_that.draft,_that.pending,_that.partialAnswer,_that.isWritingNotes,_that.failure,_that.lesson);case _:
   return null;
 
 }
@@ -227,7 +246,7 @@ return $default(_that.isLoaded,_that.thread,_that.draft,_that.pending,_that.fail
 
 
 class _ConversationThreadState extends ConversationThreadState {
-  const _ConversationThreadState({required this.isLoaded, required this.thread, required this.draft, this.pending, this.failure}): super._();
+  const _ConversationThreadState({required this.isLoaded, required this.thread, required this.draft, this.pending, this.partialAnswer = '', this.isWritingNotes = false, this.failure, this.lesson}): super._();
   
 
 /// `false` until the thread is first read from the database.
@@ -239,7 +258,14 @@ class _ConversationThreadState extends ConversationThreadState {
 /// The message being answered: shown at the bottom of the thread until
 /// the reply is stored.
 @override final  String? pending;
+/// The answer to [pending] written so far.
+@override@JsonKey() final  String partialAnswer;
+/// Study notes are being written for the latest answer.
+@override@JsonKey() final  bool isWritingNotes;
 @override final  QuestionFailure? failure;
+/// The lesson being started, until its first answer is saved. Kept after
+/// a failure so it can be retried.
+@override final  LessonRequest? lesson;
 
 /// Create a copy of ConversationThreadState
 /// with the given fields replaced by the non-null parameter values.
@@ -251,16 +277,16 @@ _$ConversationThreadStateCopyWith<_ConversationThreadState> get copyWith => __$C
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationThreadState&&(identical(other.isLoaded, isLoaded) || other.isLoaded == isLoaded)&&(identical(other.thread, thread) || other.thread == thread)&&(identical(other.draft, draft) || other.draft == draft)&&(identical(other.pending, pending) || other.pending == pending)&&(identical(other.failure, failure) || other.failure == failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationThreadState&&(identical(other.isLoaded, isLoaded) || other.isLoaded == isLoaded)&&(identical(other.thread, thread) || other.thread == thread)&&(identical(other.draft, draft) || other.draft == draft)&&(identical(other.pending, pending) || other.pending == pending)&&(identical(other.partialAnswer, partialAnswer) || other.partialAnswer == partialAnswer)&&(identical(other.isWritingNotes, isWritingNotes) || other.isWritingNotes == isWritingNotes)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.lesson, lesson) || other.lesson == lesson));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,isLoaded,thread,draft,pending,failure);
+int get hashCode => Object.hash(runtimeType,isLoaded,thread,draft,pending,partialAnswer,isWritingNotes,failure,lesson);
 
 @override
 String toString() {
-  return 'ConversationThreadState(isLoaded: $isLoaded, thread: $thread, draft: $draft, pending: $pending, failure: $failure)';
+  return 'ConversationThreadState(isLoaded: $isLoaded, thread: $thread, draft: $draft, pending: $pending, partialAnswer: $partialAnswer, isWritingNotes: $isWritingNotes, failure: $failure, lesson: $lesson)';
 }
 
 
@@ -271,11 +297,11 @@ abstract mixin class _$ConversationThreadStateCopyWith<$Res> implements $Convers
   factory _$ConversationThreadStateCopyWith(_ConversationThreadState value, $Res Function(_ConversationThreadState) _then) = __$ConversationThreadStateCopyWithImpl;
 @override @useResult
 $Res call({
- bool isLoaded, ConversationThread? thread, String draft, String? pending, QuestionFailure? failure
+ bool isLoaded, ConversationThread? thread, String draft, String? pending, String partialAnswer, bool isWritingNotes, QuestionFailure? failure, LessonRequest? lesson
 });
 
 
-@override $ConversationThreadCopyWith<$Res>? get thread;
+@override $ConversationThreadCopyWith<$Res>? get thread;@override $LessonRequestCopyWith<$Res>? get lesson;
 
 }
 /// @nodoc
@@ -288,14 +314,17 @@ class __$ConversationThreadStateCopyWithImpl<$Res>
 
 /// Create a copy of ConversationThreadState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? isLoaded = null,Object? thread = freezed,Object? draft = null,Object? pending = freezed,Object? failure = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? isLoaded = null,Object? thread = freezed,Object? draft = null,Object? pending = freezed,Object? partialAnswer = null,Object? isWritingNotes = null,Object? failure = freezed,Object? lesson = freezed,}) {
   return _then(_ConversationThreadState(
 isLoaded: null == isLoaded ? _self.isLoaded : isLoaded // ignore: cast_nullable_to_non_nullable
 as bool,thread: freezed == thread ? _self.thread : thread // ignore: cast_nullable_to_non_nullable
 as ConversationThread?,draft: null == draft ? _self.draft : draft // ignore: cast_nullable_to_non_nullable
 as String,pending: freezed == pending ? _self.pending : pending // ignore: cast_nullable_to_non_nullable
-as String?,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
-as QuestionFailure?,
+as String?,partialAnswer: null == partialAnswer ? _self.partialAnswer : partialAnswer // ignore: cast_nullable_to_non_nullable
+as String,isWritingNotes: null == isWritingNotes ? _self.isWritingNotes : isWritingNotes // ignore: cast_nullable_to_non_nullable
+as bool,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
+as QuestionFailure?,lesson: freezed == lesson ? _self.lesson : lesson // ignore: cast_nullable_to_non_nullable
+as LessonRequest?,
   ));
 }
 
@@ -310,6 +339,18 @@ $ConversationThreadCopyWith<$Res>? get thread {
 
   return $ConversationThreadCopyWith<$Res>(_self.thread!, (value) {
     return _then(_self.copyWith(thread: value));
+  });
+}/// Create a copy of ConversationThreadState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$LessonRequestCopyWith<$Res>? get lesson {
+    if (_self.lesson == null) {
+    return null;
+  }
+
+  return $LessonRequestCopyWith<$Res>(_self.lesson!, (value) {
+    return _then(_self.copyWith(lesson: value));
   });
 }
 }

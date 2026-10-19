@@ -982,7 +982,7 @@ packages:
     source: hosted
     version: "0.28.0"
   schemantic:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: schemantic
       sha256: "3597f1c6bfcfc95e92bb215a8868be0494105b6b6c12228b184253616047d5d2"

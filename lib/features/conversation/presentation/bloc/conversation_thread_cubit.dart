@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:ai_app/features/conversation/data/exceptions/question_exception.dart';
+import 'package:ai_app/features/conversation/data/models/conversation.dart';
 import 'package:ai_app/features/conversation/data/models/conversation_thread.dart';
+import 'package:ai_app/features/conversation/data/models/lesson_request.dart';
 import 'package:ai_app/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -10,13 +12,12 @@ part 'conversation_thread_cubit.freezed.dart';
 part 'conversation_thread_state.dart';
 
 /// One conversation thread: follows it in the database and sends replies
-/// with the whole thread as context.
+/// with the whole thread as context. It can also start the thread, as a new
+/// lesson.
 class ConversationThreadCubit extends Cubit<ConversationThreadState> {
   ConversationThreadCubit({
-    required String conversationId,
     required ConversationRepository conversationRepository,
-  }) : _conversationId = conversationId,
-       _conversationRepository = conversationRepository,
+  }) : _conversationRepository = conversationRepository,
        super(
          const ConversationThreadState(
            isLoaded: false,
@@ -25,33 +26,125 @@ class ConversationThreadCubit extends Cubit<ConversationThreadState> {
          ),
        );
 
-  final String _conversationId;
   final ConversationRepository _conversationRepository;
   StreamSubscription<ConversationThread?>? _threadSubscription;
+  String? _conversationId;
 
-  void load() {
+  /// Follows conversation [conversationId]. With [ask], sends it as a reply
+  /// once the thread is read.
+  void open(String conversationId, {String? ask}) {
     if (_threadSubscription != null) return;
+    _conversationId = conversationId;
+    String? question = ask?.trim();
     _threadSubscription = _conversationRepository
-        .watchThread(_conversationId)
-        .listen(
-          (thread) => emit(state.copyWith(isLoaded: true, thread: thread)),
-          onError: addError,
-        );
+        .watchThread(conversationId)
+        .listen((thread) {
+          emit(state.copyWith(isLoaded: true, thread: thread));
+          if (thread != null && question != null && question!.isNotEmpty) {
+            unawaited(askFollowUp(question!));
+            question = null;
+          }
+        }, onError: addError);
+  }
+
+  /// Writes the lesson's first answer, saves it as a conversation and then
+  /// follows that conversation.
+  Future<void> startLesson(LessonRequest lesson) async {
+    if (_conversationId != null || state.isSending) return;
+
+    emit(
+      state.copyWith(
+        isLoaded: true,
+        lesson: lesson,
+        pending: lesson.topic,
+        partialAnswer: '',
+        failure: null,
+      ),
+    );
+
+    final Conversation conversation;
+    try {
+      final String answer = await _conversationRepository.generateAnswer(
+        lesson.topic,
+        interest: lesson.interest,
+        level: lesson.level,
+        onPartial: _onPartial,
+      );
+      if (isClosed) return;
+      conversation = await _conversationRepository.save(
+        question: lesson.topic,
+        answer: answer,
+        interest: lesson.interest,
+        level: lesson.level,
+      );
+    } on QuestionException catch (e, st) {
+      addError(e, st);
+      _failLesson(e.failure);
+      return;
+    } on Exception catch (e, st) {
+      addError(e, st);
+      _failLesson(.unknown);
+      return;
+    }
+
+    if (isClosed) return;
+    // The saved thread replaces the pending bubbles in one frame; the
+    // database then emits the same thread: a no-op.
+    emit(
+      state.copyWith(
+        thread: ConversationThread(conversation: conversation, replies: []),
+        pending: null,
+        partialAnswer: '',
+        lesson: null,
+      ),
+    );
+    open(conversation.id);
+    await _writeNotes();
+  }
+
+  void _failLesson(QuestionFailure failure) {
+    if (isClosed) return;
+    emit(state.copyWith(pending: null, partialAnswer: '', failure: failure));
   }
 
   void draftChanged(String draft) {
     emit(state.copyWith(draft: draft));
   }
 
+  /// Sends what's in the composer.
   Future<void> send() async {
     if (!state.canSend) return;
+    await _reply(state.draft.trim(), draft: '');
+  }
 
-    final String text = state.draft.trim();
-    emit(state.copyWith(draft: '', pending: text, failure: null));
+  /// Sends [question], e.g. a suggested follow-up, leaving the composer as
+  /// it is.
+  Future<void> askFollowUp(String question) async {
+    if (state.thread == null || state.isSending) return;
+    await _reply(question.trim(), draft: state.draft);
+  }
+
+  /// Sends [text], with [draft] left in the composer.
+  Future<void> _reply(String text, {required String draft}) async {
+    final String? conversationId = _conversationId;
+    if (conversationId == null || text.isEmpty) return;
+
+    emit(
+      state.copyWith(
+        draft: draft,
+        pending: text,
+        partialAnswer: '',
+        failure: null,
+      ),
+    );
 
     final ConversationThread thread;
     try {
-      thread = await _conversationRepository.reply(_conversationId, text);
+      thread = await _conversationRepository.reply(
+        conversationId,
+        text,
+        onPartial: _onPartial,
+      );
     } on QuestionException catch (e, st) {
       addError(e, st);
       _restore(text, e.failure);
@@ -65,13 +158,42 @@ class ConversationThreadCubit extends Cubit<ConversationThreadState> {
     if (isClosed) return;
     // Together, so the pending bubble is replaced by the stored messages in
     // one frame. The database stream then emits the same thread: a no-op.
-    emit(state.copyWith(thread: thread, pending: null));
+    emit(state.copyWith(thread: thread, pending: null, partialAnswer: ''));
+    await _writeNotes();
+  }
+
+  void _onPartial(String answer) {
+    if (isClosed || !state.isSending) return;
+    emit(state.copyWith(partialAnswer: answer));
   }
 
   /// Gives the failed message back to the composer.
   void _restore(String text, QuestionFailure failure) {
     if (isClosed) return;
-    emit(state.copyWith(pending: null, draft: text, failure: failure));
+    emit(
+      state.copyWith(
+        pending: null,
+        partialAnswer: '',
+        draft: text,
+        failure: failure,
+      ),
+    );
+  }
+
+  /// Study notes for the latest answer. They reach the thread through the
+  /// database; without them the answer is still complete.
+  Future<void> _writeNotes() async {
+    final String? conversationId = _conversationId;
+    if (conversationId == null) return;
+
+    emit(state.copyWith(isWritingNotes: true));
+    try {
+      await _conversationRepository.addInsights(conversationId);
+    } on Exception catch (e, st) {
+      addError(e, st);
+    }
+    if (isClosed) return;
+    emit(state.copyWith(isWritingNotes: false));
   }
 
   @override

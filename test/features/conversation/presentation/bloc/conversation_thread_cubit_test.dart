@@ -1,8 +1,11 @@
 import 'package:ai_app/features/conversation/data/exceptions/question_exception.dart';
+import 'package:ai_app/features/conversation/data/models/answer_insights.dart';
 import 'package:ai_app/features/conversation/data/models/conversation.dart';
 import 'package:ai_app/features/conversation/data/models/conversation_message.dart';
 import 'package:ai_app/features/conversation/data/models/conversation_thread.dart';
+import 'package:ai_app/features/conversation/data/models/lesson_request.dart';
 import 'package:ai_app/features/conversation/data/repositories/conversation_repository.dart';
+import 'package:ai_app/features/conversation/domain/enums/learning_level.dart';
 import 'package:ai_app/features/conversation/domain/enums/message_role.dart';
 import 'package:ai_app/features/conversation/presentation/bloc/conversation_thread_cubit.dart';
 import 'package:ai_app/features/user/domain/enums/user_interest.dart';
@@ -59,25 +62,37 @@ void main() {
     repository = _MockConversationRepository();
     threads = BehaviorSubject.seeded(thread);
     when(() => repository.watchThread('c-1')).thenAnswer((_) => threads);
+    when(() => repository.addInsights('c-1')).thenAnswer(
+      (_) async => const AnswerInsights(takeaways: ['T'], followUps: ['F']),
+    );
   });
 
   tearDown(() => threads.close());
 
-  ConversationThreadCubit buildCubit() => ConversationThreadCubit(
-    conversationId: 'c-1',
-    conversationRepository: repository,
-  );
+  ConversationThreadCubit buildCubit() =>
+      ConversationThreadCubit(conversationRepository: repository);
 
+  /// Follows conversation c-1, as the page does before anything is sent.
+  ConversationThreadCubit buildOpenCubit() => buildCubit()..open('c-1');
+
+  /// Answers replies with [result], writing "Be" first.
   void stubReply(Future<ConversationThread> Function() result) {
-    when(() => repository.reply('c-1', any())).thenAnswer((_) => result());
+    when(
+      () => repository.reply('c-1', any(), onPartial: any(named: 'onPartial')),
+    ).thenAnswer((invocation) {
+      final onPartial =
+          invocation.namedArguments[#onPartial] as PartialAnswerCallback?;
+      onPartial?.call('Be');
+      return result();
+    });
   }
 
-  group('load', () {
+  group('open', () {
     blocTest<ConversationThreadCubit, ConversationThreadState>(
       'follows the thread in the database',
       build: buildCubit,
       act: (cubit) async {
-        cubit.load();
+        cubit.open('c-1');
         await Future<void>.delayed(Duration.zero);
         threads.add(replied);
       },
@@ -88,8 +103,35 @@ void main() {
       'reports a deleted conversation as a loaded, empty thread',
       setUp: () => threads.add(null),
       build: buildCubit,
-      act: (cubit) => cubit.load(),
+      act: (cubit) => cubit.open('c-1'),
       expect: () => [empty.copyWith(isLoaded: true)],
+    );
+
+    blocTest<ConversationThreadCubit, ConversationThreadState>(
+      'asks the question it was opened with once the thread is read',
+      setUp: () => stubReply(() async => replied),
+      build: buildCubit,
+      act: (cubit) async {
+        cubit.open('c-1', ask: ' Why? ');
+        await Future<void>.delayed(Duration.zero);
+      },
+      expect: () => [
+        loaded,
+        loaded.copyWith(pending: 'Why?'),
+        loaded.copyWith(pending: 'Why?', partialAnswer: 'Be'),
+        loaded.copyWith(thread: replied),
+        loaded.copyWith(thread: replied, isWritingNotes: true),
+        loaded.copyWith(thread: replied),
+      ],
+      verify: (_) {
+        verify(
+          () => repository.reply(
+            'c-1',
+            'Why?',
+            onPartial: any(named: 'onPartial'),
+          ),
+        ).called(1);
+      },
     );
   });
 
@@ -107,16 +149,49 @@ void main() {
 
   group('send', () {
     blocTest<ConversationThreadCubit, ConversationThreadState>(
-      'shows the message as pending, then the stored thread',
+      'shows the message as pending, the answer as it comes, then the stored '
+      'thread and its notes',
       setUp: () => stubReply(() async => replied),
-      build: buildCubit,
+      build: buildOpenCubit,
       seed: () => loaded.copyWith(draft: ' Why? '),
       act: (cubit) => cubit.send(),
       expect: () => [
         loaded.copyWith(pending: 'Why?'),
+        loaded.copyWith(pending: 'Why?', partialAnswer: 'Be'),
+        loaded.copyWith(thread: replied),
+        loaded.copyWith(thread: replied, isWritingNotes: true),
         loaded.copyWith(thread: replied),
       ],
-      verify: (_) => verify(() => repository.reply('c-1', 'Why?')).called(1),
+      verify: (_) {
+        verify(
+          () => repository.reply(
+            'c-1',
+            'Why?',
+            onPartial: any(named: 'onPartial'),
+          ),
+        ).called(1);
+        verify(() => repository.addInsights('c-1')).called(1);
+      },
+    );
+
+    blocTest<ConversationThreadCubit, ConversationThreadState>(
+      'keeps the stored thread when the notes fail',
+      setUp: () {
+        stubReply(() async => replied);
+        when(
+          () => repository.addInsights('c-1'),
+        ).thenAnswer((_) async => throw Exception('boom'));
+      },
+      build: buildOpenCubit,
+      seed: () => loaded.copyWith(draft: 'Why?'),
+      act: (cubit) => cubit.send(),
+      skip: 2,
+      expect: () => [
+        loaded.copyWith(thread: replied),
+        loaded.copyWith(thread: replied, isWritingNotes: true),
+        loaded.copyWith(thread: replied),
+      ],
+      errors: () => [isA<Exception>()],
     );
 
     blocTest<ConversationThreadCubit, ConversationThreadState>(
@@ -124,11 +199,12 @@ void main() {
       setUp: () => stubReply(
         () async => throw const QuestionException(QuestionFailure.network),
       ),
-      build: buildCubit,
+      build: buildOpenCubit,
       seed: () => loaded.copyWith(draft: 'Why?'),
       act: (cubit) => cubit.send(),
       expect: () => [
         loaded.copyWith(pending: 'Why?'),
+        loaded.copyWith(pending: 'Why?', partialAnswer: 'Be'),
         loaded.copyWith(draft: 'Why?', failure: QuestionFailure.network),
       ],
       errors: () => [isA<QuestionException>()],
@@ -137,11 +213,11 @@ void main() {
     blocTest<ConversationThreadCubit, ConversationThreadState>(
       'maps unexpected errors to unknown',
       setUp: () => stubReply(() async => throw Exception('boom')),
-      build: buildCubit,
+      build: buildOpenCubit,
       seed: () => loaded.copyWith(draft: 'Why?'),
       act: (cubit) => cubit.send(),
+      skip: 2,
       expect: () => [
-        loaded.copyWith(pending: 'Why?'),
         loaded.copyWith(draft: 'Why?', failure: QuestionFailure.unknown),
       ],
       errors: () => [isA<Exception>()],
@@ -150,28 +226,138 @@ void main() {
     blocTest<ConversationThreadCubit, ConversationThreadState>(
       'clears the previous failure when sending again',
       setUp: () => stubReply(() async => replied),
-      build: buildCubit,
+      build: buildOpenCubit,
       seed: () =>
           loaded.copyWith(draft: 'Why?', failure: QuestionFailure.network),
       act: (cubit) => cubit.send(),
       expect: () => [
         loaded.copyWith(pending: 'Why?'),
+        loaded.copyWith(pending: 'Why?', partialAnswer: 'Be'),
+        loaded.copyWith(thread: replied),
+        loaded.copyWith(thread: replied, isWritingNotes: true),
         loaded.copyWith(thread: replied),
       ],
     );
 
     blocTest<ConversationThreadCubit, ConversationThreadState>(
       'ignores send while a reply is in flight',
-      build: buildCubit,
+      build: buildOpenCubit,
       seed: () => loaded.copyWith(draft: 'More', pending: 'Why?'),
       act: (cubit) => cubit.send(),
       expect: () => const <ConversationThreadState>[],
-      verify: (_) => verifyNever(() => repository.reply(any(), any())),
+      verify: (_) => verifyNever(
+        () =>
+            repository.reply(any(), any(), onPartial: any(named: 'onPartial')),
+      ),
+    );
+  });
+
+  group('askFollowUp', () {
+    blocTest<ConversationThreadCubit, ConversationThreadState>(
+      'sends the question and leaves the composer as it is',
+      setUp: () => stubReply(() async => replied),
+      build: buildOpenCubit,
+      seed: () => loaded.copyWith(draft: 'Draft'),
+      act: (cubit) => cubit.askFollowUp('Why?'),
+      expect: () => [
+        loaded.copyWith(draft: 'Draft', pending: 'Why?'),
+        loaded.copyWith(draft: 'Draft', pending: 'Why?', partialAnswer: 'Be'),
+        loaded.copyWith(draft: 'Draft', thread: replied),
+        loaded.copyWith(draft: 'Draft', thread: replied, isWritingNotes: true),
+        loaded.copyWith(draft: 'Draft', thread: replied),
+      ],
+    );
+  });
+
+  group('startLesson', () {
+    const lesson = LessonRequest(
+      topic: 'Best album?',
+      interest: UserInterest.music,
+      level: LearningLevel.beginner,
+    );
+    final ConversationThreadState starting = empty.copyWith(
+      isLoaded: true,
+      lesson: lesson,
+      pending: 'Best album?',
+    );
+
+    void stubAnswer(Future<String> Function() result) {
+      when(
+        () => repository.generateAnswer(
+          'Best album?',
+          interest: UserInterest.music,
+          level: LearningLevel.beginner,
+          onPartial: any(named: 'onPartial'),
+        ),
+      ).thenAnswer((invocation) {
+        final onPartial =
+            invocation.namedArguments[#onPartial] as PartialAnswerCallback?;
+        onPartial?.call('Abbey');
+        return result();
+      });
+    }
+
+    blocTest<ConversationThreadCubit, ConversationThreadState>(
+      'writes the first answer, saves the lesson and follows it',
+      setUp: () {
+        stubAnswer(() async => 'Abbey Road');
+        when(
+          () => repository.save(
+            question: 'Best album?',
+            answer: 'Abbey Road',
+            interest: UserInterest.music,
+            level: LearningLevel.beginner,
+          ),
+        ).thenAnswer((_) async => thread.conversation);
+      },
+      build: buildCubit,
+      act: (cubit) => cubit.startLesson(lesson),
+      expect: () => [
+        starting,
+        starting.copyWith(partialAnswer: 'Abbey'),
+        loaded,
+        loaded.copyWith(isWritingNotes: true),
+        loaded,
+      ],
+      verify: (_) {
+        verify(() => repository.watchThread('c-1')).called(1);
+        verify(() => repository.addInsights('c-1')).called(1);
+      },
+    );
+
+    blocTest<ConversationThreadCubit, ConversationThreadState>(
+      'keeps the lesson to retry when it fails',
+      setUp: () => stubAnswer(
+        () async => throw const QuestionException(QuestionFailure.network),
+      ),
+      build: buildCubit,
+      act: (cubit) => cubit.startLesson(lesson),
+      expect: () => [
+        starting,
+        starting.copyWith(partialAnswer: 'Abbey'),
+        empty.copyWith(
+          isLoaded: true,
+          lesson: lesson,
+          failure: QuestionFailure.network,
+        ),
+      ],
+      errors: () => [isA<QuestionException>()],
+      verify: (cubit) {
+        expect(cubit.state.lessonFailed, isTrue);
+        verifyNever(
+          () => repository.save(
+            question: any(named: 'question'),
+            answer: any(named: 'answer'),
+            interest: any(named: 'interest'),
+            level: any(named: 'level'),
+          ),
+        );
+      },
     );
   });
 
   test('stops following the thread after close', () async {
-    final ConversationThreadCubit cubit = buildCubit()..load();
+    final ConversationThreadCubit cubit = buildOpenCubit();
     await Future<void>.delayed(Duration.zero);
     await cubit.close();
 

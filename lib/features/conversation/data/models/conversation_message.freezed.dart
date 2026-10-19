@@ -14,7 +14,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ConversationMessage {
 
- String get id; MessageRole get role; String get text; DateTime get createdAt;
+ String get id; MessageRole get role; String get text; DateTime get createdAt;/// Study notes for an answer; `null` for questions and until they're
+/// generated.
+ AnswerInsights? get insights;
 /// Create a copy of ConversationMessage
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +27,16 @@ $ConversationMessageCopyWith<ConversationMessage> get copyWith => _$Conversation
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationMessage&&(identical(other.id, id) || other.id == id)&&(identical(other.role, role) || other.role == role)&&(identical(other.text, text) || other.text == text)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationMessage&&(identical(other.id, id) || other.id == id)&&(identical(other.role, role) || other.role == role)&&(identical(other.text, text) || other.text == text)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.insights, insights) || other.insights == insights));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,role,text,createdAt);
+int get hashCode => Object.hash(runtimeType,id,role,text,createdAt,insights);
 
 @override
 String toString() {
-  return 'ConversationMessage(id: $id, role: $role, text: $text, createdAt: $createdAt)';
+  return 'ConversationMessage(id: $id, role: $role, text: $text, createdAt: $createdAt, insights: $insights)';
 }
 
 
@@ -45,11 +47,11 @@ abstract mixin class $ConversationMessageCopyWith<$Res>  {
   factory $ConversationMessageCopyWith(ConversationMessage value, $Res Function(ConversationMessage) _then) = _$ConversationMessageCopyWithImpl;
 @useResult
 $Res call({
- String id, MessageRole role, String text, DateTime createdAt
+ String id, MessageRole role, String text, DateTime createdAt, AnswerInsights? insights
 });
 
 
-
+$AnswerInsightsCopyWith<$Res>? get insights;
 
 }
 /// @nodoc
@@ -62,16 +64,29 @@ class _$ConversationMessageCopyWithImpl<$Res>
 
 /// Create a copy of ConversationMessage
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? role = null,Object? text = null,Object? createdAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? role = null,Object? text = null,Object? createdAt = null,Object? insights = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
 as MessageRole,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
 as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,insights: freezed == insights ? _self.insights : insights // ignore: cast_nullable_to_non_nullable
+as AnswerInsights?,
   ));
 }
+/// Create a copy of ConversationMessage
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AnswerInsightsCopyWith<$Res>? get insights {
+    if (_self.insights == null) {
+    return null;
+  }
 
+  return $AnswerInsightsCopyWith<$Res>(_self.insights!, (value) {
+    return _then(_self.copyWith(insights: value));
+  });
+}
 }
 
 
@@ -153,10 +168,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  MessageRole role,  String text,  DateTime createdAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  MessageRole role,  String text,  DateTime createdAt,  AnswerInsights? insights)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ConversationMessage() when $default != null:
-return $default(_that.id,_that.role,_that.text,_that.createdAt);case _:
+return $default(_that.id,_that.role,_that.text,_that.createdAt,_that.insights);case _:
   return orElse();
 
 }
@@ -174,10 +189,10 @@ return $default(_that.id,_that.role,_that.text,_that.createdAt);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  MessageRole role,  String text,  DateTime createdAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  MessageRole role,  String text,  DateTime createdAt,  AnswerInsights? insights)  $default,) {final _that = this;
 switch (_that) {
 case _ConversationMessage():
-return $default(_that.id,_that.role,_that.text,_that.createdAt);case _:
+return $default(_that.id,_that.role,_that.text,_that.createdAt,_that.insights);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -194,10 +209,10 @@ return $default(_that.id,_that.role,_that.text,_that.createdAt);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  MessageRole role,  String text,  DateTime createdAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  MessageRole role,  String text,  DateTime createdAt,  AnswerInsights? insights)?  $default,) {final _that = this;
 switch (_that) {
 case _ConversationMessage() when $default != null:
-return $default(_that.id,_that.role,_that.text,_that.createdAt);case _:
+return $default(_that.id,_that.role,_that.text,_that.createdAt,_that.insights);case _:
   return null;
 
 }
@@ -209,13 +224,16 @@ return $default(_that.id,_that.role,_that.text,_that.createdAt);case _:
 
 
 class _ConversationMessage implements ConversationMessage {
-  const _ConversationMessage({required this.id, required this.role, required this.text, required this.createdAt});
+  const _ConversationMessage({required this.id, required this.role, required this.text, required this.createdAt, this.insights});
   
 
 @override final  String id;
 @override final  MessageRole role;
 @override final  String text;
 @override final  DateTime createdAt;
+/// Study notes for an answer; `null` for questions and until they're
+/// generated.
+@override final  AnswerInsights? insights;
 
 /// Create a copy of ConversationMessage
 /// with the given fields replaced by the non-null parameter values.
@@ -227,16 +245,16 @@ _$ConversationMessageCopyWith<_ConversationMessage> get copyWith => __$Conversat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationMessage&&(identical(other.id, id) || other.id == id)&&(identical(other.role, role) || other.role == role)&&(identical(other.text, text) || other.text == text)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationMessage&&(identical(other.id, id) || other.id == id)&&(identical(other.role, role) || other.role == role)&&(identical(other.text, text) || other.text == text)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.insights, insights) || other.insights == insights));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,role,text,createdAt);
+int get hashCode => Object.hash(runtimeType,id,role,text,createdAt,insights);
 
 @override
 String toString() {
-  return 'ConversationMessage(id: $id, role: $role, text: $text, createdAt: $createdAt)';
+  return 'ConversationMessage(id: $id, role: $role, text: $text, createdAt: $createdAt, insights: $insights)';
 }
 
 
@@ -247,11 +265,11 @@ abstract mixin class _$ConversationMessageCopyWith<$Res> implements $Conversatio
   factory _$ConversationMessageCopyWith(_ConversationMessage value, $Res Function(_ConversationMessage) _then) = __$ConversationMessageCopyWithImpl;
 @override @useResult
 $Res call({
- String id, MessageRole role, String text, DateTime createdAt
+ String id, MessageRole role, String text, DateTime createdAt, AnswerInsights? insights
 });
 
 
-
+@override $AnswerInsightsCopyWith<$Res>? get insights;
 
 }
 /// @nodoc
@@ -264,17 +282,30 @@ class __$ConversationMessageCopyWithImpl<$Res>
 
 /// Create a copy of ConversationMessage
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? role = null,Object? text = null,Object? createdAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? role = null,Object? text = null,Object? createdAt = null,Object? insights = freezed,}) {
   return _then(_ConversationMessage(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
 as MessageRole,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
 as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,insights: freezed == insights ? _self.insights : insights // ignore: cast_nullable_to_non_nullable
+as AnswerInsights?,
   ));
 }
 
+/// Create a copy of ConversationMessage
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AnswerInsightsCopyWith<$Res>? get insights {
+    if (_self.insights == null) {
+    return null;
+  }
 
+  return $AnswerInsightsCopyWith<$Res>(_self.insights!, (value) {
+    return _then(_self.copyWith(insights: value));
+  });
+}
 }
 
 // dart format on

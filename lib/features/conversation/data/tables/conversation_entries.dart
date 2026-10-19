@@ -1,3 +1,5 @@
+import 'package:ai_app/features/conversation/data/converters/answer_insights_converter.dart';
+import 'package:ai_app/features/conversation/domain/enums/learning_level.dart';
 import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:drift/drift.dart';
 
@@ -18,6 +20,13 @@ class ConversationEntries extends Table {
   TextColumn get question => text()();
   TextColumn get answer => text()();
   DateTimeColumn get createdAt => dateTime()();
+
+  /// Set for lessons; `null` for quick questions.
+  TextColumn get level => textEnum<LearningLevel>().nullable()();
+
+  /// Study notes for [answer], added after it's saved.
+  TextColumn get insights =>
+      text().map(const AnswerInsightsConverter()).nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

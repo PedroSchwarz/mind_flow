@@ -279,4 +279,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountLogoutError => 'Couldn\'t log out. Please try again.';
+
+  @override
+  String get navLearn => 'Learn';
+
+  @override
+  String get learnTitle => 'Learn something new';
+
+  @override
+  String get learnSubtitle => 'Guided lessons at your level';
+
+  @override
+  String get learnInterestTitle => 'Topic';
+
+  @override
+  String get learnLevelTitle => 'Your level';
+
+  @override
+  String get levelBeginner => 'Beginner';
+
+  @override
+  String get levelStudent => 'Student';
+
+  @override
+  String get levelExpert => 'Expert';
+
+  @override
+  String get levelBeginnerDescription =>
+      'Plain words, no jargon and plenty of examples.';
+
+  @override
+  String get levelStudentDescription =>
+      'The proper terms and the reasoning behind them.';
+
+  @override
+  String get levelExpertDescription =>
+      'Precise and technical, with the nuances and trade-offs.';
+
+  @override
+  String get learnTopicLabel => 'What do you want to learn?';
+
+  @override
+  String get learnTopicHint => 'e.g. How do vaccines train the immune system?';
+
+  @override
+  String get learnStart => 'Start lesson';
+
+  @override
+  String get learnLessonsTitle => 'Your lessons';
+
+  @override
+  String get learnNoLessons => 'Your lessons will show up here.';
+
+  @override
+  String lessonLevel(String level) {
+    return 'Lesson · $level';
+  }
+
+  @override
+  String get lessonRetry => 'Try again';
+
+  @override
+  String get insightsTakeaways => 'Key takeaways';
+
+  @override
+  String get insightsKeepExploring => 'Keep exploring';
+
+  @override
+  String get insightsWriting => 'Writing study notes…';
 }

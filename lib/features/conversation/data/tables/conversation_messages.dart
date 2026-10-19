@@ -1,3 +1,4 @@
+import 'package:ai_app/features/conversation/data/converters/answer_insights_converter.dart';
 import 'package:ai_app/features/conversation/data/tables/conversation_entries.dart';
 import 'package:ai_app/features/conversation/domain/enums/message_role.dart';
 import 'package:drift/drift.dart';
@@ -22,6 +23,11 @@ class ConversationMessages extends Table {
   TextColumn get role => textEnum<MessageRole>()();
   TextColumn get body => text()();
   DateTimeColumn get createdAt => dateTime()();
+
+  /// Study notes for an answer (model messages only), added after it's
+  /// stored.
+  TextColumn get insights =>
+      text().map(const AnswerInsightsConverter()).nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

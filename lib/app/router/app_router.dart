@@ -1,7 +1,9 @@
 import 'package:ai_app/app/router/app_shell.dart';
+import 'package:ai_app/features/conversation/data/models/lesson_request.dart';
 import 'package:ai_app/features/conversation/presentation/views/conversation_thread_page.dart';
 import 'package:ai_app/features/history/presentation/views/history_page.dart';
 import 'package:ai_app/features/home/presentation/views/home_page.dart';
+import 'package:ai_app/features/learn/presentation/views/learn_page.dart';
 import 'package:ai_app/features/onboarding/presentation/views/onboarding_page.dart';
 import 'package:ai_app/features/profile/presentation/views/account_page.dart';
 import 'package:ai_app/features/profile/presentation/views/edit_interests_page.dart';
@@ -23,8 +25,8 @@ final GoRouter appRouter = GoRouter(
       name: OnboardingPage.routeName,
       builder: (context, state) => const OnboardingPage(),
     ),
-    // The tabs. Pages pushed from them (profile, threads) are top-level
-    // routes, so they cover the navigation bar.
+    // The tabs. Pages pushed from them (profile, threads, lessons) are
+    // top-level routes, so they cover the navigation bar.
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) =>
           AppShell(navigationShell: navigationShell),
@@ -35,6 +37,15 @@ final GoRouter appRouter = GoRouter(
               path: '/${HomePage.routeName}',
               name: HomePage.routeName,
               builder: (context, state) => const HomePage(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/${LearnPage.routeName}',
+              name: LearnPage.routeName,
+              builder: (context, state) => const LearnPage(),
             ),
           ],
         ),
@@ -75,8 +86,18 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/${ConversationThreadPage.routeName}/:id',
       name: ConversationThreadPage.routeName,
+      builder: (context, state) => ConversationThreadPage(
+        conversationId: state.pathParameters['id']!,
+        ask: state.uri.queryParameters[ConversationThreadPage.askParameter],
+      ),
+    ),
+    // The lesson comes as `extra`, so it's lost when the route is restored:
+    // the page then shows that there's nothing to open.
+    GoRoute(
+      path: '/${ConversationThreadPage.lessonRouteName}',
+      name: ConversationThreadPage.lessonRouteName,
       builder: (context, state) =>
-          ConversationThreadPage(conversationId: state.pathParameters['id']!),
+          ConversationThreadPage.lesson(lesson: state.extra as LessonRequest?),
     ),
   ],
 );

@@ -341,5 +341,95 @@
   "accountLogoutError": "Couldn''t log out. Please try again.",
   "@accountLogoutError": {
     "description": "Shown when the logout failed"
+  },
+  "navLearn": "Learn",
+  "@navLearn": {
+    "description": "Bottom navigation destination for guided lessons"
+  },
+  "learnTitle": "Learn something new",
+  "@learnTitle": {
+    "description": "Title of the Learn tab"
+  },
+  "learnSubtitle": "Guided lessons at your level",
+  "@learnSubtitle": {
+    "description": "Below the Learn tab title"
+  },
+  "learnInterestTitle": "Topic",
+  "@learnInterestTitle": {
+    "description": "Header of the interest chips on the Learn tab"
+  },
+  "learnLevelTitle": "Your level",
+  "@learnLevelTitle": {
+    "description": "Header of the level selector on the Learn tab"
+  },
+  "levelBeginner": "Beginner",
+  "@levelBeginner": {
+    "description": "Learning level for someone new to a topic"
+  },
+  "levelStudent": "Student",
+  "@levelStudent": {
+    "description": "Learning level for someone with some background"
+  },
+  "levelExpert": "Expert",
+  "@levelExpert": {
+    "description": "Learning level for an expert"
+  },
+  "levelBeginnerDescription": "Plain words, no jargon and plenty of examples.",
+  "@levelBeginnerDescription": {
+    "description": "Explains the beginner level below the level selector"
+  },
+  "levelStudentDescription": "The proper terms and the reasoning behind them.",
+  "@levelStudentDescription": {
+    "description": "Explains the student level below the level selector"
+  },
+  "levelExpertDescription": "Precise and technical, with the nuances and trade-offs.",
+  "@levelExpertDescription": {
+    "description": "Explains the expert level below the level selector"
+  },
+  "learnTopicLabel": "What do you want to learn?",
+  "@learnTopicLabel": {
+    "description": "Label of the lesson topic field"
+  },
+  "learnTopicHint": "e.g. How do vaccines train the immune system?",
+  "@learnTopicHint": {
+    "description": "Hint of the lesson topic field"
+  },
+  "learnStart": "Start lesson",
+  "@learnStart": {
+    "description": "Button that starts a lesson"
+  },
+  "learnLessonsTitle": "Your lessons",
+  "@learnLessonsTitle": {
+    "description": "Header of the lesson list on the Learn tab"
+  },
+  "learnNoLessons": "Your lessons will show up here.",
+  "@learnNoLessons": {
+    "description": "Shown on the Learn tab when there are no lessons"
+  },
+  "lessonLevel": "Lesson · {level}",
+  "@lessonLevel": {
+    "description": "Label of a lesson in lists, with its level",
+    "placeholders": {
+      "level": {
+        "type": "String",
+        "example": "Beginner"
+      }
+    }
+  },
+  "lessonRetry": "Try again",
+  "@lessonRetry": {
+    "description": "Button that starts a lesson again after it failed"
+  },
+  "insightsTakeaways": "Key takeaways",
+  "@insightsTakeaways": {
+    "description": "Header of the key points under an answer"
+  },
+  "insightsKeepExploring": "Keep exploring",
+  "@insightsKeepExploring": {
+    "description": "Header of the suggested follow-up questions under an answer"
+  },
+  "insightsWriting": "Writing study notes…",
+  "@insightsWriting": {
+    "description": "Shown under an answer while its key takeaways are generated"
   }
 }

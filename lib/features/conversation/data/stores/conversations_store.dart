@@ -1,4 +1,5 @@
 import 'package:ai_app/app/database/app_database.dart';
+import 'package:ai_app/features/conversation/data/models/answer_insights.dart';
 import 'package:ai_app/features/conversation/data/models/conversation.dart';
 import 'package:ai_app/features/conversation/data/models/conversation_message.dart';
 import 'package:ai_app/features/conversation/data/models/conversation_summary.dart';
@@ -32,8 +33,12 @@ class ConversationsStore {
   }
 
   /// Every conversation with its thread's size, most recently active first.
-  /// Only the ones about [interest] when it's set.
-  Stream<List<ConversationSummary>> watchSummaries({UserInterest? interest}) {
+  /// Only the ones about [interest] when it's set, and only lessons when
+  /// [lessonsOnly].
+  Stream<List<ConversationSummary>> watchSummaries({
+    UserInterest? interest,
+    bool lessonsOnly = false,
+  }) {
     final $ConversationEntriesTable conversations = _db.conversationEntries;
     final $ConversationMessagesTable messages = _db.conversationMessages;
     final Expression<int> messageCount = messages.id.count();
@@ -64,6 +69,7 @@ class ConversationsStore {
     if (interest != null) {
       query.where(conversations.interest.equalsValue(interest));
     }
+    if (lessonsOnly) query.where(conversations.level.isNotNull());
 
     return query.watch().map(
       (rows) => [
@@ -131,6 +137,7 @@ class ConversationsStore {
             role: message.role,
             body: message.text,
             createdAt: message.createdAt,
+            insights: Value(message.insights),
           ),
       ]);
     });
@@ -146,8 +153,22 @@ class ConversationsStore {
             question: conversation.question,
             answer: conversation.answer,
             createdAt: conversation.createdAt,
+            level: Value(conversation.level),
+            insights: Value(conversation.insights),
           ),
         );
+  }
+
+  /// Study notes for the opening answer of conversation [id].
+  Future<void> updateInsights(String id, AnswerInsights insights) {
+    return (_db.update(_db.conversationEntries)..where((t) => t.id.equals(id)))
+        .write(ConversationEntriesCompanion(insights: Value(insights)));
+  }
+
+  /// Study notes for the answer stored as message [id].
+  Future<void> updateMessageInsights(String id, AnswerInsights insights) {
+    return (_db.update(_db.conversationMessages)..where((t) => t.id.equals(id)))
+        .write(ConversationMessagesCompanion(insights: Value(insights)));
   }
 
   Future<void> delete(String id) {
@@ -165,6 +186,7 @@ class ConversationsStore {
       role: row.role,
       text: row.body,
       createdAt: row.createdAt,
+      insights: row.insights,
     );
   }
 
@@ -175,6 +197,8 @@ class ConversationsStore {
       question: row.question,
       answer: row.answer,
       createdAt: row.createdAt,
+      level: row.level,
+      insights: row.insights,
     );
   }
 }

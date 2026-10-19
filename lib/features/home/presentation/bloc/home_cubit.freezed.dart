@@ -128,12 +128,12 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( String answer,  Conversation? conversation)?  success,TResult Function( ConversationThread thread)?  history,TResult Function( QuestionFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function( String partial)?  loading,TResult Function( String answer,  Conversation? conversation,  AnswerInsights? insights,  bool isWritingNotes)?  success,TResult Function( ConversationThread thread)?  history,TResult Function( QuestionFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AnswerInitial() when initial != null:
 return initial();case AnswerLoading() when loading != null:
-return loading();case AnswerSuccess() when success != null:
-return success(_that.answer,_that.conversation);case AnswerHistory() when history != null:
+return loading(_that.partial);case AnswerSuccess() when success != null:
+return success(_that.answer,_that.conversation,_that.insights,_that.isWritingNotes);case AnswerHistory() when history != null:
 return history(_that.thread);case AnswerFailure() when failure != null:
 return failure(_that.failure);case _:
   return orElse();
@@ -153,12 +153,12 @@ return failure(_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( String answer,  Conversation? conversation)  success,required TResult Function( ConversationThread thread)  history,required TResult Function( QuestionFailure failure)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function( String partial)  loading,required TResult Function( String answer,  Conversation? conversation,  AnswerInsights? insights,  bool isWritingNotes)  success,required TResult Function( ConversationThread thread)  history,required TResult Function( QuestionFailure failure)  failure,}) {final _that = this;
 switch (_that) {
 case AnswerInitial():
 return initial();case AnswerLoading():
-return loading();case AnswerSuccess():
-return success(_that.answer,_that.conversation);case AnswerHistory():
+return loading(_that.partial);case AnswerSuccess():
+return success(_that.answer,_that.conversation,_that.insights,_that.isWritingNotes);case AnswerHistory():
 return history(_that.thread);case AnswerFailure():
 return failure(_that.failure);}
 }
@@ -174,12 +174,12 @@ return failure(_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( String answer,  Conversation? conversation)?  success,TResult? Function( ConversationThread thread)?  history,TResult? Function( QuestionFailure failure)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function( String partial)?  loading,TResult? Function( String answer,  Conversation? conversation,  AnswerInsights? insights,  bool isWritingNotes)?  success,TResult? Function( ConversationThread thread)?  history,TResult? Function( QuestionFailure failure)?  failure,}) {final _that = this;
 switch (_that) {
 case AnswerInitial() when initial != null:
 return initial();case AnswerLoading() when loading != null:
-return loading();case AnswerSuccess() when success != null:
-return success(_that.answer,_that.conversation);case AnswerHistory() when history != null:
+return loading(_that.partial);case AnswerSuccess() when success != null:
+return success(_that.answer,_that.conversation,_that.insights,_that.isWritingNotes);case AnswerHistory() when history != null:
 return history(_that.thread);case AnswerFailure() when failure != null:
 return failure(_that.failure);case _:
   return null;
@@ -225,43 +225,79 @@ String toString() {
 
 
 class AnswerLoading implements AnswerState {
-  const AnswerLoading();
+  const AnswerLoading({this.partial = ''});
   
 
+@JsonKey() final  String partial;
 
-
+/// Create a copy of AnswerState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AnswerLoadingCopyWith<AnswerLoading> get copyWith => _$AnswerLoadingCopyWithImpl<AnswerLoading>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AnswerLoading);
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AnswerLoading&&(identical(other.partial, partial) || other.partial == partial));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode => Object.hash(runtimeType,partial);
 
 @override
 String toString() {
-  return 'AnswerState.loading()';
+  return 'AnswerState.loading(partial: $partial)';
 }
 
 
 }
 
+/// @nodoc
+abstract mixin class $AnswerLoadingCopyWith<$Res> implements $AnswerStateCopyWith<$Res> {
+  factory $AnswerLoadingCopyWith(AnswerLoading value, $Res Function(AnswerLoading) _then) = _$AnswerLoadingCopyWithImpl;
+@useResult
+$Res call({
+ String partial
+});
 
 
+
+
+}
+/// @nodoc
+class _$AnswerLoadingCopyWithImpl<$Res>
+    implements $AnswerLoadingCopyWith<$Res> {
+  _$AnswerLoadingCopyWithImpl(this._self, this._then);
+
+  final AnswerLoading _self;
+  final $Res Function(AnswerLoading) _then;
+
+/// Create a copy of AnswerState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? partial = null,}) {
+  return _then(AnswerLoading(
+partial: null == partial ? _self.partial : partial // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
 
 /// @nodoc
 
 
 class AnswerSuccess implements AnswerState {
-  const AnswerSuccess(this.answer, {this.conversation});
+  const AnswerSuccess(this.answer, {this.conversation, this.insights, this.isWritingNotes = false});
   
 
  final  String answer;
  final  Conversation? conversation;
+ final  AnswerInsights? insights;
+@JsonKey() final  bool isWritingNotes;
 
 /// Create a copy of AnswerState
 /// with the given fields replaced by the non-null parameter values.
@@ -273,16 +309,16 @@ $AnswerSuccessCopyWith<AnswerSuccess> get copyWith => _$AnswerSuccessCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AnswerSuccess&&(identical(other.answer, answer) || other.answer == answer)&&(identical(other.conversation, conversation) || other.conversation == conversation));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AnswerSuccess&&(identical(other.answer, answer) || other.answer == answer)&&(identical(other.conversation, conversation) || other.conversation == conversation)&&(identical(other.insights, insights) || other.insights == insights)&&(identical(other.isWritingNotes, isWritingNotes) || other.isWritingNotes == isWritingNotes));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,answer,conversation);
+int get hashCode => Object.hash(runtimeType,answer,conversation,insights,isWritingNotes);
 
 @override
 String toString() {
-  return 'AnswerState.success(answer: $answer, conversation: $conversation)';
+  return 'AnswerState.success(answer: $answer, conversation: $conversation, insights: $insights, isWritingNotes: $isWritingNotes)';
 }
 
 
@@ -293,11 +329,11 @@ abstract mixin class $AnswerSuccessCopyWith<$Res> implements $AnswerStateCopyWit
   factory $AnswerSuccessCopyWith(AnswerSuccess value, $Res Function(AnswerSuccess) _then) = _$AnswerSuccessCopyWithImpl;
 @useResult
 $Res call({
- String answer, Conversation? conversation
+ String answer, Conversation? conversation, AnswerInsights? insights, bool isWritingNotes
 });
 
 
-$ConversationCopyWith<$Res>? get conversation;
+$ConversationCopyWith<$Res>? get conversation;$AnswerInsightsCopyWith<$Res>? get insights;
 
 }
 /// @nodoc
@@ -310,11 +346,13 @@ class _$AnswerSuccessCopyWithImpl<$Res>
 
 /// Create a copy of AnswerState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? answer = null,Object? conversation = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? answer = null,Object? conversation = freezed,Object? insights = freezed,Object? isWritingNotes = null,}) {
   return _then(AnswerSuccess(
 null == answer ? _self.answer : answer // ignore: cast_nullable_to_non_nullable
 as String,conversation: freezed == conversation ? _self.conversation : conversation // ignore: cast_nullable_to_non_nullable
-as Conversation?,
+as Conversation?,insights: freezed == insights ? _self.insights : insights // ignore: cast_nullable_to_non_nullable
+as AnswerInsights?,isWritingNotes: null == isWritingNotes ? _self.isWritingNotes : isWritingNotes // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -329,6 +367,18 @@ $ConversationCopyWith<$Res>? get conversation {
 
   return $ConversationCopyWith<$Res>(_self.conversation!, (value) {
     return _then(_self.copyWith(conversation: value));
+  });
+}/// Create a copy of AnswerState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AnswerInsightsCopyWith<$Res>? get insights {
+    if (_self.insights == null) {
+    return null;
+  }
+
+  return $AnswerInsightsCopyWith<$Res>(_self.insights!, (value) {
+    return _then(_self.copyWith(insights: value));
   });
 }
 }

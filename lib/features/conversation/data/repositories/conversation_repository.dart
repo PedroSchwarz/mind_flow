@@ -1,9 +1,11 @@
 import 'package:ai_app/features/conversation/data/exceptions/question_exception.dart';
+import 'package:ai_app/features/conversation/data/models/answer_insights.dart';
 import 'package:ai_app/features/conversation/data/models/conversation.dart';
 import 'package:ai_app/features/conversation/data/models/conversation_message.dart';
 import 'package:ai_app/features/conversation/data/models/conversation_summary.dart';
 import 'package:ai_app/features/conversation/data/models/conversation_thread.dart';
 import 'package:ai_app/features/conversation/data/stores/conversations_store.dart';
+import 'package:ai_app/features/conversation/domain/enums/learning_level.dart';
 import 'package:ai_app/features/conversation/domain/enums/message_role.dart';
 import 'package:ai_app/features/user/domain/enums/user_interest.dart';
 import 'package:genkit/genkit.dart';
@@ -11,6 +13,9 @@ import 'package:genkit_google_genai/genkit_google_genai.dart';
 import 'package:http/http.dart' as http;
 import 'package:rxdart/rxdart.dart';
 import 'package:uuid/uuid.dart';
+
+/// Called with the answer generated so far, every time it grows.
+typedef PartialAnswerCallback = void Function(String answer);
 
 /// Answers questions with Gemini and keeps the exchanges on the device: the
 /// database is the source of truth and the UI follows it through
@@ -50,9 +55,21 @@ class ConversationRepository {
 
   /// Throws a [QuestionException] when the answer can't be generated.
   ///
-  /// When [interest] is set, the conversation is about that topic.
-  Future<String> generateAnswer(String question, {UserInterest? interest}) {
-    return _generate(prompt: question, interest: interest);
+  /// When [interest] is set, the conversation is about that topic. With a
+  /// [level] the answer is a lesson at that level; without one it's a quick,
+  /// direct answer. [onPartial] follows the answer while it's written.
+  Future<String> generateAnswer(
+    String question, {
+    UserInterest? interest,
+    LearningLevel? level,
+    PartialAnswerCallback? onPartial,
+  }) {
+    return _generate(
+      prompt: question,
+      interest: interest,
+      level: level,
+      onPartial: onPartial,
+    );
   }
 
   /// Emits the conversation with its follow-ups right away, then again after
@@ -69,10 +86,15 @@ class ConversationRepository {
   }
 
   /// Sends [text] with the whole thread as context and stores the exchange.
+  /// [onPartial] follows the answer while it's written.
   ///
   /// Returns the thread including the new messages. Nothing is stored when
   /// the answer fails: throws a [QuestionException].
-  Future<ConversationThread> reply(String conversationId, String text) async {
+  Future<ConversationThread> reply(
+    String conversationId,
+    String text, {
+    PartialAnswerCallback? onPartial,
+  }) async {
     final ConversationThread? thread = await watchThread(conversationId).first;
     if (thread == null) {
       throw QuestionException(
@@ -100,6 +122,8 @@ class ConversationRepository {
       ],
       prompt: question.text,
       interest: thread.conversation.interest,
+      level: thread.conversation.level,
+      onPartial: onPartial,
     );
     final reply = ConversationMessage(
       id: _uuid.v4(),
@@ -112,28 +136,68 @@ class ConversationRepository {
     return thread.copyWith(replies: [...thread.replies, question, reply]);
   }
 
+  /// Writes study notes for the conversation's latest answer, stores them
+  /// with it and returns them.
+  ///
+  /// Throws a [QuestionException] when they can't be generated.
+  Future<AnswerInsights> addInsights(String conversationId) async {
+    final ConversationThread? thread = await watchThread(conversationId).first;
+    if (thread == null) {
+      throw QuestionException(
+        QuestionFailure.unknown,
+        cause: 'Conversation $conversationId no longer exists',
+      );
+    }
+
+    final GenerateResponseHelper<AnswerInsights> response = await _call(
+      () => _genkit.generate(
+        model: googleAI.gemini(_model),
+        system: _insightsPrompt,
+        prompt:
+            'Question:\n${thread.latestQuestion}\n\n'
+            'Answer:\n${thread.latestAnswer}',
+        outputSchema: AnswerInsights.schema,
+        outputConstrained: true,
+        use: [retry(maxRetries: 3)],
+      ),
+    );
+    final AnswerInsights? output = response.output;
+    if (output == null || output.takeaways.isEmpty) {
+      throw const QuestionException(QuestionFailure.emptyAnswer);
+    }
+    final insights = AnswerInsights(
+      takeaways: output.takeaways.take(5).toList(),
+      followUps: output.followUps.take(3).toList(),
+    );
+
+    final ConversationMessage? answer = thread.replies.lastOrNull;
+    if (answer == null) {
+      await _store.updateInsights(conversationId, insights);
+    } else {
+      await _store.updateMessageInsights(answer.id, insights);
+    }
+    return insights;
+  }
+
   Future<String> _generate({
     required String prompt,
     required UserInterest? interest,
+    required LearningLevel? level,
     List<Message>? history,
+    PartialAnswerCallback? onPartial,
   }) async {
-    final GenerateResponseHelper<dynamic> response;
-    try {
-      response = await _genkit.generate(
+    final GenerateResponseHelper<dynamic> response = await _call(
+      () => _genkit.generate(
         model: googleAI.gemini(_model),
-        system: _systemPrompt(interest),
+        system: _systemPrompt(interest, level),
         messages: history,
         prompt: prompt,
         use: [retry(maxRetries: 3)],
-      );
-    } on GenkitException catch (e, st) {
-      Error.throwWithStackTrace(QuestionException.fromGenkit(e), st);
-    } on http.ClientException catch (e, st) {
-      Error.throwWithStackTrace(
-        QuestionException(QuestionFailure.network, cause: e),
-        st,
-      );
-    }
+        onChunk: onPartial == null
+            ? null
+            : (chunk) => onPartial(chunk.accumulatedText),
+      ),
+    );
 
     if (_blockedFinishReasons.contains(response.finishReason?.value)) {
       throw QuestionException(
@@ -149,6 +213,20 @@ class ConversationRepository {
     return answer;
   }
 
+  /// Runs a model call, turning its errors into [QuestionException]s.
+  static Future<T> _call<T>(Future<T> Function() request) async {
+    try {
+      return await request();
+    } on GenkitException catch (e, st) {
+      Error.throwWithStackTrace(QuestionException.fromGenkit(e), st);
+    } on http.ClientException catch (e, st) {
+      Error.throwWithStackTrace(
+        QuestionException(QuestionFailure.network, cause: e),
+        st,
+      );
+    }
+  }
+
   /// Emits the latest [recentLimit] conversations right away, then again
   /// after every change. All interests when [interest] is `null`.
   Stream<List<Conversation>> watchRecent({UserInterest? interest}) {
@@ -162,10 +240,18 @@ class ConversationRepository {
     return _store.watchSummaries(interest: interest);
   }
 
+  /// Every lesson, most recently active first, right away and then after
+  /// every change.
+  Stream<List<ConversationSummary>> watchLessons() {
+    return _store.watchSummaries(lessonsOnly: true);
+  }
+
+  /// A [level] makes it a lesson.
   Future<Conversation> save({
     required String question,
     required String answer,
     UserInterest? interest,
+    LearningLevel? level,
   }) async {
     final conversation = Conversation(
       id: _uuid.v4(),
@@ -173,6 +259,7 @@ class ConversationRepository {
       question: question,
       answer: answer,
       createdAt: _clock(),
+      level: level,
     );
     await _store.insert(conversation);
     return conversation;
@@ -186,9 +273,48 @@ class ConversationRepository {
   /// Deletes every conversation with its follow-ups.
   Future<void> clear() => _store.clear();
 
-  static String? _systemPrompt(UserInterest? interest) {
-    if (interest == null) return null;
-    return 'You are having a conversation about ${interest.name}. '
-        'Answer from the perspective of this topic.';
+  static const String _insightsPrompt =
+      'You write study notes for a learner. From the question and answer, '
+      'give 3 to 5 key takeaways (one short sentence each, the facts or '
+      'ideas worth remembering) and 3 follow-up questions the learner could '
+      'ask next to go deeper, each under 80 characters and written as the '
+      'learner would ask them. Use the language of the question.';
+
+  static const String _formatting =
+      'Format with Markdown (short paragraphs, lists, bold key terms) when '
+      'it helps. Answer in the language of the question. If you are not sure '
+      'about something, say so instead of guessing.';
+
+  static String _systemPrompt(UserInterest? interest, LearningLevel? level) {
+    final String role = switch (level) {
+      null =>
+        'You answer questions in a learning app. Be clear, accurate and '
+            'brief: lead with the direct answer, then add only the context '
+            'that helps understand it.',
+      _ =>
+        'You are a patient tutor in a learning app, teaching '
+            '${_audience(level)}. Explain step by step, build on what the '
+            'learner already knows, use a concrete example or analogy, and '
+            'end with one short question that checks their understanding.',
+    };
+    final topic = interest == null
+        ? ''
+        : ' The conversation is about ${interest.name}: answer from the '
+              'perspective of this topic.';
+    return '$role$topic $_formatting';
+  }
+
+  static String _audience(LearningLevel level) {
+    return switch (level) {
+      .beginner =>
+        'a beginner: use plain words, explain any term you need, and avoid '
+            'jargon',
+      .student =>
+        'a student with some background: introduce the proper terms and '
+            'the reasoning behind them',
+      .expert =>
+        'an expert: be precise and technical, cover nuances and trade-offs, '
+            'and skip the basics',
+    };
   }
 }

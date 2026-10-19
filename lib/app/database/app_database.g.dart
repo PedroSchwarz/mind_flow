@@ -61,12 +61,37 @@ class $ConversationEntriesTable extends ConversationEntries
     requiredDuringInsert: true,
   );
   @override
+  late final GeneratedColumnWithTypeConverter<LearningLevel?, String> level =
+      GeneratedColumn<String>(
+        'level',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<LearningLevel?>(
+        $ConversationEntriesTable.$converterleveln,
+      );
+  @override
+  late final GeneratedColumnWithTypeConverter<AnswerInsights?, String>
+  insights =
+      GeneratedColumn<String>(
+        'insights',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<AnswerInsights?>(
+        $ConversationEntriesTable.$converterinsightsn,
+      );
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     interest,
     question,
     answer,
     createdAt,
+    level,
+    insights,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -140,6 +165,18 @@ class $ConversationEntriesTable extends ConversationEntries
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      level: $ConversationEntriesTable.$converterleveln.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}level'],
+        ),
+      ),
+      insights: $ConversationEntriesTable.$converterinsightsn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}insights'],
+        ),
+      ),
     );
   }
 
@@ -152,6 +189,14 @@ class $ConversationEntriesTable extends ConversationEntries
       const EnumNameConverter<UserInterest>(UserInterest.values);
   static JsonTypeConverter2<UserInterest?, String?, String?>
   $converterinterestn = JsonTypeConverter2.asNullable($converterinterest);
+  static JsonTypeConverter2<LearningLevel, String, String> $converterlevel =
+      const EnumNameConverter<LearningLevel>(LearningLevel.values);
+  static JsonTypeConverter2<LearningLevel?, String?, String?> $converterleveln =
+      JsonTypeConverter2.asNullable($converterlevel);
+  static TypeConverter<AnswerInsights, String> $converterinsights =
+      const AnswerInsightsConverter();
+  static TypeConverter<AnswerInsights?, String?> $converterinsightsn =
+      NullAwareTypeConverter.wrap($converterinsights);
 }
 
 class ConversationRow extends DataClass implements Insertable<ConversationRow> {
@@ -162,12 +207,20 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
   final String question;
   final String answer;
   final DateTime createdAt;
+
+  /// Set for lessons; `null` for quick questions.
+  final LearningLevel? level;
+
+  /// Study notes for [answer], added after it's saved.
+  final AnswerInsights? insights;
   const ConversationRow({
     required this.id,
     this.interest,
     required this.question,
     required this.answer,
     required this.createdAt,
+    this.level,
+    this.insights,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -181,6 +234,16 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
     map['question'] = Variable<String>(question);
     map['answer'] = Variable<String>(answer);
     map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || level != null) {
+      map['level'] = Variable<String>(
+        $ConversationEntriesTable.$converterleveln.toSql(level),
+      );
+    }
+    if (!nullToAbsent || insights != null) {
+      map['insights'] = Variable<String>(
+        $ConversationEntriesTable.$converterinsightsn.toSql(insights),
+      );
+    }
     return map;
   }
 
@@ -193,6 +256,12 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
       question: Value(question),
       answer: Value(answer),
       createdAt: Value(createdAt),
+      level: level == null && nullToAbsent
+          ? const Value.absent()
+          : Value(level),
+      insights: insights == null && nullToAbsent
+          ? const Value.absent()
+          : Value(insights),
     );
   }
 
@@ -209,6 +278,10 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
       question: serializer.fromJson<String>(json['question']),
       answer: serializer.fromJson<String>(json['answer']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      level: $ConversationEntriesTable.$converterleveln.fromJson(
+        serializer.fromJson<String?>(json['level']),
+      ),
+      insights: serializer.fromJson<AnswerInsights?>(json['insights']),
     );
   }
   @override
@@ -222,6 +295,10 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
       'question': serializer.toJson<String>(question),
       'answer': serializer.toJson<String>(answer),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'level': serializer.toJson<String?>(
+        $ConversationEntriesTable.$converterleveln.toJson(level),
+      ),
+      'insights': serializer.toJson<AnswerInsights?>(insights),
     };
   }
 
@@ -231,12 +308,16 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
     String? question,
     String? answer,
     DateTime? createdAt,
+    Value<LearningLevel?> level = const Value.absent(),
+    Value<AnswerInsights?> insights = const Value.absent(),
   }) => ConversationRow(
     id: id ?? this.id,
     interest: interest.present ? interest.value : this.interest,
     question: question ?? this.question,
     answer: answer ?? this.answer,
     createdAt: createdAt ?? this.createdAt,
+    level: level.present ? level.value : this.level,
+    insights: insights.present ? insights.value : this.insights,
   );
   ConversationRow copyWithCompanion(ConversationEntriesCompanion data) {
     return ConversationRow(
@@ -245,6 +326,8 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
       question: data.question.present ? data.question.value : this.question,
       answer: data.answer.present ? data.answer.value : this.answer,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      level: data.level.present ? data.level.value : this.level,
+      insights: data.insights.present ? data.insights.value : this.insights,
     );
   }
 
@@ -255,13 +338,16 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
           ..write('interest: $interest, ')
           ..write('question: $question, ')
           ..write('answer: $answer, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('level: $level, ')
+          ..write('insights: $insights')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, interest, question, answer, createdAt);
+  int get hashCode =>
+      Object.hash(id, interest, question, answer, createdAt, level, insights);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -270,7 +356,9 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
           other.interest == this.interest &&
           other.question == this.question &&
           other.answer == this.answer &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.level == this.level &&
+          other.insights == this.insights);
 }
 
 class ConversationEntriesCompanion extends UpdateCompanion<ConversationRow> {
@@ -279,6 +367,8 @@ class ConversationEntriesCompanion extends UpdateCompanion<ConversationRow> {
   final Value<String> question;
   final Value<String> answer;
   final Value<DateTime> createdAt;
+  final Value<LearningLevel?> level;
+  final Value<AnswerInsights?> insights;
   final Value<int> rowid;
   const ConversationEntriesCompanion({
     this.id = const Value.absent(),
@@ -286,6 +376,8 @@ class ConversationEntriesCompanion extends UpdateCompanion<ConversationRow> {
     this.question = const Value.absent(),
     this.answer = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.level = const Value.absent(),
+    this.insights = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ConversationEntriesCompanion.insert({
@@ -294,6 +386,8 @@ class ConversationEntriesCompanion extends UpdateCompanion<ConversationRow> {
     required String question,
     required String answer,
     required DateTime createdAt,
+    this.level = const Value.absent(),
+    this.insights = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        question = Value(question),
@@ -305,6 +399,8 @@ class ConversationEntriesCompanion extends UpdateCompanion<ConversationRow> {
     Expression<String>? question,
     Expression<String>? answer,
     Expression<DateTime>? createdAt,
+    Expression<String>? level,
+    Expression<String>? insights,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -313,6 +409,8 @@ class ConversationEntriesCompanion extends UpdateCompanion<ConversationRow> {
       if (question != null) 'question': question,
       if (answer != null) 'answer': answer,
       if (createdAt != null) 'created_at': createdAt,
+      if (level != null) 'level': level,
+      if (insights != null) 'insights': insights,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -323,6 +421,8 @@ class ConversationEntriesCompanion extends UpdateCompanion<ConversationRow> {
     Value<String>? question,
     Value<String>? answer,
     Value<DateTime>? createdAt,
+    Value<LearningLevel?>? level,
+    Value<AnswerInsights?>? insights,
     Value<int>? rowid,
   }) {
     return ConversationEntriesCompanion(
@@ -331,6 +431,8 @@ class ConversationEntriesCompanion extends UpdateCompanion<ConversationRow> {
       question: question ?? this.question,
       answer: answer ?? this.answer,
       createdAt: createdAt ?? this.createdAt,
+      level: level ?? this.level,
+      insights: insights ?? this.insights,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -355,6 +457,16 @@ class ConversationEntriesCompanion extends UpdateCompanion<ConversationRow> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (level.present) {
+      map['level'] = Variable<String>(
+        $ConversationEntriesTable.$converterleveln.toSql(level.value),
+      );
+    }
+    if (insights.present) {
+      map['insights'] = Variable<String>(
+        $ConversationEntriesTable.$converterinsightsn.toSql(insights.value),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -369,6 +481,8 @@ class ConversationEntriesCompanion extends UpdateCompanion<ConversationRow> {
           ..write('question: $question, ')
           ..write('answer: $answer, ')
           ..write('createdAt: $createdAt, ')
+          ..write('level: $level, ')
+          ..write('insights: $insights, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -434,12 +548,25 @@ class $ConversationMessagesTable extends ConversationMessages
     requiredDuringInsert: true,
   );
   @override
+  late final GeneratedColumnWithTypeConverter<AnswerInsights?, String>
+  insights =
+      GeneratedColumn<String>(
+        'insights',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<AnswerInsights?>(
+        $ConversationMessagesTable.$converterinsightsn,
+      );
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     conversationId,
     role,
     body,
     createdAt,
+    insights,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -516,6 +643,12 @@ class $ConversationMessagesTable extends ConversationMessages
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      insights: $ConversationMessagesTable.$converterinsightsn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}insights'],
+        ),
+      ),
     );
   }
 
@@ -526,6 +659,10 @@ class $ConversationMessagesTable extends ConversationMessages
 
   static JsonTypeConverter2<MessageRole, String, String> $converterrole =
       const EnumNameConverter<MessageRole>(MessageRole.values);
+  static TypeConverter<AnswerInsights, String> $converterinsights =
+      const AnswerInsightsConverter();
+  static TypeConverter<AnswerInsights?, String?> $converterinsightsn =
+      NullAwareTypeConverter.wrap($converterinsights);
 }
 
 class MessageRow extends DataClass implements Insertable<MessageRow> {
@@ -534,12 +671,17 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
   final MessageRole role;
   final String body;
   final DateTime createdAt;
+
+  /// Study notes for an answer (model messages only), added after it's
+  /// stored.
+  final AnswerInsights? insights;
   const MessageRow({
     required this.id,
     required this.conversationId,
     required this.role,
     required this.body,
     required this.createdAt,
+    this.insights,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -553,6 +695,11 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
     }
     map['body'] = Variable<String>(body);
     map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || insights != null) {
+      map['insights'] = Variable<String>(
+        $ConversationMessagesTable.$converterinsightsn.toSql(insights),
+      );
+    }
     return map;
   }
 
@@ -563,6 +710,9 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
       role: Value(role),
       body: Value(body),
       createdAt: Value(createdAt),
+      insights: insights == null && nullToAbsent
+          ? const Value.absent()
+          : Value(insights),
     );
   }
 
@@ -579,6 +729,7 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
       ),
       body: serializer.fromJson<String>(json['body']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      insights: serializer.fromJson<AnswerInsights?>(json['insights']),
     );
   }
   @override
@@ -592,6 +743,7 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
       ),
       'body': serializer.toJson<String>(body),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'insights': serializer.toJson<AnswerInsights?>(insights),
     };
   }
 
@@ -601,12 +753,14 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
     MessageRole? role,
     String? body,
     DateTime? createdAt,
+    Value<AnswerInsights?> insights = const Value.absent(),
   }) => MessageRow(
     id: id ?? this.id,
     conversationId: conversationId ?? this.conversationId,
     role: role ?? this.role,
     body: body ?? this.body,
     createdAt: createdAt ?? this.createdAt,
+    insights: insights.present ? insights.value : this.insights,
   );
   MessageRow copyWithCompanion(ConversationMessagesCompanion data) {
     return MessageRow(
@@ -617,6 +771,7 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
       role: data.role.present ? data.role.value : this.role,
       body: data.body.present ? data.body.value : this.body,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      insights: data.insights.present ? data.insights.value : this.insights,
     );
   }
 
@@ -627,13 +782,15 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
           ..write('conversationId: $conversationId, ')
           ..write('role: $role, ')
           ..write('body: $body, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('insights: $insights')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, conversationId, role, body, createdAt);
+  int get hashCode =>
+      Object.hash(id, conversationId, role, body, createdAt, insights);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -642,7 +799,8 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
           other.conversationId == this.conversationId &&
           other.role == this.role &&
           other.body == this.body &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.insights == this.insights);
 }
 
 class ConversationMessagesCompanion extends UpdateCompanion<MessageRow> {
@@ -651,6 +809,7 @@ class ConversationMessagesCompanion extends UpdateCompanion<MessageRow> {
   final Value<MessageRole> role;
   final Value<String> body;
   final Value<DateTime> createdAt;
+  final Value<AnswerInsights?> insights;
   final Value<int> rowid;
   const ConversationMessagesCompanion({
     this.id = const Value.absent(),
@@ -658,6 +817,7 @@ class ConversationMessagesCompanion extends UpdateCompanion<MessageRow> {
     this.role = const Value.absent(),
     this.body = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.insights = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ConversationMessagesCompanion.insert({
@@ -666,6 +826,7 @@ class ConversationMessagesCompanion extends UpdateCompanion<MessageRow> {
     required MessageRole role,
     required String body,
     required DateTime createdAt,
+    this.insights = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        conversationId = Value(conversationId),
@@ -678,6 +839,7 @@ class ConversationMessagesCompanion extends UpdateCompanion<MessageRow> {
     Expression<String>? role,
     Expression<String>? body,
     Expression<DateTime>? createdAt,
+    Expression<String>? insights,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -686,6 +848,7 @@ class ConversationMessagesCompanion extends UpdateCompanion<MessageRow> {
       if (role != null) 'role': role,
       if (body != null) 'body': body,
       if (createdAt != null) 'created_at': createdAt,
+      if (insights != null) 'insights': insights,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -696,6 +859,7 @@ class ConversationMessagesCompanion extends UpdateCompanion<MessageRow> {
     Value<MessageRole>? role,
     Value<String>? body,
     Value<DateTime>? createdAt,
+    Value<AnswerInsights?>? insights,
     Value<int>? rowid,
   }) {
     return ConversationMessagesCompanion(
@@ -704,6 +868,7 @@ class ConversationMessagesCompanion extends UpdateCompanion<MessageRow> {
       role: role ?? this.role,
       body: body ?? this.body,
       createdAt: createdAt ?? this.createdAt,
+      insights: insights ?? this.insights,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -728,6 +893,11 @@ class ConversationMessagesCompanion extends UpdateCompanion<MessageRow> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (insights.present) {
+      map['insights'] = Variable<String>(
+        $ConversationMessagesTable.$converterinsightsn.toSql(insights.value),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -742,6 +912,7 @@ class ConversationMessagesCompanion extends UpdateCompanion<MessageRow> {
           ..write('role: $role, ')
           ..write('body: $body, ')
           ..write('createdAt: $createdAt, ')
+          ..write('insights: $insights, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -795,6 +966,8 @@ typedef $$ConversationEntriesTableCreateCompanionBuilder =
       required String question,
       required String answer,
       required DateTime createdAt,
+      Value<LearningLevel?> level,
+      Value<AnswerInsights?> insights,
       Value<int> rowid,
     });
 typedef $$ConversationEntriesTableUpdateCompanionBuilder =
@@ -804,6 +977,8 @@ typedef $$ConversationEntriesTableUpdateCompanionBuilder =
       Value<String> question,
       Value<String> answer,
       Value<DateTime> createdAt,
+      Value<LearningLevel?> level,
+      Value<AnswerInsights?> insights,
       Value<int> rowid,
     });
 
@@ -879,6 +1054,18 @@ class $$ConversationEntriesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnWithTypeConverterFilters<LearningLevel?, LearningLevel, String>
+  get level => $composableBuilder(
+    column: $table.level,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<AnswerInsights?, AnswerInsights, String>
+  get insights => $composableBuilder(
+    column: $table.insights,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
   Expression<bool> conversationMessagesRefs(
     Expression<bool> Function($$ConversationMessagesTableFilterComposer f) f,
   ) {
@@ -938,6 +1125,16 @@ class $$ConversationEntriesTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get level => $composableBuilder(
+    column: $table.level,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get insights => $composableBuilder(
+    column: $table.insights,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ConversationEntriesTableAnnotationComposer
@@ -963,6 +1160,12 @@ class $$ConversationEntriesTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<LearningLevel?, String> get level =>
+      $composableBuilder(column: $table.level, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<AnswerInsights?, String> get insights =>
+      $composableBuilder(column: $table.insights, builder: (column) => column);
 
   Expression<T> conversationMessagesRefs<T extends Object>(
     Expression<T> Function($$ConversationMessagesTableAnnotationComposer a) f,
@@ -1032,6 +1235,8 @@ class $$ConversationEntriesTableTableManager
                 Value<String> question = const Value.absent(),
                 Value<String> answer = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<LearningLevel?> level = const Value.absent(),
+                Value<AnswerInsights?> insights = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ConversationEntriesCompanion(
                 id: id,
@@ -1039,6 +1244,8 @@ class $$ConversationEntriesTableTableManager
                 question: question,
                 answer: answer,
                 createdAt: createdAt,
+                level: level,
+                insights: insights,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -1048,6 +1255,8 @@ class $$ConversationEntriesTableTableManager
                 required String question,
                 required String answer,
                 required DateTime createdAt,
+                Value<LearningLevel?> level = const Value.absent(),
+                Value<AnswerInsights?> insights = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ConversationEntriesCompanion.insert(
                 id: id,
@@ -1055,6 +1264,8 @@ class $$ConversationEntriesTableTableManager
                 question: question,
                 answer: answer,
                 createdAt: createdAt,
+                level: level,
+                insights: insights,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -1124,6 +1335,7 @@ typedef $$ConversationMessagesTableCreateCompanionBuilder =
       required MessageRole role,
       required String body,
       required DateTime createdAt,
+      Value<AnswerInsights?> insights,
       Value<int> rowid,
     });
 typedef $$ConversationMessagesTableUpdateCompanionBuilder =
@@ -1133,6 +1345,7 @@ typedef $$ConversationMessagesTableUpdateCompanionBuilder =
       Value<MessageRole> role,
       Value<String> body,
       Value<DateTime> createdAt,
+      Value<AnswerInsights?> insights,
       Value<int> rowid,
     });
 
@@ -1195,6 +1408,12 @@ class $$ConversationMessagesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnWithTypeConverterFilters<AnswerInsights?, AnswerInsights, String>
+  get insights => $composableBuilder(
+    column: $table.insights,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
   $$ConversationEntriesTableFilterComposer get conversationId {
     final $$ConversationEntriesTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -1248,6 +1467,11 @@ class $$ConversationMessagesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get insights => $composableBuilder(
+    column: $table.insights,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ConversationEntriesTableOrderingComposer get conversationId {
     final $$ConversationEntriesTableOrderingComposer composer =
         $composerBuilder(
@@ -1293,6 +1517,9 @@ class $$ConversationMessagesTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<AnswerInsights?, String> get insights =>
+      $composableBuilder(column: $table.insights, builder: (column) => column);
 
   $$ConversationEntriesTableAnnotationComposer get conversationId {
     final $$ConversationEntriesTableAnnotationComposer composer =
@@ -1360,6 +1587,7 @@ class $$ConversationMessagesTableTableManager
                 Value<MessageRole> role = const Value.absent(),
                 Value<String> body = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<AnswerInsights?> insights = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ConversationMessagesCompanion(
                 id: id,
@@ -1367,6 +1595,7 @@ class $$ConversationMessagesTableTableManager
                 role: role,
                 body: body,
                 createdAt: createdAt,
+                insights: insights,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -1376,6 +1605,7 @@ class $$ConversationMessagesTableTableManager
                 required MessageRole role,
                 required String body,
                 required DateTime createdAt,
+                Value<AnswerInsights?> insights = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ConversationMessagesCompanion.insert(
                 id: id,
@@ -1383,6 +1613,7 @@ class $$ConversationMessagesTableTableManager
                 role: role,
                 body: body,
                 createdAt: createdAt,
+                insights: insights,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

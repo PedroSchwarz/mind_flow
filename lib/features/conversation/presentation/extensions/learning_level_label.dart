@@ -1,0 +1,29 @@
+import 'package:ai_app/features/conversation/domain/enums/learning_level.dart';
+import 'package:ai_app/l10n/l10n.dart';
+import 'package:flutter/material.dart';
+
+extension LearningLevelLabel on LearningLevel {
+  String label(AppLocalizations l10n) {
+    return switch (this) {
+      .beginner => l10n.levelBeginner,
+      .student => l10n.levelStudent,
+      .expert => l10n.levelExpert,
+    };
+  }
+
+  String description(AppLocalizations l10n) {
+    return switch (this) {
+      .beginner => l10n.levelBeginnerDescription,
+      .student => l10n.levelStudentDescription,
+      .expert => l10n.levelExpertDescription,
+    };
+  }
+
+  IconData get icon {
+    return switch (this) {
+      .beginner => Icons.eco_outlined,
+      .student => Icons.school_outlined,
+      .expert => Icons.workspace_premium_outlined,
+    };
+  }
+}

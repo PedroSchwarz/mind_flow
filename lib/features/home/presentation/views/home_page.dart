@@ -62,6 +62,17 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  /// Asks [question] in [conversation]'s thread.
+  void _askFollowUp(Conversation conversation, String question) {
+    unawaited(
+      context.pushNamed<void>(
+        ConversationThreadPage.routeName,
+        pathParameters: {'id': conversation.id},
+        queryParameters: {ConversationThreadPage.askParameter: question},
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
@@ -196,6 +207,7 @@ class _HomePageState extends State<HomePage> {
                 onDismissAnswer: _cubit.onDismissAnswer,
                 onDismissConversation: _cubit.onDismissConversation,
                 onContinueConversation: _openThread,
+                onAskFollowUp: _askFollowUp,
               ),
             ),
             const SliverGap(AppSpacing.xxxl),
@@ -290,8 +302,12 @@ class _HomePageState extends State<HomePage> {
           selector: (state) => state.canSubmit,
           builder: (context, canSubmit) {
             return FloatingActionButton.extended(
+              // No hero: every tab's page is in the same route (the shell's
+              // indexed stack), so the default tag would be shared.
+              heroTag: null,
               onPressed: canSubmit ? _submit : null,
               label: Text(l10n.startConversation),
+              icon: const Icon(Icons.chat_bubble_outline),
               backgroundColor: canSubmit
                   ? context.colors.interactivePrimary
                   : context.colors.interactiveDisabled,

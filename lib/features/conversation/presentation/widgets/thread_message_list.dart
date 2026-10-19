@@ -1,6 +1,7 @@
 import 'package:ai_app/app/design_system/design_system.dart';
+import 'package:ai_app/features/conversation/data/models/answer_insights.dart';
 import 'package:ai_app/features/conversation/data/models/conversation_message.dart';
-import 'package:ai_app/features/conversation/domain/enums/message_role.dart';
+import 'package:ai_app/features/conversation/presentation/widgets/study_notes.dart';
 import 'package:ai_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
@@ -12,27 +13,61 @@ import 'package:shimmer/shimmer.dart';
 /// The list is reversed: it starts at the bottom (the latest message) without
 /// measuring or jumping, and new messages keep it there.
 class ThreadMessageList extends StatelessWidget {
-  const ThreadMessageList({required this.messages, this.pending, super.key});
+  const ThreadMessageList({
+    required this.messages,
+    required this.onFollowUp,
+    this.pending,
+    this.partialAnswer = '',
+    this.isWritingNotes = false,
+    super.key,
+  });
 
   final List<ConversationMessage> messages;
 
-  /// A message sent but not answered yet, shown with a "thinking" bubble.
+  /// A message sent but not answered yet, shown with a "thinking" bubble
+  /// until [partialAnswer] starts.
   final String? pending;
+
+  /// The answer to [pending] written so far.
+  final String partialAnswer;
+
+  /// Study notes are being written for the latest answer.
+  final bool isWritingNotes;
+
+  /// Called with a suggested question tapped under the latest answer.
+  final ValueChanged<String> onFollowUp;
 
   @override
   Widget build(BuildContext context) {
+    final ConversationMessage? latest = messages.lastOrNull;
+
     // Index 0 is the bottom of the screen.
     final List<Widget Function()> items = [
       if (pending case final String pending?) ...[
-        () => const _ThinkingBubble(),
-        () => _Bubble(role: .user, text: pending),
+        if (partialAnswer.isEmpty)
+          () => const _ThinkingBubble()
+        else
+          () => _AnswerBubble(text: partialAnswer),
+        () => _QuestionBubble(text: pending),
       ],
       for (final ConversationMessage message in messages.reversed)
-        () => _Bubble(
-          key: ValueKey(message.id),
-          role: message.role,
-          text: message.text,
-        ),
+        switch (message.role) {
+          .user => () => _QuestionBubble(
+            key: ValueKey(message.id),
+            text: message.text,
+          ),
+          .model => () {
+            final bool isLatest = message == latest && pending == null;
+            return _AnswerBubble(
+              key: ValueKey(message.id),
+              text: message.text,
+              insights: message.insights,
+              isLatest: isLatest,
+              isWritingNotes: isLatest && isWritingNotes,
+              onFollowUp: isLatest ? onFollowUp : null,
+            );
+          },
+        },
     ];
 
     return ListView.separated(
@@ -47,29 +82,77 @@ class ThreadMessageList extends StatelessWidget {
 
 const BorderRadius _bubbleRadius = .all(.circular(AppSpacing.xl));
 
-class _Bubble extends StatelessWidget {
-  const _Bubble({required this.role, required this.text, super.key});
+class _QuestionBubble extends StatelessWidget {
+  const _QuestionBubble({required this.text, super.key});
 
-  final MessageRole role;
   final String text;
 
   @override
   Widget build(BuildContext context) {
-    final isUser = role == MessageRole.user;
+    return _BubbleFrame(
+      alignment: .centerRight,
+      color: context.colors.interactiveSecondary,
+      child: SelectableText(
+        text,
+        style: context.textTheme.bodyMedium?.copyWith(
+          color: context.colors.onInteractiveSecondary,
+        ),
+      ),
+    );
+  }
+}
+
+/// An answer with its study notes. Only the latest one opens its takeaways
+/// and offers questions to ask next; older ones keep theirs collapsed.
+class _AnswerBubble extends StatelessWidget {
+  const _AnswerBubble({
+    required this.text,
+    this.insights,
+    this.isLatest = false,
+    this.isWritingNotes = false,
+    this.onFollowUp,
+    super.key,
+  });
+
+  final String text;
+  final AnswerInsights? insights;
+  final bool isLatest;
+  final bool isWritingNotes;
+  final ValueChanged<String>? onFollowUp;
+
+  @override
+  Widget build(BuildContext context) {
+    final AnswerInsights? insights = this.insights;
 
     return _BubbleFrame(
-      alignment: isUser ? .centerRight : .centerLeft,
-      color: isUser
-          ? context.colors.interactiveSecondary
-          : context.colors.backgroundCard,
-      child: isUser
-          ? SelectableText(
-              text,
-              style: context.textTheme.bodyMedium?.copyWith(
-                color: context.colors.onInteractiveSecondary,
+      alignment: .centerLeft,
+      color: context.colors.backgroundCard,
+      child: Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          MarkdownBody(data: text, selectable: true),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.easeOut,
+            alignment: .topCenter,
+            child: switch ((insights, isWritingNotes)) {
+              (final AnswerInsights insights?, _) => Padding(
+                padding: const .only(top: AppSpacing.xl),
+                child: StudyNotes(
+                  insights: insights,
+                  initiallyExpanded: isLatest,
+                  onFollowUp: onFollowUp,
+                ),
               ),
-            )
-          : MarkdownBody(data: text, selectable: true),
+              (null, true) => const Padding(
+                padding: .only(top: AppSpacing.xl),
+                child: StudyNotesPlaceholder(),
+              ),
+              (null, false) => const SizedBox(width: .infinity),
+            },
+          ),
+        ],
+      ),
     );
   }
 }
