@@ -47,33 +47,119 @@ class _QuizPageState extends State<QuizPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.quizTitle)),
-      body: BlocBuilder<QuizCubit, QuizState>(
-        bloc: _cubit,
-        builder: (context, state) {
-          // Fades between loading, questions and results.
-          return AnimatedSwitcher(
-            duration: const Duration(milliseconds: 250),
-            child: switch (state) {
-              QuizLoading() => const _QuizSkeleton(),
-              QuizFailure(:final QuestionFailure failure) => _QuizFailed(
-                failure: failure,
-                onRetry: () => unawaited(_cubit.retry()),
-              ),
-              final QuizAnswering answering => _QuestionView(
-                // A new key per question, so each one fades in.
-                key: ValueKey(answering.index),
-                state: answering,
-                onSelect: _cubit.select,
-                onNext: () => unawaited(_cubit.next()),
-              ),
-              final QuizFinished finished => _Results(
-                state: finished,
-                onDone: context.pop,
-                onRetake: () => unawaited(_cubit.retry()),
-              ),
+      body: Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          // Outside the scroll view and the per-question fade, so it stays
+          // put while the questions change under it.
+          BlocSelector<
+            QuizCubit,
+            QuizState,
+            ({int index, int total, bool isRevealed})?
+          >(
+            bloc: _cubit,
+            selector: (state) => switch (state) {
+              QuizAnswering(
+                :final int index,
+                :final Quiz quiz,
+                :final bool isRevealed,
+              ) =>
+                (
+                  index: index,
+                  total: quiz.questions.length,
+                  isRevealed: isRevealed,
+                ),
+              _ => null,
             },
-          );
-        },
+            builder: (context, progress) => progress == null
+                ? const SizedBox.shrink()
+                : _QuizProgress(
+                    index: progress.index,
+                    total: progress.total,
+                    isRevealed: progress.isRevealed,
+                  ),
+          ),
+          Expanded(
+            child: BlocBuilder<QuizCubit, QuizState>(
+              bloc: _cubit,
+              builder: (context, state) {
+                // Fades between loading, questions and results.
+                return AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 250),
+                  child: switch (state) {
+                    QuizLoading() => const _QuizSkeleton(),
+                    QuizFailure(:final QuestionFailure failure) => _QuizFailed(
+                      failure: failure,
+                      onRetry: () => unawaited(_cubit.retry()),
+                    ),
+                    final QuizAnswering answering => _QuestionView(
+                      // A new key per question, so each one fades in.
+                      key: ValueKey(answering.index),
+                      state: answering,
+                      onSelect: _cubit.select,
+                      onNext: () => unawaited(_cubit.next()),
+                    ),
+                    final QuizFinished finished => _Results(
+                      state: finished,
+                      onDone: context.pop,
+                      onRetake: () => unawaited(_cubit.retry()),
+                    ),
+                  },
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The progress bar and "Question x of y", pinned above the question.
+class _QuizProgress extends StatelessWidget {
+  const _QuizProgress({
+    required this.index,
+    required this.total,
+    required this.isRevealed,
+  });
+
+  final int index;
+  final int total;
+  final bool isRevealed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const .fromLTRB(
+        AppSpacing.xl,
+        AppSpacing.xl,
+        AppSpacing.xl,
+        AppSpacing.md,
+      ),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          ClipRRect(
+            borderRadius: const .all(.circular(AppSpacing.sm)),
+            // Slides to the new value instead of jumping.
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: (index + (isRevealed ? 1 : 0)) / total),
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeOutCubic,
+              builder: (context, value, _) => LinearProgressIndicator(
+                value: value,
+                minHeight: AppSpacing.md,
+              ),
+            ),
+          ),
+          const Gap(AppSpacing.lg),
+          Text(
+            context.l10n.quizProgress(index + 1, total),
+            style: context.textTheme.labelLarge?.copyWith(
+              color: context.colors.textSecondary,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -95,7 +181,6 @@ class _QuestionView extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final QuizQuestion question = state.question;
-    final int total = state.quiz.questions.length;
     final int? selected = state.selected;
 
     return Column(
@@ -103,23 +188,14 @@ class _QuestionView extends StatelessWidget {
       children: [
         Expanded(
           child: ListView(
-            padding: const .all(AppSpacing.xl),
+            // No top padding: the pinned progress header above has it.
+            padding: const .fromLTRB(
+              AppSpacing.xl,
+              AppSpacing.none,
+              AppSpacing.xl,
+              AppSpacing.xl,
+            ),
             children: [
-              ClipRRect(
-                borderRadius: const .all(.circular(AppSpacing.sm)),
-                child: LinearProgressIndicator(
-                  value: (state.index + (state.isRevealed ? 1 : 0)) / total,
-                  minHeight: AppSpacing.md,
-                ),
-              ),
-              const Gap(AppSpacing.lg),
-              Text(
-                l10n.quizProgress(state.index + 1, total),
-                style: context.textTheme.labelLarge?.copyWith(
-                  color: context.colors.textSecondary,
-                ),
-              ),
-              const Gap(AppSpacing.md),
               Text(question.question, style: context.textTheme.titleLarge),
               const Gap(AppSpacing.xxxl),
               for (final (int index, String option)
