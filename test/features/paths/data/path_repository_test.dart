@@ -206,6 +206,17 @@ void main() {
       expect((await reread()).statusOf(1), PathStepStatus.locked);
     });
 
+    test('a first try with no correct answer scores zero', () async {
+      final PathStepOutcome? outcome = await repository.recordQuiz(
+        conversationId: 'c-1',
+        correctCount: 0,
+        questionCount: 5,
+      );
+
+      expect(outcome?.passed, isFalse);
+      expect((await reread()).steps.first.bestScore, 0);
+    });
+
     test('passing unlocks the next step', () async {
       final PathStepOutcome? outcome = await repository.recordQuiz(
         conversationId: 'c-1',

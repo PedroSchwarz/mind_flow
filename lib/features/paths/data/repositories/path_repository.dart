@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:genkit/genkit.dart';
 import 'package:genkit_google_genai/genkit_google_genai.dart';
 import 'package:mindflow/features/conversation/data/exceptions/question_exception.dart';
@@ -142,7 +144,7 @@ class PathRepository {
     final passed = passedAt != null;
     await _store.updateResult(
       step.id,
-      bestScore: score > (step.bestScore ?? 0) ? score : step.bestScore!,
+      bestScore: max(score, step.bestScore ?? 0),
       passedAt: passedAt,
     );
 
