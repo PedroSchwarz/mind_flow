@@ -63,6 +63,7 @@ void main() {
         answers: any(named: 'answers'),
         conversationId: any(named: 'conversationId'),
         interest: any(named: 'interest'),
+        level: any(named: 'level'),
       ),
     ).thenAnswer((_) async {});
   });
@@ -136,6 +137,7 @@ void main() {
           answers: [0, 0],
           conversationId: 'c-1',
           interest: UserInterest.music,
+          level: thread.conversation.level,
         ),
       ).called(1);
     },

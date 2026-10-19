@@ -6,6 +6,8 @@ import 'package:mindflow/features/conversation/data/models/conversation_summary.
 import 'package:mindflow/features/conversation/data/models/lesson_request.dart';
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
+import 'package:mindflow/features/study/data/repositories/study_repository.dart';
+import 'package:mindflow/features/study/domain/level/level_recommendation.dart';
 import 'package:mindflow/features/user/data/models/user.dart';
 import 'package:mindflow/features/user/data/repositories/user_repository.dart';
 import 'package:mindflow/features/user/domain/enums/user_interest.dart';
@@ -15,23 +17,31 @@ part 'learn_state.dart';
 
 /// The Learn tab: what the next lesson is about and at which level, and the
 /// lessons taken so far. The lesson itself runs in the thread page.
+///
+/// The level follows the suggestion from past quizzes on the selected
+/// interest, until the learner picks one.
 class LearnCubit extends Cubit<LearnState> {
   LearnCubit({
     required UserRepository userRepository,
     required ConversationRepository conversationRepository,
+    required StudyRepository studyRepository,
   }) : _userRepository = userRepository,
        _conversationRepository = conversationRepository,
+       _studyRepository = studyRepository,
        super(LearnState(user: userRepository.currentUser, topic: ''));
 
   final UserRepository _userRepository;
   final ConversationRepository _conversationRepository;
+  final StudyRepository _studyRepository;
   StreamSubscription<User?>? _userSubscription;
   StreamSubscription<List<ConversationSummary>>? _lessonsSubscription;
+  StreamSubscription<LevelRecommendation?>? _recommendationSubscription;
 
   void load() {
     if (_userSubscription != null) return;
     _userSubscription = _userRepository.user.listen(_onUserChanged);
     _watchLessons();
+    _watchRecommendation();
   }
 
   void _onUserChanged(User? user) {
@@ -40,6 +50,7 @@ class LearnCubit extends Cubit<LearnState> {
     final bool keepInterest =
         interest == null || (user?.interests.contains(interest) ?? false);
     emit(state.copyWith(user: user, interest: keepInterest ? interest : null));
+    if (!keepInterest) _watchRecommendation();
   }
 
   void _watchLessons() {
@@ -50,15 +61,44 @@ class LearnCubit extends Cubit<LearnState> {
     );
   }
 
+  /// Follows the suggestion for the selected interest: each one has its own
+  /// quizzes.
+  void _watchRecommendation() {
+    unawaited(_recommendationSubscription?.cancel());
+    _recommendationSubscription = _studyRepository
+        .watchLevelRecommendation(interest: state.interest)
+        .listen(_onRecommendation, onError: addError);
+  }
+
+  void _onRecommendation(LevelRecommendation? recommendation) {
+    emit(
+      state.copyWith(
+        recommendation: recommendation,
+        level: state.isLevelChosen
+            ? state.level
+            : recommendation?.level ?? LearnState.defaultLevel,
+      ),
+    );
+  }
+
   /// Selecting the selected interest again clears it.
   void toggleInterest(UserInterest interest) {
     emit(
       state.copyWith(interest: state.interest == interest ? null : interest),
     );
+    _watchRecommendation();
   }
 
+  /// The learner's own pick: suggestions no longer change it.
   void levelChanged(LearningLevel level) {
-    emit(state.copyWith(level: level));
+    emit(state.copyWith(level: level, isLevelChosen: true));
+  }
+
+  /// Goes back to following the suggestion.
+  void useRecommendedLevel() {
+    final LevelRecommendation? recommendation = state.recommendation;
+    if (recommendation == null) return;
+    emit(state.copyWith(level: recommendation.level, isLevelChosen: false));
   }
 
   void topicChanged(String topic) {
@@ -95,6 +135,7 @@ class LearnCubit extends Cubit<LearnState> {
   Future<void> close() async {
     await _userSubscription?.cancel();
     await _lessonsSubscription?.cancel();
+    await _recommendationSubscription?.cancel();
     return super.close();
   }
 }

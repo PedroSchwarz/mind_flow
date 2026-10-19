@@ -154,6 +154,7 @@ Future<void> configureDependencies() async {
       return LearnCubit(
         userRepository: locator<UserRepository>(),
         conversationRepository: locator<ConversationRepository>(),
+        studyRepository: locator<StudyRepository>(),
       );
     })
     ..registerFactory<HistoryCubit>(() {

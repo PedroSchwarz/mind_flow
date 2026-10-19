@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:mindflow/app/database/app_database.dart';
+import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
 import 'package:mindflow/features/study/data/models/review_card.dart';
+import 'package:mindflow/features/study/domain/level/level_recommendation.dart';
 import 'package:mindflow/features/study/domain/scheduling/card_schedule.dart';
 import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 
@@ -41,6 +43,7 @@ class StudyStore {
     required String id,
     required String? conversationId,
     required UserInterest? interest,
+    required LearningLevel? level,
     required int correctCount,
     required int questionCount,
     required DateTime createdAt,
@@ -54,6 +57,7 @@ class StudyStore {
               id: id,
               conversationId: Value(conversationId),
               interest: Value(interest),
+              level: Value(level),
               correctCount: correctCount,
               questionCount: questionCount,
               createdAt: createdAt,
@@ -157,6 +161,62 @@ class StudyStore {
         ),
         schedules: cardRows.map(_toSchedule).toList(),
         conversationsByInterest: byInterest,
+      );
+    });
+  }
+
+  /// What the level suggestion weighs, for [interest] (every interest when
+  /// `null`): the lesson quizzes and the cards reviewed at least once. Read
+  /// again after every change to either.
+  Stream<({List<LevelQuiz> quizzes, List<LevelCard> cards})> watchLevelSignals({
+    UserInterest? interest,
+  }) {
+    return _db
+        .customSelect('SELECT 1', readsFrom: {_db.quizResults, _db.reviewCards})
+        .watch()
+        .asyncMap((_) => _readLevelSignals(interest));
+  }
+
+  Future<({List<LevelQuiz> quizzes, List<LevelCard> cards})> _readLevelSignals(
+    UserInterest? interest,
+  ) {
+    return _db.transaction(() async {
+      final $QuizResultsTable quizzes = _db.quizResults;
+      final $ReviewCardsTable cards = _db.reviewCards;
+
+      final List<QuizResultRow> quizRows =
+          await (_db.select(quizzes)..where(
+                (t) =>
+                    t.level.isNotNull() &
+                    (interest == null
+                        ? const Constant(true)
+                        : t.interest.equalsValue(interest)),
+              ))
+              .get();
+      final List<ReviewCardRow> cardRows =
+          await (_db.select(cards)..where(
+                (t) =>
+                    t.lastReviewedAt.isNotNull() &
+                    (interest == null
+                        ? const Constant(true)
+                        : t.interest.equalsValue(interest)),
+              ))
+              .get();
+
+      return (
+        quizzes: [
+          for (final QuizResultRow row in quizRows)
+            (
+              level: row.level!,
+              correctCount: row.correctCount,
+              questionCount: row.questionCount,
+              createdAt: row.createdAt,
+            ),
+        ],
+        cards: [
+          for (final ReviewCardRow row in cardRows)
+            (easeFactor: row.easeFactor, repetitions: row.repetitions),
+        ],
       );
     });
   }

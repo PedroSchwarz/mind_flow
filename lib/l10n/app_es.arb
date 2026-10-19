@@ -157,5 +157,11 @@
   "diagramExpand": "Pantalla completa",
   "diagramTapHint": "Toca un paso para saber más",
   "diagramExplainNode": "Explica «{step}» con más detalle",
-  "diagramLeadsTo": "Lleva a {steps}"
+  "diagramLeadsTo": "Lleva a {steps}",
+  "levelSuggestionTitle": "Sugerido según tus cuestionarios",
+  "levelSuggestionStepUp": "{percent} % de aciertos en tus últimos {count} cuestionarios de nivel {level}. Ya puedes pasar a {next}.",
+  "levelSuggestionStepDown": "{percent} % de aciertos en tus últimos {count} cuestionarios de nivel {level}. {next} te resultará más cómodo.",
+  "levelSuggestionKeep": "{count, plural, =1{{percent} % de aciertos en tu último cuestionario de nivel {level}. {level} te va bien por ahora.} other{{percent} % de aciertos en tus últimos {count} cuestionarios de nivel {level}. {level} te va bien.}}",
+  "levelSuggestionReviewFirst": "{percent} % de aciertos en tus cuestionarios, pero algunas tarjetas se te siguen olvidando. Quédate en {level} y repásalas primero.",
+  "levelSuggestionUse": "Usar {level}"
 }

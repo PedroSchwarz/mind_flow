@@ -16,6 +16,8 @@ import 'package:mindflow/features/home/presentation/widgets/conversation_history
 import 'package:mindflow/features/home/presentation/widgets/interest_filter_bar.dart';
 import 'package:mindflow/features/learn/presentation/bloc/learn_cubit.dart';
 import 'package:mindflow/features/learn/presentation/widgets/level_selector.dart';
+import 'package:mindflow/features/learn/presentation/widgets/level_suggestion.dart';
+import 'package:mindflow/features/study/domain/level/level_recommendation.dart';
 import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 import 'package:mindflow/l10n/l10n.dart';
 
@@ -139,6 +141,34 @@ class _LearnPageState extends State<LearnPage> {
                     builder: (context, level) => LevelSelector(
                       selected: level,
                       onChanged: _cubit.levelChanged,
+                    ),
+                  ),
+                  BlocSelector<
+                    LearnCubit,
+                    LearnState,
+                    (LevelRecommendation?, LearningLevel)
+                  >(
+                    bloc: _cubit,
+                    selector: (state) => (state.recommendation, state.level),
+                    builder: (context, selection) => AnimatedSize(
+                      duration: const Duration(milliseconds: 200),
+                      curve: Curves.easeOut,
+                      alignment: .topCenter,
+                      child: switch (selection) {
+                        (
+                          final LevelRecommendation recommendation?,
+                          final level,
+                        ) =>
+                          Padding(
+                            padding: const .only(top: AppSpacing.lg),
+                            child: LevelSuggestion(
+                              recommendation: recommendation,
+                              selected: level,
+                              onUse: _cubit.useRecommendedLevel,
+                            ),
+                          ),
+                        (null, _) => const SizedBox(width: .infinity),
+                      },
                     ),
                   ),
                   const Gap(AppSpacing.xxxl),

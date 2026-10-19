@@ -25,7 +25,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _open());
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -52,6 +52,14 @@ class AppDatabase extends _$AppDatabase {
       from3To4: (m, schema) async {
         await m.createTable(schema.quizResults);
         await m.createTable(schema.reviewCards);
+      },
+      from4To5: (m, schema) async {
+        await m.addColumn(schema.quizResults, schema.quizResults.level);
+        // Earlier quizzes take their lesson's level, where it still exists.
+        await customStatement(
+          'UPDATE quiz_results SET level = (SELECT level FROM '
+          'conversation_entries WHERE id = quiz_results.conversation_id)',
+        );
       },
     ),
     beforeOpen: (details) async {

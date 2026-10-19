@@ -1045,6 +1045,52 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Leads to {steps}'**
   String diagramLeadsTo(String steps);
+
+  /// Header of the note under the level selector that suggests a level
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested from your quizzes'**
+  String get levelSuggestionTitle;
+
+  /// Level suggestion after doing well: the next level up
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% right in your last {count} {level} quizzes. You\'\'re ready for {next}.'**
+  String levelSuggestionStepUp(
+    int percent,
+    int count,
+    String level,
+    String next,
+  );
+
+  /// Level suggestion after struggling: the level below
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% right in your last {count} {level} quizzes. {next} should feel better.'**
+  String levelSuggestionStepDown(
+    int percent,
+    int count,
+    String level,
+    String next,
+  );
+
+  /// Level suggestion to stay at the same level
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{percent}% right in your last {level} quiz. {level} fits you for now.} other{{percent}% right in your last {count} {level} quizzes. {level} fits you.}}'**
+  String levelSuggestionKeep(int percent, int count, String level);
+
+  /// Level suggestion when quizzes go well but review cards are forgotten
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% right in your quizzes, but some review cards keep slipping. Stay at {level} and review them first.'**
+  String levelSuggestionReviewFirst(int percent, String level);
+
+  /// Button that switches to the suggested level
+  ///
+  /// In en, this message translates to:
+  /// **'Use {level}'**
+  String levelSuggestionUse(String level);
 }
 
 class _AppLocalizationsDelegate

@@ -600,4 +600,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String diagramLeadsTo(String steps) {
     return 'Leads to $steps';
   }
+
+  @override
+  String get levelSuggestionTitle => 'Suggested from your quizzes';
+
+  @override
+  String levelSuggestionStepUp(
+    int percent,
+    int count,
+    String level,
+    String next,
+  ) {
+    return '$percent% right in your last $count $level quizzes. You\'re ready for $next.';
+  }
+
+  @override
+  String levelSuggestionStepDown(
+    int percent,
+    int count,
+    String level,
+    String next,
+  ) {
+    return '$percent% right in your last $count $level quizzes. $next should feel better.';
+  }
+
+  @override
+  String levelSuggestionKeep(int percent, int count, String level) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$percent% right in your last $count $level quizzes. $level fits you.',
+      one: '$percent% right in your last $level quiz. $level fits you for now.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String levelSuggestionReviewFirst(int percent, String level) {
+    return '$percent% right in your quizzes, but some review cards keep slipping. Stay at $level and review them first.';
+  }
+
+  @override
+  String levelSuggestionUse(String level) {
+    return 'Use $level';
+  }
 }

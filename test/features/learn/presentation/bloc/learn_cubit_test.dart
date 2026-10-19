@@ -6,6 +6,8 @@ import 'package:mindflow/features/conversation/data/models/lesson_request.dart';
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
 import 'package:mindflow/features/learn/presentation/bloc/learn_cubit.dart';
+import 'package:mindflow/features/study/data/repositories/study_repository.dart';
+import 'package:mindflow/features/study/domain/level/level_recommendation.dart';
 import 'package:mindflow/features/user/data/models/user.dart';
 import 'package:mindflow/features/user/data/repositories/user_repository.dart';
 import 'package:mindflow/features/user/domain/enums/user_interest.dart';
@@ -16,6 +18,8 @@ class _MockUserRepository extends Mock implements UserRepository {}
 
 class _MockConversationRepository extends Mock
     implements ConversationRepository {}
+
+class _MockStudyRepository extends Mock implements StudyRepository {}
 
 void main() {
   const user = User(
@@ -41,14 +45,32 @@ void main() {
 
   late _MockUserRepository userRepository;
   late _MockConversationRepository conversationRepository;
+  late _MockStudyRepository studyRepository;
   late BehaviorSubject<User?> users;
   late BehaviorSubject<List<ConversationSummary>> lessons;
+
+  /// The suggestion per interest; `null` stands for any interest.
+  late Map<UserInterest?, BehaviorSubject<LevelRecommendation?>>
+  recommendations;
 
   setUp(() {
     userRepository = _MockUserRepository();
     conversationRepository = _MockConversationRepository();
+    studyRepository = _MockStudyRepository();
     users = BehaviorSubject.seeded(user);
     lessons = BehaviorSubject.seeded([lesson]);
+    recommendations = {
+      for (final UserInterest? interest in [null, ...UserInterest.values])
+        interest: BehaviorSubject.seeded(null),
+    };
+    when(
+      () => studyRepository.watchLevelRecommendation(
+        interest: any(named: 'interest'),
+      ),
+    ).thenAnswer(
+      (invocation) =>
+          recommendations[invocation.namedArguments[#interest]]!.stream,
+    );
     when(() => userRepository.currentUser).thenAnswer((_) => users.value);
     when(() => userRepository.user).thenAnswer((_) => users.stream);
     when(
@@ -59,11 +81,23 @@ void main() {
   tearDown(() async {
     await users.close();
     await lessons.close();
+    for (final BehaviorSubject<LevelRecommendation?> subject in recommendations.values) {
+      await subject.close();
+    }
   });
 
   LearnCubit buildCubit() => LearnCubit(
     userRepository: userRepository,
     conversationRepository: conversationRepository,
+    studyRepository: studyRepository,
+  );
+
+  const LevelRecommendation stepUp = (
+    level: LearningLevel.expert,
+    change: LevelChange.stepUp,
+    basedOn: LearningLevel.student,
+    accuracy: 0.9,
+    quizCount: 3,
   );
 
   test('starts with the current user, the student level and no lessons', () {
@@ -136,9 +170,76 @@ void main() {
       ..lessonStarted(),
     skip: 3,
     expect: () => [
-      idle.copyWith(interest: UserInterest.food, level: LearningLevel.expert),
+      idle.copyWith(
+        interest: UserInterest.food,
+        level: LearningLevel.expert,
+        isLevelChosen: true,
+      ),
     ],
   );
+
+  group('level suggestion', () {
+    blocTest<LearnCubit, LearnState>(
+      'sets the level until the learner picks one',
+      build: buildCubit,
+      act: (cubit) async {
+        cubit.load();
+        await Future<void>.delayed(Duration.zero);
+        recommendations[null]!.add(stepUp);
+      },
+      skip: 2,
+      expect: () => [
+        loaded.copyWith(recommendation: stepUp, level: LearningLevel.expert),
+      ],
+    );
+
+    blocTest<LearnCubit, LearnState>(
+      "keeps the learner's own pick",
+      build: buildCubit,
+      act: (cubit) async {
+        cubit
+          ..load()
+          ..levelChanged(LearningLevel.beginner);
+        await Future<void>.delayed(Duration.zero);
+        recommendations[null]!.add(stepUp);
+      },
+      verify: (cubit) {
+        expect(cubit.state.level, LearningLevel.beginner);
+        expect(cubit.state.recommendation, stepUp);
+      },
+    );
+
+    blocTest<LearnCubit, LearnState>(
+      'using it goes back to following it',
+      build: buildCubit,
+      seed: () => idle.copyWith(
+        recommendation: stepUp,
+        level: LearningLevel.beginner,
+        isLevelChosen: true,
+      ),
+      act: (cubit) => cubit.useRecommendedLevel(),
+      expect: () => [
+        idle.copyWith(recommendation: stepUp, level: LearningLevel.expert),
+      ],
+    );
+
+    blocTest<LearnCubit, LearnState>(
+      "follows the selected interest's suggestion, or the default without one",
+      setUp: () => recommendations[null]!.add(stepUp),
+      build: buildCubit,
+      act: (cubit) async {
+        cubit.load();
+        await Future<void>.delayed(Duration.zero);
+        cubit.toggleInterest(UserInterest.food);
+        await Future<void>.delayed(Duration.zero);
+      },
+      verify: (cubit) {
+        expect(cubit.state.interest, UserInterest.food);
+        expect(cubit.state.recommendation, isNull);
+        expect(cubit.state.level, LearnState.defaultLevel);
+      },
+    );
+  });
 
   group('deleteLesson', () {
     blocTest<LearnCubit, LearnState>(

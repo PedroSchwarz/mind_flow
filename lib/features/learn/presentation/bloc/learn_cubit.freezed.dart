@@ -15,7 +15,11 @@ T _$identity<T>(T value) => value;
 mixin _$LearnState {
 
  User? get user;/// What the next lesson is about.
- String get topic; LearningLevel get level;/// The next lesson's interest; `null` for none in particular.
+ String get topic; LearningLevel get level;/// Whether the learner picked [level]; until then it follows
+/// [recommendation].
+ bool get isLevelChosen;/// The level past quizzes on [interest] suggest; `null` before the first
+/// lesson quiz.
+ LevelRecommendation? get recommendation;/// The next lesson's interest; `null` for none in particular.
  UserInterest? get interest;/// Every lesson, most recently active first. `null` until the first rows
 /// are read from the database.
  List<ConversationSummary>? get lessons;
@@ -29,16 +33,16 @@ $LearnStateCopyWith<LearnState> get copyWith => _$LearnStateCopyWithImpl<LearnSt
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LearnState&&(identical(other.user, user) || other.user == user)&&(identical(other.topic, topic) || other.topic == topic)&&(identical(other.level, level) || other.level == level)&&(identical(other.interest, interest) || other.interest == interest)&&const DeepCollectionEquality().equals(other.lessons, lessons));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LearnState&&(identical(other.user, user) || other.user == user)&&(identical(other.topic, topic) || other.topic == topic)&&(identical(other.level, level) || other.level == level)&&(identical(other.isLevelChosen, isLevelChosen) || other.isLevelChosen == isLevelChosen)&&(identical(other.recommendation, recommendation) || other.recommendation == recommendation)&&(identical(other.interest, interest) || other.interest == interest)&&const DeepCollectionEquality().equals(other.lessons, lessons));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,user,topic,level,interest,const DeepCollectionEquality().hash(lessons));
+int get hashCode => Object.hash(runtimeType,user,topic,level,isLevelChosen,recommendation,interest,const DeepCollectionEquality().hash(lessons));
 
 @override
 String toString() {
-  return 'LearnState(user: $user, topic: $topic, level: $level, interest: $interest, lessons: $lessons)';
+  return 'LearnState(user: $user, topic: $topic, level: $level, isLevelChosen: $isLevelChosen, recommendation: $recommendation, interest: $interest, lessons: $lessons)';
 }
 
 
@@ -49,7 +53,7 @@ abstract mixin class $LearnStateCopyWith<$Res>  {
   factory $LearnStateCopyWith(LearnState value, $Res Function(LearnState) _then) = _$LearnStateCopyWithImpl;
 @useResult
 $Res call({
- User? user, String topic, LearningLevel level, UserInterest? interest, List<ConversationSummary>? lessons
+ User? user, String topic, LearningLevel level, bool isLevelChosen, LevelRecommendation? recommendation, UserInterest? interest, List<ConversationSummary>? lessons
 });
 
 
@@ -66,12 +70,14 @@ class _$LearnStateCopyWithImpl<$Res>
 
 /// Create a copy of LearnState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? user = freezed,Object? topic = null,Object? level = null,Object? interest = freezed,Object? lessons = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? user = freezed,Object? topic = null,Object? level = null,Object? isLevelChosen = null,Object? recommendation = freezed,Object? interest = freezed,Object? lessons = freezed,}) {
   return _then(_self.copyWith(
 user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
 as User?,topic: null == topic ? _self.topic : topic // ignore: cast_nullable_to_non_nullable
 as String,level: null == level ? _self.level : level // ignore: cast_nullable_to_non_nullable
-as LearningLevel,interest: freezed == interest ? _self.interest : interest // ignore: cast_nullable_to_non_nullable
+as LearningLevel,isLevelChosen: null == isLevelChosen ? _self.isLevelChosen : isLevelChosen // ignore: cast_nullable_to_non_nullable
+as bool,recommendation: freezed == recommendation ? _self.recommendation : recommendation // ignore: cast_nullable_to_non_nullable
+as LevelRecommendation?,interest: freezed == interest ? _self.interest : interest // ignore: cast_nullable_to_non_nullable
 as UserInterest?,lessons: freezed == lessons ? _self.lessons : lessons // ignore: cast_nullable_to_non_nullable
 as List<ConversationSummary>?,
   ));
@@ -170,10 +176,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( User? user,  String topic,  LearningLevel level,  UserInterest? interest,  List<ConversationSummary>? lessons)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( User? user,  String topic,  LearningLevel level,  bool isLevelChosen,  LevelRecommendation? recommendation,  UserInterest? interest,  List<ConversationSummary>? lessons)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LearnState() when $default != null:
-return $default(_that.user,_that.topic,_that.level,_that.interest,_that.lessons);case _:
+return $default(_that.user,_that.topic,_that.level,_that.isLevelChosen,_that.recommendation,_that.interest,_that.lessons);case _:
   return orElse();
 
 }
@@ -191,10 +197,10 @@ return $default(_that.user,_that.topic,_that.level,_that.interest,_that.lessons)
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( User? user,  String topic,  LearningLevel level,  UserInterest? interest,  List<ConversationSummary>? lessons)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( User? user,  String topic,  LearningLevel level,  bool isLevelChosen,  LevelRecommendation? recommendation,  UserInterest? interest,  List<ConversationSummary>? lessons)  $default,) {final _that = this;
 switch (_that) {
 case _LearnState():
-return $default(_that.user,_that.topic,_that.level,_that.interest,_that.lessons);case _:
+return $default(_that.user,_that.topic,_that.level,_that.isLevelChosen,_that.recommendation,_that.interest,_that.lessons);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -211,10 +217,10 @@ return $default(_that.user,_that.topic,_that.level,_that.interest,_that.lessons)
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( User? user,  String topic,  LearningLevel level,  UserInterest? interest,  List<ConversationSummary>? lessons)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( User? user,  String topic,  LearningLevel level,  bool isLevelChosen,  LevelRecommendation? recommendation,  UserInterest? interest,  List<ConversationSummary>? lessons)?  $default,) {final _that = this;
 switch (_that) {
 case _LearnState() when $default != null:
-return $default(_that.user,_that.topic,_that.level,_that.interest,_that.lessons);case _:
+return $default(_that.user,_that.topic,_that.level,_that.isLevelChosen,_that.recommendation,_that.interest,_that.lessons);case _:
   return null;
 
 }
@@ -226,13 +232,19 @@ return $default(_that.user,_that.topic,_that.level,_that.interest,_that.lessons)
 
 
 class _LearnState extends LearnState {
-  const _LearnState({required this.user, required this.topic, this.level = LearningLevel.student, this.interest, final  List<ConversationSummary>? lessons}): _lessons = lessons,super._();
+  const _LearnState({required this.user, required this.topic, this.level = LearnState.defaultLevel, this.isLevelChosen = false, this.recommendation, this.interest, final  List<ConversationSummary>? lessons}): _lessons = lessons,super._();
   
 
 @override final  User? user;
 /// What the next lesson is about.
 @override final  String topic;
 @override@JsonKey() final  LearningLevel level;
+/// Whether the learner picked [level]; until then it follows
+/// [recommendation].
+@override@JsonKey() final  bool isLevelChosen;
+/// The level past quizzes on [interest] suggest; `null` before the first
+/// lesson quiz.
+@override final  LevelRecommendation? recommendation;
 /// The next lesson's interest; `null` for none in particular.
 @override final  UserInterest? interest;
 /// Every lesson, most recently active first. `null` until the first rows
@@ -259,16 +271,16 @@ _$LearnStateCopyWith<_LearnState> get copyWith => __$LearnStateCopyWithImpl<_Lea
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LearnState&&(identical(other.user, user) || other.user == user)&&(identical(other.topic, topic) || other.topic == topic)&&(identical(other.level, level) || other.level == level)&&(identical(other.interest, interest) || other.interest == interest)&&const DeepCollectionEquality().equals(other._lessons, _lessons));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LearnState&&(identical(other.user, user) || other.user == user)&&(identical(other.topic, topic) || other.topic == topic)&&(identical(other.level, level) || other.level == level)&&(identical(other.isLevelChosen, isLevelChosen) || other.isLevelChosen == isLevelChosen)&&(identical(other.recommendation, recommendation) || other.recommendation == recommendation)&&(identical(other.interest, interest) || other.interest == interest)&&const DeepCollectionEquality().equals(other._lessons, _lessons));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,user,topic,level,interest,const DeepCollectionEquality().hash(_lessons));
+int get hashCode => Object.hash(runtimeType,user,topic,level,isLevelChosen,recommendation,interest,const DeepCollectionEquality().hash(_lessons));
 
 @override
 String toString() {
-  return 'LearnState(user: $user, topic: $topic, level: $level, interest: $interest, lessons: $lessons)';
+  return 'LearnState(user: $user, topic: $topic, level: $level, isLevelChosen: $isLevelChosen, recommendation: $recommendation, interest: $interest, lessons: $lessons)';
 }
 
 
@@ -279,7 +291,7 @@ abstract mixin class _$LearnStateCopyWith<$Res> implements $LearnStateCopyWith<$
   factory _$LearnStateCopyWith(_LearnState value, $Res Function(_LearnState) _then) = __$LearnStateCopyWithImpl;
 @override @useResult
 $Res call({
- User? user, String topic, LearningLevel level, UserInterest? interest, List<ConversationSummary>? lessons
+ User? user, String topic, LearningLevel level, bool isLevelChosen, LevelRecommendation? recommendation, UserInterest? interest, List<ConversationSummary>? lessons
 });
 
 
@@ -296,12 +308,14 @@ class __$LearnStateCopyWithImpl<$Res>
 
 /// Create a copy of LearnState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? user = freezed,Object? topic = null,Object? level = null,Object? interest = freezed,Object? lessons = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? user = freezed,Object? topic = null,Object? level = null,Object? isLevelChosen = null,Object? recommendation = freezed,Object? interest = freezed,Object? lessons = freezed,}) {
   return _then(_LearnState(
 user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
 as User?,topic: null == topic ? _self.topic : topic // ignore: cast_nullable_to_non_nullable
 as String,level: null == level ? _self.level : level // ignore: cast_nullable_to_non_nullable
-as LearningLevel,interest: freezed == interest ? _self.interest : interest // ignore: cast_nullable_to_non_nullable
+as LearningLevel,isLevelChosen: null == isLevelChosen ? _self.isLevelChosen : isLevelChosen // ignore: cast_nullable_to_non_nullable
+as bool,recommendation: freezed == recommendation ? _self.recommendation : recommendation // ignore: cast_nullable_to_non_nullable
+as LevelRecommendation?,interest: freezed == interest ? _self.interest : interest // ignore: cast_nullable_to_non_nullable
 as UserInterest?,lessons: freezed == lessons ? _self._lessons : lessons // ignore: cast_nullable_to_non_nullable
 as List<ConversationSummary>?,
   ));

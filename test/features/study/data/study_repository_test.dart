@@ -13,6 +13,7 @@ import 'package:mindflow/features/study/data/models/study_progress.dart';
 import 'package:mindflow/features/study/data/repositories/study_repository.dart';
 import 'package:mindflow/features/study/data/stores/study_store.dart';
 import 'package:mindflow/features/study/domain/enums/review_grade.dart';
+import 'package:mindflow/features/study/domain/level/level_recommendation.dart';
 import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 
 void main() {
@@ -62,12 +63,17 @@ void main() {
 
   tearDown(() => db.close());
 
-  Future<void> takeQuiz({List<int> answers = const [0, 1]}) {
+  Future<void> takeQuiz({
+    List<int> answers = const [0, 1],
+    UserInterest? interest = UserInterest.music,
+    LearningLevel? level = LearningLevel.student,
+  }) {
     return repository.saveQuizResult(
       quiz: quiz,
       answers: answers,
       conversationId: 'c-1',
-      interest: UserInterest.music,
+      interest: interest,
+      level: level,
     );
   }
 
@@ -197,6 +203,71 @@ void main() {
     test('is broken by a missed day', () {
       expect(streak([DateTime(2026, 3, 8)]), 0);
       expect(streak(const []), 0);
+    });
+  });
+
+  group('watchLevelRecommendation', () {
+    test('is null before the first lesson quiz', () async {
+      // A quick answer has no level to suggest from.
+      await takeQuiz(answers: [0, 0], level: null);
+
+      expect(await repository.watchLevelRecommendation().first, isNull);
+    });
+
+    test('suggests from the quizzes on that interest', () async {
+      now = now.add(const Duration(minutes: 1));
+      await takeQuiz(answers: [0, 0]);
+      now = now.add(const Duration(minutes: 1));
+      await takeQuiz(answers: [0, 0]);
+
+      final LevelRecommendation? music = await repository
+          .watchLevelRecommendation(interest: UserInterest.music)
+          .first;
+      expect(music?.level, LearningLevel.expert);
+      expect(music?.change, LevelChange.stepUp);
+      expect(
+        await repository
+            .watchLevelRecommendation(interest: UserInterest.food)
+            .first,
+        isNull,
+      );
+      // No interest selected: every quiz counts.
+      expect(
+        (await repository.watchLevelRecommendation().first)?.level,
+        LearningLevel.expert,
+      );
+    });
+
+    test('holds back while reviewed cards keep slipping', () async {
+      for (var i = 0; i < 3; i++) {
+        now = now.add(const Duration(minutes: 1));
+        await takeQuiz(answers: [0, 0]);
+      }
+      final List<ReviewCard> cards = await repository.watchCards().first;
+      for (final (int index, ReviewCard card) in cards.indexed) {
+        await repository.review(card, index.isEven ? .again : .good);
+      }
+
+      expect(
+        (await repository.watchLevelRecommendation().first)?.change,
+        LevelChange.reviewFirst,
+      );
+    });
+
+    test('updates after every quiz', () async {
+      final Stream<LevelRecommendation?> recommendations = repository
+          .watchLevelRecommendation(interest: UserInterest.music);
+      final Future<List<LevelRecommendation?>> firstTwo = recommendations
+          .take(2)
+          .toList();
+      await Future<void>.delayed(Duration.zero);
+
+      await takeQuiz();
+
+      final [LevelRecommendation? before, LevelRecommendation? after] =
+          await firstTwo;
+      expect(before, isNull);
+      expect(after?.quizCount, 1);
     });
   });
 }

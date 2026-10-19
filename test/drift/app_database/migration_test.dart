@@ -9,6 +9,8 @@ import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
+import 'generated/schema_v4.dart' as v4;
+import 'generated/schema_v5.dart' as v5;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -128,6 +130,67 @@ void main() {
             body: reply.body,
             createdAt: reply.createdAt,
           ),
+        ]);
+      },
+    );
+  });
+
+  test('v4 to v5 gives earlier quizzes the level of their lesson', () async {
+    const lesson = v4.ConversationEntriesData(
+      id: 'c-1',
+      question: 'Jazz',
+      answer: 'Swing',
+      createdAt: '2026-01-01T00:00:00.000',
+      level: 'expert',
+    );
+    const quick = v4.ConversationEntriesData(
+      id: 'c-2',
+      question: 'Hi?',
+      answer: 'Hi',
+      createdAt: '2026-01-01T00:00:00.000',
+    );
+    const fromLesson = v4.QuizResultsData(
+      id: 'q-1',
+      conversationId: 'c-1',
+      interest: 'music',
+      correctCount: 4,
+      questionCount: 5,
+      createdAt: '2026-01-02T00:00:00.000',
+    );
+    const fromQuickAnswer = v4.QuizResultsData(
+      id: 'q-2',
+      conversationId: 'c-2',
+      correctCount: 1,
+      questionCount: 5,
+      createdAt: '2026-01-02T00:00:00.000',
+    );
+    // Its conversation was deleted: the level is lost.
+    const orphan = v4.QuizResultsData(
+      id: 'q-3',
+      correctCount: 2,
+      questionCount: 5,
+      createdAt: '2026-01-02T00:00:00.000',
+    );
+
+    await verifier.testWithDataIntegrity(
+      oldVersion: 4,
+      newVersion: 5,
+      createOld: v4.DatabaseAtV4.new,
+      createNew: v5.DatabaseAtV5.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch
+          ..insertAll(oldDb.conversationEntries, [lesson, quick])
+          ..insertAll(oldDb.quizResults, [fromLesson, fromQuickAnswer, orphan]);
+      },
+      validateItems: (newDb) async {
+        final List<v5.QuizResultsData> rows = await (newDb.select(
+          newDb.quizResults,
+        )..orderBy([(t) => OrderingTerm.asc(t.id)])).get();
+        expect(rows.map((row) => (row.id, row.level)), [
+          ('q-1', 'expert'),
+          ('q-2', null),
+          ('q-3', null),
         ]);
       },
     );

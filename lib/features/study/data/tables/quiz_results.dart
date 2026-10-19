@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:mindflow/features/conversation/data/tables/conversation_entries.dart';
+import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
 import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 
 /// One finished quiz. Kept when its conversation is deleted, for progress.
@@ -15,6 +16,10 @@ class QuizResults extends Table {
     onDelete: KeyAction.setNull,
   )();
   TextColumn get interest => textEnum<UserInterest>().nullable()();
+
+  /// The lesson's level; `null` for a quiz on a quick answer. Kept here so
+  /// the level suggestion survives deleting the conversation.
+  TextColumn get level => textEnum<LearningLevel>().nullable()();
   IntColumn get correctCount => integer()();
   IntColumn get questionCount => integer()();
   DateTimeColumn get createdAt => dateTime()();

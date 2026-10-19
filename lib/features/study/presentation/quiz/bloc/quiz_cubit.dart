@@ -93,6 +93,7 @@ class QuizCubit extends Cubit<QuizState> {
         // Deleted meanwhile: the cards stay, without their source.
         conversationId: thread?.conversation.id,
         interest: thread?.conversation.interest,
+        level: thread?.conversation.level,
       );
     } on Exception catch (e, st) {
       addError(e, st);

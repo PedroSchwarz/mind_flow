@@ -957,6 +957,15 @@ class $QuizResultsTable extends QuizResults
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       ).withConverter<UserInterest?>($QuizResultsTable.$converterinterestn);
+  @override
+  late final GeneratedColumnWithTypeConverter<LearningLevel?, String> level =
+      GeneratedColumn<String>(
+        'level',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<LearningLevel?>($QuizResultsTable.$converterleveln);
   static const VerificationMeta _correctCountMeta = const VerificationMeta(
     'correctCount',
   );
@@ -995,6 +1004,7 @@ class $QuizResultsTable extends QuizResults
     id,
     conversationId,
     interest,
+    level,
     correctCount,
     questionCount,
     createdAt,
@@ -1078,6 +1088,12 @@ class $QuizResultsTable extends QuizResults
           data['${effectivePrefix}interest'],
         ),
       ),
+      level: $QuizResultsTable.$converterleveln.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}level'],
+        ),
+      ),
       correctCount: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}correct_count'],
@@ -1102,12 +1118,20 @@ class $QuizResultsTable extends QuizResults
       const EnumNameConverter<UserInterest>(UserInterest.values);
   static JsonTypeConverter2<UserInterest?, String?, String?>
   $converterinterestn = JsonTypeConverter2.asNullable($converterinterest);
+  static JsonTypeConverter2<LearningLevel, String, String> $converterlevel =
+      const EnumNameConverter<LearningLevel>(LearningLevel.values);
+  static JsonTypeConverter2<LearningLevel?, String?, String?> $converterleveln =
+      JsonTypeConverter2.asNullable($converterlevel);
 }
 
 class QuizResultRow extends DataClass implements Insertable<QuizResultRow> {
   final String id;
   final String? conversationId;
   final UserInterest? interest;
+
+  /// The lesson's level; `null` for a quiz on a quick answer. Kept here so
+  /// the level suggestion survives deleting the conversation.
+  final LearningLevel? level;
   final int correctCount;
   final int questionCount;
   final DateTime createdAt;
@@ -1115,6 +1139,7 @@ class QuizResultRow extends DataClass implements Insertable<QuizResultRow> {
     required this.id,
     this.conversationId,
     this.interest,
+    this.level,
     required this.correctCount,
     required this.questionCount,
     required this.createdAt,
@@ -1129,6 +1154,11 @@ class QuizResultRow extends DataClass implements Insertable<QuizResultRow> {
     if (!nullToAbsent || interest != null) {
       map['interest'] = Variable<String>(
         $QuizResultsTable.$converterinterestn.toSql(interest),
+      );
+    }
+    if (!nullToAbsent || level != null) {
+      map['level'] = Variable<String>(
+        $QuizResultsTable.$converterleveln.toSql(level),
       );
     }
     map['correct_count'] = Variable<int>(correctCount);
@@ -1146,6 +1176,9 @@ class QuizResultRow extends DataClass implements Insertable<QuizResultRow> {
       interest: interest == null && nullToAbsent
           ? const Value.absent()
           : Value(interest),
+      level: level == null && nullToAbsent
+          ? const Value.absent()
+          : Value(level),
       correctCount: Value(correctCount),
       questionCount: Value(questionCount),
       createdAt: Value(createdAt),
@@ -1163,6 +1196,9 @@ class QuizResultRow extends DataClass implements Insertable<QuizResultRow> {
       interest: $QuizResultsTable.$converterinterestn.fromJson(
         serializer.fromJson<String?>(json['interest']),
       ),
+      level: $QuizResultsTable.$converterleveln.fromJson(
+        serializer.fromJson<String?>(json['level']),
+      ),
       correctCount: serializer.fromJson<int>(json['correctCount']),
       questionCount: serializer.fromJson<int>(json['questionCount']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
@@ -1177,6 +1213,9 @@ class QuizResultRow extends DataClass implements Insertable<QuizResultRow> {
       'interest': serializer.toJson<String?>(
         $QuizResultsTable.$converterinterestn.toJson(interest),
       ),
+      'level': serializer.toJson<String?>(
+        $QuizResultsTable.$converterleveln.toJson(level),
+      ),
       'correctCount': serializer.toJson<int>(correctCount),
       'questionCount': serializer.toJson<int>(questionCount),
       'createdAt': serializer.toJson<DateTime>(createdAt),
@@ -1187,6 +1226,7 @@ class QuizResultRow extends DataClass implements Insertable<QuizResultRow> {
     String? id,
     Value<String?> conversationId = const Value.absent(),
     Value<UserInterest?> interest = const Value.absent(),
+    Value<LearningLevel?> level = const Value.absent(),
     int? correctCount,
     int? questionCount,
     DateTime? createdAt,
@@ -1196,6 +1236,7 @@ class QuizResultRow extends DataClass implements Insertable<QuizResultRow> {
         ? conversationId.value
         : this.conversationId,
     interest: interest.present ? interest.value : this.interest,
+    level: level.present ? level.value : this.level,
     correctCount: correctCount ?? this.correctCount,
     questionCount: questionCount ?? this.questionCount,
     createdAt: createdAt ?? this.createdAt,
@@ -1207,6 +1248,7 @@ class QuizResultRow extends DataClass implements Insertable<QuizResultRow> {
           ? data.conversationId.value
           : this.conversationId,
       interest: data.interest.present ? data.interest.value : this.interest,
+      level: data.level.present ? data.level.value : this.level,
       correctCount: data.correctCount.present
           ? data.correctCount.value
           : this.correctCount,
@@ -1223,6 +1265,7 @@ class QuizResultRow extends DataClass implements Insertable<QuizResultRow> {
           ..write('id: $id, ')
           ..write('conversationId: $conversationId, ')
           ..write('interest: $interest, ')
+          ..write('level: $level, ')
           ..write('correctCount: $correctCount, ')
           ..write('questionCount: $questionCount, ')
           ..write('createdAt: $createdAt')
@@ -1235,6 +1278,7 @@ class QuizResultRow extends DataClass implements Insertable<QuizResultRow> {
     id,
     conversationId,
     interest,
+    level,
     correctCount,
     questionCount,
     createdAt,
@@ -1246,6 +1290,7 @@ class QuizResultRow extends DataClass implements Insertable<QuizResultRow> {
           other.id == this.id &&
           other.conversationId == this.conversationId &&
           other.interest == this.interest &&
+          other.level == this.level &&
           other.correctCount == this.correctCount &&
           other.questionCount == this.questionCount &&
           other.createdAt == this.createdAt);
@@ -1255,6 +1300,7 @@ class QuizResultsCompanion extends UpdateCompanion<QuizResultRow> {
   final Value<String> id;
   final Value<String?> conversationId;
   final Value<UserInterest?> interest;
+  final Value<LearningLevel?> level;
   final Value<int> correctCount;
   final Value<int> questionCount;
   final Value<DateTime> createdAt;
@@ -1263,6 +1309,7 @@ class QuizResultsCompanion extends UpdateCompanion<QuizResultRow> {
     this.id = const Value.absent(),
     this.conversationId = const Value.absent(),
     this.interest = const Value.absent(),
+    this.level = const Value.absent(),
     this.correctCount = const Value.absent(),
     this.questionCount = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -1272,6 +1319,7 @@ class QuizResultsCompanion extends UpdateCompanion<QuizResultRow> {
     required String id,
     this.conversationId = const Value.absent(),
     this.interest = const Value.absent(),
+    this.level = const Value.absent(),
     required int correctCount,
     required int questionCount,
     required DateTime createdAt,
@@ -1284,6 +1332,7 @@ class QuizResultsCompanion extends UpdateCompanion<QuizResultRow> {
     Expression<String>? id,
     Expression<String>? conversationId,
     Expression<String>? interest,
+    Expression<String>? level,
     Expression<int>? correctCount,
     Expression<int>? questionCount,
     Expression<DateTime>? createdAt,
@@ -1293,6 +1342,7 @@ class QuizResultsCompanion extends UpdateCompanion<QuizResultRow> {
       if (id != null) 'id': id,
       if (conversationId != null) 'conversation_id': conversationId,
       if (interest != null) 'interest': interest,
+      if (level != null) 'level': level,
       if (correctCount != null) 'correct_count': correctCount,
       if (questionCount != null) 'question_count': questionCount,
       if (createdAt != null) 'created_at': createdAt,
@@ -1304,6 +1354,7 @@ class QuizResultsCompanion extends UpdateCompanion<QuizResultRow> {
     Value<String>? id,
     Value<String?>? conversationId,
     Value<UserInterest?>? interest,
+    Value<LearningLevel?>? level,
     Value<int>? correctCount,
     Value<int>? questionCount,
     Value<DateTime>? createdAt,
@@ -1313,6 +1364,7 @@ class QuizResultsCompanion extends UpdateCompanion<QuizResultRow> {
       id: id ?? this.id,
       conversationId: conversationId ?? this.conversationId,
       interest: interest ?? this.interest,
+      level: level ?? this.level,
       correctCount: correctCount ?? this.correctCount,
       questionCount: questionCount ?? this.questionCount,
       createdAt: createdAt ?? this.createdAt,
@@ -1332,6 +1384,11 @@ class QuizResultsCompanion extends UpdateCompanion<QuizResultRow> {
     if (interest.present) {
       map['interest'] = Variable<String>(
         $QuizResultsTable.$converterinterestn.toSql(interest.value),
+      );
+    }
+    if (level.present) {
+      map['level'] = Variable<String>(
+        $QuizResultsTable.$converterleveln.toSql(level.value),
       );
     }
     if (correctCount.present) {
@@ -1355,6 +1412,7 @@ class QuizResultsCompanion extends UpdateCompanion<QuizResultRow> {
           ..write('id: $id, ')
           ..write('conversationId: $conversationId, ')
           ..write('interest: $interest, ')
+          ..write('level: $level, ')
           ..write('correctCount: $correctCount, ')
           ..write('questionCount: $questionCount, ')
           ..write('createdAt: $createdAt, ')
@@ -3036,6 +3094,7 @@ typedef $$QuizResultsTableCreateCompanionBuilder =
       required String id,
       Value<String?> conversationId,
       Value<UserInterest?> interest,
+      Value<LearningLevel?> level,
       required int correctCount,
       required int questionCount,
       required DateTime createdAt,
@@ -3046,6 +3105,7 @@ typedef $$QuizResultsTableUpdateCompanionBuilder =
       Value<String> id,
       Value<String?> conversationId,
       Value<UserInterest?> interest,
+      Value<LearningLevel?> level,
       Value<int> correctCount,
       Value<int> questionCount,
       Value<DateTime> createdAt,
@@ -3092,6 +3152,12 @@ class $$QuizResultsTableFilterComposer
   ColumnWithTypeConverterFilters<UserInterest?, UserInterest, String>
   get interest => $composableBuilder(
     column: $table.interest,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<LearningLevel?, LearningLevel, String>
+  get level => $composableBuilder(
+    column: $table.level,
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
@@ -3153,6 +3219,11 @@ class $$QuizResultsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get level => $composableBuilder(
+    column: $table.level,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get correctCount => $composableBuilder(
     column: $table.correctCount,
     builder: (column) => ColumnOrderings(column),
@@ -3207,6 +3278,9 @@ class $$QuizResultsTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<UserInterest?, String> get interest =>
       $composableBuilder(column: $table.interest, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<LearningLevel?, String> get level =>
+      $composableBuilder(column: $table.level, builder: (column) => column);
 
   GeneratedColumn<int> get correctCount => $composableBuilder(
     column: $table.correctCount,
@@ -3277,6 +3351,7 @@ class $$QuizResultsTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String?> conversationId = const Value.absent(),
                 Value<UserInterest?> interest = const Value.absent(),
+                Value<LearningLevel?> level = const Value.absent(),
                 Value<int> correctCount = const Value.absent(),
                 Value<int> questionCount = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
@@ -3285,6 +3360,7 @@ class $$QuizResultsTableTableManager
                 id: id,
                 conversationId: conversationId,
                 interest: interest,
+                level: level,
                 correctCount: correctCount,
                 questionCount: questionCount,
                 createdAt: createdAt,
@@ -3295,6 +3371,7 @@ class $$QuizResultsTableTableManager
                 required String id,
                 Value<String?> conversationId = const Value.absent(),
                 Value<UserInterest?> interest = const Value.absent(),
+                Value<LearningLevel?> level = const Value.absent(),
                 required int correctCount,
                 required int questionCount,
                 required DateTime createdAt,
@@ -3303,6 +3380,7 @@ class $$QuizResultsTableTableManager
                 id: id,
                 conversationId: conversationId,
                 interest: interest,
+                level: level,
                 correctCount: correctCount,
                 questionCount: questionCount,
                 createdAt: createdAt,

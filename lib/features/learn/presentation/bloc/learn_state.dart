@@ -7,7 +7,15 @@ abstract class LearnState with _$LearnState {
 
     /// What the next lesson is about.
     required String topic,
-    @Default(LearningLevel.student) LearningLevel level,
+    @Default(LearnState.defaultLevel) LearningLevel level,
+
+    /// Whether the learner picked [level]; until then it follows
+    /// [recommendation].
+    @Default(false) bool isLevelChosen,
+
+    /// The level past quizzes on [interest] suggest; `null` before the first
+    /// lesson quiz.
+    LevelRecommendation? recommendation,
 
     /// The next lesson's interest; `null` for none in particular.
     UserInterest? interest,
@@ -18,6 +26,9 @@ abstract class LearnState with _$LearnState {
   }) = _LearnState;
 
   const LearnState._();
+
+  /// Before any quiz says otherwise: some background, the proper terms.
+  static const LearningLevel defaultLevel = .student;
 
   Set<UserInterest> get userInterests => user?.interests ?? const {};
 

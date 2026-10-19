@@ -755,5 +755,81 @@
         "type": "String"
       }
     }
+  },
+  "levelSuggestionTitle": "Suggested from your quizzes",
+  "@levelSuggestionTitle": {
+    "description": "Header of the note under the level selector that suggests a level"
+  },
+  "levelSuggestionStepUp": "{percent}% right in your last {count} {level} quizzes. You''re ready for {next}.",
+  "@levelSuggestionStepUp": {
+    "description": "Level suggestion after doing well: the next level up",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "level": {
+        "type": "String"
+      },
+      "next": {
+        "type": "String"
+      }
+    }
+  },
+  "levelSuggestionStepDown": "{percent}% right in your last {count} {level} quizzes. {next} should feel better.",
+  "@levelSuggestionStepDown": {
+    "description": "Level suggestion after struggling: the level below",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "level": {
+        "type": "String"
+      },
+      "next": {
+        "type": "String"
+      }
+    }
+  },
+  "levelSuggestionKeep": "{count, plural, =1{{percent}% right in your last {level} quiz. {level} fits you for now.} other{{percent}% right in your last {count} {level} quizzes. {level} fits you.}}",
+  "@levelSuggestionKeep": {
+    "description": "Level suggestion to stay at the same level",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "levelSuggestionReviewFirst": "{percent}% right in your quizzes, but some review cards keep slipping. Stay at {level} and review them first.",
+  "@levelSuggestionReviewFirst": {
+    "description": "Level suggestion when quizzes go well but review cards are forgotten",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "levelSuggestionUse": "Use {level}",
+  "@levelSuggestionUse": {
+    "description": "Button that switches to the suggested level",
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
   }
 }

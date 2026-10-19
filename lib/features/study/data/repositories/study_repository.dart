@@ -1,8 +1,10 @@
+import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
 import 'package:mindflow/features/study/data/models/quiz.dart';
 import 'package:mindflow/features/study/data/models/review_card.dart';
 import 'package:mindflow/features/study/data/models/study_progress.dart';
 import 'package:mindflow/features/study/data/stores/study_store.dart';
 import 'package:mindflow/features/study/domain/enums/review_grade.dart';
+import 'package:mindflow/features/study/domain/level/level_recommendation.dart';
 import 'package:mindflow/features/study/domain/scheduling/card_schedule.dart';
 import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 import 'package:uuid/uuid.dart';
@@ -30,12 +32,14 @@ class StudyRepository {
 
   /// Stores how [quiz] went, [answers] being the chosen option per question,
   /// and turns every question into a card: a missed one is due right away, a
-  /// right one comes back tomorrow.
+  /// right one comes back tomorrow. [level] is the lesson's, `null` for a
+  /// quick answer.
   Future<void> saveQuizResult({
     required Quiz quiz,
     required List<int> answers,
     required String? conversationId,
     required UserInterest? interest,
+    required LearningLevel? level,
   }) {
     final DateTime now = _clock();
     bool isRight(int index) =>
@@ -58,6 +62,7 @@ class StudyRepository {
       id: _uuid.v4(),
       conversationId: conversationId,
       interest: interest,
+      level: level,
       correctCount: [
         for (int index = 0; index < quiz.questions.length; index++)
           if (isRight(index)) index,
@@ -101,6 +106,21 @@ class StudyRepository {
         conversationsByInterest: byInterest,
       );
     });
+  }
+
+  /// The level to suggest for a lesson on [interest] (any interest when
+  /// `null`), right away and after every quiz or review. `null` before the
+  /// first lesson quiz.
+  Stream<LevelRecommendation?> watchLevelRecommendation({
+    UserInterest? interest,
+  }) {
+    return _store
+        .watchLevelSignals(interest: interest)
+        .map(
+          (signals) =>
+              recommendLevel(quizzes: signals.quizzes, cards: signals.cards),
+        )
+        .distinct();
   }
 
   /// Deletes every quiz result and card.
