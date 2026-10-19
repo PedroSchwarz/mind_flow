@@ -7,6 +7,7 @@ import 'package:mindflow/app/storage/secure_storage.dart';
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:mindflow/features/conversation/data/stores/conversations_store.dart';
 import 'package:mindflow/features/conversation/presentation/bloc/conversation_thread_cubit.dart';
+import 'package:mindflow/features/conversation/presentation/explain/bloc/explain_cubit.dart';
 import 'package:mindflow/features/history/presentation/bloc/history_cubit.dart';
 import 'package:mindflow/features/home/presentation/bloc/home_cubit.dart';
 import 'package:mindflow/features/learn/presentation/bloc/learn_cubit.dart';
@@ -130,6 +131,12 @@ Future<void> configureDependencies() async {
         conversationRepository: locator<ConversationRepository>(),
         studyRepository: locator<StudyRepository>(),
         pathRepository: locator<PathRepository>(),
+      );
+    })
+    ..registerFactory<ExplainCubit>(() {
+      return ExplainCubit(
+        conversationRepository: locator<ConversationRepository>(),
+        studyRepository: locator<StudyRepository>(),
       );
     })
     ..registerFactory<ReviewCubit>(() {

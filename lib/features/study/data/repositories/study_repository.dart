@@ -73,6 +73,28 @@ class StudyRepository {
     );
   }
 
+  /// Adds a card of the learner's own, e.g. an explained phrase; due right
+  /// away, like a missed quiz question.
+  Future<void> addCard({
+    required String front,
+    required String back,
+    required String? conversationId,
+    required UserInterest? interest,
+  }) {
+    final DateTime now = _clock();
+    return _store.insertCard(
+      ReviewCard(
+        id: _uuid.v4(),
+        conversationId: conversationId,
+        interest: interest,
+        front: front.trim(),
+        back: back.trim(),
+        schedule: CardSchedule.initial(now),
+        createdAt: now,
+      ),
+    );
+  }
+
   /// Schedules [card]'s next review from how well it was remembered.
   Future<void> review(ReviewCard card, ReviewGrade grade) {
     final DateTime now = _clock();

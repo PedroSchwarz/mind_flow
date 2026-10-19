@@ -799,4 +799,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String goalTodayOf(int done, int goal) {
     return '$done of $goal actions today';
   }
+
+  @override
+  String get explainAction => 'Explain';
+
+  @override
+  String get explainWriting => 'Explaining…';
+
+  @override
+  String get explainRetry => 'Try again';
+
+  @override
+  String get explainSaveCard => 'Save as card';
+
+  @override
+  String get explainCardSaved => 'Saved to Review';
+
+  @override
+  String get explainCardFailed => 'Couldn\'t save. Try again';
+
+  @override
+  String get explainAskInThread => 'Ask in the thread';
 }

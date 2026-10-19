@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:gap/gap.dart';
 import 'package:mindflow/app/design_system/design_system.dart';
 import 'package:mindflow/features/conversation/data/models/answer_insights.dart';
+import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_message.dart';
+import 'package:mindflow/features/conversation/presentation/explain/widgets/explainable_markdown.dart';
 import 'package:mindflow/features/conversation/presentation/widgets/study_notes.dart';
 import 'package:mindflow/l10n/l10n.dart';
 import 'package:shimmer/shimmer.dart';
@@ -16,6 +17,7 @@ class ThreadMessageList extends StatelessWidget {
   const ThreadMessageList({
     required this.messages,
     required this.onFollowUp,
+    this.conversation,
     this.pending,
     this.partialAnswer = '',
     this.isWritingNotes = false,
@@ -23,6 +25,10 @@ class ThreadMessageList extends StatelessWidget {
   });
 
   final List<ConversationMessage> messages;
+
+  /// The thread's conversation, for explaining a selection in an answer;
+  /// `null` while a new lesson isn't saved yet.
+  final Conversation? conversation;
 
   /// A message sent but not answered yet, shown with a "thinking" bubble
   /// until [partialAnswer] starts.
@@ -34,7 +40,8 @@ class ThreadMessageList extends StatelessWidget {
   /// Study notes are being written for the latest answer.
   final bool isWritingNotes;
 
-  /// Called with a suggested question tapped under the latest answer.
+  /// Called with a suggested question tapped under the latest answer, or
+  /// asked about a selection in any answer.
   final ValueChanged<String> onFollowUp;
 
   @override
@@ -47,7 +54,7 @@ class ThreadMessageList extends StatelessWidget {
         if (partialAnswer.isEmpty)
           () => const _ThinkingBubble()
         else
-          () => _AnswerBubble(text: partialAnswer),
+          () => _AnswerBubble(text: partialAnswer, conversation: conversation),
         () => _QuestionBubble(text: pending),
       ],
       for (final ConversationMessage message in messages.reversed)
@@ -61,6 +68,8 @@ class ThreadMessageList extends StatelessWidget {
             return _AnswerBubble(
               key: ValueKey(message.id),
               text: message.text,
+              conversation: conversation,
+              onAsk: onFollowUp,
               insights: message.insights,
               isLatest: isLatest,
               isWritingNotes: isLatest && isWritingNotes,
@@ -107,6 +116,8 @@ class _QuestionBubble extends StatelessWidget {
 class _AnswerBubble extends StatelessWidget {
   const _AnswerBubble({
     required this.text,
+    this.conversation,
+    this.onAsk,
     this.insights,
     this.isLatest = false,
     this.isWritingNotes = false,
@@ -115,6 +126,8 @@ class _AnswerBubble extends StatelessWidget {
   });
 
   final String text;
+  final Conversation? conversation;
+  final ValueChanged<String>? onAsk;
   final AnswerInsights? insights;
   final bool isLatest;
   final bool isWritingNotes;
@@ -130,7 +143,11 @@ class _AnswerBubble extends StatelessWidget {
       child: Column(
         crossAxisAlignment: .stretch,
         children: [
-          MarkdownBody(data: text, selectable: true),
+          ExplainableMarkdown(
+            data: text,
+            conversation: conversation,
+            onAsk: onAsk,
+          ),
           AnimatedSize(
             duration: const Duration(milliseconds: 250),
             curve: Curves.easeOut,

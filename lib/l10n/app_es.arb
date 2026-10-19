@@ -201,5 +201,12 @@
   "goalActionsPerDay": "{count} acciones al día",
   "goalDayMet": "Meta cumplida",
   "goalDayActions": "{count, plural, =0{Sin actividad} =1{1 acción} other{{count} acciones}}",
-  "goalTodayOf": "{done} de {goal} acciones hoy"
+  "goalTodayOf": "{done} de {goal} acciones hoy",
+  "explainAction": "Explicar",
+  "explainWriting": "Explicando…",
+  "explainRetry": "Reintentar",
+  "explainSaveCard": "Guardar como tarjeta",
+  "explainCardSaved": "Guardada en Repasar",
+  "explainCardFailed": "No se pudo guardar. Reintentar",
+  "explainAskInThread": "Preguntar en la conversación"
 }

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:gap/gap.dart';
 import 'package:mindflow/app/design_system/app_color_scheme.dart';
 import 'package:mindflow/app/design_system/app_spacing.dart';
@@ -8,6 +7,7 @@ import 'package:mindflow/features/conversation/data/exceptions/question_exceptio
 import 'package:mindflow/features/conversation/data/models/answer_insights.dart';
 import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_thread.dart';
+import 'package:mindflow/features/conversation/presentation/explain/widgets/explainable_markdown.dart';
 import 'package:mindflow/features/conversation/presentation/extensions/question_failure_message.dart';
 import 'package:mindflow/features/conversation/presentation/widgets/study_notes.dart';
 import 'package:mindflow/features/home/presentation/bloc/home_cubit.dart';
@@ -87,6 +87,7 @@ class AnswerView extends StatelessWidget {
           onClose: onDismissAnswer,
           child: _AnswerCard(
             answer: answer,
+            conversation: conversation,
             insights: insights,
             isWritingNotes: isWritingNotes,
             // Hidden until the answer is saved: there's nothing to continue.
@@ -104,6 +105,7 @@ class AnswerView extends StatelessWidget {
         onClose: onDismissConversation,
         child: _AnswerCard(
           answer: thread.latestAnswer,
+          conversation: thread.conversation,
           followUpCount: thread.followUpCount,
           insights: thread.latestInsights,
           onContinue: () => onContinueConversation(thread.conversation),
@@ -206,6 +208,7 @@ class _SectionHeader extends StatelessWidget {
 class _AnswerCard extends StatelessWidget {
   const _AnswerCard({
     required this.answer,
+    this.conversation,
     this.followUpCount = 0,
     this.insights,
     this.isWritingNotes = false,
@@ -214,6 +217,9 @@ class _AnswerCard extends StatelessWidget {
   });
 
   final String answer;
+
+  /// `null` until the answer is saved.
+  final Conversation? conversation;
 
   /// Shown above the answer when it's not the conversation's first one.
   final int followUpCount;
@@ -255,7 +261,11 @@ class _AnswerCard extends StatelessWidget {
               ),
               const Gap(AppSpacing.md),
             ],
-            MarkdownBody(data: answer, selectable: true),
+            ExplainableMarkdown(
+              data: answer,
+              conversation: conversation,
+              onAsk: onFollowUp,
+            ),
             AnimatedSize(
               duration: const Duration(milliseconds: 250),
               curve: Curves.easeOut,

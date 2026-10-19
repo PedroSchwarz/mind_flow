@@ -242,10 +242,33 @@ class ConversationRepository {
     );
   }
 
+  /// Explains [phrase] as it's used in [passage], briefly, for the
+  /// learner at [level]. [onPartial] follows the explanation while it's
+  /// written.
+  ///
+  /// Throws a [QuestionException] when it can't be generated.
+  Future<String> explain(
+    String phrase, {
+    required String passage,
+    LearningLevel? level,
+    UserInterest? interest,
+    PartialAnswerCallback? onPartial,
+  }) {
+    return _generate(
+      system: _explainPrompt(level),
+      prompt: 'Passage:\n$passage\n\nSelected: ${phrase.trim()}',
+      interest: interest,
+      level: level,
+      onPartial: onPartial,
+    );
+  }
+
+  /// [system] replaces the usual answer instructions.
   Future<String> _generate({
     required String prompt,
     required UserInterest? interest,
     required LearningLevel? level,
+    String? system,
     String? curriculum,
     List<Message>? history,
     PartialAnswerCallback? onPartial,
@@ -253,7 +276,8 @@ class ConversationRepository {
     final GenerateResponseHelper<dynamic> response = await guardModelCall(
       () => _genkit.generate(
         model: googleAI.gemini(_model),
-        system: [_systemPrompt(interest, level), ?curriculum].join(' '),
+        system:
+            system ?? [_systemPrompt(interest, level), ?curriculum].join(' '),
         messages: history,
         prompt: prompt,
         use: [retry(maxRetries: 3)],
@@ -332,6 +356,15 @@ class ConversationRepository {
       'or how something breaks down into parts, also give a diagram of it '
       'with short labels; leave it out when a diagram would only repeat the '
       'text. Use the language of the question.';
+
+  static String _explainPrompt(LearningLevel? level) {
+    final String audience = level?.audience ?? 'the learner';
+    return 'A learner selected part of a passage they are reading in a '
+        'learning app and wants it explained. In 2 or 3 short sentences, '
+        'say what it means as used in that passage, for $audience. Add a '
+        'quick example only if it makes it clearer. No headings or lists. '
+        'Use the language of the passage.';
+  }
 
   static String _quizPrompt(LearningLevel? level) {
     final String audience = level?.audience ?? 'the learner';

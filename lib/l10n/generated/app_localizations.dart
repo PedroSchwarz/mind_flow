@@ -1319,6 +1319,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{done} of {goal} actions today'**
   String goalTodayOf(int done, int goal);
+
+  /// Selection menu item that explains the selected text
+  ///
+  /// In en, this message translates to:
+  /// **'Explain'**
+  String get explainAction;
+
+  /// Shown while a selection's explanation is written
+  ///
+  /// In en, this message translates to:
+  /// **'Explaining…'**
+  String get explainWriting;
+
+  /// Button that explains the selection again after a failure
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get explainRetry;
+
+  /// Button that keeps the explained phrase as a review card
+  ///
+  /// In en, this message translates to:
+  /// **'Save as card'**
+  String get explainSaveCard;
+
+  /// Shown once the explained phrase was saved as a review card
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to Review'**
+  String get explainCardSaved;
+
+  /// Shown when the review card could not be saved
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'\'t save. Try again'**
+  String get explainCardFailed;
+
+  /// Button that asks about the selection in the conversation
+  ///
+  /// In en, this message translates to:
+  /// **'Ask in the thread'**
+  String get explainAskInThread;
 }
 
 class _AppLocalizationsDelegate

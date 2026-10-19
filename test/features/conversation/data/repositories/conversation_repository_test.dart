@@ -432,6 +432,32 @@ void main() {
     });
   });
 
+  group('explain', () {
+    test('explains the selection in its passage, as it is written', () async {
+      chunks = ['Middle', ' value'];
+      respond = () async => answering('Middle value');
+      final List<String> partials = [];
+
+      final String explanation = await repository.explain(
+        ' the median ',
+        passage: 'The median is the middle value.',
+        level: LearningLevel.beginner,
+        onPartial: partials.add,
+      );
+
+      expect(explanation, 'Middle value');
+      expect(partials, ['Middle', 'Middle value']);
+      final String? system = systemPrompt(requests.single);
+      expect(system, contains('2 or 3 short sentences'));
+      expect(system, contains(LearningLevel.beginner.audience));
+      // Not the answer instructions.
+      expect(system, isNot(contains('tutor')));
+      final String prompt = requests.single.messages.last.text;
+      expect(prompt, contains('The median is the middle value.'));
+      expect(prompt, endsWith('Selected: the median'));
+    });
+  });
+
   group('lessons', () {
     test('keep their level, and replies are taught at it', () async {
       final Conversation lesson = await repository.save(

@@ -179,6 +179,21 @@ void main() {
     expect((await repository.watchProgress().first).quizCount, 0);
   });
 
+  test("addCard keeps the learner's own card, due right away", () async {
+    await repository.addCard(
+      front: ' Median ',
+      back: 'The middle value.',
+      conversationId: 'c-1',
+      interest: UserInterest.music,
+    );
+
+    final ReviewCard card = (await repository.watchCards().first).single;
+    expect(card.front, 'Median');
+    expect(card.back, 'The middle value.');
+    expect(card.conversationId, 'c-1');
+    expect(card.schedule.isDue(now), isTrue);
+  });
+
   test('every review counts, even of the same card', () async {
     await takeQuiz();
     final ReviewCard card = (await repository.watchCards().first).first;

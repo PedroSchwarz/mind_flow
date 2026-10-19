@@ -1057,5 +1057,33 @@
         "type": "int"
       }
     }
+  },
+  "explainAction": "Explain",
+  "@explainAction": {
+    "description": "Selection menu item that explains the selected text"
+  },
+  "explainWriting": "Explaining…",
+  "@explainWriting": {
+    "description": "Shown while a selection's explanation is written"
+  },
+  "explainRetry": "Try again",
+  "@explainRetry": {
+    "description": "Button that explains the selection again after a failure"
+  },
+  "explainSaveCard": "Save as card",
+  "@explainSaveCard": {
+    "description": "Button that keeps the explained phrase as a review card"
+  },
+  "explainCardSaved": "Saved to Review",
+  "@explainCardSaved": {
+    "description": "Shown once the explained phrase was saved as a review card"
+  },
+  "explainCardFailed": "Couldn''t save. Try again",
+  "@explainCardFailed": {
+    "description": "Shown when the review card could not be saved"
+  },
+  "explainAskInThread": "Ask in the thread",
+  "@explainAskInThread": {
+    "description": "Button that asks about the selection in the conversation"
   }
 }

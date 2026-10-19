@@ -87,6 +87,25 @@ class StudyStore {
     });
   }
 
+  Future<void> insertCard(ReviewCard card) {
+    return _db
+        .into(_db.reviewCards)
+        .insert(
+          ReviewCardsCompanion.insert(
+            id: card.id,
+            conversationId: Value(card.conversationId),
+            interest: Value(card.interest),
+            front: card.front,
+            back: card.back,
+            easeFactor: card.schedule.easeFactor,
+            intervalDays: card.schedule.intervalDays,
+            repetitions: card.schedule.repetitions,
+            dueAt: card.schedule.dueAt,
+            createdAt: card.createdAt,
+          ),
+        );
+  }
+
   /// The card's next schedule and the review in the log, together.
   Future<void> updateSchedule(
     String cardId,
