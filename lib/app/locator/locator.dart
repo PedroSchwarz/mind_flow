@@ -11,6 +11,9 @@ import 'package:mindflow/features/history/presentation/bloc/history_cubit.dart';
 import 'package:mindflow/features/home/presentation/bloc/home_cubit.dart';
 import 'package:mindflow/features/learn/presentation/bloc/learn_cubit.dart';
 import 'package:mindflow/features/onboarding/presentation/bloc/onboarding_cubit.dart';
+import 'package:mindflow/features/paths/data/repositories/path_repository.dart';
+import 'package:mindflow/features/paths/data/stores/paths_store.dart';
+import 'package:mindflow/features/paths/presentation/bloc/path_cubit.dart';
 import 'package:mindflow/features/profile/presentation/bloc/account_cubit.dart';
 import 'package:mindflow/features/profile/presentation/bloc/edit_interests_cubit.dart';
 import 'package:mindflow/features/profile/presentation/bloc/edit_username_cubit.dart';
@@ -37,6 +40,9 @@ Future<void> configureDependencies() async {
     );
   }
   final String? geminiModel = dotenv.maybeGet('GEMINI_MODEL')?.trim();
+  final String model = geminiModel == null || geminiModel.isEmpty
+      ? ConversationRepository.defaultModel
+      : geminiModel;
 
   final genkit = Genkit(
     plugins: [
@@ -70,11 +76,22 @@ Future<void> configureDependencies() async {
       return ConversationRepository(
         genkit: genkit,
         store: locator<ConversationsStore>(),
-        model: geminiModel == null || geminiModel.isEmpty
-            ? ConversationRepository.defaultModel
-            : geminiModel,
+        model: model,
       );
     })
+    ..registerLazySingleton<PathsStore>(
+      () => PathsStore(locator<AppDatabase>()),
+    )
+    ..registerLazySingleton<PathRepository>(
+      () => PathRepository(
+        genkit: genkit,
+        store: locator<PathsStore>(),
+        model: model,
+      ),
+    )
+    ..registerFactory<PathCubit>(
+      () => PathCubit(pathRepository: locator<PathRepository>()),
+    )
     ..registerLazySingleton<StudyStore>(
       () => StudyStore(locator<AppDatabase>()),
     )
@@ -111,6 +128,7 @@ Future<void> configureDependencies() async {
       return QuizCubit(
         conversationRepository: locator<ConversationRepository>(),
         studyRepository: locator<StudyRepository>(),
+        pathRepository: locator<PathRepository>(),
       );
     })
     ..registerFactory<ReviewCubit>(() {
@@ -143,11 +161,13 @@ Future<void> configureDependencies() async {
         conversationRepository: locator<ConversationRepository>(),
         studyRepository: locator<StudyRepository>(),
         reminderRepository: locator<ReminderRepository>(),
+        pathRepository: locator<PathRepository>(),
       );
     })
     ..registerFactory<ConversationThreadCubit>(() {
       return ConversationThreadCubit(
         conversationRepository: locator<ConversationRepository>(),
+        pathRepository: locator<PathRepository>(),
       );
     })
     ..registerFactory<LearnCubit>(() {
@@ -155,6 +175,7 @@ Future<void> configureDependencies() async {
         userRepository: locator<UserRepository>(),
         conversationRepository: locator<ConversationRepository>(),
         studyRepository: locator<StudyRepository>(),
+        pathRepository: locator<PathRepository>(),
       );
     })
     ..registerFactory<HistoryCubit>(() {

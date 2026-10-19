@@ -7,17 +7,20 @@ import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_thread.dart';
 import 'package:mindflow/features/conversation/data/models/lesson_request.dart';
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
+import 'package:mindflow/features/paths/data/repositories/path_repository.dart';
 
 part 'conversation_thread_cubit.freezed.dart';
 part 'conversation_thread_state.dart';
 
 /// One conversation thread: follows it in the database and sends replies
 /// with the whole thread as context. It can also start the thread, as a new
-/// lesson.
+/// lesson, on its own or as a step of a learning path.
 class ConversationThreadCubit extends Cubit<ConversationThreadState> {
   ConversationThreadCubit({
     required ConversationRepository conversationRepository,
+    required PathRepository pathRepository,
   }) : _conversationRepository = conversationRepository,
+       _pathRepository = pathRepository,
        super(
          const ConversationThreadState(
            isLoaded: false,
@@ -27,6 +30,7 @@ class ConversationThreadCubit extends Cubit<ConversationThreadState> {
        );
 
   final ConversationRepository _conversationRepository;
+  final PathRepository _pathRepository;
   StreamSubscription<ConversationThread?>? _threadSubscription;
   String? _conversationId;
 
@@ -68,6 +72,7 @@ class ConversationThreadCubit extends Cubit<ConversationThreadState> {
         lesson.topic,
         interest: lesson.interest,
         level: lesson.level,
+        curriculum: lesson.curriculum,
         onPartial: _onPartial,
       );
       if (isClosed) return;
@@ -77,6 +82,9 @@ class ConversationThreadCubit extends Cubit<ConversationThreadState> {
         interest: lesson.interest,
         level: lesson.level,
       );
+      if (lesson.pathStepId case final String stepId?) {
+        await _pathRepository.linkLesson(stepId, conversation.id);
+      }
     } on QuestionException catch (e, st) {
       addError(e, st);
       _failLesson(e.failure);

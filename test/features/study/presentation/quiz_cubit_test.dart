@@ -4,6 +4,7 @@ import 'package:mindflow/features/conversation/data/exceptions/question_exceptio
 import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_thread.dart';
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
+import 'package:mindflow/features/paths/data/repositories/path_repository.dart';
 import 'package:mindflow/features/study/data/models/quiz.dart';
 import 'package:mindflow/features/study/data/repositories/study_repository.dart';
 import 'package:mindflow/features/study/presentation/quiz/bloc/quiz_cubit.dart';
@@ -14,6 +15,8 @@ class _MockConversationRepository extends Mock
     implements ConversationRepository {}
 
 class _MockStudyRepository extends Mock implements StudyRepository {}
+
+class _MockPathRepository extends Mock implements PathRepository {}
 
 void main() {
   const quiz = Quiz(
@@ -45,12 +48,21 @@ void main() {
 
   late _MockConversationRepository conversationRepository;
   late _MockStudyRepository studyRepository;
+  late _MockPathRepository pathRepository;
 
   setUpAll(() => registerFallbackValue(quiz));
 
   setUp(() {
     conversationRepository = _MockConversationRepository();
     studyRepository = _MockStudyRepository();
+    pathRepository = _MockPathRepository();
+    when(
+      () => pathRepository.recordQuiz(
+        conversationId: any(named: 'conversationId'),
+        correctCount: any(named: 'correctCount'),
+        questionCount: any(named: 'questionCount'),
+      ),
+    ).thenAnswer((_) async => null);
     when(
       () => conversationRepository.generateQuiz('c-1'),
     ).thenAnswer((_) async => quiz);
@@ -71,6 +83,7 @@ void main() {
   QuizCubit build() => QuizCubit(
     conversationRepository: conversationRepository,
     studyRepository: studyRepository,
+    pathRepository: pathRepository,
   );
 
   blocTest<QuizCubit, QuizState>(
@@ -141,6 +154,36 @@ void main() {
         ),
       ).called(1);
     },
+  );
+
+  blocTest<QuizCubit, QuizState>(
+    "finishing a path step's quiz shows what it did for the path",
+    setUp: () =>
+        when(
+          () => pathRepository.recordQuiz(
+            conversationId: 'c-1',
+            correctCount: 1,
+            questionCount: 2,
+          ),
+        ).thenAnswer(
+          (_) async => (passed: false, nextStep: null, isPathComplete: false),
+        ),
+    build: build,
+    act: (cubit) async {
+      await cubit.start('c-1');
+      cubit.select(0);
+      await cubit.next();
+      cubit.select(0);
+      await cubit.next();
+    },
+    verify: (cubit) => expect(
+      cubit.state,
+      const QuizState.finished(
+        quiz: quiz,
+        answers: [0, 0],
+        pathOutcome: (passed: false, nextStep: null, isPathComplete: false),
+      ),
+    ),
   );
 
   test('the answering state knows its question', () {

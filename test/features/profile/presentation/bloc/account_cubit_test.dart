@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
+import 'package:mindflow/features/paths/data/repositories/path_repository.dart';
 import 'package:mindflow/features/profile/presentation/bloc/account_cubit.dart';
 import 'package:mindflow/features/reminders/data/repositories/reminder_repository.dart';
 import 'package:mindflow/features/study/data/repositories/study_repository.dart';
@@ -17,11 +18,14 @@ class _MockStudyRepository extends Mock implements StudyRepository {}
 
 class _MockReminderRepository extends Mock implements ReminderRepository {}
 
+class _MockPathRepository extends Mock implements PathRepository {}
+
 void main() {
   late _MockUserRepository userRepository;
   late _MockConversationRepository conversationRepository;
   late _MockStudyRepository studyRepository;
   late _MockReminderRepository reminderRepository;
+  late _MockPathRepository pathRepository;
   late BehaviorSubject<int> count;
 
   setUp(() {
@@ -29,6 +33,7 @@ void main() {
     conversationRepository = _MockConversationRepository();
     studyRepository = _MockStudyRepository();
     reminderRepository = _MockReminderRepository();
+    pathRepository = _MockPathRepository();
     count = BehaviorSubject.seeded(3);
     when(
       () => conversationRepository.watchCount(),
@@ -36,6 +41,7 @@ void main() {
     when(() => conversationRepository.clear()).thenAnswer((_) async {});
     when(() => studyRepository.clear()).thenAnswer((_) async {});
     when(() => reminderRepository.clear()).thenAnswer((_) async {});
+    when(() => pathRepository.clear()).thenAnswer((_) async {});
     when(() => userRepository.clear()).thenAnswer((_) async {});
   });
 
@@ -46,6 +52,7 @@ void main() {
     conversationRepository: conversationRepository,
     studyRepository: studyRepository,
     reminderRepository: reminderRepository,
+    pathRepository: pathRepository,
   );
 
   const loaded = AccountState(conversationCount: 3);
@@ -104,7 +111,7 @@ void main() {
   );
 
   blocTest<AccountCubit, AccountState>(
-    'logout deletes the conversations, study data and reminders, then the user',
+    'logout deletes the conversations, study data, paths and reminders, then the user',
     build: build,
     seed: () => loaded,
     act: (cubit) => cubit.logout(),
@@ -115,6 +122,7 @@ void main() {
     verify: (_) => verifyInOrder([
       () => conversationRepository.clear(),
       () => studyRepository.clear(),
+      () => pathRepository.clear(),
       () => reminderRepository.clear(),
       () => userRepository.clear(),
     ]),

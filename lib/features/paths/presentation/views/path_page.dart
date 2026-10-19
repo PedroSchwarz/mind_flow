@@ -1,0 +1,358 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gap/gap.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mindflow/app/design_system/design_system.dart';
+import 'package:mindflow/app/locator/locator.dart';
+import 'package:mindflow/app/widgets/confirm_dialog.dart';
+import 'package:mindflow/features/conversation/data/exceptions/question_exception.dart';
+import 'package:mindflow/features/conversation/presentation/extensions/question_failure_message.dart';
+import 'package:mindflow/features/conversation/presentation/views/conversation_thread_page.dart';
+import 'package:mindflow/features/paths/data/models/learning_path.dart';
+import 'package:mindflow/features/paths/data/repositories/path_repository.dart';
+import 'package:mindflow/features/paths/presentation/bloc/path_cubit.dart';
+import 'package:mindflow/features/paths/presentation/widgets/path_step_tile.dart';
+import 'package:mindflow/features/study/presentation/quiz/views/quiz_page.dart';
+import 'package:mindflow/l10n/l10n.dart';
+import 'package:shimmer/shimmer.dart';
+
+/// A learning path: its steps in order, each started as a lesson and passed
+/// with its quiz.
+class PathPage extends StatefulWidget {
+  const PathPage({required String this.pathId, super.key}) : request = null;
+
+  /// Plans a new path for [request] first. Without one (the route was
+  /// restored, losing it) there's nothing to show.
+  const PathPage.create({required this.request, super.key}) : pathId = null;
+
+  static const String routeName = 'path';
+  static const String createRouteName = 'new-path';
+
+  final String? pathId;
+  final PathRequest? request;
+
+  @override
+  State<PathPage> createState() => _PathPageState();
+}
+
+class _PathPageState extends State<PathPage> {
+  late final PathCubit _cubit;
+
+  @override
+  void initState() {
+    super.initState();
+    _cubit = locator<PathCubit>();
+    switch ((widget.pathId, widget.request)) {
+      case (final String id, _):
+        _cubit.open(id);
+      case (null, final PathRequest request):
+        unawaited(_cubit.create(request));
+      case (null, null):
+        break;
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_cubit.close());
+    super.dispose();
+  }
+
+  void _startLesson(int index) {
+    unawaited(
+      context.pushNamed<void>(
+        ConversationThreadPage.lessonRouteName,
+        extra: _cubit.lessonFor(index),
+      ),
+    );
+  }
+
+  void _openLesson(String conversationId) {
+    unawaited(
+      context.pushNamed<void>(
+        ConversationThreadPage.routeName,
+        pathParameters: {'id': conversationId},
+      ),
+    );
+  }
+
+  void _takeQuiz(String conversationId) {
+    unawaited(
+      context.pushNamed<void>(
+        QuizPage.routeName,
+        pathParameters: {'id': conversationId},
+      ),
+    );
+  }
+
+  Future<void> _delete() async {
+    final AppLocalizations l10n = context.l10n;
+    final bool confirmed = await showConfirmDialog(
+      context,
+      title: l10n.pathDeleteTitle,
+      message: l10n.pathDeleteMessage,
+      action: l10n.pathDeleteAction,
+    );
+    if (confirmed) await _cubit.delete();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+
+    return BlocListener<PathCubit, PathState>(
+      bloc: _cubit,
+      listenWhen: (previous, current) =>
+          !previous.isDeleted && current.isDeleted,
+      listener: (context, state) => context.pop(),
+      child: BlocBuilder<PathCubit, PathState>(
+        bloc: _cubit,
+        builder: (context, state) {
+          final LearningPath? path = state.path;
+
+          return Scaffold(
+            appBar: AppBar(
+              title: Text(path?.title ?? widget.request?.goal ?? ''),
+              actions: [
+                if (path != null)
+                  IconButton(
+                    tooltip: l10n.pathDelete,
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: () => unawaited(_delete()),
+                  ),
+              ],
+            ),
+            body: switch (state) {
+              PathState(isCreating: true) => const _Planning(),
+              PathState(failure: final QuestionFailure failure?) => _Message(
+                icon: Icons.cloud_off_outlined,
+                message: failure.message(l10n),
+                action: l10n.pathRetry,
+                onAction: () => unawaited(_cubit.retry()),
+              ),
+              PathState(path: final LearningPath path?) => _PathView(
+                path: path,
+                onStart: _startLesson,
+                onOpenLesson: _openLesson,
+                onTakeQuiz: _takeQuiz,
+              ),
+              // Deleted elsewhere, or a restored route that lost its request.
+              _ when state.isLoaded || widget.pathId == null => _Message(
+                icon: Icons.route_outlined,
+                message: l10n.pathNotFound,
+              ),
+              _ => const SizedBox.shrink(),
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _PathView extends StatelessWidget {
+  const _PathView({
+    required this.path,
+    required this.onStart,
+    required this.onOpenLesson,
+    required this.onTakeQuiz,
+  });
+
+  final LearningPath path;
+  final ValueChanged<int> onStart;
+  final ValueChanged<String> onOpenLesson;
+  final ValueChanged<String> onTakeQuiz;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+
+    return ListView(
+      padding: const .fromLTRB(
+        AppSpacing.xl,
+        AppSpacing.md,
+        AppSpacing.xl,
+        AppSpacing.xxxxl,
+      ),
+      children: [
+        if (path.summary.isNotEmpty) ...[
+          Text(
+            path.summary,
+            style: context.textTheme.bodyLarge?.copyWith(
+              color: context.colors.textSecondary,
+            ),
+          ),
+          const Gap(AppSpacing.xl),
+        ],
+        _Progress(path: path),
+        const Gap(AppSpacing.xxxl),
+        for (final (int index, PathStep step) in path.steps.indexed)
+          PathStepTile(
+            number: index + 1,
+            step: step,
+            status: path.statusOf(index),
+            isLast: index == path.steps.length - 1,
+            passScore: PathRepository.passScore,
+            onStart: () => onStart(index),
+            onOpenLesson: onOpenLesson,
+            onTakeQuiz: onTakeQuiz,
+          ),
+        if (path.isComplete) ...[
+          const Gap(AppSpacing.xl),
+          Text(
+            l10n.pathCompleteMessage,
+            textAlign: .center,
+            style: context.textTheme.titleMedium?.copyWith(
+              color: context.colors.textBrand,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _Progress extends StatelessWidget {
+  const _Progress({required this.path});
+
+  final LearningPath path;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        ClipRRect(
+          borderRadius: const .all(.circular(AppSpacing.sm)),
+          // Slides to the new value as steps are passed.
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(end: path.passedCount / path.steps.length),
+            duration: const Duration(milliseconds: 400),
+            curve: Curves.easeOutCubic,
+            builder: (context, value, _) =>
+                LinearProgressIndicator(value: value, minHeight: AppSpacing.md),
+          ),
+        ),
+        const Gap(AppSpacing.md),
+        Text(
+          path.isComplete
+              ? context.l10n.pathComplete
+              : context.l10n.pathStepsPassed(
+                  path.passedCount,
+                  path.steps.length,
+                ),
+          style: context.textTheme.labelLarge?.copyWith(
+            color: context.colors.textSecondary,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Stands in for the path while the model plans it.
+class _Planning extends StatelessWidget {
+  const _Planning();
+
+  @override
+  Widget build(BuildContext context) {
+    final Color color = context.colors.backgroundMuted;
+
+    return ListView(
+      padding: const .all(AppSpacing.xl),
+      children: [
+        Text(context.l10n.pathPlanning, style: context.textTheme.titleMedium),
+        const Gap(AppSpacing.xxxl),
+        // The shimmer repaints every frame; keep that inside the skeleton.
+        RepaintBoundary(
+          child: Shimmer.fromColors(
+            baseColor: color,
+            highlightColor: context.colors.backgroundCard,
+            child: Column(
+              children: [
+                for (var i = 0; i < 4; i++)
+                  Padding(
+                    padding: const .only(bottom: AppSpacing.xxxl),
+                    child: Row(
+                      crossAxisAlignment: .start,
+                      children: [
+                        CircleAvatar(
+                          radius: AppSpacing.xl,
+                          backgroundColor: color,
+                        ),
+                        const Gap(AppSpacing.lg),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: .start,
+                            children: [
+                              Container(height: AppSpacing.xl, color: color),
+                              const Gap(AppSpacing.md),
+                              FractionallySizedBox(
+                                widthFactor: 0.7,
+                                child: Container(
+                                  height: AppSpacing.lg,
+                                  color: color,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Message extends StatelessWidget {
+  const _Message({
+    required this.icon,
+    required this.message,
+    this.action,
+    this.onAction,
+  });
+
+  final IconData icon;
+  final String message;
+  final String? action;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const .all(AppSpacing.xxxl),
+        child: Column(
+          mainAxisSize: .min,
+          children: [
+            Icon(
+              icon,
+              size: AppSpacing.xxxxl,
+              color: context.colors.textSecondary,
+            ),
+            const Gap(AppSpacing.lg),
+            Text(
+              message,
+              textAlign: .center,
+              style: context.textTheme.bodyLarge,
+            ),
+            if ((action, onAction) case (
+              final String action?,
+              final VoidCallback onAction?,
+            )) ...[
+              const Gap(AppSpacing.xl),
+              FilledButton.tonal(onPressed: onAction, child: Text(action)),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

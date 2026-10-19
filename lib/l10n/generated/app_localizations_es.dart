@@ -652,4 +652,99 @@ class AppLocalizationsEs extends AppLocalizations {
   String levelSuggestionUse(String level) {
     return 'Usar $level';
   }
+
+  @override
+  String get learnPlanPath => 'Planificar una ruta de aprendizaje';
+
+  @override
+  String get learnPathsTitle => 'Tus rutas';
+
+  @override
+  String learnPathNext(String step) {
+    return 'Siguiente: $step';
+  }
+
+  @override
+  String pathStepsPassed(int passed, int total) {
+    return '$passed de $total pasos superados';
+  }
+
+  @override
+  String get pathComplete => 'Ruta completada';
+
+  @override
+  String get pathCompleteMessage => 'Superaste todos los pasos. ¡Bien hecho!';
+
+  @override
+  String get pathPlanning => 'Planificando tu ruta…';
+
+  @override
+  String get pathNotFound => 'Esta ruta de aprendizaje ya no existe.';
+
+  @override
+  String get pathRetry => 'Reintentar';
+
+  @override
+  String pathStepLabel(int number) {
+    return 'Paso $number';
+  }
+
+  @override
+  String get pathStartLesson => 'Empezar lección';
+
+  @override
+  String get pathContinueLesson => 'Seguir con la lección';
+
+  @override
+  String get pathOpenLesson => 'Abrir lección';
+
+  @override
+  String get pathTakeQuiz => 'Hacer el cuestionario';
+
+  @override
+  String pathPassedWith(int percent) {
+    return 'Superado con $percent %';
+  }
+
+  @override
+  String pathPassHint(int percent) {
+    return 'Consigue un $percent % en su cuestionario para desbloquear el siguiente paso.';
+  }
+
+  @override
+  String pathBestScore(int best, int percent) {
+    return 'Tu mejor resultado: $best %. Con un $percent % desbloqueas el siguiente paso.';
+  }
+
+  @override
+  String get pathLocked => 'Supera el paso anterior para desbloquearlo.';
+
+  @override
+  String get pathDelete => 'Eliminar ruta';
+
+  @override
+  String get pathDeleteTitle => '¿Eliminar esta ruta?';
+
+  @override
+  String get pathDeleteMessage =>
+      'Se eliminarán sus pasos y tu progreso. Sus lecciones se quedan en Tus lecciones.';
+
+  @override
+  String get pathDeleteAction => 'Eliminar';
+
+  @override
+  String quizPathStepPassed(String step) {
+    return 'Paso superado. Siguiente: $step';
+  }
+
+  @override
+  String get quizPathStepPassedAlone => 'Paso superado.';
+
+  @override
+  String get quizPathComplete => 'Ruta completada: superaste todos los pasos.';
+
+  @override
+  String quizPathNotPassed(int percent) {
+    return 'Con un $percent % superas este paso. Repasa la lección y vuelve a intentarlo.';
+  }
 }

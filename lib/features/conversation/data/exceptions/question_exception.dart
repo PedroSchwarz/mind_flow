@@ -41,3 +41,17 @@ class QuestionException implements Exception {
   @override
   String toString() => 'QuestionException(${failure.name}): $cause';
 }
+
+/// Runs a model call, turning its errors into [QuestionException]s.
+Future<T> guardModelCall<T>(Future<T> Function() request) async {
+  try {
+    return await request();
+  } on GenkitException catch (e, st) {
+    Error.throwWithStackTrace(QuestionException.fromGenkit(e), st);
+  } on http.ClientException catch (e, st) {
+    Error.throwWithStackTrace(
+      QuestionException(QuestionFailure.network, cause: e),
+      st,
+    );
+  }
+}

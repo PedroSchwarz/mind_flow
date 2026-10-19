@@ -6,6 +6,8 @@ import 'package:mindflow/features/conversation/data/models/lesson_request.dart';
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
 import 'package:mindflow/features/learn/presentation/bloc/learn_cubit.dart';
+import 'package:mindflow/features/paths/data/models/learning_path.dart';
+import 'package:mindflow/features/paths/data/repositories/path_repository.dart';
 import 'package:mindflow/features/study/data/repositories/study_repository.dart';
 import 'package:mindflow/features/study/domain/level/level_recommendation.dart';
 import 'package:mindflow/features/user/data/models/user.dart';
@@ -20,6 +22,8 @@ class _MockConversationRepository extends Mock
     implements ConversationRepository {}
 
 class _MockStudyRepository extends Mock implements StudyRepository {}
+
+class _MockPathRepository extends Mock implements PathRepository {}
 
 void main() {
   const user = User(
@@ -46,6 +50,7 @@ void main() {
   late _MockUserRepository userRepository;
   late _MockConversationRepository conversationRepository;
   late _MockStudyRepository studyRepository;
+  late _MockPathRepository pathRepository;
   late BehaviorSubject<User?> users;
   late BehaviorSubject<List<ConversationSummary>> lessons;
 
@@ -57,6 +62,11 @@ void main() {
     userRepository = _MockUserRepository();
     conversationRepository = _MockConversationRepository();
     studyRepository = _MockStudyRepository();
+    pathRepository = _MockPathRepository();
+    // Silent unless a test adds paths, so the other expectations hold.
+    when(
+      () => pathRepository.watchAll(),
+    ).thenAnswer((_) => const Stream.empty());
     users = BehaviorSubject.seeded(user);
     lessons = BehaviorSubject.seeded([lesson]);
     recommendations = {
@@ -81,7 +91,8 @@ void main() {
   tearDown(() async {
     await users.close();
     await lessons.close();
-    for (final BehaviorSubject<LevelRecommendation?> subject in recommendations.values) {
+    for (final BehaviorSubject<LevelRecommendation?> subject
+        in recommendations.values) {
       await subject.close();
     }
   });
@@ -90,6 +101,7 @@ void main() {
     userRepository: userRepository,
     conversationRepository: conversationRepository,
     studyRepository: studyRepository,
+    pathRepository: pathRepository,
   );
 
   const LevelRecommendation stepUp = (
@@ -177,6 +189,42 @@ void main() {
       ),
     ],
   );
+
+  blocTest<LearnCubit, LearnState>(
+    'load follows the learning paths',
+    setUp: () => when(() => pathRepository.watchAll()).thenAnswer(
+      (_) => Stream.value([
+        LearningPath(
+          id: 'p-1',
+          goal: 'Jazz',
+          title: 'Jazz basics',
+          summary: 'From swing to bebop.',
+          interest: UserInterest.music,
+          level: LearningLevel.beginner,
+          createdAt: DateTime(2026),
+          steps: const [
+            PathStep(id: 's-1', title: 'Swing', objective: 'Hear it.'),
+          ],
+        ),
+      ]),
+    ),
+    build: buildCubit,
+    act: (cubit) => cubit.load(),
+    verify: (cubit) => expect(cubit.state.paths?.single.title, 'Jazz basics'),
+  );
+
+  test('the topic is also the goal of a learning path', () {
+    expect(
+      idle
+          .copyWith(
+            topic: ' Jazz ',
+            interest: UserInterest.music,
+            level: LearningLevel.expert,
+          )
+          .path,
+      (goal: 'Jazz', interest: UserInterest.music, level: LearningLevel.expert),
+    );
+  });
 
   group('level suggestion', () {
     blocTest<LearnCubit, LearnState>(

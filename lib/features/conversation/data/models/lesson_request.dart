@@ -12,5 +12,13 @@ abstract class LessonRequest with _$LessonRequest {
     required String topic,
     required UserInterest? interest,
     required LearningLevel level,
+
+    /// The learning path step this lesson teaches; `null` for a lesson on
+    /// its own.
+    String? pathStepId,
+
+    /// Where the lesson sits in its path, told to the model so it builds on
+    /// the earlier steps.
+    String? curriculum,
   }) = _LessonRequest;
 }

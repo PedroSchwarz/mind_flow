@@ -2,7 +2,6 @@ import 'dart:math';
 
 import 'package:genkit/genkit.dart';
 import 'package:genkit_google_genai/genkit_google_genai.dart';
-import 'package:http/http.dart' as http;
 import 'package:mindflow/features/conversation/data/exceptions/question_exception.dart';
 import 'package:mindflow/features/conversation/data/models/answer_insights.dart';
 import 'package:mindflow/features/conversation/data/models/conversation.dart';
@@ -66,17 +65,20 @@ class ConversationRepository {
   ///
   /// When [interest] is set, the conversation is about that topic. With a
   /// [level] the answer is a lesson at that level; without one it's a quick,
-  /// direct answer. [onPartial] follows the answer while it's written.
+  /// direct answer. [curriculum] places a lesson within a learning path.
+  /// [onPartial] follows the answer while it's written.
   Future<String> generateAnswer(
     String question, {
     UserInterest? interest,
     LearningLevel? level,
+    String? curriculum,
     PartialAnswerCallback? onPartial,
   }) {
     return _generate(
       prompt: question,
       interest: interest,
       level: level,
+      curriculum: curriculum,
       onPartial: onPartial,
     );
   }
@@ -158,18 +160,19 @@ class ConversationRepository {
       );
     }
 
-    final GenerateResponseHelper<AnswerInsights> response = await _call(
-      () => _genkit.generate(
-        model: googleAI.gemini(_model),
-        system: _insightsPrompt,
-        prompt:
-            'Question:\n${thread.latestQuestion}\n\n'
-            'Answer:\n${thread.latestAnswer}',
-        outputSchema: AnswerInsights.schema,
-        outputConstrained: true,
-        use: [retry(maxRetries: 3)],
-      ),
-    );
+    final GenerateResponseHelper<AnswerInsights> response =
+        await guardModelCall(
+          () => _genkit.generate(
+            model: googleAI.gemini(_model),
+            system: _insightsPrompt,
+            prompt:
+                'Question:\n${thread.latestQuestion}\n\n'
+                'Answer:\n${thread.latestAnswer}',
+            outputSchema: AnswerInsights.schema,
+            outputConstrained: true,
+            use: [retry(maxRetries: 3)],
+          ),
+        );
     final AnswerInsights? output = response.output;
     if (output == null || output.takeaways.isEmpty) {
       throw const QuestionException(QuestionFailure.emptyAnswer);
@@ -202,7 +205,7 @@ class ConversationRepository {
       );
     }
 
-    final GenerateResponseHelper<Quiz> response = await _call(
+    final GenerateResponseHelper<Quiz> response = await guardModelCall(
       () => _genkit.generate(
         model: googleAI.gemini(_model),
         system: _quizPrompt(thread.conversation.level),
@@ -243,13 +246,14 @@ class ConversationRepository {
     required String prompt,
     required UserInterest? interest,
     required LearningLevel? level,
+    String? curriculum,
     List<Message>? history,
     PartialAnswerCallback? onPartial,
   }) async {
-    final GenerateResponseHelper<dynamic> response = await _call(
+    final GenerateResponseHelper<dynamic> response = await guardModelCall(
       () => _genkit.generate(
         model: googleAI.gemini(_model),
-        system: _systemPrompt(interest, level),
+        system: [_systemPrompt(interest, level), ?curriculum].join(' '),
         messages: history,
         prompt: prompt,
         use: [retry(maxRetries: 3)],
@@ -271,20 +275,6 @@ class ConversationRepository {
       throw const QuestionException(QuestionFailure.emptyAnswer);
     }
     return answer;
-  }
-
-  /// Runs a model call, turning its errors into [QuestionException]s.
-  static Future<T> _call<T>(Future<T> Function() request) async {
-    try {
-      return await request();
-    } on GenkitException catch (e, st) {
-      Error.throwWithStackTrace(QuestionException.fromGenkit(e), st);
-    } on http.ClientException catch (e, st) {
-      Error.throwWithStackTrace(
-        QuestionException(QuestionFailure.network, cause: e),
-        st,
-      );
-    }
   }
 
   /// Emits the latest [recentLimit] conversations right away, then again
@@ -344,7 +334,7 @@ class ConversationRepository {
       'text. Use the language of the question.';
 
   static String _quizPrompt(LearningLevel? level) {
-    final String audience = level == null ? 'the learner' : _audience(level);
+    final String audience = level?.audience ?? 'the learner';
     return 'You write quizzes that check what a learner understood from a '
         'conversation. Write $quizLength multiple-choice questions for '
         '$audience about the most important ideas in it, from recall to '
@@ -366,7 +356,7 @@ class ConversationRepository {
             'that helps understand it.',
       _ =>
         'You are a patient tutor in a learning app, teaching '
-            '${_audience(level)}. Explain step by step, build on what the '
+            '${level.audience}. Explain step by step, build on what the '
             'learner already knows, use a concrete example or analogy, and '
             'end with one short question that checks their understanding.',
     };
@@ -375,19 +365,5 @@ class ConversationRepository {
         : ' The conversation is about ${interest.name}: answer from the '
               'perspective of this topic.';
     return '$role$topic $_formatting';
-  }
-
-  static String _audience(LearningLevel level) {
-    return switch (level) {
-      .beginner =>
-        'a beginner: use plain words, explain any term you need, and avoid '
-            'jargon',
-      .student =>
-        'a student with some background: introduce the proper terms and '
-            'the reasoning behind them',
-      .expert =>
-        'an expert: be precise and technical, cover nuances and trade-offs, '
-            'and skip the basics',
-    };
   }
 }

@@ -8,6 +8,8 @@ import 'package:mindflow/app/design_system/design_system.dart';
 import 'package:mindflow/app/locator/locator.dart';
 import 'package:mindflow/features/conversation/data/exceptions/question_exception.dart';
 import 'package:mindflow/features/conversation/presentation/extensions/question_failure_message.dart';
+import 'package:mindflow/features/paths/data/models/learning_path.dart';
+import 'package:mindflow/features/paths/data/repositories/path_repository.dart';
 import 'package:mindflow/features/study/data/models/quiz.dart';
 import 'package:mindflow/features/study/presentation/quiz/bloc/quiz_cubit.dart';
 import 'package:mindflow/features/study/presentation/quiz/widgets/quiz_option_tile.dart';
@@ -382,6 +384,18 @@ class _Results extends StatelessWidget {
                   ),
                 ],
               ),
+              // Arrives once the result is stored.
+              AnimatedSize(
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeOut,
+                child: switch (state.pathOutcome) {
+                  final PathStepOutcome outcome => Padding(
+                    padding: const .only(top: AppSpacing.xl),
+                    child: _PathOutcome(outcome: outcome),
+                  ),
+                  null => const SizedBox(width: .infinity),
+                },
+              ),
               const Gap(AppSpacing.xxxl),
               FilledButton(onPressed: onDone, child: Text(l10n.quizDone)),
               const Gap(AppSpacing.md),
@@ -478,6 +492,62 @@ class _QuizFailed extends StatelessWidget {
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
               label: Text(l10n.quizRetry),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// What the quiz did for the learning path its lesson belongs to.
+class _PathOutcome extends StatelessWidget {
+  const _PathOutcome({required this.outcome});
+
+  final PathStepOutcome outcome;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    final (IconData icon, String message, Color color) = switch (outcome) {
+      (isPathComplete: true, passed: _, nextStep: _) => (
+        Icons.emoji_events_outlined,
+        l10n.quizPathComplete,
+        context.colors.textBrand,
+      ),
+      (passed: true, nextStep: final String next, isPathComplete: _) => (
+        Icons.lock_open_outlined,
+        l10n.quizPathStepPassed(next),
+        context.colors.textBrand,
+      ),
+      (passed: true, nextStep: null, isPathComplete: _) => (
+        Icons.check_circle_outline,
+        l10n.quizPathStepPassedAlone,
+        context.colors.textBrand,
+      ),
+      (passed: false, nextStep: _, isPathComplete: _) => (
+        Icons.flag_outlined,
+        l10n.quizPathNotPassed((PathRepository.passScore * 100).round()),
+        context.colors.textSecondary,
+      ),
+    };
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: context.colors.backgroundMuted,
+        borderRadius: const .all(.circular(AppSpacing.lg)),
+      ),
+      child: Padding(
+        padding: const .all(AppSpacing.lg),
+        child: Row(
+          children: [
+            Icon(icon, color: color),
+            const Gap(AppSpacing.md),
+            Expanded(
+              child: Text(
+                message,
+                style: context.textTheme.bodyMedium?.copyWith(color: color),
+              ),
             ),
           ],
         ),

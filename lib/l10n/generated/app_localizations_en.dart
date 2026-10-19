@@ -645,4 +645,99 @@ class AppLocalizationsEn extends AppLocalizations {
   String levelSuggestionUse(String level) {
     return 'Use $level';
   }
+
+  @override
+  String get learnPlanPath => 'Plan a learning path';
+
+  @override
+  String get learnPathsTitle => 'Your paths';
+
+  @override
+  String learnPathNext(String step) {
+    return 'Next: $step';
+  }
+
+  @override
+  String pathStepsPassed(int passed, int total) {
+    return '$passed of $total steps passed';
+  }
+
+  @override
+  String get pathComplete => 'Path complete';
+
+  @override
+  String get pathCompleteMessage => 'You passed every step. Nicely done.';
+
+  @override
+  String get pathPlanning => 'Planning your path…';
+
+  @override
+  String get pathNotFound => 'This learning path no longer exists.';
+
+  @override
+  String get pathRetry => 'Try again';
+
+  @override
+  String pathStepLabel(int number) {
+    return 'Step $number';
+  }
+
+  @override
+  String get pathStartLesson => 'Start lesson';
+
+  @override
+  String get pathContinueLesson => 'Continue lesson';
+
+  @override
+  String get pathOpenLesson => 'Open lesson';
+
+  @override
+  String get pathTakeQuiz => 'Take the quiz';
+
+  @override
+  String pathPassedWith(int percent) {
+    return 'Passed with $percent%';
+  }
+
+  @override
+  String pathPassHint(int percent) {
+    return 'Get $percent% on its quiz to unlock the next step.';
+  }
+
+  @override
+  String pathBestScore(int best, int percent) {
+    return 'Best so far: $best%. $percent% unlocks the next step.';
+  }
+
+  @override
+  String get pathLocked => 'Pass the step above to unlock it.';
+
+  @override
+  String get pathDelete => 'Delete path';
+
+  @override
+  String get pathDeleteTitle => 'Delete this path?';
+
+  @override
+  String get pathDeleteMessage =>
+      'Its steps and progress will be deleted. Its lessons stay in Your lessons.';
+
+  @override
+  String get pathDeleteAction => 'Delete';
+
+  @override
+  String quizPathStepPassed(String step) {
+    return 'Step passed. Next up: $step';
+  }
+
+  @override
+  String get quizPathStepPassedAlone => 'Step passed.';
+
+  @override
+  String get quizPathComplete => 'Path complete: you passed every step.';
+
+  @override
+  String quizPathNotPassed(int percent) {
+    return '$percent% passes this step. Review the lesson and try again.';
+  }
 }

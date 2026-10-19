@@ -2112,6 +2112,1008 @@ class ReviewCardsCompanion extends UpdateCompanion<ReviewCardRow> {
   }
 }
 
+class $LearningPathsTable extends LearningPaths
+    with TableInfo<$LearningPathsTable, PathRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LearningPathsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _goalMeta = const VerificationMeta('goal');
+  @override
+  late final GeneratedColumn<String> goal = GeneratedColumn<String>(
+    'goal',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _summaryMeta = const VerificationMeta(
+    'summary',
+  );
+  @override
+  late final GeneratedColumn<String> summary = GeneratedColumn<String>(
+    'summary',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<UserInterest?, String> interest =
+      GeneratedColumn<String>(
+        'interest',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<UserInterest?>($LearningPathsTable.$converterinterestn);
+  @override
+  late final GeneratedColumnWithTypeConverter<LearningLevel, String> level =
+      GeneratedColumn<String>(
+        'level',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<LearningLevel>($LearningPathsTable.$converterlevel);
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    goal,
+    title,
+    summary,
+    interest,
+    level,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'learning_paths';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PathRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('goal')) {
+      context.handle(
+        _goalMeta,
+        goal.isAcceptableOrUnknown(data['goal']!, _goalMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_goalMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('summary')) {
+      context.handle(
+        _summaryMeta,
+        summary.isAcceptableOrUnknown(data['summary']!, _summaryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_summaryMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PathRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PathRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      goal: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}goal'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      summary: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}summary'],
+      )!,
+      interest: $LearningPathsTable.$converterinterestn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}interest'],
+        ),
+      ),
+      level: $LearningPathsTable.$converterlevel.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}level'],
+        )!,
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $LearningPathsTable createAlias(String alias) {
+    return $LearningPathsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<UserInterest, String, String> $converterinterest =
+      const EnumNameConverter<UserInterest>(UserInterest.values);
+  static JsonTypeConverter2<UserInterest?, String?, String?>
+  $converterinterestn = JsonTypeConverter2.asNullable($converterinterest);
+  static JsonTypeConverter2<LearningLevel, String, String> $converterlevel =
+      const EnumNameConverter<LearningLevel>(LearningLevel.values);
+}
+
+class PathRow extends DataClass implements Insertable<PathRow> {
+  final String id;
+
+  /// What the learner asked for, as typed.
+  final String goal;
+  final String title;
+  final String summary;
+  final UserInterest? interest;
+  final LearningLevel level;
+  final DateTime createdAt;
+  const PathRow({
+    required this.id,
+    required this.goal,
+    required this.title,
+    required this.summary,
+    this.interest,
+    required this.level,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['goal'] = Variable<String>(goal);
+    map['title'] = Variable<String>(title);
+    map['summary'] = Variable<String>(summary);
+    if (!nullToAbsent || interest != null) {
+      map['interest'] = Variable<String>(
+        $LearningPathsTable.$converterinterestn.toSql(interest),
+      );
+    }
+    {
+      map['level'] = Variable<String>(
+        $LearningPathsTable.$converterlevel.toSql(level),
+      );
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  LearningPathsCompanion toCompanion(bool nullToAbsent) {
+    return LearningPathsCompanion(
+      id: Value(id),
+      goal: Value(goal),
+      title: Value(title),
+      summary: Value(summary),
+      interest: interest == null && nullToAbsent
+          ? const Value.absent()
+          : Value(interest),
+      level: Value(level),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory PathRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PathRow(
+      id: serializer.fromJson<String>(json['id']),
+      goal: serializer.fromJson<String>(json['goal']),
+      title: serializer.fromJson<String>(json['title']),
+      summary: serializer.fromJson<String>(json['summary']),
+      interest: $LearningPathsTable.$converterinterestn.fromJson(
+        serializer.fromJson<String?>(json['interest']),
+      ),
+      level: $LearningPathsTable.$converterlevel.fromJson(
+        serializer.fromJson<String>(json['level']),
+      ),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'goal': serializer.toJson<String>(goal),
+      'title': serializer.toJson<String>(title),
+      'summary': serializer.toJson<String>(summary),
+      'interest': serializer.toJson<String?>(
+        $LearningPathsTable.$converterinterestn.toJson(interest),
+      ),
+      'level': serializer.toJson<String>(
+        $LearningPathsTable.$converterlevel.toJson(level),
+      ),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  PathRow copyWith({
+    String? id,
+    String? goal,
+    String? title,
+    String? summary,
+    Value<UserInterest?> interest = const Value.absent(),
+    LearningLevel? level,
+    DateTime? createdAt,
+  }) => PathRow(
+    id: id ?? this.id,
+    goal: goal ?? this.goal,
+    title: title ?? this.title,
+    summary: summary ?? this.summary,
+    interest: interest.present ? interest.value : this.interest,
+    level: level ?? this.level,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  PathRow copyWithCompanion(LearningPathsCompanion data) {
+    return PathRow(
+      id: data.id.present ? data.id.value : this.id,
+      goal: data.goal.present ? data.goal.value : this.goal,
+      title: data.title.present ? data.title.value : this.title,
+      summary: data.summary.present ? data.summary.value : this.summary,
+      interest: data.interest.present ? data.interest.value : this.interest,
+      level: data.level.present ? data.level.value : this.level,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PathRow(')
+          ..write('id: $id, ')
+          ..write('goal: $goal, ')
+          ..write('title: $title, ')
+          ..write('summary: $summary, ')
+          ..write('interest: $interest, ')
+          ..write('level: $level, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, goal, title, summary, interest, level, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PathRow &&
+          other.id == this.id &&
+          other.goal == this.goal &&
+          other.title == this.title &&
+          other.summary == this.summary &&
+          other.interest == this.interest &&
+          other.level == this.level &&
+          other.createdAt == this.createdAt);
+}
+
+class LearningPathsCompanion extends UpdateCompanion<PathRow> {
+  final Value<String> id;
+  final Value<String> goal;
+  final Value<String> title;
+  final Value<String> summary;
+  final Value<UserInterest?> interest;
+  final Value<LearningLevel> level;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const LearningPathsCompanion({
+    this.id = const Value.absent(),
+    this.goal = const Value.absent(),
+    this.title = const Value.absent(),
+    this.summary = const Value.absent(),
+    this.interest = const Value.absent(),
+    this.level = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LearningPathsCompanion.insert({
+    required String id,
+    required String goal,
+    required String title,
+    required String summary,
+    this.interest = const Value.absent(),
+    required LearningLevel level,
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       goal = Value(goal),
+       title = Value(title),
+       summary = Value(summary),
+       level = Value(level),
+       createdAt = Value(createdAt);
+  static Insertable<PathRow> custom({
+    Expression<String>? id,
+    Expression<String>? goal,
+    Expression<String>? title,
+    Expression<String>? summary,
+    Expression<String>? interest,
+    Expression<String>? level,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (goal != null) 'goal': goal,
+      if (title != null) 'title': title,
+      if (summary != null) 'summary': summary,
+      if (interest != null) 'interest': interest,
+      if (level != null) 'level': level,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LearningPathsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? goal,
+    Value<String>? title,
+    Value<String>? summary,
+    Value<UserInterest?>? interest,
+    Value<LearningLevel>? level,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return LearningPathsCompanion(
+      id: id ?? this.id,
+      goal: goal ?? this.goal,
+      title: title ?? this.title,
+      summary: summary ?? this.summary,
+      interest: interest ?? this.interest,
+      level: level ?? this.level,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (goal.present) {
+      map['goal'] = Variable<String>(goal.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (summary.present) {
+      map['summary'] = Variable<String>(summary.value);
+    }
+    if (interest.present) {
+      map['interest'] = Variable<String>(
+        $LearningPathsTable.$converterinterestn.toSql(interest.value),
+      );
+    }
+    if (level.present) {
+      map['level'] = Variable<String>(
+        $LearningPathsTable.$converterlevel.toSql(level.value),
+      );
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LearningPathsCompanion(')
+          ..write('id: $id, ')
+          ..write('goal: $goal, ')
+          ..write('title: $title, ')
+          ..write('summary: $summary, ')
+          ..write('interest: $interest, ')
+          ..write('level: $level, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PathStepsTable extends PathSteps
+    with TableInfo<$PathStepsTable, PathStepRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PathStepsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pathIdMeta = const VerificationMeta('pathId');
+  @override
+  late final GeneratedColumn<String> pathId = GeneratedColumn<String>(
+    'path_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES learning_paths (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _objectiveMeta = const VerificationMeta(
+    'objective',
+  );
+  @override
+  late final GeneratedColumn<String> objective = GeneratedColumn<String>(
+    'objective',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _conversationIdMeta = const VerificationMeta(
+    'conversationId',
+  );
+  @override
+  late final GeneratedColumn<String> conversationId = GeneratedColumn<String>(
+    'conversation_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES conversation_entries (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _bestScoreMeta = const VerificationMeta(
+    'bestScore',
+  );
+  @override
+  late final GeneratedColumn<double> bestScore = GeneratedColumn<double>(
+    'best_score',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _passedAtMeta = const VerificationMeta(
+    'passedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> passedAt = GeneratedColumn<DateTime>(
+    'passed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    pathId,
+    position,
+    title,
+    objective,
+    conversationId,
+    bestScore,
+    passedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'path_steps';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PathStepRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('path_id')) {
+      context.handle(
+        _pathIdMeta,
+        pathId.isAcceptableOrUnknown(data['path_id']!, _pathIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pathIdMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('objective')) {
+      context.handle(
+        _objectiveMeta,
+        objective.isAcceptableOrUnknown(data['objective']!, _objectiveMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_objectiveMeta);
+    }
+    if (data.containsKey('conversation_id')) {
+      context.handle(
+        _conversationIdMeta,
+        conversationId.isAcceptableOrUnknown(
+          data['conversation_id']!,
+          _conversationIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('best_score')) {
+      context.handle(
+        _bestScoreMeta,
+        bestScore.isAcceptableOrUnknown(data['best_score']!, _bestScoreMeta),
+      );
+    }
+    if (data.containsKey('passed_at')) {
+      context.handle(
+        _passedAtMeta,
+        passedAt.isAcceptableOrUnknown(data['passed_at']!, _passedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PathStepRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PathStepRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      pathId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}path_id'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      objective: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}objective'],
+      )!,
+      conversationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}conversation_id'],
+      ),
+      bestScore: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}best_score'],
+      ),
+      passedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}passed_at'],
+      ),
+    );
+  }
+
+  @override
+  $PathStepsTable createAlias(String alias) {
+    return $PathStepsTable(attachedDatabase, alias);
+  }
+}
+
+class PathStepRow extends DataClass implements Insertable<PathStepRow> {
+  final String id;
+  final String pathId;
+
+  /// Order within the path, from 0.
+  final int position;
+  final String title;
+
+  /// What the learner can do after this step, in one sentence.
+  final String objective;
+
+  /// The step's lesson once started; `null` again if it's deleted, so the
+  /// step can be taken again. Passing stays.
+  final String? conversationId;
+
+  /// Best quiz score on the lesson so far, from 0 to 1.
+  final double? bestScore;
+
+  /// When a quiz first scored enough to pass; `null` until then.
+  final DateTime? passedAt;
+  const PathStepRow({
+    required this.id,
+    required this.pathId,
+    required this.position,
+    required this.title,
+    required this.objective,
+    this.conversationId,
+    this.bestScore,
+    this.passedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['path_id'] = Variable<String>(pathId);
+    map['position'] = Variable<int>(position);
+    map['title'] = Variable<String>(title);
+    map['objective'] = Variable<String>(objective);
+    if (!nullToAbsent || conversationId != null) {
+      map['conversation_id'] = Variable<String>(conversationId);
+    }
+    if (!nullToAbsent || bestScore != null) {
+      map['best_score'] = Variable<double>(bestScore);
+    }
+    if (!nullToAbsent || passedAt != null) {
+      map['passed_at'] = Variable<DateTime>(passedAt);
+    }
+    return map;
+  }
+
+  PathStepsCompanion toCompanion(bool nullToAbsent) {
+    return PathStepsCompanion(
+      id: Value(id),
+      pathId: Value(pathId),
+      position: Value(position),
+      title: Value(title),
+      objective: Value(objective),
+      conversationId: conversationId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(conversationId),
+      bestScore: bestScore == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bestScore),
+      passedAt: passedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(passedAt),
+    );
+  }
+
+  factory PathStepRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PathStepRow(
+      id: serializer.fromJson<String>(json['id']),
+      pathId: serializer.fromJson<String>(json['pathId']),
+      position: serializer.fromJson<int>(json['position']),
+      title: serializer.fromJson<String>(json['title']),
+      objective: serializer.fromJson<String>(json['objective']),
+      conversationId: serializer.fromJson<String?>(json['conversationId']),
+      bestScore: serializer.fromJson<double?>(json['bestScore']),
+      passedAt: serializer.fromJson<DateTime?>(json['passedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'pathId': serializer.toJson<String>(pathId),
+      'position': serializer.toJson<int>(position),
+      'title': serializer.toJson<String>(title),
+      'objective': serializer.toJson<String>(objective),
+      'conversationId': serializer.toJson<String?>(conversationId),
+      'bestScore': serializer.toJson<double?>(bestScore),
+      'passedAt': serializer.toJson<DateTime?>(passedAt),
+    };
+  }
+
+  PathStepRow copyWith({
+    String? id,
+    String? pathId,
+    int? position,
+    String? title,
+    String? objective,
+    Value<String?> conversationId = const Value.absent(),
+    Value<double?> bestScore = const Value.absent(),
+    Value<DateTime?> passedAt = const Value.absent(),
+  }) => PathStepRow(
+    id: id ?? this.id,
+    pathId: pathId ?? this.pathId,
+    position: position ?? this.position,
+    title: title ?? this.title,
+    objective: objective ?? this.objective,
+    conversationId: conversationId.present
+        ? conversationId.value
+        : this.conversationId,
+    bestScore: bestScore.present ? bestScore.value : this.bestScore,
+    passedAt: passedAt.present ? passedAt.value : this.passedAt,
+  );
+  PathStepRow copyWithCompanion(PathStepsCompanion data) {
+    return PathStepRow(
+      id: data.id.present ? data.id.value : this.id,
+      pathId: data.pathId.present ? data.pathId.value : this.pathId,
+      position: data.position.present ? data.position.value : this.position,
+      title: data.title.present ? data.title.value : this.title,
+      objective: data.objective.present ? data.objective.value : this.objective,
+      conversationId: data.conversationId.present
+          ? data.conversationId.value
+          : this.conversationId,
+      bestScore: data.bestScore.present ? data.bestScore.value : this.bestScore,
+      passedAt: data.passedAt.present ? data.passedAt.value : this.passedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PathStepRow(')
+          ..write('id: $id, ')
+          ..write('pathId: $pathId, ')
+          ..write('position: $position, ')
+          ..write('title: $title, ')
+          ..write('objective: $objective, ')
+          ..write('conversationId: $conversationId, ')
+          ..write('bestScore: $bestScore, ')
+          ..write('passedAt: $passedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    pathId,
+    position,
+    title,
+    objective,
+    conversationId,
+    bestScore,
+    passedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PathStepRow &&
+          other.id == this.id &&
+          other.pathId == this.pathId &&
+          other.position == this.position &&
+          other.title == this.title &&
+          other.objective == this.objective &&
+          other.conversationId == this.conversationId &&
+          other.bestScore == this.bestScore &&
+          other.passedAt == this.passedAt);
+}
+
+class PathStepsCompanion extends UpdateCompanion<PathStepRow> {
+  final Value<String> id;
+  final Value<String> pathId;
+  final Value<int> position;
+  final Value<String> title;
+  final Value<String> objective;
+  final Value<String?> conversationId;
+  final Value<double?> bestScore;
+  final Value<DateTime?> passedAt;
+  final Value<int> rowid;
+  const PathStepsCompanion({
+    this.id = const Value.absent(),
+    this.pathId = const Value.absent(),
+    this.position = const Value.absent(),
+    this.title = const Value.absent(),
+    this.objective = const Value.absent(),
+    this.conversationId = const Value.absent(),
+    this.bestScore = const Value.absent(),
+    this.passedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PathStepsCompanion.insert({
+    required String id,
+    required String pathId,
+    required int position,
+    required String title,
+    required String objective,
+    this.conversationId = const Value.absent(),
+    this.bestScore = const Value.absent(),
+    this.passedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       pathId = Value(pathId),
+       position = Value(position),
+       title = Value(title),
+       objective = Value(objective);
+  static Insertable<PathStepRow> custom({
+    Expression<String>? id,
+    Expression<String>? pathId,
+    Expression<int>? position,
+    Expression<String>? title,
+    Expression<String>? objective,
+    Expression<String>? conversationId,
+    Expression<double>? bestScore,
+    Expression<DateTime>? passedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (pathId != null) 'path_id': pathId,
+      if (position != null) 'position': position,
+      if (title != null) 'title': title,
+      if (objective != null) 'objective': objective,
+      if (conversationId != null) 'conversation_id': conversationId,
+      if (bestScore != null) 'best_score': bestScore,
+      if (passedAt != null) 'passed_at': passedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PathStepsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? pathId,
+    Value<int>? position,
+    Value<String>? title,
+    Value<String>? objective,
+    Value<String?>? conversationId,
+    Value<double?>? bestScore,
+    Value<DateTime?>? passedAt,
+    Value<int>? rowid,
+  }) {
+    return PathStepsCompanion(
+      id: id ?? this.id,
+      pathId: pathId ?? this.pathId,
+      position: position ?? this.position,
+      title: title ?? this.title,
+      objective: objective ?? this.objective,
+      conversationId: conversationId ?? this.conversationId,
+      bestScore: bestScore ?? this.bestScore,
+      passedAt: passedAt ?? this.passedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (pathId.present) {
+      map['path_id'] = Variable<String>(pathId.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (objective.present) {
+      map['objective'] = Variable<String>(objective.value);
+    }
+    if (conversationId.present) {
+      map['conversation_id'] = Variable<String>(conversationId.value);
+    }
+    if (bestScore.present) {
+      map['best_score'] = Variable<double>(bestScore.value);
+    }
+    if (passedAt.present) {
+      map['passed_at'] = Variable<DateTime>(passedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PathStepsCompanion(')
+          ..write('id: $id, ')
+          ..write('pathId: $pathId, ')
+          ..write('position: $position, ')
+          ..write('title: $title, ')
+          ..write('objective: $objective, ')
+          ..write('conversationId: $conversationId, ')
+          ..write('bestScore: $bestScore, ')
+          ..write('passedAt: $passedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2121,6 +3123,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $ConversationMessagesTable(this);
   late final $QuizResultsTable quizResults = $QuizResultsTable(this);
   late final $ReviewCardsTable reviewCards = $ReviewCardsTable(this);
+  late final $LearningPathsTable learningPaths = $LearningPathsTable(this);
+  late final $PathStepsTable pathSteps = $PathStepsTable(this);
   late final Index conversationInterestCreatedAt = Index(
     'conversation_interest_created_at',
     'CREATE INDEX conversation_interest_created_at ON conversation_entries (interest, created_at)',
@@ -2128,6 +3132,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final Index messageConversationCreatedAt = Index(
     'message_conversation_created_at',
     'CREATE INDEX message_conversation_created_at ON conversation_messages (conversation_id, created_at)',
+  );
+  late final Index pathStepPathPosition = Index(
+    'path_step_path_position',
+    'CREATE INDEX path_step_path_position ON path_steps (path_id, position)',
+  );
+  late final Index pathStepConversation = Index(
+    'path_step_conversation',
+    'CREATE INDEX path_step_conversation ON path_steps (conversation_id)',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -2138,8 +3150,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     conversationMessages,
     quizResults,
     reviewCards,
+    learningPaths,
+    pathSteps,
     conversationInterestCreatedAt,
     messageConversationCreatedAt,
+    pathStepPathPosition,
+    pathStepConversation,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -2163,6 +3179,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('review_cards', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'learning_paths',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('path_steps', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'conversation_entries',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('path_steps', kind: UpdateKind.update)],
     ),
   ]);
   @override
@@ -2260,6 +3290,24 @@ final class $$ConversationEntriesTableReferences
     ).filter((f) => f.conversationId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_reviewCardsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$PathStepsTable, List<PathStepRow>>
+  _pathStepsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.pathSteps,
+    aliasName: 'conversation_entries__id__path_steps__conversation_id',
+  );
+
+  $$PathStepsTableProcessedTableManager get pathStepsRefs {
+    final manager = $$PathStepsTableTableManager(
+      $_db,
+      $_db.pathSteps,
+    ).filter((f) => f.conversationId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_pathStepsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -2379,6 +3427,31 @@ class $$ConversationEntriesTableFilterComposer
           }) => $$ReviewCardsTableFilterComposer(
             $db: $db,
             $table: $db.reviewCards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> pathStepsRefs(
+    Expression<bool> Function($$PathStepsTableFilterComposer f) f,
+  ) {
+    final $$PathStepsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.pathSteps,
+      getReferencedColumn: (t) => t.conversationId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PathStepsTableFilterComposer(
+            $db: $db,
+            $table: $db.pathSteps,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2539,6 +3612,31 @@ class $$ConversationEntriesTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> pathStepsRefs<T extends Object>(
+    Expression<T> Function($$PathStepsTableAnnotationComposer a) f,
+  ) {
+    final $$PathStepsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.pathSteps,
+      getReferencedColumn: (t) => t.conversationId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PathStepsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.pathSteps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ConversationEntriesTableTableManager
@@ -2558,6 +3656,7 @@ class $$ConversationEntriesTableTableManager
             bool conversationMessagesRefs,
             bool quizResultsRefs,
             bool reviewCardsRefs,
+            bool pathStepsRefs,
           })
         > {
   $$ConversationEntriesTableTableManager(
@@ -2632,6 +3731,7 @@ class $$ConversationEntriesTableTableManager
                 conversationMessagesRefs = false,
                 quizResultsRefs = false,
                 reviewCardsRefs = false,
+                pathStepsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -2639,6 +3739,7 @@ class $$ConversationEntriesTableTableManager
                     if (conversationMessagesRefs) db.conversationMessages,
                     if (quizResultsRefs) db.quizResults,
                     if (reviewCardsRefs) db.reviewCards,
+                    if (pathStepsRefs) db.pathSteps,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -2706,6 +3807,27 @@ class $$ConversationEntriesTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (pathStepsRefs)
+                        await $_getPrefetchedData<
+                          ConversationRow,
+                          $ConversationEntriesTable,
+                          PathStepRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ConversationEntriesTableReferences
+                              ._pathStepsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ConversationEntriesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).pathStepsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.conversationId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -2730,6 +3852,7 @@ typedef $$ConversationEntriesTableProcessedTableManager =
         bool conversationMessagesRefs,
         bool quizResultsRefs,
         bool reviewCardsRefs,
+        bool pathStepsRefs,
       })
     >;
 typedef $$ConversationMessagesTableCreateCompanionBuilder =
@@ -3896,6 +5019,814 @@ typedef $$ReviewCardsTableProcessedTableManager =
       ReviewCardRow,
       PrefetchHooks Function({bool conversationId})
     >;
+typedef $$LearningPathsTableCreateCompanionBuilder =
+    LearningPathsCompanion Function({
+      required String id,
+      required String goal,
+      required String title,
+      required String summary,
+      Value<UserInterest?> interest,
+      required LearningLevel level,
+      required DateTime createdAt,
+      Value<int> rowid,
+    });
+typedef $$LearningPathsTableUpdateCompanionBuilder =
+    LearningPathsCompanion Function({
+      Value<String> id,
+      Value<String> goal,
+      Value<String> title,
+      Value<String> summary,
+      Value<UserInterest?> interest,
+      Value<LearningLevel> level,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+final class $$LearningPathsTableReferences
+    extends BaseReferences<_$AppDatabase, $LearningPathsTable, PathRow> {
+  $$LearningPathsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<$PathStepsTable, List<PathStepRow>>
+  _pathStepsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.pathSteps,
+    aliasName: 'learning_paths__id__path_steps__path_id',
+  );
+
+  $$PathStepsTableProcessedTableManager get pathStepsRefs {
+    final manager = $$PathStepsTableTableManager(
+      $_db,
+      $_db.pathSteps,
+    ).filter((f) => f.pathId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_pathStepsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$LearningPathsTableFilterComposer
+    extends Composer<_$AppDatabase, $LearningPathsTable> {
+  $$LearningPathsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get goal => $composableBuilder(
+    column: $table.goal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get summary => $composableBuilder(
+    column: $table.summary,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<UserInterest?, UserInterest, String>
+  get interest => $composableBuilder(
+    column: $table.interest,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<LearningLevel, LearningLevel, String>
+  get level => $composableBuilder(
+    column: $table.level,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> pathStepsRefs(
+    Expression<bool> Function($$PathStepsTableFilterComposer f) f,
+  ) {
+    final $$PathStepsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.pathSteps,
+      getReferencedColumn: (t) => t.pathId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PathStepsTableFilterComposer(
+            $db: $db,
+            $table: $db.pathSteps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$LearningPathsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LearningPathsTable> {
+  $$LearningPathsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get goal => $composableBuilder(
+    column: $table.goal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get summary => $composableBuilder(
+    column: $table.summary,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get interest => $composableBuilder(
+    column: $table.interest,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get level => $composableBuilder(
+    column: $table.level,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LearningPathsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LearningPathsTable> {
+  $$LearningPathsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get goal =>
+      $composableBuilder(column: $table.goal, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get summary =>
+      $composableBuilder(column: $table.summary, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<UserInterest?, String> get interest =>
+      $composableBuilder(column: $table.interest, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<LearningLevel, String> get level =>
+      $composableBuilder(column: $table.level, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  Expression<T> pathStepsRefs<T extends Object>(
+    Expression<T> Function($$PathStepsTableAnnotationComposer a) f,
+  ) {
+    final $$PathStepsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.pathSteps,
+      getReferencedColumn: (t) => t.pathId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PathStepsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.pathSteps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$LearningPathsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LearningPathsTable,
+          PathRow,
+          $$LearningPathsTableFilterComposer,
+          $$LearningPathsTableOrderingComposer,
+          $$LearningPathsTableAnnotationComposer,
+          $$LearningPathsTableCreateCompanionBuilder,
+          $$LearningPathsTableUpdateCompanionBuilder,
+          (PathRow, $$LearningPathsTableReferences),
+          PathRow,
+          PrefetchHooks Function({bool pathStepsRefs})
+        > {
+  $$LearningPathsTableTableManager(_$AppDatabase db, $LearningPathsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LearningPathsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LearningPathsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LearningPathsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> goal = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> summary = const Value.absent(),
+                Value<UserInterest?> interest = const Value.absent(),
+                Value<LearningLevel> level = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LearningPathsCompanion(
+                id: id,
+                goal: goal,
+                title: title,
+                summary: summary,
+                interest: interest,
+                level: level,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String goal,
+                required String title,
+                required String summary,
+                Value<UserInterest?> interest = const Value.absent(),
+                required LearningLevel level,
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => LearningPathsCompanion.insert(
+                id: id,
+                goal: goal,
+                title: title,
+                summary: summary,
+                interest: interest,
+                level: level,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$LearningPathsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({pathStepsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (pathStepsRefs) db.pathSteps],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (pathStepsRefs)
+                    await $_getPrefetchedData<
+                      PathRow,
+                      $LearningPathsTable,
+                      PathStepRow
+                    >(
+                      currentTable: table,
+                      referencedTable: $$LearningPathsTableReferences
+                          ._pathStepsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$LearningPathsTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).pathStepsRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where((e) => e.pathId == item.id),
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$LearningPathsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LearningPathsTable,
+      PathRow,
+      $$LearningPathsTableFilterComposer,
+      $$LearningPathsTableOrderingComposer,
+      $$LearningPathsTableAnnotationComposer,
+      $$LearningPathsTableCreateCompanionBuilder,
+      $$LearningPathsTableUpdateCompanionBuilder,
+      (PathRow, $$LearningPathsTableReferences),
+      PathRow,
+      PrefetchHooks Function({bool pathStepsRefs})
+    >;
+typedef $$PathStepsTableCreateCompanionBuilder =
+    PathStepsCompanion Function({
+      required String id,
+      required String pathId,
+      required int position,
+      required String title,
+      required String objective,
+      Value<String?> conversationId,
+      Value<double?> bestScore,
+      Value<DateTime?> passedAt,
+      Value<int> rowid,
+    });
+typedef $$PathStepsTableUpdateCompanionBuilder =
+    PathStepsCompanion Function({
+      Value<String> id,
+      Value<String> pathId,
+      Value<int> position,
+      Value<String> title,
+      Value<String> objective,
+      Value<String?> conversationId,
+      Value<double?> bestScore,
+      Value<DateTime?> passedAt,
+      Value<int> rowid,
+    });
+
+final class $$PathStepsTableReferences
+    extends BaseReferences<_$AppDatabase, $PathStepsTable, PathStepRow> {
+  $$PathStepsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $LearningPathsTable _pathIdTable(_$AppDatabase db) =>
+      db.learningPaths.createAlias('path_steps__path_id__learning_paths__id');
+
+  $$LearningPathsTableProcessedTableManager get pathId {
+    final $_column = $_itemColumn<String>('path_id')!;
+
+    final manager = $$LearningPathsTableTableManager(
+      $_db,
+      $_db.learningPaths,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_pathIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $ConversationEntriesTable _conversationIdTable(_$AppDatabase db) => db
+      .conversationEntries
+      .createAlias('path_steps__conversation_id__conversation_entries__id');
+
+  $$ConversationEntriesTableProcessedTableManager? get conversationId {
+    final $_column = $_itemColumn<String>('conversation_id');
+    if ($_column == null) return null;
+    final manager = $$ConversationEntriesTableTableManager(
+      $_db,
+      $_db.conversationEntries,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_conversationIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PathStepsTableFilterComposer
+    extends Composer<_$AppDatabase, $PathStepsTable> {
+  $$PathStepsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get objective => $composableBuilder(
+    column: $table.objective,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get bestScore => $composableBuilder(
+    column: $table.bestScore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get passedAt => $composableBuilder(
+    column: $table.passedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$LearningPathsTableFilterComposer get pathId {
+    final $$LearningPathsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.pathId,
+      referencedTable: $db.learningPaths,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LearningPathsTableFilterComposer(
+            $db: $db,
+            $table: $db.learningPaths,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ConversationEntriesTableFilterComposer get conversationId {
+    final $$ConversationEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.conversationId,
+      referencedTable: $db.conversationEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ConversationEntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.conversationEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PathStepsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PathStepsTable> {
+  $$PathStepsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get objective => $composableBuilder(
+    column: $table.objective,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get bestScore => $composableBuilder(
+    column: $table.bestScore,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get passedAt => $composableBuilder(
+    column: $table.passedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$LearningPathsTableOrderingComposer get pathId {
+    final $$LearningPathsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.pathId,
+      referencedTable: $db.learningPaths,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LearningPathsTableOrderingComposer(
+            $db: $db,
+            $table: $db.learningPaths,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ConversationEntriesTableOrderingComposer get conversationId {
+    final $$ConversationEntriesTableOrderingComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.conversationId,
+          referencedTable: $db.conversationEntries,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ConversationEntriesTableOrderingComposer(
+                $db: $db,
+                $table: $db.conversationEntries,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$PathStepsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PathStepsTable> {
+  $$PathStepsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get objective =>
+      $composableBuilder(column: $table.objective, builder: (column) => column);
+
+  GeneratedColumn<double> get bestScore =>
+      $composableBuilder(column: $table.bestScore, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get passedAt =>
+      $composableBuilder(column: $table.passedAt, builder: (column) => column);
+
+  $$LearningPathsTableAnnotationComposer get pathId {
+    final $$LearningPathsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.pathId,
+      referencedTable: $db.learningPaths,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LearningPathsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.learningPaths,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ConversationEntriesTableAnnotationComposer get conversationId {
+    final $$ConversationEntriesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.conversationId,
+          referencedTable: $db.conversationEntries,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ConversationEntriesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.conversationEntries,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$PathStepsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PathStepsTable,
+          PathStepRow,
+          $$PathStepsTableFilterComposer,
+          $$PathStepsTableOrderingComposer,
+          $$PathStepsTableAnnotationComposer,
+          $$PathStepsTableCreateCompanionBuilder,
+          $$PathStepsTableUpdateCompanionBuilder,
+          (PathStepRow, $$PathStepsTableReferences),
+          PathStepRow,
+          PrefetchHooks Function({bool pathId, bool conversationId})
+        > {
+  $$PathStepsTableTableManager(_$AppDatabase db, $PathStepsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PathStepsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PathStepsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PathStepsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> pathId = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> objective = const Value.absent(),
+                Value<String?> conversationId = const Value.absent(),
+                Value<double?> bestScore = const Value.absent(),
+                Value<DateTime?> passedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PathStepsCompanion(
+                id: id,
+                pathId: pathId,
+                position: position,
+                title: title,
+                objective: objective,
+                conversationId: conversationId,
+                bestScore: bestScore,
+                passedAt: passedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String pathId,
+                required int position,
+                required String title,
+                required String objective,
+                Value<String?> conversationId = const Value.absent(),
+                Value<double?> bestScore = const Value.absent(),
+                Value<DateTime?> passedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PathStepsCompanion.insert(
+                id: id,
+                pathId: pathId,
+                position: position,
+                title: title,
+                objective: objective,
+                conversationId: conversationId,
+                bestScore: bestScore,
+                passedAt: passedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$PathStepsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({pathId = false, conversationId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (pathId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.pathId,
+                                referencedTable: $$PathStepsTableReferences
+                                    ._pathIdTable(db),
+                                referencedColumn: $$PathStepsTableReferences
+                                    ._pathIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+                    if (conversationId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.conversationId,
+                                referencedTable: $$PathStepsTableReferences
+                                    ._conversationIdTable(db),
+                                referencedColumn: $$PathStepsTableReferences
+                                    ._conversationIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PathStepsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PathStepsTable,
+      PathStepRow,
+      $$PathStepsTableFilterComposer,
+      $$PathStepsTableOrderingComposer,
+      $$PathStepsTableAnnotationComposer,
+      $$PathStepsTableCreateCompanionBuilder,
+      $$PathStepsTableUpdateCompanionBuilder,
+      (PathStepRow, $$PathStepsTableReferences),
+      PathStepRow,
+      PrefetchHooks Function({bool pathId, bool conversationId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3908,4 +5839,8 @@ class $AppDatabaseManager {
       $$QuizResultsTableTableManager(_db, _db.quizResults);
   $$ReviewCardsTableTableManager get reviewCards =>
       $$ReviewCardsTableTableManager(_db, _db.reviewCards);
+  $$LearningPathsTableTableManager get learningPaths =>
+      $$LearningPathsTableTableManager(_db, _db.learningPaths);
+  $$PathStepsTableTableManager get pathSteps =>
+      $$PathStepsTableTableManager(_db, _db.pathSteps);
 }

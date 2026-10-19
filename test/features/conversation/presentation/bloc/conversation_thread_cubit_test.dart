@@ -10,9 +10,12 @@ import 'package:mindflow/features/conversation/data/repositories/conversation_re
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
 import 'package:mindflow/features/conversation/domain/enums/message_role.dart';
 import 'package:mindflow/features/conversation/presentation/bloc/conversation_thread_cubit.dart';
+import 'package:mindflow/features/paths/data/repositories/path_repository.dart';
 import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rxdart/rxdart.dart';
+
+class _MockPathRepository extends Mock implements PathRepository {}
 
 class _MockConversationRepository extends Mock
     implements ConversationRepository {}
@@ -56,10 +59,15 @@ void main() {
   );
 
   late _MockConversationRepository repository;
+  late _MockPathRepository pathRepository;
   late BehaviorSubject<ConversationThread?> threads;
 
   setUp(() {
     repository = _MockConversationRepository();
+    pathRepository = _MockPathRepository();
+    when(
+      () => pathRepository.linkLesson(any(), any()),
+    ).thenAnswer((_) async {});
     threads = BehaviorSubject.seeded(thread);
     when(() => repository.watchThread('c-1')).thenAnswer((_) => threads);
     when(() => repository.addInsights('c-1')).thenAnswer(
@@ -69,8 +77,10 @@ void main() {
 
   tearDown(() => threads.close());
 
-  ConversationThreadCubit buildCubit() =>
-      ConversationThreadCubit(conversationRepository: repository);
+  ConversationThreadCubit buildCubit() => ConversationThreadCubit(
+    conversationRepository: repository,
+    pathRepository: pathRepository,
+  );
 
   /// Follows conversation c-1, as the page does before anything is sent.
   ConversationThreadCubit buildOpenCubit() => buildCubit()..open('c-1');
@@ -287,6 +297,7 @@ void main() {
           'Best album?',
           interest: UserInterest.music,
           level: LearningLevel.beginner,
+          curriculum: any(named: 'curriculum'),
           onPartial: any(named: 'onPartial'),
         ),
       ).thenAnswer((invocation) {
@@ -322,7 +333,37 @@ void main() {
       verify: (_) {
         verify(() => repository.watchThread('c-1')).called(1);
         verify(() => repository.addInsights('c-1')).called(1);
+        // On its own: no path step to link.
+        verifyNever(() => pathRepository.linkLesson(any(), any()));
       },
+    );
+
+    blocTest<ConversationThreadCubit, ConversationThreadState>(
+      "a path step's lesson is told its place and linked to the step",
+      setUp: () {
+        when(
+          () => repository.generateAnswer(
+            'Best album?',
+            interest: UserInterest.music,
+            level: LearningLevel.beginner,
+            curriculum: 'Step 2 of 4.',
+            onPartial: any(named: 'onPartial'),
+          ),
+        ).thenAnswer((_) async => 'Abbey Road');
+        when(
+          () => repository.save(
+            question: 'Best album?',
+            answer: 'Abbey Road',
+            interest: UserInterest.music,
+            level: LearningLevel.beginner,
+          ),
+        ).thenAnswer((_) async => thread.conversation);
+      },
+      build: buildCubit,
+      act: (cubit) => cubit.startLesson(
+        lesson.copyWith(pathStepId: 's-2', curriculum: 'Step 2 of 4.'),
+      ),
+      verify: (_) => verify(() => pathRepository.linkLesson('s-2', 'c-1')),
     );
 
     blocTest<ConversationThreadCubit, ConversationThreadState>(

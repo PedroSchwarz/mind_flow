@@ -1091,6 +1091,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use {level}'**
   String levelSuggestionUse(String level);
+
+  /// Button on the Learn tab that turns the topic into a learning path
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a learning path'**
+  String get learnPlanPath;
+
+  /// Header of the learning paths on the Learn tab
+  ///
+  /// In en, this message translates to:
+  /// **'Your paths'**
+  String get learnPathsTitle;
+
+  /// On a learning path card: the step to take next
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {step}'**
+  String learnPathNext(String step);
+
+  /// Progress of a learning path
+  ///
+  /// In en, this message translates to:
+  /// **'{passed} of {total} steps passed'**
+  String pathStepsPassed(int passed, int total);
+
+  /// Progress of a learning path with every step passed
+  ///
+  /// In en, this message translates to:
+  /// **'Path complete'**
+  String get pathComplete;
+
+  /// Below the steps of a completed learning path
+  ///
+  /// In en, this message translates to:
+  /// **'You passed every step. Nicely done.'**
+  String get pathCompleteMessage;
+
+  /// Shown while the model plans a learning path
+  ///
+  /// In en, this message translates to:
+  /// **'Planning your path…'**
+  String get pathPlanning;
+
+  /// Shown when a learning path was deleted or can't be opened
+  ///
+  /// In en, this message translates to:
+  /// **'This learning path no longer exists.'**
+  String get pathNotFound;
+
+  /// Button that plans the learning path again after a failure
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get pathRetry;
+
+  /// Screen reader label of a learning path step
+  ///
+  /// In en, this message translates to:
+  /// **'Step {number}'**
+  String pathStepLabel(int number);
+
+  /// Button that starts the lesson of a learning path step
+  ///
+  /// In en, this message translates to:
+  /// **'Start lesson'**
+  String get pathStartLesson;
+
+  /// Button that opens the started lesson of a learning path step
+  ///
+  /// In en, this message translates to:
+  /// **'Continue lesson'**
+  String get pathContinueLesson;
+
+  /// Button that opens the lesson of a passed learning path step
+  ///
+  /// In en, this message translates to:
+  /// **'Open lesson'**
+  String get pathOpenLesson;
+
+  /// Button that starts the quiz that can pass a learning path step
+  ///
+  /// In en, this message translates to:
+  /// **'Take the quiz'**
+  String get pathTakeQuiz;
+
+  /// A passed learning path step and its best quiz score
+  ///
+  /// In en, this message translates to:
+  /// **'Passed with {percent}%'**
+  String pathPassedWith(int percent);
+
+  /// How to pass a learning path step
+  ///
+  /// In en, this message translates to:
+  /// **'Get {percent}% on its quiz to unlock the next step.'**
+  String pathPassHint(int percent);
+
+  /// A learning path step's best quiz score, below what passes
+  ///
+  /// In en, this message translates to:
+  /// **'Best so far: {best}%. {percent}% unlocks the next step.'**
+  String pathBestScore(int best, int percent);
+
+  /// A locked learning path step
+  ///
+  /// In en, this message translates to:
+  /// **'Pass the step above to unlock it.'**
+  String get pathLocked;
+
+  /// Tooltip of the button that deletes a learning path
+  ///
+  /// In en, this message translates to:
+  /// **'Delete path'**
+  String get pathDelete;
+
+  /// Title of the dialog confirming a learning path deletion
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this path?'**
+  String get pathDeleteTitle;
+
+  /// Message of the dialog confirming a learning path deletion
+  ///
+  /// In en, this message translates to:
+  /// **'Its steps and progress will be deleted. Its lessons stay in Your lessons.'**
+  String get pathDeleteMessage;
+
+  /// Confirms deleting a learning path
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get pathDeleteAction;
+
+  /// Quiz result on a learning path lesson that unlocked the next step
+  ///
+  /// In en, this message translates to:
+  /// **'Step passed. Next up: {step}'**
+  String quizPathStepPassed(String step);
+
+  /// Quiz result on a learning path lesson that was passed, with no step left to unlock
+  ///
+  /// In en, this message translates to:
+  /// **'Step passed.'**
+  String get quizPathStepPassedAlone;
+
+  /// Quiz result that completed a learning path
+  ///
+  /// In en, this message translates to:
+  /// **'Path complete: you passed every step.'**
+  String get quizPathComplete;
+
+  /// Quiz result on a learning path lesson that didn't pass it
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% passes this step. Review the lesson and try again.'**
+  String quizPathNotPassed(int percent);
 }
 
 class _AppLocalizationsDelegate

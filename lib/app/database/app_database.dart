@@ -10,6 +10,8 @@ import 'package:mindflow/features/conversation/data/tables/conversation_messages
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
 // The generated part maps `ConversationMessages.role` to this enum.
 import 'package:mindflow/features/conversation/domain/enums/message_role.dart';
+import 'package:mindflow/features/paths/data/tables/learning_paths.dart';
+import 'package:mindflow/features/paths/data/tables/path_steps.dart';
 import 'package:mindflow/features/study/data/tables/quiz_results.dart';
 import 'package:mindflow/features/study/data/tables/review_cards.dart';
 // The generated part maps `ConversationEntries.interest` to this enum.
@@ -19,13 +21,20 @@ import 'package:path_provider/path_provider.dart';
 part 'app_database.g.dart';
 
 @DriftDatabase(
-  tables: [ConversationEntries, ConversationMessages, QuizResults, ReviewCards],
+  tables: [
+    ConversationEntries,
+    ConversationMessages,
+    QuizResults,
+    ReviewCards,
+    LearningPaths,
+    PathSteps,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _open());
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -60,6 +69,12 @@ class AppDatabase extends _$AppDatabase {
           'UPDATE quiz_results SET level = (SELECT level FROM '
           'conversation_entries WHERE id = quiz_results.conversation_id)',
         );
+      },
+      from5To6: (m, schema) async {
+        await m.createTable(schema.learningPaths);
+        await m.createTable(schema.pathSteps);
+        await m.createIndex(schema.pathStepPathPosition);
+        await m.createIndex(schema.pathStepConversation);
       },
     ),
     beforeOpen: (details) async {

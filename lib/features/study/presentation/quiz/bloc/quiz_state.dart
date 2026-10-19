@@ -16,9 +16,11 @@ sealed class QuizState with _$QuizState {
   }) = QuizAnswering;
 
   /// Every question answered: [answers] holds the option picked for each.
+  /// For a learning path's lesson, [pathOutcome] follows once it's stored.
   const factory QuizState.finished({
     required Quiz quiz,
     required List<int> answers,
+    PathStepOutcome? pathOutcome,
   }) = QuizFinished;
 }
 

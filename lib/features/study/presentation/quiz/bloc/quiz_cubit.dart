@@ -3,24 +3,30 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:mindflow/features/conversation/data/exceptions/question_exception.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_thread.dart';
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
+import 'package:mindflow/features/paths/data/models/learning_path.dart';
+import 'package:mindflow/features/paths/data/repositories/path_repository.dart';
 import 'package:mindflow/features/study/data/models/quiz.dart';
 import 'package:mindflow/features/study/data/repositories/study_repository.dart';
 
 part 'quiz_cubit.freezed.dart';
 part 'quiz_state.dart';
 
-/// A quiz on one conversation. Finishing it stores the score and turns the
-/// questions into review cards.
+/// A quiz on one conversation. Finishing it stores the score, turns the
+/// questions into review cards and, for a learning path's lesson, can pass
+/// the step.
 class QuizCubit extends Cubit<QuizState> {
   QuizCubit({
     required ConversationRepository conversationRepository,
     required StudyRepository studyRepository,
+    required PathRepository pathRepository,
   }) : _conversationRepository = conversationRepository,
        _studyRepository = studyRepository,
+       _pathRepository = pathRepository,
        super(const .loading());
 
   final ConversationRepository _conversationRepository;
   final StudyRepository _studyRepository;
+  final PathRepository _pathRepository;
   String? _conversationId;
 
   /// Writes a quiz on conversation [conversationId]; again (a new one) when
@@ -73,14 +79,16 @@ class QuizCubit extends Cubit<QuizState> {
         return;
       }
 
-      emit(.finished(quiz: quiz, answers: answered));
-      await _save(quiz, answered);
+      final finished = QuizFinished(quiz: quiz, answers: answered);
+      emit(finished);
+      await _save(finished);
     }
   }
 
   /// The score shows either way; failing to store it only loses the cards
   /// and the progress.
-  Future<void> _save(Quiz quiz, List<int> answers) async {
+  Future<void> _save(QuizFinished finished) async {
+    final QuizFinished(:Quiz quiz, :List<int> answers) = finished;
     final String? conversationId = _conversationId;
     if (conversationId == null) return;
     try {
@@ -95,6 +103,14 @@ class QuizCubit extends Cubit<QuizState> {
         interest: thread?.conversation.interest,
         level: thread?.conversation.level,
       );
+      final PathStepOutcome? outcome = await _pathRepository.recordQuiz(
+        conversationId: conversationId,
+        correctCount: finished.correctCount,
+        questionCount: quiz.questions.length,
+      );
+      // Still on these results, not a retake.
+      if (isClosed || outcome == null || state != finished) return;
+      emit(finished.copyWith(pathOutcome: outcome));
     } on Exception catch (e, st) {
       addError(e, st);
     }

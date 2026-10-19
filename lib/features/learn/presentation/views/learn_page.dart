@@ -17,12 +17,15 @@ import 'package:mindflow/features/home/presentation/widgets/interest_filter_bar.
 import 'package:mindflow/features/learn/presentation/bloc/learn_cubit.dart';
 import 'package:mindflow/features/learn/presentation/widgets/level_selector.dart';
 import 'package:mindflow/features/learn/presentation/widgets/level_suggestion.dart';
+import 'package:mindflow/features/paths/data/models/learning_path.dart';
+import 'package:mindflow/features/paths/presentation/views/path_page.dart';
+import 'package:mindflow/features/paths/presentation/widgets/path_card.dart';
 import 'package:mindflow/features/study/domain/level/level_recommendation.dart';
 import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 import 'package:mindflow/l10n/l10n.dart';
 
 /// Guided lessons: a topic, an interest and a level start one in the thread
-/// page. Quick questions stay on Home.
+/// page, or plan a learning path of several. Quick questions stay on Home.
 class LearnPage extends StatefulWidget {
   const LearnPage({super.key});
 
@@ -61,6 +64,27 @@ class _LearnPageState extends State<LearnPage> {
       ),
     );
     _cubit.lessonStarted();
+  }
+
+  void _planPath() {
+    if (!_cubit.state.canStart) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    unawaited(
+      context.pushNamed<void>(
+        PathPage.createRouteName,
+        extra: _cubit.state.path,
+      ),
+    );
+    _cubit.lessonStarted();
+  }
+
+  void _openPath(LearningPath path) {
+    unawaited(
+      context.pushNamed<void>(
+        PathPage.routeName,
+        pathParameters: {'id': path.id},
+      ),
+    );
   }
 
   void _openLesson(Conversation lesson) {
@@ -188,8 +212,52 @@ class _LearnPageState extends State<LearnPage> {
                     textCapitalization: .sentences,
                     textInputAction: .go,
                   ),
+                  const Gap(AppSpacing.md),
+                  // The topic as several lessons in order instead of one.
+                  Align(
+                    alignment: .centerLeft,
+                    child: BlocSelector<LearnCubit, LearnState, bool>(
+                      bloc: _cubit,
+                      selector: (state) => state.canStart,
+                      builder: (context, canStart) => TextButton.icon(
+                        onPressed: canStart ? _planPath : null,
+                        icon: const Icon(Icons.route_outlined),
+                        label: Text(l10n.learnPlanPath),
+                      ),
+                    ),
+                  ),
                 ],
               ),
+            ),
+            BlocSelector<LearnCubit, LearnState, List<LearningPath>?>(
+              bloc: _cubit,
+              selector: (state) => state.paths,
+              builder: (context, paths) {
+                if (paths == null || paths.isEmpty) {
+                  return const SliverToBoxAdapter();
+                }
+                return SliverList.list(
+                  children: [
+                    const Gap(AppSpacing.xxl),
+                    _SectionTitle(l10n.learnPathsTitle),
+                    const Gap(AppSpacing.md),
+                    SizedBox(
+                      height: 148,
+                      child: ListView.separated(
+                        scrollDirection: .horizontal,
+                        padding: const .symmetric(horizontal: AppSpacing.xl),
+                        itemCount: paths.length,
+                        separatorBuilder: (context, index) =>
+                            const Gap(AppSpacing.md),
+                        itemBuilder: (context, index) => PathCard(
+                          path: paths[index],
+                          onTap: () => _openPath(paths[index]),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
             const SliverGap(AppSpacing.xxxl),
             const SliverToBoxAdapter(child: Divider()),

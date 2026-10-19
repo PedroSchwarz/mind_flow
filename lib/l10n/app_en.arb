@@ -831,5 +831,155 @@
         "type": "String"
       }
     }
+  },
+  "learnPlanPath": "Plan a learning path",
+  "@learnPlanPath": {
+    "description": "Button on the Learn tab that turns the topic into a learning path"
+  },
+  "learnPathsTitle": "Your paths",
+  "@learnPathsTitle": {
+    "description": "Header of the learning paths on the Learn tab"
+  },
+  "learnPathNext": "Next: {step}",
+  "@learnPathNext": {
+    "description": "On a learning path card: the step to take next",
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "pathStepsPassed": "{passed} of {total} steps passed",
+  "@pathStepsPassed": {
+    "description": "Progress of a learning path",
+    "placeholders": {
+      "passed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pathComplete": "Path complete",
+  "@pathComplete": {
+    "description": "Progress of a learning path with every step passed"
+  },
+  "pathCompleteMessage": "You passed every step. Nicely done.",
+  "@pathCompleteMessage": {
+    "description": "Below the steps of a completed learning path"
+  },
+  "pathPlanning": "Planning your path…",
+  "@pathPlanning": {
+    "description": "Shown while the model plans a learning path"
+  },
+  "pathNotFound": "This learning path no longer exists.",
+  "@pathNotFound": {
+    "description": "Shown when a learning path was deleted or can't be opened"
+  },
+  "pathRetry": "Try again",
+  "@pathRetry": {
+    "description": "Button that plans the learning path again after a failure"
+  },
+  "pathStepLabel": "Step {number}",
+  "@pathStepLabel": {
+    "description": "Screen reader label of a learning path step",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "pathStartLesson": "Start lesson",
+  "@pathStartLesson": {
+    "description": "Button that starts the lesson of a learning path step"
+  },
+  "pathContinueLesson": "Continue lesson",
+  "@pathContinueLesson": {
+    "description": "Button that opens the started lesson of a learning path step"
+  },
+  "pathOpenLesson": "Open lesson",
+  "@pathOpenLesson": {
+    "description": "Button that opens the lesson of a passed learning path step"
+  },
+  "pathTakeQuiz": "Take the quiz",
+  "@pathTakeQuiz": {
+    "description": "Button that starts the quiz that can pass a learning path step"
+  },
+  "pathPassedWith": "Passed with {percent}%",
+  "@pathPassedWith": {
+    "description": "A passed learning path step and its best quiz score",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "pathPassHint": "Get {percent}% on its quiz to unlock the next step.",
+  "@pathPassHint": {
+    "description": "How to pass a learning path step",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "pathBestScore": "Best so far: {best}%. {percent}% unlocks the next step.",
+  "@pathBestScore": {
+    "description": "A learning path step's best quiz score, below what passes",
+    "placeholders": {
+      "best": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "pathLocked": "Pass the step above to unlock it.",
+  "@pathLocked": {
+    "description": "A locked learning path step"
+  },
+  "pathDelete": "Delete path",
+  "@pathDelete": {
+    "description": "Tooltip of the button that deletes a learning path"
+  },
+  "pathDeleteTitle": "Delete this path?",
+  "@pathDeleteTitle": {
+    "description": "Title of the dialog confirming a learning path deletion"
+  },
+  "pathDeleteMessage": "Its steps and progress will be deleted. Its lessons stay in Your lessons.",
+  "@pathDeleteMessage": {
+    "description": "Message of the dialog confirming a learning path deletion"
+  },
+  "pathDeleteAction": "Delete",
+  "@pathDeleteAction": {
+    "description": "Confirms deleting a learning path"
+  },
+  "quizPathStepPassed": "Step passed. Next up: {step}",
+  "@quizPathStepPassed": {
+    "description": "Quiz result on a learning path lesson that unlocked the next step",
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "quizPathStepPassedAlone": "Step passed.",
+  "@quizPathStepPassedAlone": {
+    "description": "Quiz result on a learning path lesson that was passed, with no step left to unlock"
+  },
+  "quizPathComplete": "Path complete: you passed every step.",
+  "@quizPathComplete": {
+    "description": "Quiz result that completed a learning path"
+  },
+  "quizPathNotPassed": "{percent}% passes this step. Review the lesson and try again.",
+  "@quizPathNotPassed": {
+    "description": "Quiz result on a learning path lesson that didn't pass it",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
   }
 }

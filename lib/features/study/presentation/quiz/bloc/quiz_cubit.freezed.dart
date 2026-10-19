@@ -125,13 +125,13 @@ return finished(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( QuestionFailure failure)?  failure,TResult Function( Quiz quiz,  List<int> answers,  int? selected)?  answering,TResult Function( Quiz quiz,  List<int> answers)?  finished,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( QuestionFailure failure)?  failure,TResult Function( Quiz quiz,  List<int> answers,  int? selected)?  answering,TResult Function( Quiz quiz,  List<int> answers,  PathStepOutcome? pathOutcome)?  finished,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case QuizLoading() when loading != null:
 return loading();case QuizFailure() when failure != null:
 return failure(_that.failure);case QuizAnswering() when answering != null:
 return answering(_that.quiz,_that.answers,_that.selected);case QuizFinished() when finished != null:
-return finished(_that.quiz,_that.answers);case _:
+return finished(_that.quiz,_that.answers,_that.pathOutcome);case _:
   return orElse();
 
 }
@@ -149,13 +149,13 @@ return finished(_that.quiz,_that.answers);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( QuestionFailure failure)  failure,required TResult Function( Quiz quiz,  List<int> answers,  int? selected)  answering,required TResult Function( Quiz quiz,  List<int> answers)  finished,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( QuestionFailure failure)  failure,required TResult Function( Quiz quiz,  List<int> answers,  int? selected)  answering,required TResult Function( Quiz quiz,  List<int> answers,  PathStepOutcome? pathOutcome)  finished,}) {final _that = this;
 switch (_that) {
 case QuizLoading():
 return loading();case QuizFailure():
 return failure(_that.failure);case QuizAnswering():
 return answering(_that.quiz,_that.answers,_that.selected);case QuizFinished():
-return finished(_that.quiz,_that.answers);}
+return finished(_that.quiz,_that.answers,_that.pathOutcome);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -169,13 +169,13 @@ return finished(_that.quiz,_that.answers);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( QuestionFailure failure)?  failure,TResult? Function( Quiz quiz,  List<int> answers,  int? selected)?  answering,TResult? Function( Quiz quiz,  List<int> answers)?  finished,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( QuestionFailure failure)?  failure,TResult? Function( Quiz quiz,  List<int> answers,  int? selected)?  answering,TResult? Function( Quiz quiz,  List<int> answers,  PathStepOutcome? pathOutcome)?  finished,}) {final _that = this;
 switch (_that) {
 case QuizLoading() when loading != null:
 return loading();case QuizFailure() when failure != null:
 return failure(_that.failure);case QuizAnswering() when answering != null:
 return answering(_that.quiz,_that.answers,_that.selected);case QuizFinished() when finished != null:
-return finished(_that.quiz,_that.answers);case _:
+return finished(_that.quiz,_that.answers,_that.pathOutcome);case _:
   return null;
 
 }
@@ -370,7 +370,7 @@ $QuizCopyWith<$Res> get quiz {
 
 
 class QuizFinished implements QuizState {
-  const QuizFinished({required this.quiz, required final  List<int> answers}): _answers = answers;
+  const QuizFinished({required this.quiz, required final  List<int> answers, this.pathOutcome}): _answers = answers;
   
 
  final  Quiz quiz;
@@ -381,6 +381,7 @@ class QuizFinished implements QuizState {
   return EqualUnmodifiableListView(_answers);
 }
 
+ final  PathStepOutcome? pathOutcome;
 
 /// Create a copy of QuizState
 /// with the given fields replaced by the non-null parameter values.
@@ -392,16 +393,16 @@ $QuizFinishedCopyWith<QuizFinished> get copyWith => _$QuizFinishedCopyWithImpl<Q
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QuizFinished&&(identical(other.quiz, quiz) || other.quiz == quiz)&&const DeepCollectionEquality().equals(other._answers, _answers));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is QuizFinished&&(identical(other.quiz, quiz) || other.quiz == quiz)&&const DeepCollectionEquality().equals(other._answers, _answers)&&(identical(other.pathOutcome, pathOutcome) || other.pathOutcome == pathOutcome));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,quiz,const DeepCollectionEquality().hash(_answers));
+int get hashCode => Object.hash(runtimeType,quiz,const DeepCollectionEquality().hash(_answers),pathOutcome);
 
 @override
 String toString() {
-  return 'QuizState.finished(quiz: $quiz, answers: $answers)';
+  return 'QuizState.finished(quiz: $quiz, answers: $answers, pathOutcome: $pathOutcome)';
 }
 
 
@@ -412,7 +413,7 @@ abstract mixin class $QuizFinishedCopyWith<$Res> implements $QuizStateCopyWith<$
   factory $QuizFinishedCopyWith(QuizFinished value, $Res Function(QuizFinished) _then) = _$QuizFinishedCopyWithImpl;
 @useResult
 $Res call({
- Quiz quiz, List<int> answers
+ Quiz quiz, List<int> answers, PathStepOutcome? pathOutcome
 });
 
 
@@ -429,11 +430,12 @@ class _$QuizFinishedCopyWithImpl<$Res>
 
 /// Create a copy of QuizState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? quiz = null,Object? answers = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? quiz = null,Object? answers = null,Object? pathOutcome = freezed,}) {
   return _then(QuizFinished(
 quiz: null == quiz ? _self.quiz : quiz // ignore: cast_nullable_to_non_nullable
 as Quiz,answers: null == answers ? _self._answers : answers // ignore: cast_nullable_to_non_nullable
-as List<int>,
+as List<int>,pathOutcome: freezed == pathOutcome ? _self.pathOutcome : pathOutcome // ignore: cast_nullable_to_non_nullable
+as PathStepOutcome?,
   ));
 }
 

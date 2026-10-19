@@ -6,6 +6,8 @@ import 'package:mindflow/features/history/presentation/views/history_page.dart';
 import 'package:mindflow/features/home/presentation/views/home_page.dart';
 import 'package:mindflow/features/learn/presentation/views/learn_page.dart';
 import 'package:mindflow/features/onboarding/presentation/views/onboarding_page.dart';
+import 'package:mindflow/features/paths/data/repositories/path_repository.dart';
+import 'package:mindflow/features/paths/presentation/views/path_page.dart';
 import 'package:mindflow/features/profile/presentation/views/account_page.dart';
 import 'package:mindflow/features/profile/presentation/views/edit_interests_page.dart';
 import 'package:mindflow/features/profile/presentation/views/edit_username_page.dart';
@@ -119,6 +121,20 @@ final GoRouter appRouter = GoRouter(
       name: QuizPage.routeName,
       builder: (context, state) =>
           QuizPage(conversationId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/${PathPage.routeName}/:id',
+      name: PathPage.routeName,
+      builder: (context, state) =>
+          PathPage(pathId: state.pathParameters['id']!),
+    ),
+    // Like a new lesson: the request comes as `extra` and is lost when the
+    // route is restored.
+    GoRoute(
+      path: '/${PathPage.createRouteName}',
+      name: PathPage.createRouteName,
+      builder: (context, state) =>
+          PathPage.create(request: state.extra as PathRequest?),
     ),
     // The lesson comes as `extra`, so it's lost when the route is restored:
     // the page then shows that there's nothing to open.

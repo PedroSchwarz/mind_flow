@@ -6,6 +6,8 @@ import 'package:mindflow/features/conversation/data/models/conversation_summary.
 import 'package:mindflow/features/conversation/data/models/lesson_request.dart';
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
+import 'package:mindflow/features/paths/data/models/learning_path.dart';
+import 'package:mindflow/features/paths/data/repositories/path_repository.dart';
 import 'package:mindflow/features/study/data/repositories/study_repository.dart';
 import 'package:mindflow/features/study/domain/level/level_recommendation.dart';
 import 'package:mindflow/features/user/data/models/user.dart';
@@ -25,23 +27,31 @@ class LearnCubit extends Cubit<LearnState> {
     required UserRepository userRepository,
     required ConversationRepository conversationRepository,
     required StudyRepository studyRepository,
+    required PathRepository pathRepository,
   }) : _userRepository = userRepository,
        _conversationRepository = conversationRepository,
        _studyRepository = studyRepository,
+       _pathRepository = pathRepository,
        super(LearnState(user: userRepository.currentUser, topic: ''));
 
   final UserRepository _userRepository;
   final ConversationRepository _conversationRepository;
   final StudyRepository _studyRepository;
+  final PathRepository _pathRepository;
   StreamSubscription<User?>? _userSubscription;
   StreamSubscription<List<ConversationSummary>>? _lessonsSubscription;
   StreamSubscription<LevelRecommendation?>? _recommendationSubscription;
+  StreamSubscription<List<LearningPath>>? _pathsSubscription;
 
   void load() {
     if (_userSubscription != null) return;
     _userSubscription = _userRepository.user.listen(_onUserChanged);
     _watchLessons();
     _watchRecommendation();
+    _pathsSubscription = _pathRepository.watchAll().listen(
+      (paths) => emit(state.copyWith(paths: paths)),
+      onError: addError,
+    );
   }
 
   void _onUserChanged(User? user) {
@@ -105,8 +115,9 @@ class LearnCubit extends Cubit<LearnState> {
     emit(state.copyWith(topic: topic));
   }
 
-  /// The page opened [LearnState.lesson]: the field is ready for the next
-  /// one. Interest and level stay, for a series of lessons.
+  /// The page opened [LearnState.lesson] or planned [LearnState.path]: the
+  /// field is ready for the next one. Interest and level stay, for a series
+  /// of lessons.
   void lessonStarted() {
     emit(state.copyWith(topic: ''));
   }
@@ -136,6 +147,7 @@ class LearnCubit extends Cubit<LearnState> {
     await _userSubscription?.cancel();
     await _lessonsSubscription?.cancel();
     await _recommendationSubscription?.cancel();
+    await _pathsSubscription?.cancel();
     return super.close();
   }
 }

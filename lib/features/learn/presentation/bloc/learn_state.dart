@@ -23,6 +23,9 @@ abstract class LearnState with _$LearnState {
     /// Every lesson, most recently active first. `null` until the first rows
     /// are read from the database.
     List<ConversationSummary>? lessons,
+
+    /// Every learning path, newest first; `null` until read.
+    List<LearningPath>? paths,
   }) = _LearnState;
 
   const LearnState._();
@@ -36,4 +39,8 @@ abstract class LearnState with _$LearnState {
 
   LessonRequest get lesson =>
       LessonRequest(topic: topic.trim(), interest: interest, level: level);
+
+  /// The topic as the goal of a learning path.
+  PathRequest get path =>
+      (goal: topic.trim(), interest: interest, level: level);
 }
