@@ -1085,5 +1085,38 @@
   "explainAskInThread": "Ask in the thread",
   "@explainAskInThread": {
     "description": "Button that asks about the selection in the conversation"
+  },
+  "exportAction": "Share as PDF",
+  "@exportAction": {
+    "description": "Tooltip of the button that shares the conversation as a PDF"
+  },
+  "exportFailed": "Couldn''t create the PDF. Please try again.",
+  "@exportFailed": {
+    "description": "Shown when the conversation could not be exported"
+  },
+  "exportFooter": "Exported from Mindflow on {date}",
+  "@exportFooter": {
+    "description": "Footer of every page of an exported PDF",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "exportPage": "Page {page} of {total}",
+  "@exportPage": {
+    "description": "Page number in the footer of an exported PDF",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "exportConversation": "Conversation",
+  "@exportConversation": {
+    "description": "In an exported PDF: what a conversation that isn't a lesson is called"
   }
 }

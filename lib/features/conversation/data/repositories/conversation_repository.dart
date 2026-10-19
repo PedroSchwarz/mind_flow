@@ -378,8 +378,10 @@ class ConversationRepository {
 
   static const String _formatting =
       'Format with Markdown (short paragraphs, lists, bold key terms) when '
-      'it helps. Answer in the language of the question. If you are not sure '
-      'about something, say so instead of guessing.';
+      'it helps. Write formulas and symbols as plain text or Unicode (Na⁺, '
+      'x², √2), never LaTeX: it is shown as is. Answer in the language of '
+      'the question. If you are not sure about something, say so instead of '
+      'guessing.';
 
   static String _systemPrompt(UserInterest? interest, LearningLevel? level) {
     final String role = switch (level) {

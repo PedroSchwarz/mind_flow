@@ -6,7 +6,9 @@ import 'package:mindflow/app/database/app_database.dart';
 import 'package:mindflow/app/storage/secure_storage.dart';
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:mindflow/features/conversation/data/stores/conversations_store.dart';
+import 'package:mindflow/features/conversation/export/lesson_exporter.dart';
 import 'package:mindflow/features/conversation/presentation/bloc/conversation_thread_cubit.dart';
+import 'package:mindflow/features/conversation/presentation/bloc/lesson_export_cubit.dart';
 import 'package:mindflow/features/conversation/presentation/explain/bloc/explain_cubit.dart';
 import 'package:mindflow/features/history/presentation/bloc/history_cubit.dart';
 import 'package:mindflow/features/home/presentation/bloc/home_cubit.dart';
@@ -133,6 +135,10 @@ Future<void> configureDependencies() async {
         pathRepository: locator<PathRepository>(),
       );
     })
+    ..registerLazySingleton<LessonExporter>(LessonExporter.new)
+    ..registerFactory<LessonExportCubit>(
+      () => LessonExportCubit(exporter: locator<LessonExporter>()),
+    )
     ..registerFactory<ExplainCubit>(() {
       return ExplainCubit(
         conversationRepository: locator<ConversationRepository>(),

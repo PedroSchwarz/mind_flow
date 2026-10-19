@@ -1361,6 +1361,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ask in the thread'**
   String get explainAskInThread;
+
+  /// Tooltip of the button that shares the conversation as a PDF
+  ///
+  /// In en, this message translates to:
+  /// **'Share as PDF'**
+  String get exportAction;
+
+  /// Shown when the conversation could not be exported
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'\'t create the PDF. Please try again.'**
+  String get exportFailed;
+
+  /// Footer of every page of an exported PDF
+  ///
+  /// In en, this message translates to:
+  /// **'Exported from Mindflow on {date}'**
+  String exportFooter(String date);
+
+  /// Page number in the footer of an exported PDF
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {total}'**
+  String exportPage(int page, int total);
+
+  /// In an exported PDF: what a conversation that isn't a lesson is called
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation'**
+  String get exportConversation;
 }
 
 class _AppLocalizationsDelegate

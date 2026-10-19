@@ -4,12 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mindflow/app/design_system/app_spacing.dart';
-import 'package:mindflow/app/design_system/app_theme.dart';
+import 'package:mindflow/app/design_system/design_system.dart';
 import 'package:mindflow/app/locator/locator.dart';
 import 'package:mindflow/features/conversation/data/exceptions/question_exception.dart';
+import 'package:mindflow/features/conversation/data/models/conversation_thread.dart';
 import 'package:mindflow/features/conversation/data/models/lesson_request.dart';
 import 'package:mindflow/features/conversation/presentation/bloc/conversation_thread_cubit.dart';
+import 'package:mindflow/features/conversation/presentation/bloc/lesson_export_cubit.dart';
 import 'package:mindflow/features/conversation/presentation/extensions/question_failure_message.dart';
 import 'package:mindflow/features/conversation/presentation/widgets/thread_composer.dart';
 import 'package:mindflow/features/conversation/presentation/widgets/thread_message_list.dart';
@@ -48,6 +49,7 @@ class ConversationThreadPage extends StatefulWidget {
 
 class _ConversationThreadPageState extends State<ConversationThreadPage> {
   late final ConversationThreadCubit _cubit;
+  late final LessonExportCubit _exportCubit = locator<LessonExportCubit>();
   final TextEditingController _controller = .new();
 
   @override
@@ -65,6 +67,7 @@ class _ConversationThreadPageState extends State<ConversationThreadPage> {
   void dispose() {
     _controller.dispose();
     unawaited(_cubit.close());
+    unawaited(_exportCubit.close());
     super.dispose();
   }
 
@@ -77,17 +80,28 @@ class _ConversationThreadPageState extends State<ConversationThreadPage> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
 
-    return BlocListener<ConversationThreadCubit, ConversationThreadState>(
-      bloc: _cubit,
-      listenWhen: (previous, current) =>
-          previous.failure == null && current.failure != null,
-      listener: (context, state) {
-        // The cubit gave the message back; put it in the field to retry.
-        _controller.text = state.draft;
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(state.failure!.message(l10n))));
-      },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<ConversationThreadCubit, ConversationThreadState>(
+          bloc: _cubit,
+          listenWhen: (previous, current) =>
+              previous.failure == null && current.failure != null,
+          listener: (context, state) {
+            // The cubit gave the message back; put it in the field to retry.
+            _controller.text = state.draft;
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(state.failure!.message(l10n))),
+            );
+          },
+        ),
+        BlocListener<LessonExportCubit, LessonExportStatus>(
+          bloc: _exportCubit,
+          listenWhen: (previous, current) => current == .failed,
+          listener: (context, _) => ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(l10n.exportFailed))),
+        ),
+      ],
       child: Scaffold(
         appBar: AppBar(
           title:
@@ -123,6 +137,36 @@ class _ConversationThreadPageState extends State<ConversationThreadPage> {
                       ),
                 icon: const Icon(Icons.quiz_outlined),
               ),
+            ),
+            BlocSelector<
+              ConversationThreadCubit,
+              ConversationThreadState,
+              ConversationThread?
+            >(
+              bloc: _cubit,
+              // Between replies, so the PDF has whole exchanges.
+              selector: (state) => state.isSending ? null : state.thread,
+              builder: (context, thread) =>
+                  BlocBuilder<LessonExportCubit, LessonExportStatus>(
+                    bloc: _exportCubit,
+                    builder: (context, status) => IconButton(
+                      tooltip: l10n.exportAction,
+                      onPressed: thread == null || status == .exporting
+                          ? null
+                          : () => unawaited(
+                              _exportCubit.export(
+                                thread,
+                                locale: Localizations.localeOf(context),
+                              ),
+                            ),
+                      icon: status == .exporting
+                          ? const SizedBox.square(
+                              dimension: AppSpacing.xxl,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.ios_share),
+                    ),
+                  ),
             ),
           ],
         ),

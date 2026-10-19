@@ -827,4 +827,23 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get explainAskInThread => 'Preguntar en la conversación';
+
+  @override
+  String get exportAction => 'Compartir como PDF';
+
+  @override
+  String get exportFailed => 'No se pudo crear el PDF. Inténtalo de nuevo.';
+
+  @override
+  String exportFooter(String date) {
+    return 'Exportado desde Mindflow el $date';
+  }
+
+  @override
+  String exportPage(int page, int total) {
+    return 'Página $page de $total';
+  }
+
+  @override
+  String get exportConversation => 'Conversación';
 }

@@ -208,5 +208,10 @@
   "explainSaveCard": "Guardar como tarjeta",
   "explainCardSaved": "Guardada en Repasar",
   "explainCardFailed": "No se pudo guardar. Reintentar",
-  "explainAskInThread": "Preguntar en la conversación"
+  "explainAskInThread": "Preguntar en la conversación",
+  "exportAction": "Compartir como PDF",
+  "exportFailed": "No se pudo crear el PDF. Inténtalo de nuevo.",
+  "exportFooter": "Exportado desde Mindflow el {date}",
+  "exportPage": "Página {page} de {total}",
+  "exportConversation": "Conversación"
 }
