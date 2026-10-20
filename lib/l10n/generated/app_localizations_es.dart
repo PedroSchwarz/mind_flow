@@ -139,11 +139,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cancel => 'Cancelar';
 
   @override
-  String get conversationDeleteTitle => '¿Eliminar conversación?';
+  String get conversationDeleted => 'Conversación eliminada';
 
   @override
-  String get conversationDeleteMessage =>
-      'Esta conversación se eliminará de forma permanente.';
+  String get lessonDeleted => 'Lección eliminada';
+
+  @override
+  String get undo => 'Deshacer';
 
   @override
   String get conversationDeleteAction => 'Eliminar';

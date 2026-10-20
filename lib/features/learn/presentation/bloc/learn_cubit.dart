@@ -123,23 +123,22 @@ class LearnCubit extends Cubit<LearnState> {
   }
 
   /// Removes [lesson] from the list right away (a dismissed row has to leave
-  /// the tree before the database stream catches up), then deletes it.
-  Future<void> deleteLesson(ConversationSummary lesson) async {
+  /// the tree before the stream catches up), then deletes it once the undo
+  /// window passes.
+  void deleteLesson(ConversationSummary lesson) {
     final String id = lesson.conversation.id;
     emit(
       state.copyWith(
         lessons: state.lessons?.where((l) => l.conversation.id != id).toList(),
       ),
     );
+    _conversationRepository.deleteLater(id);
+  }
 
-    try {
-      await _conversationRepository.delete(id);
-    } on Exception catch (e, st) {
-      addError(e, st);
-      if (isClosed) return;
-      // Read the list again so the row comes back.
-      _watchLessons();
-    }
+  /// Brings back a lesson deleted moments ago: the lessons stream shows it
+  /// again.
+  void undoDeleteLesson(ConversationSummary lesson) {
+    _conversationRepository.undoDelete(lesson.conversation.id);
   }
 
   @override

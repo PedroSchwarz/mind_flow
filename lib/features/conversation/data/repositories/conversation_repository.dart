@@ -1,4 +1,6 @@
-import 'dart:math';
+import 'dart:async';
+import 'dart:developer';
+import 'dart:math' hide log;
 
 import 'package:genkit/genkit.dart';
 import 'package:genkit_google_genai/genkit_google_genai.dart';
@@ -30,16 +32,21 @@ class ConversationRepository {
     Uuid uuid = const Uuid(),
     DateTime Function()? clock,
     Random? random,
+    Duration deleteDelay = undoWindow,
   }) : _genkit = genkit,
        _store = store,
        _model = model,
        _uuid = uuid,
        _clock = clock ?? DateTime.now,
-       _random = random ?? Random();
+       _random = random ?? Random(),
+       _deleteDelay = deleteDelay;
 
   static const String defaultModel = 'gemini-3.8-flash';
   static const int recentLimit = 5;
   static const int quizLength = 5;
+
+  /// How long a deleted conversation can be brought back.
+  static const Duration undoWindow = Duration(seconds: 5);
 
   // Gemini finish reasons (lowercased by the plugin) that mean the answer was
   // withheld rather than completed.
@@ -60,6 +67,16 @@ class ConversationRepository {
 
   /// Shuffles quiz options, so the right one isn't always in the same place.
   final Random _random;
+
+  /// How long [deleteLater] waits: [undoWindow], shorter in tests.
+  final Duration _deleteDelay;
+
+  /// Conversations deleted but still in their [undoWindow]: hidden from
+  /// every list, deleted when their timer fires.
+  final BehaviorSubject<Set<String>> _pendingDeletes = BehaviorSubject.seeded(
+    const {},
+  );
+  final Map<String, Timer> _deleteTimers = {};
 
   /// Throws a [QuestionException] when the answer can't be generated.
   ///
@@ -304,20 +321,29 @@ class ConversationRepository {
   /// Emits the latest [recentLimit] conversations right away, then again
   /// after every change. All interests when [interest] is `null`.
   Stream<List<Conversation>> watchRecent({UserInterest? interest}) {
-    return _store.watchRecent(limit: recentLimit, interest: interest);
+    return _withoutPendingDeletes(
+      _store.watchRecent(limit: recentLimit, interest: interest),
+      (conversation) => conversation.id,
+    );
   }
 
   /// Emits every conversation, most recently active first, right away and
   /// then after every change (including follow-ups). All interests when
   /// [interest] is `null`.
   Stream<List<ConversationSummary>> watchAll({UserInterest? interest}) {
-    return _store.watchSummaries(interest: interest);
+    return _withoutPendingDeletes(
+      _store.watchSummaries(interest: interest),
+      (summary) => summary.conversation.id,
+    );
   }
 
   /// Every lesson, most recently active first, right away and then after
   /// every change.
   Stream<List<ConversationSummary>> watchLessons() {
-    return _store.watchSummaries(lessonsOnly: true);
+    return _withoutPendingDeletes(
+      _store.watchSummaries(lessonsOnly: true),
+      (summary) => summary.conversation.id,
+    );
   }
 
   /// A [level] makes it a lesson.
@@ -343,6 +369,60 @@ class ConversationRepository {
   Stream<int> watchCount() => _store.watchCount();
 
   Future<void> delete(String id) => _store.delete(id);
+
+  /// Hides conversation [id] from every list now and deletes it once the
+  /// [undoWindow] passes, unless [undoDelete] brings it back first. The
+  /// timer lives here, not in a page, so leaving the page still deletes it.
+  void deleteLater(String id) {
+    _deleteTimers.remove(id)?.cancel();
+    _pendingDeletes.add({..._pendingDeletes.value, id});
+    _deleteTimers[id] = Timer(_deleteDelay, () => unawaited(_deleteNow(id)));
+  }
+
+  /// Brings back conversation [id] while it's waiting to be deleted.
+  void undoDelete(String id) {
+    _deleteTimers.remove(id)?.cancel();
+    _showAgain(id);
+  }
+
+  Future<void> _deleteNow(String id) async {
+    _deleteTimers.remove(id);
+    try {
+      await _store.delete(id);
+    } on Object catch (e, st) {
+      log(
+        'Could not delete conversation $id',
+        error: e,
+        stackTrace: st,
+        name: 'ConversationRepository',
+      );
+    } finally {
+      // After the delete, so the row doesn't flash back in between. On
+      // failure it comes back, since it's still stored.
+      _showAgain(id);
+    }
+  }
+
+  void _showAgain(String id) {
+    if (!_pendingDeletes.value.contains(id)) return;
+    _pendingDeletes.add({..._pendingDeletes.value}..remove(id));
+  }
+
+  Stream<List<T>> _withoutPendingDeletes<T>(
+    Stream<List<T>> rows,
+    String Function(T row) idOf,
+  ) {
+    return Rx.combineLatest2(
+      rows,
+      _pendingDeletes,
+      (List<T> rows, Set<String> pending) => pending.isEmpty
+          ? rows
+          : [
+              for (final T row in rows)
+                if (!pending.contains(idOf(row))) row,
+            ],
+    );
+  }
 
   /// Deletes every conversation with its follow-ups.
   Future<void> clear() => _store.clear();

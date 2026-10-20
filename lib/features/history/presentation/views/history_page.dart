@@ -184,7 +184,8 @@ class _HistoryPageState extends State<HistoryPage> {
                   days: state.days,
                   today: DateTime(now.year, now.month, now.day),
                   onTap: _openThread,
-                  onDelete: (summary) => unawaited(_cubit.delete(summary)),
+                  onDelete: _cubit.delete,
+                  onUndoDelete: _cubit.undoDelete,
                 );
               },
             ),

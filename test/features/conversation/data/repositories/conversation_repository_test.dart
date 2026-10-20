@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -69,6 +70,7 @@ void main() {
       model: 'fake',
       store: ConversationsStore(db),
       clock: () => now = now.add(const Duration(minutes: 1)),
+      deleteDelay: const Duration(milliseconds: 20),
     );
   });
 
@@ -313,6 +315,50 @@ void main() {
 
     await repository.clear();
     expect(await repository.watchCount().first, 0);
+  });
+
+  group('deleteLater', () {
+    List<String> questions(List<ConversationSummary> summaries) => [
+      for (final summary in summaries) summary.conversation.question,
+    ];
+
+    test('hides the conversation at once and deletes it later', () async {
+      await saveAll([UserInterest.music, UserInterest.food]);
+      final String id =
+          (await repository.watchAll().first).first.conversation.id;
+
+      repository.deleteLater(id);
+
+      expect(questions(await repository.watchAll().first), ['Q0']);
+      expect(await db.select(db.conversationEntries).get(), hasLength(2));
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      expect(await db.select(db.conversationEntries).get(), hasLength(1));
+      expect(questions(await repository.watchAll().first), ['Q0']);
+    });
+
+    test('undo brings it back and keeps it', () async {
+      await saveAll([UserInterest.music]);
+      final String id =
+          (await repository.watchAll().first).first.conversation.id;
+      final List<List<String>> lists = [];
+      final StreamSubscription<void> sub = repository.watchAll().listen(
+        (summaries) => lists.add(questions(summaries)),
+      );
+      await pumpEventQueue();
+
+      repository.deleteLater(id);
+      await pumpEventQueue();
+      repository.undoDelete(id);
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      await sub.cancel();
+
+      expect(lists, [
+        ['Q0'],
+        <String>[],
+        ['Q0'],
+      ]);
+      expect(await db.select(db.conversationEntries).get(), hasLength(1));
+    });
   });
 
   group('watchAll', () {

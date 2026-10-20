@@ -110,8 +110,9 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   /// Removes [conversation] from the list right away (a dismissed row has to
-  /// leave the tree before the database stream catches up), then deletes it.
-  Future<void> deleteConversation(Conversation conversation) async {
+  /// leave the tree before the stream catches up), then deletes it once the
+  /// undo window passes.
+  void deleteConversation(Conversation conversation) {
     final bool isOpen = _isOpen(conversation);
     if (isOpen) _closeThread();
     emit(
@@ -120,15 +121,13 @@ class HomeCubit extends Cubit<HomeState> {
         answer: isOpen ? const .initial() : state.answer,
       ),
     );
+    _conversationRepository.deleteLater(conversation.id);
+  }
 
-    try {
-      await _conversationRepository.delete(conversation.id);
-    } on Exception catch (e, st) {
-      addError(e, st);
-      if (isClosed) return;
-      // Read the history again so the row comes back.
-      _watchHistory();
-    }
+  /// Brings back a conversation deleted moments ago: the history stream
+  /// shows it again.
+  void undoDelete(Conversation conversation) {
+    _conversationRepository.undoDelete(conversation.id);
   }
 
   void onDismissAnswer() {

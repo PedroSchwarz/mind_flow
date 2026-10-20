@@ -25,6 +25,7 @@ class HistoryConversationList extends StatelessWidget {
     required this.today,
     required this.onTap,
     required this.onDelete,
+    required this.onUndoDelete,
     super.key,
   });
 
@@ -35,8 +36,11 @@ class HistoryConversationList extends StatelessWidget {
   final DateTime today;
   final ValueChanged<Conversation> onTap;
 
-  /// Called after the user swiped a row away and confirmed.
+  /// Called after the user swiped a row away.
   final ValueChanged<ConversationSummary> onDelete;
+
+  /// Called when the user takes a deletion back.
+  final ValueChanged<ConversationSummary> onUndoDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -57,6 +61,7 @@ class HistoryConversationList extends StatelessWidget {
                   return ConversationDismissible(
                     id: summary.conversation.id,
                     onDelete: () => onDelete(summary),
+                    onUndo: () => onUndoDelete(summary),
                     child: HistoryConversationTile(
                       summary: summary,
                       onTap: () => onTap(summary.conversation),

@@ -56,8 +56,8 @@ void main() {
     WidgetTester tester, {
     ValueChanged<Conversation>? onTap,
     ValueChanged<ConversationSummary>? onDelete,
+    ValueChanged<ConversationSummary>? onUndoDelete,
   }) {
-    // A router, because the delete dialog closes with `context.pop()`.
     return tester.pumpWidget(
       MaterialApp.router(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -74,6 +74,7 @@ void main() {
                       today: today,
                       onTap: onTap ?? (_) {},
                       onDelete: onDelete ?? (_) {},
+                      onUndoDelete: onUndoDelete ?? (_) {},
                     ),
                   ],
                 ),
@@ -120,15 +121,21 @@ void main() {
     expect(tapped, general.conversation);
   });
 
-  testWidgets('swiping a row away deletes it after confirming', (tester) async {
+  testWidgets('swiping a row away deletes it, with an undo', (tester) async {
     ConversationSummary? deleted;
-    await pump(tester, onDelete: (s) => deleted = s);
+    ConversationSummary? restored;
+    await pump(
+      tester,
+      onDelete: (s) => deleted = s,
+      onUndoDelete: (s) => restored = s,
+    );
 
     await tester.drag(find.text('Question 1'), const Offset(-600, 0));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, 'Delete'));
-    await tester.pumpAndSettle();
-
     expect(deleted, music);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(restored, music);
   });
 }

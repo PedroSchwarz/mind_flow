@@ -8,6 +8,7 @@ import 'package:mindflow/app/design_system/app_color_scheme.dart';
 import 'package:mindflow/app/design_system/app_spacing.dart';
 import 'package:mindflow/app/design_system/app_theme.dart';
 import 'package:mindflow/app/locator/locator.dart';
+import 'package:mindflow/app/widgets/send_button.dart';
 import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:mindflow/features/conversation/presentation/views/conversation_thread_page.dart';
@@ -209,6 +210,14 @@ class _HomePageState extends State<HomePage> {
                     decoration: .new(
                       hint: Text(l10n.messageHint),
                       label: Text(l10n.messageLabel),
+                      suffixIcon: BlocSelector<HomeCubit, HomeState, bool>(
+                        bloc: _cubit,
+                        selector: (state) => state.canSubmit,
+                        builder: (context, canSubmit) => SendButton(
+                          tooltip: l10n.startConversation,
+                          onPressed: canSubmit ? _submit : null,
+                        ),
+                      ),
                     ),
                     minLines: 1,
                     maxLines: 10,
@@ -290,8 +299,8 @@ class _HomePageState extends State<HomePage> {
                 final UserInterest? interest = state.selectedInterest;
                 return ConversationHistory(
                   onTap: _cubit.conversationChanged,
-                  onDelete: (conversation) =>
-                      unawaited(_cubit.deleteConversation(conversation)),
+                  onDelete: _cubit.deleteConversation,
+                  onUndoDelete: _cubit.undoDelete,
                   conversations: history,
                   emptyMessage: interest == null
                       ? l10n.homeNoConversations
@@ -299,35 +308,8 @@ class _HomePageState extends State<HomePage> {
                 );
               },
             ),
-            // Room for the last row to scroll clear of the FAB. View padding,
-            // not padding: the navigation bar consumes the padding, so a
-            // safe area added nothing here.
-            SliverGap(
-              AppSpacing.xxxxl * 2 + MediaQuery.viewPaddingOf(context).bottom,
-            ),
+            const SliverGap(AppSpacing.xxxl),
           ],
-        ),
-        // Floating: docked would sit on the navigation bar's edge.
-        floatingActionButtonLocation: .centerFloat,
-        floatingActionButton: BlocSelector<HomeCubit, HomeState, bool>(
-          bloc: _cubit,
-          selector: (state) => state.canSubmit,
-          builder: (context, canSubmit) {
-            return FloatingActionButton.extended(
-              // No hero: every tab's page is in the same route (the shell's
-              // indexed stack), so the default tag would be shared.
-              heroTag: null,
-              onPressed: canSubmit ? _submit : null,
-              label: Text(l10n.startConversation),
-              icon: const Icon(Icons.chat_bubble_outline),
-              backgroundColor: canSubmit
-                  ? context.colors.interactivePrimary
-                  : context.colors.interactiveDisabled,
-              foregroundColor: canSubmit
-                  ? context.colors.onInteractivePrimary
-                  : context.colors.onInteractiveDisabled,
-            );
-          },
         ),
       ),
     );

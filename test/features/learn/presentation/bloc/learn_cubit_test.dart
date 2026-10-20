@@ -291,30 +291,18 @@ void main() {
 
   group('deleteLesson', () {
     blocTest<LearnCubit, LearnState>(
-      'removes the row right away',
-      setUp: () => when(
-        () => conversationRepository.delete('c-1'),
-      ).thenAnswer((_) async {}),
+      'removes the row right away and deletes it later',
       build: buildCubit,
       seed: () => loaded,
       act: (cubit) => cubit.deleteLesson(lesson),
       expect: () => [idle.copyWith(lessons: [])],
-      verify: (_) => verify(() => conversationRepository.delete('c-1')),
+      verify: (_) => verify(() => conversationRepository.deleteLater('c-1')),
     );
 
-    blocTest<LearnCubit, LearnState>(
-      'brings the row back when deleting fails',
-      setUp: () => when(
-        () => conversationRepository.delete('c-1'),
-      ).thenThrow(Exception('disk')),
-      build: buildCubit,
-      seed: () => loaded,
-      act: (cubit) async {
-        await cubit.deleteLesson(lesson);
-        await Future<void>.delayed(Duration.zero);
-      },
-      expect: () => [idle.copyWith(lessons: []), loaded],
-      errors: () => [isA<Exception>()],
-    );
+    test('undo asks the repository to bring the row back', () {
+      buildCubit().undoDeleteLesson(lesson);
+
+      verify(() => conversationRepository.undoDelete('c-1')).called(1);
+    });
   });
 }

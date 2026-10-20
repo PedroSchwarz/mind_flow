@@ -78,7 +78,6 @@ void main() {
           rows[invocation.namedArguments[#interest]]?.stream ??
           Stream.value(const []),
     );
-    when(() => conversationRepository.delete(any())).thenAnswer((_) async {});
   });
 
   tearDown(() async {
@@ -173,23 +172,15 @@ void main() {
     expect: () => [
       idle.copyWith(conversations: [musicTalk]),
     ],
-    verify: (_) => verify(() => conversationRepository.delete('c-2')).called(1),
+    verify: (_) =>
+        verify(() => conversationRepository.deleteLater('c-2')).called(1),
   );
 
-  blocTest<HistoryCubit, HistoryState>(
-    'a failed delete brings the row back',
-    setUp: () => when(
-      () => conversationRepository.delete(any()),
-    ).thenThrow(Exception('locked')),
-    build: build,
-    seed: () => idle.copyWith(conversations: [foodTalk, musicTalk]),
-    act: (cubit) => cubit.delete(foodTalk),
-    expect: () => [
-      idle.copyWith(conversations: [musicTalk]),
-      idle.copyWith(conversations: [foodTalk, musicTalk]),
-    ],
-    errors: () => [isA<Exception>()],
-  );
+  test('undo asks the repository to bring the row back', () {
+    build().undoDelete(foodTalk);
+
+    verify(() => conversationRepository.undoDelete('c-2')).called(1);
+  });
 
   group('days', () {
     test('is empty until the conversations are loaded', () {

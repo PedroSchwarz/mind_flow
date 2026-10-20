@@ -6,6 +6,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mindflow/app/design_system/design_system.dart';
 import 'package:mindflow/app/locator/locator.dart';
+import 'package:mindflow/app/widgets/send_button.dart';
 import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_summary.dart';
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
@@ -206,6 +207,15 @@ class _LearnPageState extends State<LearnPage> {
                     decoration: .new(
                       hint: Text(l10n.learnTopicHint),
                       label: Text(l10n.learnTopicLabel),
+                      suffixIcon: BlocSelector<LearnCubit, LearnState, bool>(
+                        bloc: _cubit,
+                        selector: (state) => state.canStart,
+                        builder: (context, canStart) => SendButton(
+                          tooltip: l10n.learnStart,
+                          icon: Icons.school_outlined,
+                          onPressed: canStart ? _start : null,
+                        ),
+                      ),
                     ),
                     minLines: 1,
                     maxLines: 4,
@@ -302,7 +312,9 @@ class _LearnPageState extends State<LearnPage> {
                     final ConversationSummary lesson = lessons[index];
                     return ConversationDismissible(
                       id: lesson.conversation.id,
-                      onDelete: () => unawaited(_cubit.deleteLesson(lesson)),
+                      onDelete: () => _cubit.deleteLesson(lesson),
+                      onUndo: () => _cubit.undoDeleteLesson(lesson),
+                      isLesson: true,
                       child: HistoryConversationTile(
                         summary: lesson,
                         onTap: () => _openLesson(lesson.conversation),
@@ -312,35 +324,8 @@ class _LearnPageState extends State<LearnPage> {
                 );
               },
             ),
-            // Room for the last row to scroll clear of the FAB. View padding,
-            // not padding: the navigation bar consumes the padding, so a
-            // safe area added nothing here.
-            SliverGap(
-              AppSpacing.xxxxl * 2 + MediaQuery.viewPaddingOf(context).bottom,
-            ),
+            const SliverGap(AppSpacing.xxxl),
           ],
-        ),
-        // Floating: docked would sit on the navigation bar's edge.
-        floatingActionButtonLocation: .centerFloat,
-        floatingActionButton: BlocSelector<LearnCubit, LearnState, bool>(
-          bloc: _cubit,
-          selector: (state) => state.canStart,
-          builder: (context, canStart) {
-            return FloatingActionButton.extended(
-              // No hero: every tab's page is in the same route (the shell's
-              // indexed stack), so the default tag would be shared.
-              heroTag: null,
-              onPressed: canStart ? _start : null,
-              icon: const Icon(Icons.school_outlined),
-              label: Text(l10n.learnStart),
-              backgroundColor: canStart
-                  ? context.colors.interactivePrimary
-                  : context.colors.interactiveDisabled,
-              foregroundColor: canStart
-                  ? context.colors.onInteractivePrimary
-                  : context.colors.onInteractiveDisabled,
-            );
-          },
         ),
       ),
     );

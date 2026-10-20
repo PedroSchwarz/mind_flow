@@ -497,14 +497,8 @@ void main() {
   });
 
   group('deleteConversation', () {
-    setUp(
-      () => when(
-        () => conversationRepository.delete(any()),
-      ).thenAnswer((_) async {}),
-    );
-
     blocTest<HomeCubit, HomeState>(
-      'removes the row right away and deletes it',
+      'removes the row right away and deletes it later',
       build: buildCubit,
       seed: () => loaded,
       act: (cubit) => cubit.deleteConversation(musicTalk),
@@ -512,7 +506,7 @@ void main() {
         loaded.copyWith(history: [foodTalk]),
       ],
       verify: (_) =>
-          verify(() => conversationRepository.delete('c-1')).called(1),
+          verify(() => conversationRepository.deleteLater('c-1')).called(1),
     );
 
     blocTest<HomeCubit, HomeState>(
@@ -522,7 +516,7 @@ void main() {
       act: (cubit) async {
         cubit.conversationChanged(musicTalk);
         await Future<void>.delayed(Duration.zero);
-        await cubit.deleteConversation(musicTalk);
+        cubit.deleteConversation(musicTalk);
       },
       expect: () => [
         loaded.copyWith(answer: AnswerState.history(musicThread)),
@@ -537,7 +531,7 @@ void main() {
       act: (cubit) async {
         cubit.conversationChanged(foodTalk);
         await Future<void>.delayed(Duration.zero);
-        await cubit.deleteConversation(musicTalk);
+        cubit.deleteConversation(musicTalk);
       },
       expect: () => [
         loaded.copyWith(answer: AnswerState.history(foodThread)),
@@ -548,20 +542,11 @@ void main() {
       ],
     );
 
-    blocTest<HomeCubit, HomeState>(
-      'brings the row back when deleting fails',
-      setUp: () => when(
-        () => conversationRepository.delete(any()),
-      ).thenThrow(Exception('disk full')),
-      build: buildCubit,
-      seed: () => loaded,
-      act: (cubit) => cubit.deleteConversation(musicTalk),
-      expect: () => [
-        loaded.copyWith(history: [foodTalk]),
-        loaded,
-      ],
-      errors: () => [isA<Exception>()],
-    );
+    test('undo asks the repository to bring the row back', () {
+      buildCubit().undoDelete(musicTalk);
+
+      verify(() => conversationRepository.undoDelete('c-1')).called(1);
+    });
   });
 
   group('questionChanged', () {

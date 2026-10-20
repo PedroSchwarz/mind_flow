@@ -320,17 +320,23 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get cancel;
 
-  /// Title of the dialog confirming a conversation deletion
+  /// Snackbar after a conversation is swiped away
   ///
   /// In en, this message translates to:
-  /// **'Delete conversation?'**
-  String get conversationDeleteTitle;
+  /// **'Conversation deleted'**
+  String get conversationDeleted;
 
-  /// Body of the dialog confirming a conversation deletion
+  /// Snackbar after a lesson is swiped away
   ///
   /// In en, this message translates to:
-  /// **'This conversation will be deleted permanently.'**
-  String get conversationDeleteMessage;
+  /// **'Lesson deleted'**
+  String get lessonDeleted;
+
+  /// Snackbar action that takes a deletion back
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
 
   /// Button and icon label that deletes a conversation
   ///

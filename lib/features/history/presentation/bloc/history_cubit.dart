@@ -73,8 +73,9 @@ class HistoryCubit extends Cubit<HistoryState> {
   }
 
   /// Removes the row right away (a dismissed row has to leave the tree
-  /// before the database stream catches up), then deletes it.
-  Future<void> delete(ConversationSummary summary) async {
+  /// before the stream catches up), then deletes it once the undo window
+  /// passes.
+  void delete(ConversationSummary summary) {
     final String id = summary.conversation.id;
     emit(
       state.copyWith(
@@ -83,15 +84,13 @@ class HistoryCubit extends Cubit<HistoryState> {
             .toList(),
       ),
     );
+    _conversationRepository.deleteLater(id);
+  }
 
-    try {
-      await _conversationRepository.delete(id);
-    } on Exception catch (e, st) {
-      addError(e, st);
-      if (isClosed) return;
-      // Read the list again so the row comes back.
-      _watchConversations();
-    }
+  /// Brings back a conversation deleted moments ago: the list stream shows
+  /// it again.
+  void undoDelete(ConversationSummary summary) {
+    _conversationRepository.undoDelete(summary.conversation.id);
   }
 
   @override

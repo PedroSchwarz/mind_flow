@@ -16,6 +16,7 @@ class ConversationHistory extends StatelessWidget {
   const ConversationHistory({
     required this.onTap,
     required this.onDelete,
+    required this.onUndoDelete,
     required this.conversations,
     required this.emptyMessage,
     super.key,
@@ -23,8 +24,11 @@ class ConversationHistory extends StatelessWidget {
 
   final ValueChanged<Conversation> onTap;
 
-  /// Called after the user swiped a row away and confirmed.
+  /// Called after the user swiped a row away.
   final ValueChanged<Conversation> onDelete;
+
+  /// Called when the user takes a deletion back.
+  final ValueChanged<Conversation> onUndoDelete;
   final List<Conversation> conversations;
   final String emptyMessage;
 
@@ -56,6 +60,7 @@ class ConversationHistory extends StatelessWidget {
         return ConversationDismissible(
           id: conversation.id,
           onDelete: () => onDelete(conversation),
+          onUndo: () => onUndoDelete(conversation),
           child: ListTile(
             onTap: () => onTap(conversation),
             tileColor: context.colors.backgroundCard,

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
@@ -177,6 +178,18 @@ class _QuestionView extends StatelessWidget {
 
   final QuizAnswering state;
   final ValueChanged<int> onSelect;
+
+  /// A light tap for a right answer, a heavier one for a wrong one: felt
+  /// together with the colors.
+  void _select(int index, int correctIndex) {
+    unawaited(
+      index == correctIndex
+          ? HapticFeedback.lightImpact()
+          : HapticFeedback.heavyImpact(),
+    );
+    onSelect(index);
+  }
+
   final VoidCallback onNext;
 
   @override
@@ -211,7 +224,7 @@ class _QuestionView extends StatelessWidget {
                     _ when index == selected => .wrong,
                     _ => .dimmed,
                   },
-                  onTap: () => onSelect(index),
+                  onTap: () => _select(index, question.correctIndex),
                 ),
                 const Gap(AppSpacing.md),
               ],

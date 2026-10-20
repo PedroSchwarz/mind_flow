@@ -174,13 +174,17 @@
   "@cancel": {
     "description": "Generic cancel button"
   },
-  "conversationDeleteTitle": "Delete conversation?",
-  "@conversationDeleteTitle": {
-    "description": "Title of the dialog confirming a conversation deletion"
+  "conversationDeleted": "Conversation deleted",
+  "@conversationDeleted": {
+    "description": "Snackbar after a conversation is swiped away"
   },
-  "conversationDeleteMessage": "This conversation will be deleted permanently.",
-  "@conversationDeleteMessage": {
-    "description": "Body of the dialog confirming a conversation deletion"
+  "lessonDeleted": "Lesson deleted",
+  "@lessonDeleted": {
+    "description": "Snackbar after a lesson is swiped away"
+  },
+  "undo": "Undo",
+  "@undo": {
+    "description": "Snackbar action that takes a deletion back"
   },
   "conversationDeleteAction": "Delete",
   "@conversationDeleteAction": {

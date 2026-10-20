@@ -21,8 +21,8 @@ void main() {
     List<Conversation> conversations, {
     ValueChanged<Conversation>? onTap,
     ValueChanged<Conversation>? onDelete,
+    ValueChanged<Conversation>? onUndoDelete,
   }) {
-    // A router, because the delete dialog closes with `context.pop()`.
     return tester.pumpWidget(
       MaterialApp.router(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -37,6 +37,7 @@ void main() {
                     ConversationHistory(
                       onTap: onTap ?? (_) {},
                       onDelete: onDelete ?? (_) {},
+                      onUndoDelete: onUndoDelete ?? (_) {},
                       conversations: conversations,
                       emptyMessage: 'Nothing yet',
                     ),
@@ -86,33 +87,25 @@ void main() {
     expect(tapped, music);
   });
 
-  group('swipe to delete', () {
-    Future<Conversation?> swipe(
-      WidgetTester tester, {
-      required String answer,
-    }) async {
-      Conversation? deleted;
-      await pump(tester, [
-        music,
-      ], onDelete: (conversation) => deleted = conversation);
-      await tester.drag(find.text('Best album?'), const Offset(-600, 0));
-      await tester.pumpAndSettle();
-      expect(find.text('Delete conversation?'), findsOneWidget);
+  testWidgets('swiping a row away deletes it, with an undo', (tester) async {
+    Conversation? deleted;
+    Conversation? restored;
+    await pump(
+      tester,
+      [music],
+      onDelete: (conversation) => deleted = conversation,
+      onUndoDelete: (conversation) => restored = conversation,
+    );
 
-      await tester.tap(find.text(answer));
-      await tester.pumpAndSettle();
-      return deleted;
-    }
+    await tester.drag(find.text('Best album?'), const Offset(-600, 0));
+    await tester.pumpAndSettle();
+    expect(deleted, music);
+    expect(find.text('Best album?'), findsNothing);
+    expect(find.text('Conversation deleted'), findsOneWidget);
 
-    testWidgets('deletes after confirming', (tester) async {
-      expect(await swipe(tester, answer: 'Delete'), music);
-      expect(find.text('Best album?'), findsNothing);
-    });
-
-    testWidgets('keeps the row when cancelled', (tester) async {
-      expect(await swipe(tester, answer: 'Cancel'), isNull);
-      expect(find.text('Best album?'), findsOneWidget);
-    });
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(restored, music);
   });
 
   testWidgets('skeleton shows one placeholder row per count', (tester) async {
