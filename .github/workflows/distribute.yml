@@ -157,7 +157,8 @@ jobs:
   # to sign automatically with.
   ios:
     needs: prepare
-    runs-on: macos-latest
+    # Pinned: macos-latest kept queueing until GitHub gave up on it.
+    runs-on: macos-15
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
