@@ -912,4 +912,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingContinue => 'Continuar';
+
+  @override
+  String get profileUsernameTitle => '¿Cómo quieres que te llamemos?';
+
+  @override
+  String get profileUsernameMessage => 'Mindflow te saluda con este nombre en Inicio.';
+
+  @override
+  String get goalPickerMessage => 'Cada pregunta, cuestionario y repaso de tarjetas cuenta.';
 }

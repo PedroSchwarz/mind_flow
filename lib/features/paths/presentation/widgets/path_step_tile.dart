@@ -66,37 +66,42 @@ class PathStepTile extends StatelessWidget {
             const Gap(AppSpacing.lg),
             Expanded(
               child: Padding(
-                padding: .only(bottom: isLast ? 0 : AppSpacing.xxxl),
-                child: Column(
-                  crossAxisAlignment: .start,
-                  children: [
-                    // Lines up with the middle of the marker.
-                    const Gap(AppSpacing.sm),
-                    Text(
-                      step.title,
-                      style: context.textTheme.titleMedium?.copyWith(
-                        color: isLocked ? colors.textTertiary : null,
+                padding: .only(bottom: isLast ? 0 : AppSpacing.xl),
+                // The step to do now stands out: a card with a brand edge.
+                // Passed and locked steps stay quiet on the page.
+                child: AppCard(
+                  color: isLocked ? colors.backgroundPage : null,
+                  borderColor: status == .available
+                      ? colors.interactivePrimary
+                      : null,
+                  padding: const .all(AppSpacing.lg),
+                  child: Column(
+                    crossAxisAlignment: .start,
+                    children: [
+                      Text(
+                        step.title,
+                        style: context.textTheme.titleMedium?.copyWith(
+                          color: isLocked ? colors.textSecondary : null,
+                        ),
                       ),
-                    ),
-                    const Gap(AppSpacing.xs),
-                    Text(
-                      step.objective,
-                      style: context.textTheme.bodyMedium?.copyWith(
-                        color: isLocked
-                            ? colors.textTertiary
-                            : colors.textSecondary,
+                      const Gap(AppSpacing.xs),
+                      Text(
+                        step.objective,
+                        style: context.textTheme.bodyMedium?.copyWith(
+                          color: colors.textSecondary,
+                        ),
                       ),
-                    ),
-                    const Gap(AppSpacing.md),
-                    _Actions(
-                      step: step,
-                      status: status,
-                      passScore: passScore,
-                      onStart: onStart,
-                      onOpenLesson: onOpenLesson,
-                      onTakeQuiz: onTakeQuiz,
-                    ),
-                  ],
+                      const Gap(AppSpacing.md),
+                      _Actions(
+                        step: step,
+                        status: status,
+                        passScore: passScore,
+                        onStart: onStart,
+                        onOpenLesson: onOpenLesson,
+                        onTakeQuiz: onTakeQuiz,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -144,7 +149,7 @@ class _Marker extends StatelessWidget {
       .locked => (
         colors.backgroundMuted,
         null,
-        Icon(AppIcons.lock, size: AppSpacing.xl, color: colors.textTertiary),
+        Icon(AppIcons.lock, size: AppSpacing.xl, color: colors.textSecondary),
       ),
     };
 
@@ -188,20 +193,33 @@ class _Actions extends StatelessWidget {
     );
 
     return switch ((status, step.conversationId)) {
-      (.locked, _) => Text(l10n.pathLocked, style: note),
+      (.locked, _) => Row(
+        children: [
+          Icon(AppIcons.lock, size: 16, color: context.colors.textSecondary),
+          const Gap(AppSpacing.sm),
+          Expanded(child: Text(l10n.pathLocked, style: note)),
+        ],
+      ),
 
       (.passed, final String? lesson) => Row(
         children: [
+          Icon(
+            AppIcons.checkCircle,
+            size: 16,
+            fill: 1,
+            color: context.colors.statusSuccess,
+          ),
+          const Gap(AppSpacing.sm),
           Expanded(
             child: Text(
               l10n.pathPassedWith(((step.bestScore ?? 1) * 100).round()),
-              style: note?.copyWith(color: context.colors.textBrand),
+              style: note?.copyWith(color: context.colors.textPrimary),
             ),
           ),
           if (lesson != null)
-            TextButton(
+            AppButton.text(
               onPressed: () => onOpenLesson(lesson),
-              child: Text(l10n.pathOpenLesson),
+              label: l10n.pathOpenLesson,
             ),
         ],
       ),
@@ -209,10 +227,10 @@ class _Actions extends StatelessWidget {
       (.available, null) => Column(
         crossAxisAlignment: .start,
         children: [
-          FilledButton.icon(
+          AppButton(
             onPressed: onStart,
-            icon: const Icon(AppIcons.school),
-            label: Text(l10n.pathStartLesson),
+            icon: AppIcons.school,
+            label: l10n.pathStartLesson,
           ),
           const Gap(AppSpacing.md),
           Text(l10n.pathPassHint(passPercent), style: note),
@@ -226,14 +244,15 @@ class _Actions extends StatelessWidget {
             spacing: AppSpacing.md,
             runSpacing: AppSpacing.md,
             children: [
-              FilledButton.icon(
+              AppButton(
                 onPressed: () => onTakeQuiz(lesson),
-                icon: const Icon(AppIcons.quiz),
-                label: Text(l10n.pathTakeQuiz),
+                icon: AppIcons.quiz,
+                label: l10n.pathTakeQuiz,
               ),
-              OutlinedButton(
+              AppButton.outlined(
                 onPressed: () => onOpenLesson(lesson),
-                child: Text(l10n.pathContinueLesson),
+                icon: AppIcons.forum,
+                label: l10n.pathContinueLesson,
               ),
             ],
           ),

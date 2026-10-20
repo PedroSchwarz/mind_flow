@@ -54,6 +54,11 @@ class _EditInterestsPageState extends State<EditInterestsPage> {
             child: Column(
               crossAxisAlignment: .stretch,
               children: [
+                PageHeading(
+                  title: l10n.onboardingInterestsTitle,
+                  message: l10n.onboardingInterestsMessage,
+                ),
+                const Gap(AppSpacing.xl),
                 Expanded(
                   child: BlocBuilder<EditInterestsCubit, EditInterestsState>(
                     bloc: _cubit,

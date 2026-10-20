@@ -9,4 +9,7 @@ export './components/app_card.dart';
 export './components/app_text_field.dart';
 export './components/empty_state.dart';
 export './components/icon_tile.dart';
+export './components/option_card.dart';
+export './components/page_heading.dart';
 export './components/section_header.dart';
+export './components/settings_group.dart';

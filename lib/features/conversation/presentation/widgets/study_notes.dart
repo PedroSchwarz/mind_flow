@@ -82,7 +82,7 @@ class StudyNotesPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color color = context.colors.textTertiary;
+    final Color color = context.colors.textSecondary;
 
     return Row(
       children: [
@@ -133,6 +133,7 @@ class _Takeaways extends StatelessWidget {
                     child: Icon(
                       AppIcons.checkCircle,
                       size: AppSpacing.xl,
+                      fill: 1,
                       color: accent,
                     ),
                   ),
@@ -224,7 +225,7 @@ class _Diagram extends StatelessWidget {
                 l10n.diagramTapHint,
                 textAlign: .center,
                 style: context.textTheme.labelSmall?.copyWith(
-                  color: context.colors.textTertiary,
+                  color: context.colors.textSecondary,
                 ),
               ),
             ],
@@ -265,9 +266,13 @@ class _NotesSectionState extends State<_NotesSection> {
 
   @override
   Widget build(BuildContext context) {
+    // On the page color inside the answer's card, with a subtle edge.
     return Material(
-      color: context.colors.backgroundMuted,
-      borderRadius: _radius,
+      color: context.colors.backgroundPage,
+      shape: RoundedRectangleBorder(
+        borderRadius: _radius,
+        side: BorderSide(color: context.colors.borderSubtle),
+      ),
       clipBehavior: .antiAlias,
       child: Column(
         crossAxisAlignment: .stretch,
@@ -278,16 +283,12 @@ class _NotesSectionState extends State<_NotesSection> {
               padding: const .all(AppSpacing.lg),
               child: Row(
                 children: [
-                  Icon(
-                    widget.icon,
-                    size: AppSpacing.xxl,
-                    color: context.colors.textBrand,
-                  ),
+                  IconTile(icon: widget.icon, size: 32),
                   const Gap(AppSpacing.md),
                   Expanded(
                     child: Text(
                       widget.title,
-                      style: context.textTheme.labelLarge,
+                      style: context.textTheme.titleSmall,
                     ),
                   ),
                   ?widget.trailing,
@@ -333,22 +334,44 @@ class _FollowUpButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return OutlinedButton(
-      onPressed: onPressed,
-      style: OutlinedButton.styleFrom(
-        alignment: .centerLeft,
-        padding: const .symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
+    final AppColorScheme colors = context.colors;
+    const BorderRadius radius = .all(.circular(AppSpacing.lg));
+
+    // A suggested question, tonal like a selected chip: tapping asks it.
+    return Material(
+      color: colors.interactiveSecondary,
+      borderRadius: radius,
+      clipBehavior: .antiAlias,
+      child: InkWell(
+        onTap: onPressed,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const .symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.md,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    question,
+                    style: context.textTheme.bodyMedium?.copyWith(
+                      color: colors.onInteractiveSecondary,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                const Gap(AppSpacing.md),
+                Icon(
+                  AppIcons.northEast,
+                  size: AppSpacing.xl,
+                  color: colors.onInteractiveSecondary,
+                ),
+              ],
+            ),
+          ),
         ),
-        textStyle: context.textTheme.bodyMedium,
-      ),
-      child: Row(
-        children: [
-          Expanded(child: Text(question)),
-          const Gap(AppSpacing.md),
-          const Icon(AppIcons.northEast, size: AppSpacing.xl),
-        ],
       ),
     );
   }

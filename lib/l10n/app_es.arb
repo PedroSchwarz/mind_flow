@@ -231,5 +231,8 @@
   "onboardingWelcomeMessage": "Pregunta lo que quieras, aprende a tu nivel y afiánzalo con cuestionarios y tarjetas de repaso.",
   "onboardingInterestsTitle": "¿Qué te da curiosidad?",
   "onboardingInterestsMessage": "Elige algunos temas. Las lecciones y sugerencias se basan en ellos, y puedes cambiarlos cuando quieras.",
-  "onboardingContinue": "Continuar"
+  "onboardingContinue": "Continuar",
+  "profileUsernameTitle": "¿Cómo quieres que te llamemos?",
+  "profileUsernameMessage": "Mindflow te saluda con este nombre en Inicio.",
+  "goalPickerMessage": "Cada pregunta, cuestionario y repaso de tarjetas cuenta."
 }

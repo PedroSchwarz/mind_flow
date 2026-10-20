@@ -1499,6 +1499,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue'**
   String get onboardingContinue;
+
+  /// Heading of the page that edits the username
+  ///
+  /// In en, this message translates to:
+  /// **'What should we call you?'**
+  String get profileUsernameTitle;
+
+  /// Below the username page heading
+  ///
+  /// In en, this message translates to:
+  /// **'Mindflow greets you by this name on Home.'**
+  String get profileUsernameMessage;
+
+  /// Below the daily goal picker title
+  ///
+  /// In en, this message translates to:
+  /// **'Each question, quiz and card review counts toward it.'**
+  String get goalPickerMessage;
 }
 
 class _AppLocalizationsDelegate

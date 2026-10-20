@@ -262,37 +262,42 @@ Future<DailyGoal?> showDailyGoalPicker(
     builder: (context) {
       final AppLocalizations l10n = context.l10n;
       return SafeArea(
-        child: Column(
-          mainAxisSize: .min,
-          crossAxisAlignment: .stretch,
-          children: [
-            Padding(
-              padding: const .symmetric(horizontal: AppSpacing.xl),
-              child: Text(
-                l10n.goalPickerTitle,
-                style: context.textTheme.titleLarge,
+        child: Padding(
+          padding: const .fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.none,
+            AppSpacing.xl,
+            AppSpacing.xl,
+          ),
+          child: Column(
+            mainAxisSize: .min,
+            crossAxisAlignment: .stretch,
+            children: [
+              PageHeading(
+                title: l10n.goalPickerTitle,
+                message: l10n.goalPickerMessage,
               ),
-            ),
-            const Gap(AppSpacing.md),
-            for (final DailyGoal goal in DailyGoal.values)
-              ListTile(
-                selected: goal == selected,
-                leading: Icon(switch (goal) {
-                  .casual => AppIcons.spa,
-                  .regular => AppIcons.directionsWalk,
-                  .serious => AppIcons.directionsRun,
-                }),
-                title: Text(switch (goal) {
-                  .casual => l10n.goalCasual,
-                  .regular => l10n.goalRegular,
-                  .serious => l10n.goalSerious,
-                }),
-                subtitle: Text(l10n.goalActionsPerDay(goal.actions)),
-                trailing: goal == selected ? const Icon(AppIcons.check) : null,
-                onTap: () => Navigator.of(context).pop(goal),
-              ),
-            const Gap(AppSpacing.md),
-          ],
+              const Gap(AppSpacing.xl),
+              for (final DailyGoal goal in DailyGoal.values) ...[
+                if (goal != DailyGoal.values.first) const Gap(AppSpacing.md),
+                OptionCard(
+                  icon: switch (goal) {
+                    .casual => AppIcons.spa,
+                    .regular => AppIcons.directionsWalk,
+                    .serious => AppIcons.directionsRun,
+                  },
+                  title: switch (goal) {
+                    .casual => l10n.goalCasual,
+                    .regular => l10n.goalRegular,
+                    .serious => l10n.goalSerious,
+                  },
+                  description: l10n.goalActionsPerDay(goal.actions),
+                  isSelected: goal == selected,
+                  onTap: () => Navigator.of(context).pop(goal),
+                ),
+              ],
+            ],
+          ),
         ),
       );
     },

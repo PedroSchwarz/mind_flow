@@ -569,45 +569,51 @@ class _PathOutcome extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    final (IconData icon, String message, Color color) = switch (outcome) {
-      (isPathComplete: true, passed: _, nextStep: _) => (
-        AppIcons.emojiEvents,
-        l10n.quizPathComplete,
-        context.colors.textBrand,
-      ),
-      (passed: true, nextStep: final String next, isPathComplete: _) => (
-        AppIcons.lockOpen,
-        l10n.quizPathStepPassed(next),
-        context.colors.textBrand,
-      ),
-      (passed: true, nextStep: null, isPathComplete: _) => (
-        AppIcons.checkCircle,
-        l10n.quizPathStepPassedAlone,
-        context.colors.textBrand,
-      ),
-      (passed: false, nextStep: _, isPathComplete: _) => (
-        AppIcons.flag,
-        l10n.quizPathNotPassed((PathRepository.passScore * 100).round()),
-        context.colors.textSecondary,
-      ),
-    };
+    final AppColorScheme colors = context.colors;
+    // Passing is good news in the success tone; not passing yet is a quiet
+    // card with a flag, never an error.
+    final (IconData icon, String message, Color background, Color accent) =
+        switch (outcome) {
+          (isPathComplete: true, passed: _, nextStep: _) => (
+            AppIcons.emojiEvents,
+            l10n.quizPathComplete,
+            colors.statusSuccessBg,
+            colors.statusSuccess,
+          ),
+          (passed: true, nextStep: final String next, isPathComplete: _) => (
+            AppIcons.lockOpen,
+            l10n.quizPathStepPassed(next),
+            colors.statusSuccessBg,
+            colors.statusSuccess,
+          ),
+          (passed: true, nextStep: null, isPathComplete: _) => (
+            AppIcons.checkCircle,
+            l10n.quizPathStepPassedAlone,
+            colors.statusSuccessBg,
+            colors.statusSuccess,
+          ),
+          (passed: false, nextStep: _, isPathComplete: _) => (
+            AppIcons.flag,
+            l10n.quizPathNotPassed((PathRepository.passScore * 100).round()),
+            colors.backgroundCard,
+            colors.textSecondary,
+          ),
+        };
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: context.colors.backgroundMuted,
+        color: background,
         borderRadius: const .all(.circular(AppSpacing.lg)),
+        border: .all(color: colors.borderSubtle),
       ),
       child: Padding(
         padding: const .all(AppSpacing.lg),
         child: Row(
           children: [
-            Icon(icon, color: color),
+            Icon(icon, fill: 1, color: accent),
             const Gap(AppSpacing.md),
             Expanded(
-              child: Text(
-                message,
-                style: context.textTheme.bodyMedium?.copyWith(color: color),
-              ),
+              child: Text(message, style: context.textTheme.bodyMedium),
             ),
           ],
         ),

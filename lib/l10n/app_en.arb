@@ -1203,5 +1203,17 @@
   "onboardingContinue": "Continue",
   "@onboardingContinue": {
     "description": "Button to the next onboarding step"
+  },
+  "profileUsernameTitle": "What should we call you?",
+  "@profileUsernameTitle": {
+    "description": "Heading of the page that edits the username"
+  },
+  "profileUsernameMessage": "Mindflow greets you by this name on Home.",
+  "@profileUsernameMessage": {
+    "description": "Below the username page heading"
+  },
+  "goalPickerMessage": "Each question, quiz and card review counts toward it.",
+  "@goalPickerMessage": {
+    "description": "Below the daily goal picker title"
   }
 }
