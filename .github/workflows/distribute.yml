@@ -1,0 +1,243 @@
+# Builds the version a tag names, for Android and iOS, and sends it to
+# testers with Firebase App Distribution. Push a tag like v1.2.0 to release
+# 1.2.0:
+#
+#   git tag v1.2.0 && git push origin v1.2.0
+#
+# Secrets (Settings → Secrets and variables → Actions):
+#   GEMINI_API_KEY             written to .env, which the app bundles
+#   FIREBASE_SERVICE_ACCOUNT   JSON key of a service account that can use
+#                              App Distribution
+#   ANDROID_KEYSTORE_BASE64    the upload keystore, base64-encoded
+#   ANDROID_KEYSTORE_PASSWORD
+#   ANDROID_KEY_ALIAS
+#   ANDROID_KEY_PASSWORD
+#   IOS_DISTRIBUTION_P12_BASE64    the Apple Distribution certificate with
+#                                  its private key, as a .p12, base64-encoded
+#   IOS_DISTRIBUTION_P12_PASSWORD  the password the .p12 was exported with
+#   IOS_ADHOC_PROFILE_BASE64       the "MindFlow Ad Hoc" provisioning
+#                                  profile, base64-encoded
+name: Distribute
+
+on:
+  push:
+    tags: ['v*']
+
+# One release per tag at a time; a re-pushed tag waits for the one before.
+concurrency:
+  group: distribute-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  FIREBASE_PROJECT: mindflow-faa0f
+  FIREBASE_ANDROID_APP: '1:35856707475:android:c790735a11ba0c7adc8266'
+  FIREBASE_IOS_APP: '1:35856707475:ios:e5f06056e0530cc5dc8266'
+  # App Distribution groups to invite, by alias, comma-separated.
+  TESTER_GROUPS: family
+
+jobs:
+  # What both builds share: the version, the Flutter to build with, and the
+  # release notes.
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      name: ${{ steps.version.outputs.name }}
+      flutter: ${{ steps.version.outputs.flutter }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Every commit and tag, for the release notes.
+          fetch-depth: 0
+
+      - name: Read the version from the tag
+        id: version
+        run: |
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME isn't a version like v1.2.0"
+            exit 1
+          fi
+          echo "name=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+          # The version the project pins for fvm.
+          echo "flutter=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+
+      - name: Write the release notes
+        run: |
+          previous=$(git describe --tags --abbrev=0 --match 'v*' HEAD^ 2>/dev/null || true)
+          {
+            echo "Mindflow ${{ steps.version.outputs.name }}"
+            echo
+            if [ -n "$previous" ]; then
+              git log --no-merges --pretty='- %s' "$previous..HEAD"
+            else
+              git log --no-merges --pretty='- %s' -20
+            fi
+          } > release-notes.txt
+          cat release-notes.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-notes
+          path: release-notes.txt
+
+  android:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ needs.prepare.outputs.flutter }}
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      - run: flutter analyze --no-fatal-infos
+
+      - name: Write the API key and the upload key
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          printf 'GEMINI_API_KEY=%s\n' "$GEMINI_API_KEY" > .env
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+          {
+            echo "storeFile=upload-keystore.jks"
+            echo "storePassword=$ANDROID_KEYSTORE_PASSWORD"
+            echo "keyAlias=$ANDROID_KEY_ALIAS"
+            echo "keyPassword=$ANDROID_KEY_PASSWORD"
+          } > android/key.properties
+
+      # The run number only grows, so every upload can update the last one.
+      - name: Build the APK
+        run: |
+          flutter build apk --release \
+            --build-name=${{ needs.prepare.outputs.name }} \
+            --build-number=${{ github.run_number }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-notes
+
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Send to testers
+        run: |
+          npx --yes firebase-tools@14 appdistribution:distribute \
+            build/app/outputs/flutter-apk/app-release.apk \
+            --project "$FIREBASE_PROJECT" \
+            --app "$FIREBASE_ANDROID_APP" \
+            --groups "$TESTER_GROUPS" \
+            --release-notes-file release-notes.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mindflow-${{ needs.prepare.outputs.name }}-android
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+  # An ad hoc build: it installs on the devices in the "MindFlow Ad Hoc"
+  # profile. Signed manually (see the Release configuration of the Runner
+  # target and ios/ExportOptions.plist), since a runner has no Apple account
+  # to sign automatically with.
+  ios:
+    needs: prepare
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ needs.prepare.outputs.flutter }}
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Write the API key
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: printf 'GEMINI_API_KEY=%s\n' "$GEMINI_API_KEY" > .env
+
+      # A keychain of its own, deleted at the end, so the certificate never
+      # lands in the runner's login keychain.
+      - name: Install the certificate and the profile
+        env:
+          P12_BASE64: ${{ secrets.IOS_DISTRIBUTION_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_P12_PASSWORD }}
+          PROFILE_BASE64: ${{ secrets.IOS_ADHOC_PROFILE_BASE64 }}
+        run: |
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          keychain_password=$(openssl rand -base64 24)
+          echo "$P12_BASE64" | base64 --decode > "$RUNNER_TEMP/distribution.p12"
+          echo "$PROFILE_BASE64" | base64 --decode > "$RUNNER_TEMP/adhoc.mobileprovision"
+
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          security import "$RUNNER_TEMP/distribution.p12" -k "$keychain" \
+            -P "$P12_PASSWORD" -A -t cert -f pkcs12
+          security set-key-partition-list -S apple-tool:,apple: \
+            -k "$keychain_password" "$keychain" >/dev/null
+          security list-keychains -d user -s "$keychain" \
+            $(security list-keychains -d user | tr -d '"')
+
+          # Where Xcode 16 and later look, and where earlier ones did.
+          uuid=$(security cms -D -i "$RUNNER_TEMP/adhoc.mobileprovision" \
+            | plutil -extract UUID raw -o - -)
+          for dir in "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles" \
+                     "$HOME/Library/MobileDevice/Provisioning Profiles"; do
+            mkdir -p "$dir"
+            cp "$RUNNER_TEMP/adhoc.mobileprovision" "$dir/$uuid.mobileprovision"
+          done
+
+      - name: Build the IPA
+        run: |
+          flutter build ipa --release \
+            --export-options-plist=ios/ExportOptions.plist \
+            --build-name=${{ needs.prepare.outputs.name }} \
+            --build-number=${{ github.run_number }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-notes
+
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Send to testers
+        run: |
+          npx --yes firebase-tools@14 appdistribution:distribute \
+            build/ios/ipa/mindflow.ipa \
+            --project "$FIREBASE_PROJECT" \
+            --app "$FIREBASE_IOS_APP" \
+            --groups "$TESTER_GROUPS" \
+            --release-notes-file release-notes.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mindflow-${{ needs.prepare.outputs.name }}-ios
+          path: build/ios/ipa/mindflow.ipa
+
+      - name: Remove the keychain
+        if: always()
+        run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
