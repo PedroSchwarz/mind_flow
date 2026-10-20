@@ -4,7 +4,7 @@
   "@appTitle": {
     "description": "Application title shown in the OS task switcher"
   },
-  "homeTitle": "What do you wanna talk about?",
+  "homeTitle": "What do you want to learn today?",
   "@homeTitle": {
     "description": "App bar subtitle of the home page, below the greeting"
   },
@@ -1122,5 +1122,86 @@
   "exportConversation": "Conversation",
   "@exportConversation": {
     "description": "In an exported PDF: what a conversation that isn't a lesson is called"
+  },
+  "filterAll": "All",
+  "@filterAll": {
+    "description": "Filter chip that shows every interest"
+  },
+  "homeAskLabel": "Ask anything",
+  "@homeAskLabel": {
+    "description": "Label above the question field on Home"
+  },
+  "homeAsk": "Ask",
+  "@homeAsk": {
+    "description": "Button that sends the question on Home"
+  },
+  "homeAskHelper": "Answers come with study notes you can quiz yourself on.",
+  "@homeAskHelper": {
+    "description": "Next to the Ask button on Home"
+  },
+  "homeKeepLearning": "Keep learning",
+  "@homeKeepLearning": {
+    "description": "Home section with shortcuts to Review and Learn"
+  },
+  "homeQuickLearn": "Start a lesson",
+  "@homeQuickLearn": {
+    "description": "Shortcut to the Learn tab"
+  },
+  "learnStartHint": "Type what you want to learn to start.",
+  "@learnStartHint": {
+    "description": "Under the disabled lesson buttons while the topic is empty"
+  },
+  "quizOptionCorrect": "Correct",
+  "@quizOptionCorrect": {
+    "description": "Under the right option once a quiz answer is revealed"
+  },
+  "quizOptionYours": "Your answer",
+  "@quizOptionYours": {
+    "description": "Under the wrong option the learner picked"
+  },
+  "quizReviewMissed": "{count, plural, =1{Review the missed card} other{Review {count} missed cards}}",
+  "@quizReviewMissed": {
+    "description": "Quiz results button that opens Review, where missed questions are due now",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewLearnSomethingNew": "Learn something new",
+  "@reviewLearnSomethingNew": {
+    "description": "Review tab button when every card is done"
+  },
+  "onboardingStepOf": "Step {current} of {total}",
+  "@onboardingStepOf": {
+    "description": "Onboarding progress",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingWelcomeTitle": "Welcome to Mindflow",
+  "@onboardingWelcomeTitle": {
+    "description": "Title of the first onboarding step"
+  },
+  "onboardingWelcomeMessage": "Ask anything, learn at your level, then lock it in with quizzes and review cards.",
+  "@onboardingWelcomeMessage": {
+    "description": "Below the first onboarding title"
+  },
+  "onboardingInterestsTitle": "What are you curious about?",
+  "@onboardingInterestsTitle": {
+    "description": "Title of the interests onboarding step"
+  },
+  "onboardingInterestsMessage": "Pick a few topics. Lessons and suggestions lean on them, and you can change them anytime.",
+  "@onboardingInterestsMessage": {
+    "description": "Below the interests onboarding title"
+  },
+  "onboardingContinue": "Continue",
+  "@onboardingContinue": {
+    "description": "Button to the next onboarding step"
   }
 }

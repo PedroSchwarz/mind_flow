@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:mindflow/app/design_system/app_icons.dart';
 import 'package:mindflow/app/design_system/app_spacing.dart';
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:mindflow/l10n/l10n.dart';
@@ -46,7 +47,7 @@ class ConversationDismissible extends StatelessWidget {
           child: Padding(
             padding: const .symmetric(horizontal: AppSpacing.xl),
             child: Icon(
-              Icons.delete_outline,
+              AppIcons.delete,
               color: colorScheme.onError,
               semanticLabel: context.l10n.conversationDeleteAction,
             ),

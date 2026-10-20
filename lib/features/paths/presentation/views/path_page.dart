@@ -119,7 +119,7 @@ class _PathPageState extends State<PathPage> {
                 if (path != null)
                   IconButton(
                     tooltip: l10n.pathDelete,
-                    icon: const Icon(Icons.delete_outline),
+                    icon: const Icon(AppIcons.delete),
                     onPressed: () => unawaited(_delete()),
                   ),
               ],
@@ -127,7 +127,7 @@ class _PathPageState extends State<PathPage> {
             body: switch (state) {
               PathState(isCreating: true) => const _Planning(),
               PathState(failure: final QuestionFailure failure?) => _Message(
-                icon: Icons.cloud_off_outlined,
+                icon: AppIcons.cloudOff,
                 message: failure.message(l10n),
                 action: l10n.pathRetry,
                 onAction: () => unawaited(_cubit.retry()),
@@ -140,7 +140,7 @@ class _PathPageState extends State<PathPage> {
               ),
               // Deleted elsewhere, or a restored route that lost its request.
               _ when state.isLoaded || widget.pathId == null => _Message(
-                icon: Icons.route_outlined,
+                icon: AppIcons.route,
                 message: l10n.pathNotFound,
               ),
               _ => const SizedBox.shrink(),
@@ -348,7 +348,7 @@ class _Message extends StatelessWidget {
               final VoidCallback onAction?,
             )) ...[
               const Gap(AppSpacing.xl),
-              FilledButton.tonal(onPressed: onAction, child: Text(action)),
+              AppButton.tonal(onPressed: onAction, label: action),
             ],
           ],
         ),

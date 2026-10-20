@@ -95,7 +95,7 @@ class _AccountPageState extends State<AccountPage> {
             return ListView(
               children: [
                 ListTile(
-                  leading: const Icon(Icons.smartphone_outlined),
+                  leading: const Icon(AppIcons.smartphone),
                   title: Text(l10n.accountStorageTitle),
                   subtitle: Text(
                     [
@@ -107,7 +107,7 @@ class _AccountPageState extends State<AccountPage> {
                 const Divider(),
                 ListTile(
                   enabled: state.canClearHistory,
-                  leading: const Icon(Icons.delete_sweep_outlined),
+                  leading: const Icon(AppIcons.deleteSweep),
                   title: Text(l10n.accountClearHistory),
                   subtitle: Text(l10n.accountClearHistorySubtitle),
                   trailing: state.status == .clearingHistory
@@ -120,7 +120,7 @@ class _AccountPageState extends State<AccountPage> {
                   enabled: !state.isBusy,
                   iconColor: error,
                   textColor: error,
-                  leading: const Icon(Icons.logout),
+                  leading: const Icon(AppIcons.logout),
                   title: Text(l10n.accountLogout),
                   subtitle: Text(l10n.accountLogoutSubtitle),
                   trailing: state.status == .loggingOut

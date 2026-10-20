@@ -119,9 +119,10 @@ abstract final class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: scheme.backgroundCard,
+        // With a 15px line, 52px tall.
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.xl,
-          vertical: AppSpacing.lg,
+          vertical: 14,
         ),
         hintStyle: TextStyle(color: scheme.textTertiary),
         labelStyle: TextStyle(color: scheme.textSecondary),
@@ -138,12 +139,13 @@ abstract final class AppTheme {
         errorStyle: TextStyle(color: scheme.statusError),
         prefixIconColor: scheme.textSecondary,
         suffixIconColor: scheme.textSecondary,
-        border: _inputBorder(scheme.borderDefault),
-        enabledBorder: _inputBorder(scheme.borderDefault),
+        // A field's edge must be seen: text-tertiary reaches 3:1.
+        border: _inputBorder(scheme.textTertiary),
+        enabledBorder: _inputBorder(scheme.textTertiary),
         disabledBorder: _inputBorder(scheme.borderSubtle),
-        focusedBorder: _inputBorder(scheme.interactivePrimary, width: 1.5),
+        focusedBorder: _inputBorder(scheme.interactivePrimary, width: 2),
         errorBorder: _inputBorder(scheme.statusError),
-        focusedErrorBorder: _inputBorder(scheme.statusError, width: 1.5),
+        focusedErrorBorder: _inputBorder(scheme.statusError, width: 2),
       ),
       cardTheme: CardThemeData(
         color: scheme.backgroundCard,
@@ -196,7 +198,8 @@ abstract final class AppTheme {
         contentTextStyle: TextStyle(color: scheme.textInverse),
         actionTextColor: colorScheme.inversePrimary,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: .circular(AppSpacing.md)),
+        elevation: 3,
+        shape: RoundedRectangleBorder(borderRadius: .circular(AppSpacing.lg)),
       ),
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(
@@ -206,19 +209,32 @@ abstract final class AppTheme {
         textStyle: TextStyle(color: scheme.textInverse, fontSize: 12),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: scheme.backgroundMuted,
+        backgroundColor: scheme.backgroundCard,
         selectedColor: scheme.interactiveSecondary,
         disabledColor: scheme.interactiveDisabled,
-        labelStyle: TextStyle(color: scheme.textPrimary),
+        checkmarkColor: scheme.onInteractiveSecondary,
+        showCheckmark: true,
+        // No color: the chip picks on-secondary-container when selected.
+        labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
         secondaryLabelStyle: TextStyle(color: scheme.onInteractiveSecondary),
-        side: BorderSide(color: scheme.borderSubtle),
-        shape: RoundedRectangleBorder(borderRadius: .circular(AppSpacing.md)),
+        iconTheme: IconThemeData(color: scheme.textSecondary, size: 18),
+        side: WidgetStateBorderSide.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? BorderSide(color: scheme.interactiveSecondary)
+              : BorderSide(color: scheme.borderDefault),
+        ),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.sm,
+        ),
+        shape: const StadiumBorder(),
       ),
       listTileTheme: ListTileThemeData(
         iconColor: scheme.textSecondary,
         textColor: scheme.textPrimary,
         contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-        shape: RoundedRectangleBorder(borderRadius: .circular(AppSpacing.md)),
+        minVerticalPadding: AppSpacing.lg,
+        shape: RoundedRectangleBorder(borderRadius: .circular(AppSpacing.lg)),
       ),
       dividerTheme: DividerThemeData(
         color: scheme.borderSubtle,
@@ -226,6 +242,9 @@ abstract final class AppTheme {
         space: 1,
       ),
       navigationBarTheme: NavigationBarThemeData(
+        height: 72,
+        elevation: 0,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         backgroundColor: scheme.backgroundCard,
         surfaceTintColor: Colors.transparent,
         indicatorColor: scheme.interactiveSecondary,
@@ -252,6 +271,18 @@ abstract final class AppTheme {
         color: scheme.interactivePrimary,
         linearTrackColor: scheme.backgroundMuted,
         circularTrackColor: Colors.transparent,
+      ),
+      badgeTheme: BadgeThemeData(
+        backgroundColor: scheme.interactivePrimary,
+        textColor: scheme.onInteractivePrimary,
+      ),
+      // A quiet fade-through on Android; the native swipe-back on iOS.
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+        },
       ),
     );
   }
@@ -366,25 +397,33 @@ abstract final class AppTheme {
     );
   }
 
+  /// Material 3's scale. Emphasis comes from weight, so titles and labels
+  /// are semibold while body copy stays regular.
   static TextTheme _textTheme(Color color) {
-    final style = TextStyle(color: color);
+    TextStyle style(double size, FontWeight weight, {required double height}) =>
+        TextStyle(
+          color: color,
+          fontSize: size,
+          fontWeight: weight,
+          height: height,
+        );
 
     return TextTheme(
-      displayLarge: style,
-      displayMedium: style,
-      displaySmall: style,
-      headlineLarge: style,
-      headlineMedium: style,
-      headlineSmall: style,
-      titleLarge: style,
-      titleMedium: style,
-      titleSmall: style,
-      bodyLarge: style,
-      bodyMedium: style,
-      bodySmall: style,
-      labelLarge: style,
-      labelMedium: style,
-      labelSmall: style,
+      displayLarge: style(57, FontWeight.w400, height: 64 / 57),
+      displayMedium: style(45, FontWeight.w400, height: 52 / 45),
+      displaySmall: style(36, FontWeight.w600, height: 44 / 36),
+      headlineLarge: style(32, FontWeight.w600, height: 40 / 32),
+      headlineMedium: style(28, FontWeight.w600, height: 36 / 28),
+      headlineSmall: style(24, FontWeight.w600, height: 32 / 24),
+      titleLarge: style(22, FontWeight.w600, height: 28 / 22),
+      titleMedium: style(16, FontWeight.w600, height: 24 / 16),
+      titleSmall: style(14, FontWeight.w600, height: 20 / 14),
+      bodyLarge: style(16, FontWeight.w400, height: 24 / 16),
+      bodyMedium: style(14, FontWeight.w400, height: 20 / 14),
+      bodySmall: style(12, FontWeight.w400, height: 16 / 12),
+      labelLarge: style(14, FontWeight.w600, height: 20 / 14),
+      labelMedium: style(12, FontWeight.w500, height: 16 / 12),
+      labelSmall: style(11, FontWeight.w500, height: 16 / 11),
     );
   }
 }

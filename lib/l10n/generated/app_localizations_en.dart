@@ -12,7 +12,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Mindflow';
 
   @override
-  String get homeTitle => 'What do you wanna talk about?';
+  String get homeTitle => 'What do you want to learn today?';
 
   @override
   String homeGreeting(String period, String username) {
@@ -841,4 +841,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportConversation => 'Conversation';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get homeAskLabel => 'Ask anything';
+
+  @override
+  String get homeAsk => 'Ask';
+
+  @override
+  String get homeAskHelper =>
+      'Answers come with study notes you can quiz yourself on.';
+
+  @override
+  String get homeKeepLearning => 'Keep learning';
+
+  @override
+  String get homeQuickLearn => 'Start a lesson';
+
+  @override
+  String get learnStartHint => 'Type what you want to learn to start.';
+
+  @override
+  String get quizOptionCorrect => 'Correct';
+
+  @override
+  String get quizOptionYours => 'Your answer';
+
+  @override
+  String quizReviewMissed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Review $count missed cards',
+      one: 'Review the missed card',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewLearnSomethingNew => 'Learn something new';
+
+  @override
+  String onboardingStepOf(int current, int total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get onboardingWelcomeTitle => 'Welcome to Mindflow';
+
+  @override
+  String get onboardingWelcomeMessage =>
+      'Ask anything, learn at your level, then lock it in with quizzes and review cards.';
+
+  @override
+  String get onboardingInterestsTitle => 'What are you curious about?';
+
+  @override
+  String get onboardingInterestsMessage =>
+      'Pick a few topics. Lessons and suggestions lean on them, and you can change them anytime.';
+
+  @override
+  String get onboardingContinue => 'Continue';
 }

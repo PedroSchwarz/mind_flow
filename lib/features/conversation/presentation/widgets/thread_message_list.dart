@@ -89,7 +89,19 @@ class ThreadMessageList extends StatelessWidget {
   }
 }
 
-const BorderRadius _bubbleRadius = .all(.circular(AppSpacing.xl));
+/// Rounded, with the corner nearest the speaker tucked in.
+const BorderRadius _questionRadius = .only(
+  topLeft: .circular(AppSpacing.xl),
+  topRight: .circular(AppSpacing.xl),
+  bottomLeft: .circular(AppSpacing.xl),
+  bottomRight: .circular(AppSpacing.sm),
+);
+const BorderRadius _answerRadius = .only(
+  topLeft: .circular(AppSpacing.sm),
+  topRight: .circular(AppSpacing.xl),
+  bottomLeft: .circular(AppSpacing.xl),
+  bottomRight: .circular(AppSpacing.xl),
+);
 
 class _QuestionBubble extends StatelessWidget {
   const _QuestionBubble({required this.text, super.key});
@@ -101,6 +113,7 @@ class _QuestionBubble extends StatelessWidget {
     return _BubbleFrame(
       alignment: .centerRight,
       color: context.colors.interactiveSecondary,
+      radius: _questionRadius,
       child: SelectableText(
         text,
         style: context.textTheme.bodyMedium?.copyWith(
@@ -140,6 +153,8 @@ class _AnswerBubble extends StatelessWidget {
     return _BubbleFrame(
       alignment: .centerLeft,
       color: context.colors.backgroundCard,
+      radius: _answerRadius,
+      border: context.colors.borderSubtle,
       child: Column(
         crossAxisAlignment: .stretch,
         children: [
@@ -182,6 +197,8 @@ class _ThinkingBubble extends StatelessWidget {
     return _BubbleFrame(
       alignment: .centerLeft,
       color: context.colors.backgroundCard,
+      radius: _answerRadius,
+      border: context.colors.borderSubtle,
       // The shimmer repaints every frame; keep that inside the bubble.
       child: RepaintBoundary(
         child: Shimmer.fromColors(
@@ -198,12 +215,18 @@ class _BubbleFrame extends StatelessWidget {
   const _BubbleFrame({
     required this.alignment,
     required this.color,
+    required this.radius,
     required this.child,
+    this.border,
   });
 
   final AlignmentGeometry alignment;
   final Color color;
+  final BorderRadius radius;
   final Widget child;
+
+  /// An outline, for bubbles on the card color.
+  final Color? border;
 
   @override
   Widget build(BuildContext context) {
@@ -214,7 +237,14 @@ class _BubbleFrame extends StatelessWidget {
           maxWidth: MediaQuery.sizeOf(context).width * 0.85,
         ),
         child: DecoratedBox(
-          decoration: BoxDecoration(color: color, borderRadius: _bubbleRadius),
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: radius,
+            border: switch (border) {
+              final Color border => Border.all(color: border),
+              null => null,
+            },
+          ),
           child: Padding(
             padding: const .symmetric(
               horizontal: AppSpacing.xl,

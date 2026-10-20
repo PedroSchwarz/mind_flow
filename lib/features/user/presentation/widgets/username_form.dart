@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:gap/gap.dart';
-import 'package:mindflow/app/design_system/app_spacing.dart';
+import 'package:mindflow/app/design_system/design_system.dart';
 import 'package:mindflow/l10n/l10n.dart';
 
 /// Owns the text while the user types; [initialValue] is only read once, so
@@ -10,12 +9,18 @@ class UsernameForm extends StatefulWidget {
     required this.initialValue,
     required this.onChanged,
     required this.error,
+    this.onSubmitted,
+    this.autofocus = false,
     super.key,
   });
 
   final String initialValue;
   final ValueChanged<String> onChanged;
   final String? error;
+
+  /// The keyboard's done key.
+  final ValueChanged<String>? onSubmitted;
+  final bool autofocus;
 
   @override
   State<UsernameForm> createState() => _UsernameFormState();
@@ -40,24 +45,16 @@ class _UsernameFormState extends State<UsernameForm> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
 
-    return Column(
-      crossAxisAlignment: .stretch,
-      children: [
-        Text(l10n.onboardingUsernamePrompt),
-        const Gap(AppSpacing.md),
-        TextField(
-          controller: _controller,
-          onTapOutside: (event) {
-            FocusManager.instance.primaryFocus?.unfocus();
-          },
-          decoration: .new(
-            hint: Text(l10n.onboardingUsernameHint),
-            errorText: widget.error,
-          ),
-          textCapitalization: .words,
-          onChanged: widget.onChanged,
-        ),
-      ],
+    return AppTextField(
+      controller: _controller,
+      label: l10n.onboardingUsernamePrompt,
+      hint: l10n.onboardingUsernameHint,
+      errorText: widget.error,
+      onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmitted,
+      autofocus: widget.autofocus,
+      textCapitalization: TextCapitalization.words,
+      textInputAction: TextInputAction.done,
     );
   }
 }

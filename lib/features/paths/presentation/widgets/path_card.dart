@@ -11,78 +11,70 @@ class PathCard extends StatelessWidget {
   final LearningPath path;
   final VoidCallback onTap;
 
-  static const double width = 240;
+  static const double width = 248;
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
+    final AppColorScheme colors = context.colors;
     final int? current = path.currentIndex;
 
     return SizedBox(
       width: width,
-      child: Material(
-        color: context.colors.backgroundMuted,
-        borderRadius: const .all(.circular(AppSpacing.lg)),
-        clipBehavior: .antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const .all(AppSpacing.lg),
-            child: Column(
-              crossAxisAlignment: .start,
+      child: AppCard(
+        onTap: onTap,
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    Icon(
-                      path.isComplete
-                          ? Icons.emoji_events_outlined
-                          : Icons.route_outlined,
-                      size: AppSpacing.xxl,
-                      color: context.colors.textBrand,
-                    ),
-                    const Gap(AppSpacing.md),
-                    Expanded(
-                      child: Text(
-                        path.title,
-                        maxLines: 1,
-                        overflow: .ellipsis,
-                        style: context.textTheme.titleSmall,
-                      ),
-                    ),
-                  ],
-                ),
-                const Spacer(),
-                Text(
-                  switch (current) {
-                    final int index => l10n.learnPathNext(
-                      path.steps[index].title,
-                    ),
-                    null => l10n.pathComplete,
-                  },
-                  maxLines: 2,
-                  overflow: .ellipsis,
-                  style: context.textTheme.bodySmall?.copyWith(
-                    color: context.colors.textSecondary,
-                  ),
+                IconTile(
+                  icon: path.isComplete ? AppIcons.emojiEvents : AppIcons.route,
+                  size: 36,
+                  filled: path.isComplete,
                 ),
                 const Gap(AppSpacing.md),
-                ClipRRect(
-                  borderRadius: const .all(.circular(AppSpacing.xs)),
-                  child: LinearProgressIndicator(
-                    value: path.passedCount / path.steps.length,
-                    minHeight: AppSpacing.sm,
-                  ),
-                ),
-                const Gap(AppSpacing.sm),
-                Text(
-                  l10n.pathStepsPassed(path.passedCount, path.steps.length),
-                  style: context.textTheme.labelSmall?.copyWith(
-                    color: context.colors.textTertiary,
+                Expanded(
+                  child: Text(
+                    path.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.textTheme.titleSmall,
                   ),
                 ),
               ],
             ),
-          ),
+            const Spacer(),
+            Text(
+              switch (current) {
+                final int index => l10n.learnPathNext(path.steps[index].title),
+                null => l10n.pathComplete,
+              },
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: context.textTheme.bodySmall?.copyWith(
+                color: colors.textSecondary,
+              ),
+            ),
+            const Gap(AppSpacing.md),
+            ClipRRect(
+              borderRadius: const BorderRadius.all(
+                Radius.circular(AppSpacing.xs),
+              ),
+              child: LinearProgressIndicator(
+                value: path.passedCount / path.steps.length,
+                minHeight: AppSpacing.sm,
+              ),
+            ),
+            const Gap(AppSpacing.sm),
+            Text(
+              l10n.pathStepsPassed(path.passedCount, path.steps.length),
+              style: context.textTheme.labelSmall?.copyWith(
+                color: colors.textSecondary,
+              ),
+            ),
+          ],
         ),
       ),
     );

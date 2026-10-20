@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mindflow/app/design_system/app_color_scheme.dart';
 import 'package:mindflow/l10n/l10n.dart';
 
 /// Asks the user to confirm [action] in a dialog with a cancel button.
@@ -22,7 +23,14 @@ Future<bool> showConfirmDialog(
           onPressed: () => context.pop(false),
           child: Text(context.l10n.cancel),
         ),
-        TextButton(onPressed: () => context.pop(true), child: Text(action)),
+        // Every confirmation here is destructive: the action says so.
+        TextButton(
+          onPressed: () => context.pop(true),
+          style: TextButton.styleFrom(
+            foregroundColor: context.colors.statusError,
+          ),
+          child: Text(action),
+        ),
       ],
     ),
   );

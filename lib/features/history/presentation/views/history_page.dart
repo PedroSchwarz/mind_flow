@@ -4,15 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mindflow/app/design_system/app_color_scheme.dart';
-import 'package:mindflow/app/design_system/app_spacing.dart';
-import 'package:mindflow/app/design_system/app_theme.dart';
+import 'package:mindflow/app/design_system/design_system.dart';
 import 'package:mindflow/app/locator/locator.dart';
 import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_summary.dart';
 import 'package:mindflow/features/conversation/presentation/views/conversation_thread_page.dart';
 import 'package:mindflow/features/history/presentation/bloc/history_cubit.dart';
 import 'package:mindflow/features/history/presentation/widgets/history_conversation_list.dart';
+import 'package:mindflow/features/home/presentation/views/home_page.dart';
 import 'package:mindflow/features/home/presentation/widgets/conversation_history.dart';
 import 'package:mindflow/features/home/presentation/widgets/interest_filter_bar.dart';
 import 'package:mindflow/features/user/domain/enums/user_interest.dart';
@@ -61,6 +60,8 @@ class _HistoryPageState extends State<HistoryPage> {
 
     return Scaffold(
       appBar: AppBar(
+        toolbarHeight: 64,
+        titleSpacing: AppSpacing.xl,
         title: Column(
           crossAxisAlignment: .start,
           mainAxisSize: .min,
@@ -102,32 +103,10 @@ class _HistoryPageState extends State<HistoryPage> {
                       .toList(),
                   selected: state.selectedInterest,
                   onSelected: _cubit.toggleInterest,
+                  noneLabel: l10n.filterAll,
+                  onClear: _cubit.clearInterest,
                 );
               },
-            ),
-          ),
-          SliverPadding(
-            padding: const .symmetric(horizontal: AppSpacing.xl),
-            sliver: SliverToBoxAdapter(
-              child: BlocSelector<HistoryCubit, HistoryState, bool>(
-                bloc: _cubit,
-                selector: (state) => state.selectedInterest != null,
-                builder: (context, hasFilters) {
-                  return Align(
-                    alignment: .centerLeft,
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 400),
-                      child: hasFilters
-                          ? ActionChip(
-                              onPressed: _cubit.clearInterest,
-                              avatar: const Icon(Icons.close),
-                              label: Text(l10n.homeClearFilters),
-                            )
-                          : const SizedBox.shrink(),
-                    ),
-                  );
-                },
-              ),
             ),
           ),
           SliverPadding(
@@ -152,27 +131,15 @@ class _HistoryPageState extends State<HistoryPage> {
                   return SliverFillRemaining(
                     hasScrollBody: false,
                     child: Center(
-                      child: Padding(
-                        padding: const .all(AppSpacing.xxxl),
-                        child: Column(
-                          mainAxisSize: .min,
-                          children: [
-                            Icon(
-                              Icons.history,
-                              size: AppSpacing.xxxxl * 2,
-                              color: context.colors.textSecondary,
-                            ),
-                            const Gap(AppSpacing.xl),
-                            Text(
-                              interest == null
-                                  ? l10n.historyNoConversations
-                                  : l10n.homeStartConversation(
-                                      interest.label(l10n),
-                                    ),
-                              style: context.textTheme.bodyLarge,
-                              textAlign: .center,
-                            ),
-                          ],
+                      child: EmptyState(
+                        icon: AppIcons.history,
+                        title: interest == null
+                            ? l10n.historyNoConversations
+                            : l10n.homeStartConversation(interest.label(l10n)),
+                        action: AppButton.tonal(
+                          onPressed: () => context.goNamed(HomePage.routeName),
+                          icon: AppIcons.chatBubble,
+                          label: l10n.startConversation,
                         ),
                       ),
                     ),

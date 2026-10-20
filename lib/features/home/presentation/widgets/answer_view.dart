@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
-import 'package:mindflow/app/design_system/app_color_scheme.dart';
-import 'package:mindflow/app/design_system/app_spacing.dart';
-import 'package:mindflow/app/design_system/app_theme.dart';
+import 'package:mindflow/app/design_system/design_system.dart';
 import 'package:mindflow/features/conversation/data/exceptions/question_exception.dart';
 import 'package:mindflow/features/conversation/data/models/answer_insights.dart';
 import 'package:mindflow/features/conversation/data/models/conversation.dart';
@@ -28,6 +26,8 @@ class AnswerView extends StatelessWidget {
     required this.onDismissConversation,
     required this.onContinueConversation,
     required this.onAskFollowUp,
+    this.onQuiz,
+    this.onRetry,
     super.key,
   });
 
@@ -40,7 +40,13 @@ class AnswerView extends StatelessWidget {
   /// [Conversation]'s thread.
   final void Function(Conversation conversation, String question) onAskFollowUp;
 
-  static const BorderRadius _cardRadius = .all(.circular(AppSpacing.xxl));
+  /// Starts a quiz on a saved answer; no quiz button without it.
+  final ValueChanged<Conversation>? onQuiz;
+
+  /// Asks the failed question again; no retry button without it.
+  final VoidCallback? onRetry;
+
+  static const BorderRadius _cardRadius = .all(.circular(AppSpacing.xl));
 
   @override
   Widget build(BuildContext context) {
@@ -97,6 +103,10 @@ class AnswerView extends StatelessWidget {
             onFollowUp: conversation == null
                 ? null
                 : (question) => onAskFollowUp(conversation, question),
+            onQuiz: switch ((conversation, onQuiz)) {
+              (final Conversation saved?, final quiz?) => () => quiz(saved),
+              _ => null,
+            },
           ),
         ),
       // The latest exchange: that's where "continue" picks up.
@@ -111,20 +121,21 @@ class AnswerView extends StatelessWidget {
           onContinue: () => onContinueConversation(thread.conversation),
           onFollowUp: (question) =>
               onAskFollowUp(thread.conversation, question),
+          onQuiz: switch (onQuiz) {
+            final quiz? => () => quiz(thread.conversation),
+            null => null,
+          },
         ),
       ),
       AnswerFailure(:final QuestionFailure failure) => SliverPadding(
         padding: const .fromLTRB(
           AppSpacing.xl,
-          AppSpacing.xxxl,
+          AppSpacing.xxl,
           AppSpacing.xl,
           AppSpacing.none,
         ),
         sliver: SliverToBoxAdapter(
-          child: Text(
-            failure.message(l10n),
-            style: context.textTheme.bodyLarge,
-          ),
+          child: _FailureCard(message: failure.message(l10n), onRetry: onRetry),
         ),
       ),
     };
@@ -195,7 +206,7 @@ class _SectionHeader extends StatelessWidget {
               IconButton.outlined(
                 tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                 onPressed: onClose,
-                icon: const Icon(Icons.close),
+                icon: const Icon(AppIcons.close),
               ),
             ],
           ],
@@ -214,6 +225,7 @@ class _AnswerCard extends StatelessWidget {
     this.isWritingNotes = false,
     this.onContinue,
     this.onFollowUp,
+    this.onQuiz,
   });
 
   final String answer;
@@ -229,6 +241,7 @@ class _AnswerCard extends StatelessWidget {
   final bool isWritingNotes;
   final VoidCallback? onContinue;
   final ValueChanged<String>? onFollowUp;
+  final VoidCallback? onQuiz;
 
   @override
   Widget build(BuildContext context) {
@@ -236,6 +249,7 @@ class _AnswerCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.colors.backgroundCard,
         borderRadius: AnswerView._cardRadius,
+        border: .all(color: context.colors.borderSubtle),
       ),
       child: Padding(
         padding: const .all(AppSpacing.xl),
@@ -246,7 +260,7 @@ class _AnswerCard extends StatelessWidget {
               Row(
                 children: [
                   Icon(
-                    Icons.forum_outlined,
+                    AppIcons.forum,
                     size: AppSpacing.xl,
                     color: context.colors.textSecondary,
                   ),
@@ -284,11 +298,71 @@ class _AnswerCard extends StatelessWidget {
             ),
             if (onContinue case final VoidCallback onContinue?) ...[
               const Gap(AppSpacing.xl),
+              // What to do with the answer: go deeper, or check it stuck.
+              Wrap(
+                spacing: AppSpacing.md,
+                runSpacing: AppSpacing.md,
+                children: [
+                  AppButton.tonal(
+                    onPressed: onContinue,
+                    icon: AppIcons.forum,
+                    label: context.l10n.continueConversation,
+                  ),
+                  if (onQuiz case final VoidCallback onQuiz?)
+                    AppButton.outlined(
+                      onPressed: onQuiz,
+                      icon: AppIcons.quiz,
+                      label: context.l10n.quizAction,
+                    ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Why the answer couldn't be written, with a way to ask again.
+class _FailureCard extends StatelessWidget {
+  const _FailureCard({required this.message, this.onRetry});
+
+  final String message;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppColorScheme colors = context.colors;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.statusErrorBg,
+        borderRadius: AnswerView._cardRadius,
+      ),
+      child: Padding(
+        padding: const .all(AppSpacing.xl),
+        child: Column(
+          crossAxisAlignment: .start,
+          children: [
+            Row(
+              crossAxisAlignment: .start,
+              children: [
+                Icon(AppIcons.cloudOff, color: colors.statusError),
+                const Gap(AppSpacing.lg),
+                Expanded(
+                  child: Text(message, style: context.textTheme.bodyMedium),
+                ),
+              ],
+            ),
+            if (onRetry case final VoidCallback onRetry?) ...[
+              const Gap(AppSpacing.lg),
               Align(
-                child: FilledButton.tonalIcon(
-                  onPressed: onContinue,
-                  icon: const Icon(Icons.forum_outlined),
-                  label: Text(context.l10n.continueConversation),
+                alignment: .centerRight,
+                child: AppButton.text(
+                  onPressed: onRetry,
+                  icon: AppIcons.refresh,
+                  label: context.l10n.lessonRetry,
                 ),
               ),
             ],

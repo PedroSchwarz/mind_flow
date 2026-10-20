@@ -42,7 +42,7 @@ class StreakGoalCard extends StatelessWidget {
             Row(
               children: [
                 Icon(
-                  Icons.local_fire_department,
+                  AppIcons.localFireDepartment,
                   size: 48,
                   color: streak > 0
                       ? colors.statusWarning
@@ -239,7 +239,7 @@ class _Day extends StatelessWidget {
             ),
             child: goalMet
                 ? Icon(
-                    Icons.check,
+                    AppIcons.check,
                     size: AppSpacing.xl,
                     color: colors.backgroundCard,
                   )
@@ -278,9 +278,9 @@ Future<DailyGoal?> showDailyGoalPicker(
               ListTile(
                 selected: goal == selected,
                 leading: Icon(switch (goal) {
-                  .casual => Icons.spa_outlined,
-                  .regular => Icons.directions_walk,
-                  .serious => Icons.directions_run,
+                  .casual => AppIcons.spa,
+                  .regular => AppIcons.directionsWalk,
+                  .serious => AppIcons.directionsRun,
                 }),
                 title: Text(switch (goal) {
                   .casual => l10n.goalCasual,
@@ -288,7 +288,7 @@ Future<DailyGoal?> showDailyGoalPicker(
                   .serious => l10n.goalSerious,
                 }),
                 subtitle: Text(l10n.goalActionsPerDay(goal.actions)),
-                trailing: goal == selected ? const Icon(Icons.check) : null,
+                trailing: goal == selected ? const Icon(AppIcons.check) : null,
                 onTap: () => Navigator.of(context).pop(goal),
               ),
             const Gap(AppSpacing.md),

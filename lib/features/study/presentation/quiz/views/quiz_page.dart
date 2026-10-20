@@ -14,6 +14,7 @@ import 'package:mindflow/features/paths/data/repositories/path_repository.dart';
 import 'package:mindflow/features/study/data/models/quiz.dart';
 import 'package:mindflow/features/study/presentation/quiz/bloc/quiz_cubit.dart';
 import 'package:mindflow/features/study/presentation/quiz/widgets/quiz_option_tile.dart';
+import 'package:mindflow/features/study/presentation/review/views/review_page.dart';
 import 'package:mindflow/l10n/l10n.dart';
 import 'package:shimmer/shimmer.dart';
 
@@ -106,6 +107,8 @@ class _QuizPageState extends State<QuizPage> {
                       state: finished,
                       onDone: context.pop,
                       onRetake: () => unawaited(_cubit.retry()),
+                      // Missed questions are due right away: go review them.
+                      onReview: () => context.goNamed(ReviewPage.routeName),
                     ),
                   },
                 );
@@ -212,7 +215,7 @@ class _QuestionView extends StatelessWidget {
             ),
             children: [
               Text(question.question, style: context.textTheme.titleLarge),
-              const Gap(AppSpacing.xxxl),
+              const Gap(AppSpacing.xxl),
               for (final (int index, String option)
                   in question.options.indexed) ...[
                 QuizOptionTile(
@@ -254,9 +257,11 @@ class _QuestionView extends StatelessWidget {
               AppSpacing.xl,
               AppSpacing.xl,
             ),
-            child: FilledButton(
+            child: AppButton(
               onPressed: state.isRevealed ? onNext : null,
-              child: Text(state.isLast ? l10n.quizFinish : l10n.quizNext),
+              icon: state.isLast ? AppIcons.taskAlt : AppIcons.arrowForward,
+              label: state.isLast ? l10n.quizFinish : l10n.quizNext,
+              expand: true,
             ),
           ),
         ),
@@ -282,14 +287,15 @@ class _Feedback extends StatelessWidget {
         borderRadius: const .all(.circular(AppSpacing.lg)),
       ),
       child: Padding(
-        padding: const .all(AppSpacing.lg),
+        padding: const .all(AppSpacing.xl),
         child: Column(
           crossAxisAlignment: .start,
           children: [
             Row(
               children: [
                 Icon(
-                  isCorrect ? Icons.celebration_outlined : Icons.info_outline,
+                  isCorrect ? AppIcons.checkCircle : AppIcons.lightbulb,
+                  fill: 1,
                   color: accent,
                 ),
                 const Gap(AppSpacing.md),
@@ -302,7 +308,7 @@ class _Feedback extends StatelessWidget {
               ],
             ),
             const Gap(AppSpacing.md),
-            Text(explanation, style: context.textTheme.bodyMedium),
+            Text(explanation, style: context.textTheme.bodyLarge),
           ],
         ),
       ),
@@ -315,11 +321,15 @@ class _Results extends StatelessWidget {
     required this.state,
     required this.onDone,
     required this.onRetake,
+    required this.onReview,
   });
 
   final QuizFinished state;
   final VoidCallback onDone;
   final VoidCallback onRetake;
+
+  /// Opens Review, where the missed questions wait as cards.
+  final VoidCallback onReview;
 
   static const double _scoreSize = 160;
 
@@ -329,6 +339,7 @@ class _Results extends StatelessWidget {
     final int correct = state.correctCount;
     final int total = state.quiz.questions.length;
     final double ratio = correct / total;
+    final int missed = total - correct;
 
     return SafeArea(
       child: Center(
@@ -351,6 +362,9 @@ class _Results extends StatelessWidget {
                         value: value,
                         strokeWidth: AppSpacing.lg,
                         strokeCap: .round,
+                        color: ratio >= 0.8
+                            ? context.colors.statusSuccess
+                            : context.colors.interactivePrimary,
                         backgroundColor: context.colors.backgroundMuted,
                       ),
                       Center(child: child),
@@ -380,22 +394,36 @@ class _Results extends StatelessWidget {
                 ),
               ),
               const Gap(AppSpacing.xl),
-              Row(
-                mainAxisSize: .min,
-                children: [
-                  Icon(
-                    Icons.style_outlined,
-                    size: AppSpacing.xl,
-                    color: context.colors.textBrand,
+              DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: context.colors.interactiveSecondary,
+                  shape: const StadiumBorder(),
+                ),
+                child: Padding(
+                  padding: const .symmetric(
+                    horizontal: AppSpacing.lg,
+                    vertical: AppSpacing.sm,
                   ),
-                  const Gap(AppSpacing.md),
-                  Text(
-                    l10n.quizCardsAdded(total),
-                    style: context.textTheme.labelLarge?.copyWith(
-                      color: context.colors.textBrand,
-                    ),
+                  child: Row(
+                    mainAxisSize: .min,
+                    children: [
+                      Icon(
+                        AppIcons.style,
+                        size: 18,
+                        color: context.colors.onInteractiveSecondary,
+                      ),
+                      const Gap(AppSpacing.md),
+                      Flexible(
+                        child: Text(
+                          l10n.quizCardsAdded(total),
+                          style: context.textTheme.labelLarge?.copyWith(
+                            color: context.colors.onInteractiveSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
               // Arrives once the result is stored.
               AnimatedSize(
@@ -410,12 +438,27 @@ class _Results extends StatelessWidget {
                 },
               ),
               const Gap(AppSpacing.xxxl),
-              FilledButton(onPressed: onDone, child: Text(l10n.quizDone)),
-              const Gap(AppSpacing.md),
-              OutlinedButton.icon(
+              // With misses, reviewing them is the next step; otherwise done.
+              if (missed > 0) ...[
+                AppButton(
+                  onPressed: onReview,
+                  icon: AppIcons.style,
+                  label: l10n.quizReviewMissed(missed),
+                  expand: true,
+                ),
+                const Gap(AppSpacing.md),
+                AppButton.outlined(
+                  onPressed: onDone,
+                  label: l10n.quizDone,
+                  expand: true,
+                ),
+              ] else
+                AppButton(onPressed: onDone, label: l10n.quizDone, expand: true),
+              const Gap(AppSpacing.sm),
+              AppButton.text(
                 onPressed: onRetake,
-                icon: const Icon(Icons.refresh),
-                label: Text(l10n.quizRetake),
+                icon: AppIcons.refresh,
+                label: l10n.quizRetake,
               ),
             ],
           ),
@@ -501,10 +544,10 @@ class _QuizFailed extends StatelessWidget {
               style: context.textTheme.bodyLarge,
             ),
             const Gap(AppSpacing.xl),
-            FilledButton.tonalIcon(
+            AppButton.tonal(
               onPressed: onRetry,
-              icon: const Icon(Icons.refresh),
-              label: Text(l10n.quizRetry),
+              icon: AppIcons.refresh,
+              label: l10n.quizRetry,
             ),
           ],
         ),
@@ -524,22 +567,22 @@ class _PathOutcome extends StatelessWidget {
     final AppLocalizations l10n = context.l10n;
     final (IconData icon, String message, Color color) = switch (outcome) {
       (isPathComplete: true, passed: _, nextStep: _) => (
-        Icons.emoji_events_outlined,
+        AppIcons.emojiEvents,
         l10n.quizPathComplete,
         context.colors.textBrand,
       ),
       (passed: true, nextStep: final String next, isPathComplete: _) => (
-        Icons.lock_open_outlined,
+        AppIcons.lockOpen,
         l10n.quizPathStepPassed(next),
         context.colors.textBrand,
       ),
       (passed: true, nextStep: null, isPathComplete: _) => (
-        Icons.check_circle_outline,
+        AppIcons.checkCircle,
         l10n.quizPathStepPassedAlone,
         context.colors.textBrand,
       ),
       (passed: false, nextStep: _, isPathComplete: _) => (
-        Icons.flag_outlined,
+        AppIcons.flag,
         l10n.quizPathNotPassed((PathRepository.passScore * 100).round()),
         context.colors.textSecondary,
       ),

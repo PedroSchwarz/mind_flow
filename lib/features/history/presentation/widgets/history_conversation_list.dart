@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:intl/intl.dart';
-import 'package:mindflow/app/design_system/app_color_scheme.dart';
-import 'package:mindflow/app/design_system/app_spacing.dart';
-import 'package:mindflow/app/design_system/app_theme.dart';
+import 'package:mindflow/app/design_system/design_system.dart';
 import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_summary.dart';
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
@@ -53,21 +51,29 @@ class HistoryConversationList extends StatelessWidget {
               PinnedHeaderSliver(
                 child: _DayHeader(label: _dayLabel(context, day)),
               ),
-              SliverList.separated(
-                itemCount: conversations.length,
-                separatorBuilder: (context, index) => const Divider(),
-                itemBuilder: (context, index) {
-                  final ConversationSummary summary = conversations[index];
-                  return ConversationDismissible(
-                    id: summary.conversation.id,
-                    onDelete: () => onDelete(summary),
-                    onUndo: () => onUndoDelete(summary),
-                    child: HistoryConversationTile(
-                      summary: summary,
-                      onTap: () => onTap(summary.conversation),
-                    ),
-                  );
-                },
+              SliverPadding(
+                padding: const .symmetric(horizontal: AppSpacing.xl),
+                sliver: SliverList.separated(
+                  itemCount: conversations.length,
+                  separatorBuilder: (context, index) =>
+                      const Gap(AppSpacing.md),
+                  itemBuilder: (context, index) {
+                    final ConversationSummary summary = conversations[index];
+                    // Clipped, so the delete background keeps the corners.
+                    return ClipRRect(
+                      borderRadius: HistoryConversationTile.radius,
+                      child: ConversationDismissible(
+                        id: summary.conversation.id,
+                        onDelete: () => onDelete(summary),
+                        onUndo: () => onUndoDelete(summary),
+                        child: HistoryConversationTile(
+                          summary: summary,
+                          onTap: () => onTap(summary.conversation),
+                        ),
+                      ),
+                    );
+                  },
+                ),
               ),
             ],
           ),
@@ -111,7 +117,7 @@ class _DayHeader extends StatelessWidget {
           header: true,
           child: Text(
             label,
-            style: context.textTheme.titleSmall?.copyWith(
+            style: context.textTheme.labelLarge?.copyWith(
               color: context.colors.textSecondary,
             ),
           ),
@@ -133,6 +139,8 @@ class HistoryConversationTile extends StatelessWidget {
   final ConversationSummary summary;
   final VoidCallback onTap;
 
+  static const BorderRadius radius = .all(.circular(AppSpacing.xl));
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
@@ -146,16 +154,24 @@ class HistoryConversationTile extends StatelessWidget {
 
     return Material(
       color: context.colors.backgroundCard,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(color: context.colors.borderSubtle),
+      ),
+      clipBehavior: .antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const .all(AppSpacing.xl),
+          padding: const .all(AppSpacing.lg),
           child: Row(
             crossAxisAlignment: .start,
             children: [
-              CircleAvatar(
-                backgroundColor: interest?.unselectedColor,
-                child: Icon(interest?.icon ?? Icons.chat_bubble_outline),
+              IconTile(
+                icon: interest?.icon ?? AppIcons.chatBubble,
+                background: interest?.unselectedColor,
+                foreground: interest == null
+                    ? null
+                    : context.colors.textPrimary,
               ),
               const Gap(AppSpacing.lg),
               Expanded(
@@ -206,7 +222,7 @@ class HistoryConversationTile extends StatelessWidget {
                       Row(
                         children: [
                           Icon(
-                            Icons.forum_outlined,
+                            AppIcons.forum,
                             size: AppSpacing.xl,
                             color: secondary,
                           ),
