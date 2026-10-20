@@ -47,5 +47,10 @@ abstract class HomeState with _$HomeState {
 
   bool get canSubmit => answer is! AnswerLoading && question.trim().isNotEmpty;
 
+  /// Nothing asked yet, ever: the history, unfiltered, has been read and is
+  /// empty. Home then suggests where to start instead of listing nothing.
+  bool get isFirstRun =>
+      selectedInterest == null && (history?.isEmpty ?? false);
+
   String get conversationCount => (history?.length ?? 0).toString();
 }

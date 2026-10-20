@@ -86,6 +86,16 @@ class HomeCubit extends Cubit<HomeState> {
     emit(state.copyWith(question: question));
   }
 
+  /// Asks [question] right away, about [interest]: a starter question
+  /// tapped on an empty Home. The interest is selected first, so the answer
+  /// is filed under it and the history follows.
+  Future<void> ask(String question, {UserInterest? interest}) async {
+    if (state.answer is AnswerLoading) return;
+    _selectInterest(interest);
+    emit(state.copyWith(question: question));
+    await submit();
+  }
+
   /// Shows a past conversation in the answer section: its latest exchange,
   /// updated as the thread grows (e.g. after replying in the thread page).
   void conversationChanged(Conversation selectedConversation) {

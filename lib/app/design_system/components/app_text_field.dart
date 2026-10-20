@@ -21,6 +21,7 @@ class AppTextField extends StatefulWidget {
     this.textInputAction,
     this.autofocus = false,
     this.suffix,
+    this.maxLength,
     super.key,
   });
 
@@ -41,6 +42,9 @@ class AppTextField extends StatefulWidget {
 
   /// Inside the field, at the end: e.g. a send button.
   final Widget? suffix;
+
+  /// Caps the text and shows a "12/30" counter under the field.
+  final int? maxLength;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -115,6 +119,7 @@ class _AppTextFieldState extends State<AppTextField> {
             maxLines: widget.maxLines,
             textCapitalization: widget.textCapitalization,
             textInputAction: widget.textInputAction,
+            maxLength: widget.maxLength,
             style: context.textTheme.bodyLarge,
             decoration: InputDecoration(
               hintText: widget.hint,

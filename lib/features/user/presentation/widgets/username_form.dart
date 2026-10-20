@@ -14,6 +14,9 @@ class UsernameForm extends StatefulWidget {
     super.key,
   });
 
+  /// Long enough for a full name, short enough for the Home greeting.
+  static const int maxLength = 30;
+
   final String initialValue;
   final ValueChanged<String> onChanged;
   final String? error;
@@ -55,6 +58,7 @@ class _UsernameFormState extends State<UsernameForm> {
       autofocus: widget.autofocus,
       textCapitalization: TextCapitalization.words,
       textInputAction: TextInputAction.done,
+      maxLength: UsernameForm.maxLength,
     );
   }
 }

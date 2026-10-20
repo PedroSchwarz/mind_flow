@@ -921,4 +921,75 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get goalPickerMessage => 'Cada pregunta, cuestionario y repaso de tarjetas cuenta.';
+
+  @override
+  String get onboardingInterestsHint => 'Elige al menos uno para continuar.';
+
+  @override
+  String get homeStarterTitle => '¿No sabes por dónde empezar?';
+
+  @override
+  String get homeStarterMessage => 'Toca una pregunta para hacerla. Las respuestas incluyen notas de estudio y un cuestionario.';
+
+  @override
+  String get starterTechnology1 => '¿Cómo transporta datos realmente internet?';
+
+  @override
+  String get starterTechnology2 => '¿Qué hace que una contraseña sea difícil de descifrar?';
+
+  @override
+  String get starterHealth1 => '¿Cómo afecta el sueño a la memoria?';
+
+  @override
+  String get starterHealth2 => '¿Cómo entrena una vacuna al sistema inmunitario?';
+
+  @override
+  String get starterFitness1 => '¿Por qué duelen los músculos después de entrenar?';
+
+  @override
+  String get starterFitness2 => '¿Debo estirar antes o después de hacer ejercicio?';
+
+  @override
+  String get starterMovies1 => '¿Cómo crea tensión la música de una película?';
+
+  @override
+  String get starterMovies2 => '¿Qué hace exactamente un montador de cine?';
+
+  @override
+  String get starterMusic1 => '¿Por qué los acordes menores suenan tristes?';
+
+  @override
+  String get starterMusic2 => '¿Cómo cambia el tempo el ánimo de una canción?';
+
+  @override
+  String get starterGaming1 => '¿Qué hace que la dificultad de un juego se sienta justa?';
+
+  @override
+  String get starterGaming2 => '¿Cómo generan los juegos mundos aleatorios?';
+
+  @override
+  String get starterFood1 => '¿Por qué sube el pan?';
+
+  @override
+  String get starterFood2 => '¿Qué pasa cuando un alimento se carameliza?';
+
+  @override
+  String get reminderOfferTitle => '¿Te avisamos cuando toque repasarlas?';
+
+  @override
+  String get reminderOfferMessage => 'Una vez al día, solo cuando haya tarjetas pendientes. Puedes cambiarlo en tu perfil.';
+
+  @override
+  String get reminderOfferAccept => 'Recordarme';
+
+  @override
+  String get reminderOfferDismiss => 'Ahora no';
+
+  @override
+  String get reminderOfferOk => 'Entendido';
+
+  @override
+  String reminderOfferEnabled(String time) {
+    return 'Recordatorios activados. Te avisaremos a las $time cuando haya tarjetas pendientes.';
+  }
 }

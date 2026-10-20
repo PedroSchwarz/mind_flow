@@ -71,9 +71,36 @@ void main() {
           ReminderRepository.enabledKey,
           ReminderRepository.hourKey,
           ReminderRepository.minuteKey,
+          ReminderRepository.promptedKey,
         },
       ),
     );
     expect(repository.currentSettings, const ReminderSettings());
+  });
+
+  group('offering reminders after a quiz', () {
+    test('offers them once, while they are off', () async {
+      when(
+        () => preferences.getBool(ReminderRepository.promptedKey),
+      ).thenAnswer((_) async => null);
+      expect(await repository.shouldOffer(), isTrue);
+
+      await repository.markOffered();
+      verify(
+        () => preferences.setBool(ReminderRepository.promptedKey, true),
+      );
+
+      when(
+        () => preferences.getBool(ReminderRepository.promptedKey),
+      ).thenAnswer((_) async => true);
+      expect(await repository.shouldOffer(), isFalse);
+    });
+
+    test('never offers them when they are already on', () async {
+      await repository.save(const ReminderSettings(isEnabled: true));
+
+      expect(await repository.shouldOffer(), isFalse);
+      verifyNever(() => preferences.getBool(ReminderRepository.promptedKey));
+    });
   });
 }

@@ -1517,6 +1517,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Each question, quiz and card review counts toward it.'**
   String get goalPickerMessage;
+
+  /// Under the interests on onboarding while none is picked
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least one to continue.'**
+  String get onboardingInterestsHint;
+
+  /// Title of the starter questions card on an empty Home
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure where to start?'**
+  String get homeStarterTitle;
+
+  /// Below the starter questions title
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a question to ask it. Answers come with study notes and a quiz.'**
+  String get homeStarterMessage;
+
+  /// Starter question about technology
+  ///
+  /// In en, this message translates to:
+  /// **'How does the internet actually move data?'**
+  String get starterTechnology1;
+
+  /// Starter question about technology
+  ///
+  /// In en, this message translates to:
+  /// **'What makes a password hard to crack?'**
+  String get starterTechnology2;
+
+  /// Starter question about health
+  ///
+  /// In en, this message translates to:
+  /// **'How does sleep affect memory?'**
+  String get starterHealth1;
+
+  /// Starter question about health
+  ///
+  /// In en, this message translates to:
+  /// **'How does a vaccine train the immune system?'**
+  String get starterHealth2;
+
+  /// Starter question about fitness
+  ///
+  /// In en, this message translates to:
+  /// **'Why do muscles get sore after a workout?'**
+  String get starterFitness1;
+
+  /// Starter question about fitness
+  ///
+  /// In en, this message translates to:
+  /// **'Should I stretch before or after exercise?'**
+  String get starterFitness2;
+
+  /// Starter question about movies
+  ///
+  /// In en, this message translates to:
+  /// **'How does film music build tension?'**
+  String get starterMovies1;
+
+  /// Starter question about movies
+  ///
+  /// In en, this message translates to:
+  /// **'What does a film editor actually do?'**
+  String get starterMovies2;
+
+  /// Starter question about music
+  ///
+  /// In en, this message translates to:
+  /// **'Why do minor chords sound sad?'**
+  String get starterMusic1;
+
+  /// Starter question about music
+  ///
+  /// In en, this message translates to:
+  /// **'How does tempo change a song's mood?'**
+  String get starterMusic2;
+
+  /// Starter question about gaming
+  ///
+  /// In en, this message translates to:
+  /// **'What makes a game's difficulty feel fair?'**
+  String get starterGaming1;
+
+  /// Starter question about gaming
+  ///
+  /// In en, this message translates to:
+  /// **'How do games generate random worlds?'**
+  String get starterGaming2;
+
+  /// Starter question about food
+  ///
+  /// In en, this message translates to:
+  /// **'Why does bread rise?'**
+  String get starterFood1;
+
+  /// Starter question about food
+  ///
+  /// In en, this message translates to:
+  /// **'What happens when food caramelizes?'**
+  String get starterFood2;
+
+  /// Quiz results: title of the offer to turn on review reminders
+  ///
+  /// In en, this message translates to:
+  /// **'Get a nudge when these are due?'**
+  String get reminderOfferTitle;
+
+  /// Quiz results: why to turn on review reminders
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day, only when cards are waiting. You can change it in Profile.'**
+  String get reminderOfferMessage;
+
+  /// Quiz results: button that turns on review reminders
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me'**
+  String get reminderOfferAccept;
+
+  /// Quiz results: button that dismisses the reminder offer
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get reminderOfferDismiss;
+
+  /// Quiz results: dismisses the reminder offer after the permission was denied
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get reminderOfferOk;
+
+  /// Quiz results: confirms review reminders are on
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders on. We'll nudge you at {time} when cards are due.'**
+  String reminderOfferEnabled(String time);
 }
 
 class _AppLocalizationsDelegate

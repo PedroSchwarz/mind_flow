@@ -761,6 +761,62 @@ void main() {
     );
   });
 
+  group('ask', () {
+    test('selects the interest and files the answer under it', () async {
+      stubAnswer(() async => 'A');
+      final HomeCubit cubit = buildCubit();
+
+      await cubit.ask('Why?', interest: UserInterest.music);
+
+      expect(cubit.state.selectedInterest, UserInterest.music);
+      expect(cubit.state.question, isEmpty);
+      verify(
+        () => conversationRepository.generateAnswer(
+          'Why?',
+          interest: UserInterest.music,
+          onPartial: any(named: 'onPartial'),
+        ),
+      ).called(1);
+      verify(
+        () => conversationRepository.save(
+          question: 'Why?',
+          answer: 'A',
+          interest: UserInterest.music,
+        ),
+      ).called(1);
+      await cubit.close();
+    });
+
+    blocTest<HomeCubit, HomeState>(
+      'is ignored while an answer is being written',
+      build: buildCubit,
+      seed: () => idle.copyWith(answer: const AnswerState.loading()),
+      act: (cubit) => cubit.ask('Why?', interest: UserInterest.music),
+      expect: () => const <HomeState>[],
+      verify: (_) => verifyNever(
+        () => conversationRepository.generateAnswer(
+          any(),
+          interest: any(named: 'interest'),
+          onPartial: any(named: 'onPartial'),
+        ),
+      ),
+    );
+  });
+
+  group('isFirstRun', () {
+    test('only once the unfiltered history is read and empty', () {
+      expect(idle.isFirstRun, isFalse);
+      expect(idle.copyWith(history: const []).isFirstRun, isTrue);
+      expect(idle.copyWith(history: [musicTalk]).isFirstRun, isFalse);
+      expect(
+        idle
+            .copyWith(history: const [], selectedInterest: UserInterest.music)
+            .isFirstRun,
+        isFalse,
+      );
+    });
+  });
+
   test('stops listening after close', () async {
     final HomeCubit cubit = buildCubit()..load();
     await Future<void>.delayed(Duration.zero);

@@ -15,6 +15,7 @@ import 'package:mindflow/features/home/presentation/bloc/home_cubit.dart';
 import 'package:mindflow/features/home/presentation/widgets/answer_view.dart';
 import 'package:mindflow/features/home/presentation/widgets/conversation_history.dart';
 import 'package:mindflow/features/home/presentation/widgets/interest_filter_bar.dart';
+import 'package:mindflow/features/home/presentation/widgets/starter_questions.dart';
 import 'package:mindflow/features/learn/presentation/views/learn_page.dart';
 import 'package:mindflow/features/profile/presentation/views/profile_page.dart';
 import 'package:mindflow/features/study/presentation/progress/bloc/progress_cubit.dart';
@@ -231,6 +232,34 @@ class _HomePageState extends State<HomePage> {
                 onRetry: _submit,
               ),
             ),
+            // Before the first question: somewhere to start.
+            BlocSelector<HomeCubit, HomeState, Set<UserInterest>?>(
+              bloc: _cubit,
+              selector: (state) =>
+                  state.isFirstRun && state.answer is AnswerInitial
+                  ? state.userInterests
+                  : null,
+              builder: (context, interests) => switch (interests) {
+                final Set<UserInterest> interests => SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.xl,
+                    AppSpacing.xxl,
+                    AppSpacing.xl,
+                    AppSpacing.none,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: StarterQuestions(
+                      interests: interests,
+                      onAsk: (question, interest) {
+                        FocusManager.instance.primaryFocus?.unfocus();
+                        unawaited(_cubit.ask(question, interest: interest));
+                      },
+                    ),
+                  ),
+                ),
+                null => const SliverToBoxAdapter(),
+              },
+            ),
             const SliverGap(AppSpacing.xxxl),
             SliverToBoxAdapter(
               child: SectionHeader(title: l10n.homeKeepLearning),
@@ -239,67 +268,34 @@ class _HomePageState extends State<HomePage> {
             SliverPadding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
               sliver: SliverToBoxAdapter(
-                child: BlocSelector<ProgressCubit, ProgressState, int>(
-                  bloc: _progressCubit,
-                  selector: (state) => state.progress?.dueCardCount ?? 0,
-                  builder: (context, dueCount) => _QuickActions(
-                    dueCount: dueCount,
-                    onReview: () => context.goNamed(ReviewPage.routeName),
-                    onLearn: () => context.goNamed(LearnPage.routeName),
-                  ),
-                ),
-              ),
-            ),
-            const SliverGap(AppSpacing.xxxl),
-            // Stays under the app bar while the conversations scroll; opaque so
-            // the rows don't show through it.
-            PinnedHeaderSliver(
-              child: ColoredBox(
-                color: Theme.of(context).scaffoldBackgroundColor,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                  child: BlocSelector<HomeCubit, HomeState, String>(
-                    bloc: _cubit,
-                    selector: (state) => state.conversationCount,
-                    builder: (context, count) => SectionHeader(
-                      title: l10n.homeRecentConversations,
-                      count: count,
-                      actionLabel: l10n.historySeeAll,
-                      onAction: () => context.goNamed(HistoryPage.routeName),
-                      padding: const EdgeInsets.only(
-                        left: AppSpacing.xl,
-                        right: AppSpacing.md,
+                child:
+                    BlocSelector<
+                      ProgressCubit,
+                      ProgressState,
+                      ({int due, bool hasCards})
+                    >(
+                      bloc: _progressCubit,
+                      selector: (state) => (
+                        due: state.progress?.dueCardCount ?? 0,
+                        hasCards: (state.progress?.cardCount ?? 0) > 0,
+                      ),
+                      builder: (context, cards) => _QuickActions(
+                        dueCount: cards.due,
+                        hasCards: cards.hasCards,
+                        onReview: () => context.goNamed(ReviewPage.routeName),
+                        onLearn: () => context.goNamed(LearnPage.routeName),
                       ),
                     ),
-                  ),
-                ),
               ),
             ),
-            const SliverGap(AppSpacing.sm),
-            BlocBuilder<HomeCubit, HomeState>(
+            // Hidden until there's a conversation: an empty list adds
+            // nothing the starter questions don't say better.
+            BlocSelector<HomeCubit, HomeState, bool>(
               bloc: _cubit,
-              buildWhen: (previous, current) =>
-                  previous.history != current.history ||
-                  previous.selectedInterest != current.selectedInterest,
-              builder: (context, state) {
-                final List<Conversation>? history = state.history;
-                if (history == null) {
-                  return const ConversationHistorySkeleton(
-                    count: ConversationRepository.recentLimit,
-                  );
-                }
-
-                final UserInterest? interest = state.selectedInterest;
-                return ConversationHistory(
-                  onTap: _cubit.conversationChanged,
-                  onDelete: _cubit.deleteConversation,
-                  onUndoDelete: _cubit.undoDelete,
-                  conversations: history,
-                  emptyMessage: interest == null
-                      ? l10n.homeNoConversations
-                      : l10n.homeStartConversation(interest.label(l10n)),
-                );
-              },
+              selector: (state) => state.isFirstRun,
+              builder: (context, isFirstRun) => isFirstRun
+                  ? const SliverToBoxAdapter()
+                  : _RecentConversations(cubit: _cubit),
             ),
             const SliverGap(AppSpacing.xxxxl),
           ],
@@ -374,11 +370,16 @@ class _AskComposer extends StatelessWidget {
 class _QuickActions extends StatelessWidget {
   const _QuickActions({
     required this.dueCount,
+    required this.hasCards,
     required this.onReview,
     required this.onLearn,
   });
 
   final int dueCount;
+
+  /// Review only shows once a quiz has added cards: before that, it would
+  /// only say there's nothing to do.
+  final bool hasCards;
   final VoidCallback onReview;
   final VoidCallback onLearn;
 
@@ -390,16 +391,18 @@ class _QuickActions extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: _QuickAction(
-              icon: AppIcons.style,
-              title: l10n.navReview,
-              subtitle: l10n.reviewDueCount(dueCount),
-              isHighlighted: dueCount > 0,
-              onTap: onReview,
+          if (hasCards) ...[
+            Expanded(
+              child: _QuickAction(
+                icon: AppIcons.style,
+                title: l10n.navReview,
+                subtitle: l10n.reviewDueCount(dueCount),
+                isHighlighted: dueCount > 0,
+                onTap: onReview,
+              ),
             ),
-          ),
-          const Gap(AppSpacing.lg),
+            const Gap(AppSpacing.lg),
+          ],
           Expanded(
             child: _QuickAction(
               icon: AppIcons.school,
@@ -512,6 +515,74 @@ class _Avatar extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The latest conversations under a header that stays pinned while they
+/// scroll, with a way to see them all.
+class _RecentConversations extends StatelessWidget {
+  const _RecentConversations({required this.cubit});
+
+  final HomeCubit cubit;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+
+    return SliverMainAxisGroup(
+      slivers: [
+        const SliverGap(AppSpacing.xxxl),
+        // Opaque, so the rows don't show through it.
+        PinnedHeaderSliver(
+          child: ColoredBox(
+            color: Theme.of(context).scaffoldBackgroundColor,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              child: BlocSelector<HomeCubit, HomeState, String>(
+                bloc: cubit,
+                selector: (state) => state.conversationCount,
+                builder: (context, count) => SectionHeader(
+                  title: l10n.homeRecentConversations,
+                  count: count,
+                  actionLabel: l10n.historySeeAll,
+                  onAction: () => context.goNamed(HistoryPage.routeName),
+                  padding: const EdgeInsets.only(
+                    left: AppSpacing.xl,
+                    right: AppSpacing.md,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SliverGap(AppSpacing.sm),
+        BlocBuilder<HomeCubit, HomeState>(
+          bloc: cubit,
+          buildWhen: (previous, current) =>
+              previous.history != current.history ||
+              previous.selectedInterest != current.selectedInterest,
+          builder: (context, state) {
+            final List<Conversation>? history = state.history;
+            if (history == null) {
+              return const ConversationHistorySkeleton(
+                count: ConversationRepository.recentLimit,
+              );
+            }
+
+            final UserInterest? interest = state.selectedInterest;
+            return ConversationHistory(
+              onTap: cubit.conversationChanged,
+              onDelete: cubit.deleteConversation,
+              onUndoDelete: cubit.undoDelete,
+              conversations: history,
+              emptyMessage: interest == null
+                  ? l10n.homeNoConversations
+                  : l10n.homeStartConversation(interest.label(l10n)),
+            );
+          },
+        ),
+      ],
     );
   }
 }
