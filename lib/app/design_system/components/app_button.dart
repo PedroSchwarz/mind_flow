@@ -73,7 +73,7 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppColorScheme colors = context.colors;
-    final bool enabled = onPressed != null;
+    final enabled = onPressed != null;
 
     final Color foreground = switch (variant) {
       _ when !enabled => colors.onInteractiveDisabled,

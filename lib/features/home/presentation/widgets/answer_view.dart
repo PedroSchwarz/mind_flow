@@ -104,7 +104,11 @@ class AnswerView extends StatelessWidget {
                 ? null
                 : (question) => onAskFollowUp(conversation, question),
             onQuiz: switch ((conversation, onQuiz)) {
-              (final Conversation saved?, final quiz?) => () => quiz(saved),
+              (
+                final Conversation saved?,
+                final ValueChanged<Conversation> quiz?,
+              ) =>
+                () => quiz(saved),
               _ => null,
             },
           ),
@@ -122,7 +126,9 @@ class AnswerView extends StatelessWidget {
           onFollowUp: (question) =>
               onAskFollowUp(thread.conversation, question),
           onQuiz: switch (onQuiz) {
-            final quiz? => () => quiz(thread.conversation),
+            final ValueChanged<Conversation> quiz? => () => quiz(
+              thread.conversation,
+            ),
             null => null,
           },
         ),

@@ -52,6 +52,7 @@ class _ProgressPageState extends State<ProgressPage> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
+    final double safeAreaBottom = MediaQuery.viewPaddingOf(context).bottom;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.progressTitle)),
@@ -133,6 +134,7 @@ class _ProgressPageState extends State<ProgressPage> {
                     // Most first: the first bar is full.
                     share: count / progress.conversationsByInterest.first.count,
                   ),
+              Gap(safeAreaBottom),
             ],
           );
         },
