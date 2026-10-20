@@ -1215,5 +1215,102 @@
   "goalPickerMessage": "Each question, quiz and card review counts toward it.",
   "@goalPickerMessage": {
     "description": "Below the daily goal picker title"
+  },
+  "onboardingInterestsHint": "Pick at least one to continue.",
+  "@onboardingInterestsHint": {
+    "description": "Under the interests on onboarding while none is picked"
+  },
+  "homeStarterTitle": "Not sure where to start?",
+  "@homeStarterTitle": {
+    "description": "Title of the starter questions card on an empty Home"
+  },
+  "homeStarterMessage": "Tap a question to ask it. Answers come with study notes and a quiz.",
+  "@homeStarterMessage": {
+    "description": "Below the starter questions title"
+  },
+  "starterTechnology1": "How does the internet actually move data?",
+  "@starterTechnology1": {
+    "description": "Starter question about technology"
+  },
+  "starterTechnology2": "What makes a password hard to crack?",
+  "@starterTechnology2": {
+    "description": "Starter question about technology"
+  },
+  "starterHealth1": "How does sleep affect memory?",
+  "@starterHealth1": {
+    "description": "Starter question about health"
+  },
+  "starterHealth2": "How does a vaccine train the immune system?",
+  "@starterHealth2": {
+    "description": "Starter question about health"
+  },
+  "starterFitness1": "Why do muscles get sore after a workout?",
+  "@starterFitness1": {
+    "description": "Starter question about fitness"
+  },
+  "starterFitness2": "Should I stretch before or after exercise?",
+  "@starterFitness2": {
+    "description": "Starter question about fitness"
+  },
+  "starterMovies1": "How does film music build tension?",
+  "@starterMovies1": {
+    "description": "Starter question about movies"
+  },
+  "starterMovies2": "What does a film editor actually do?",
+  "@starterMovies2": {
+    "description": "Starter question about movies"
+  },
+  "starterMusic1": "Why do minor chords sound sad?",
+  "@starterMusic1": {
+    "description": "Starter question about music"
+  },
+  "starterMusic2": "How does tempo change a song''s mood?",
+  "@starterMusic2": {
+    "description": "Starter question about music"
+  },
+  "starterGaming1": "What makes a game''s difficulty feel fair?",
+  "@starterGaming1": {
+    "description": "Starter question about gaming"
+  },
+  "starterGaming2": "How do games generate random worlds?",
+  "@starterGaming2": {
+    "description": "Starter question about gaming"
+  },
+  "starterFood1": "Why does bread rise?",
+  "@starterFood1": {
+    "description": "Starter question about food"
+  },
+  "starterFood2": "What happens when food caramelizes?",
+  "@starterFood2": {
+    "description": "Starter question about food"
+  },
+  "reminderOfferTitle": "Get a nudge when these are due?",
+  "@reminderOfferTitle": {
+    "description": "Quiz results: title of the offer to turn on review reminders"
+  },
+  "reminderOfferMessage": "Once a day, only when cards are waiting. You can change it in Profile.",
+  "@reminderOfferMessage": {
+    "description": "Quiz results: why to turn on review reminders"
+  },
+  "reminderOfferAccept": "Remind me",
+  "@reminderOfferAccept": {
+    "description": "Quiz results: button that turns on review reminders"
+  },
+  "reminderOfferDismiss": "Not now",
+  "@reminderOfferDismiss": {
+    "description": "Quiz results: button that dismisses the reminder offer"
+  },
+  "reminderOfferOk": "OK",
+  "@reminderOfferOk": {
+    "description": "Quiz results: dismisses the reminder offer after the permission was denied"
+  },
+  "reminderOfferEnabled": "Reminders on. We''ll nudge you at {time} when cards are due.",
+  "@reminderOfferEnabled": {
+    "description": "Quiz results: confirms review reminders are on",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

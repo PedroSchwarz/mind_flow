@@ -13,6 +13,10 @@ class ReminderRepository {
   static const String hourKey = 'reminders.hour';
   static const String minuteKey = 'reminders.minute';
 
+  /// Set once the learner was offered reminders after a quiz, whatever
+  /// they answered, so the offer comes only once.
+  static const String promptedKey = 'reminders.prompted';
+
   final SharedPreferencesAsync _preferences;
   final BehaviorSubject<ReminderSettings> _settings = BehaviorSubject.seeded(
     const ReminderSettings(),
@@ -48,9 +52,20 @@ class ReminderRepository {
     _set(settings);
   }
 
-  /// Back to the defaults, reminders off.
+  /// Whether to offer reminders after a quiz: they're off and were never
+  /// offered.
+  Future<bool> shouldOffer() async {
+    if (currentSettings.isEnabled) return false;
+    return !(await _preferences.getBool(promptedKey) ?? false);
+  }
+
+  Future<void> markOffered() => _preferences.setBool(promptedKey, true);
+
+  /// Back to the defaults, reminders off and not offered yet.
   Future<void> clear() async {
-    await _preferences.clear(allowList: {enabledKey, hourKey, minuteKey});
+    await _preferences.clear(
+      allowList: {enabledKey, hourKey, minuteKey, promptedKey},
+    );
     _set(const ReminderSettings());
   }
 

@@ -100,12 +100,24 @@ class _OnboardingPageState extends State<OnboardingPage> {
                       ),
                     ),
                     const Gap(AppSpacing.xl),
-                    BlocSelector<OnboardingCubit, OnboardingState, bool>(
+                    // Enabled once the step is complete, so there's no
+                    // tapping into an error; the keyboard's done key still
+                    // explains what's missing.
+                    BlocSelector<
+                      OnboardingCubit,
+                      OnboardingState,
+                      ({bool isSaving, bool canContinue})
+                    >(
                       bloc: _cubit,
-                      selector: (state) => state.isSaving,
-                      builder: (context, isSaving) => AppButton(
-                        onPressed: _next,
-                        isLoading: isSaving,
+                      selector: (state) => (
+                        isSaving: state.isSaving,
+                        canContinue: state.canContinue,
+                      ),
+                      builder: (context, button) => AppButton(
+                        onPressed: button.canContinue || button.isSaving
+                            ? _next
+                            : null,
+                        isLoading: button.isSaving,
                         icon: step == OnboardingStep.username
                             ? AppIcons.arrowForward
                             : AppIcons.check,
@@ -155,6 +167,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
                 initialValue: _cubit.state.username,
                 onChanged: _cubit.updateUsername,
                 onSubmitted: (_) => _next(),
+                // The first thing to do here: the keyboard opens with it.
+                autofocus: true,
                 error: _buildError(error: error, l10n: l10n),
               );
             },
@@ -187,6 +201,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                 onSelected: _cubit.toggleInterest,
                 onSelectAll: _cubit.selectAllInterests,
                 error: _buildError(error: state.error, l10n: l10n),
+                hint: state.hasInterests ? null : l10n.onboardingInterestsHint,
               );
             },
           ),

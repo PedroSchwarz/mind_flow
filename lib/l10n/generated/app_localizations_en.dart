@@ -914,4 +914,75 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goalPickerMessage => 'Each question, quiz and card review counts toward it.';
+
+  @override
+  String get onboardingInterestsHint => 'Pick at least one to continue.';
+
+  @override
+  String get homeStarterTitle => 'Not sure where to start?';
+
+  @override
+  String get homeStarterMessage => 'Tap a question to ask it. Answers come with study notes and a quiz.';
+
+  @override
+  String get starterTechnology1 => 'How does the internet actually move data?';
+
+  @override
+  String get starterTechnology2 => 'What makes a password hard to crack?';
+
+  @override
+  String get starterHealth1 => 'How does sleep affect memory?';
+
+  @override
+  String get starterHealth2 => 'How does a vaccine train the immune system?';
+
+  @override
+  String get starterFitness1 => 'Why do muscles get sore after a workout?';
+
+  @override
+  String get starterFitness2 => 'Should I stretch before or after exercise?';
+
+  @override
+  String get starterMovies1 => 'How does film music build tension?';
+
+  @override
+  String get starterMovies2 => 'What does a film editor actually do?';
+
+  @override
+  String get starterMusic1 => 'Why do minor chords sound sad?';
+
+  @override
+  String get starterMusic2 => 'How does tempo change a song\'s mood?';
+
+  @override
+  String get starterGaming1 => 'What makes a game\'s difficulty feel fair?';
+
+  @override
+  String get starterGaming2 => 'How do games generate random worlds?';
+
+  @override
+  String get starterFood1 => 'Why does bread rise?';
+
+  @override
+  String get starterFood2 => 'What happens when food caramelizes?';
+
+  @override
+  String get reminderOfferTitle => 'Get a nudge when these are due?';
+
+  @override
+  String get reminderOfferMessage => 'Once a day, only when cards are waiting. You can change it in Profile.';
+
+  @override
+  String get reminderOfferAccept => 'Remind me';
+
+  @override
+  String get reminderOfferDismiss => 'Not now';
+
+  @override
+  String get reminderOfferOk => 'OK';
+
+  @override
+  String reminderOfferEnabled(String time) {
+    return 'Reminders on. We\'ll nudge you at $time when cards are due.';
+  }
 }

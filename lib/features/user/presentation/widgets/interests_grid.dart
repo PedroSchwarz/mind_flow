@@ -16,6 +16,7 @@ class InterestsGrid extends StatelessWidget {
     required this.onSelected,
     required this.onSelectAll,
     required this.error,
+    this.hint,
     super.key,
   });
 
@@ -24,6 +25,10 @@ class InterestsGrid extends StatelessWidget {
   final ValueChanged<UserInterest> onSelected;
   final VoidCallback onSelectAll;
   final String? error;
+
+  /// Shown in place of [error] when there's none: what the step still
+  /// needs, before anyone gets it wrong.
+  final String? hint;
 
   @override
   Widget build(BuildContext context) {
@@ -76,17 +81,25 @@ class InterestsGrid extends StatelessWidget {
             },
           ),
         ),
-        if (error case final String interestError) ...[
+        if (error ?? hint case final String message) ...[
           const Gap(AppSpacing.lg),
           Row(
             children: [
-              Icon(AppIcons.info, size: 20, color: context.colors.statusError),
+              Icon(
+                AppIcons.info,
+                size: 20,
+                color: error != null
+                    ? context.colors.statusError
+                    : context.colors.textSecondary,
+              ),
               const Gap(AppSpacing.md),
               Expanded(
                 child: Text(
-                  interestError,
+                  message,
                   style: context.textTheme.bodyMedium?.copyWith(
-                    color: context.colors.statusError,
+                    color: error != null
+                        ? context.colors.statusError
+                        : context.colors.textSecondary,
                   ),
                 ),
               ),

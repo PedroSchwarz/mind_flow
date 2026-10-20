@@ -11,6 +11,7 @@ import 'package:mindflow/features/conversation/data/exceptions/question_exceptio
 import 'package:mindflow/features/conversation/presentation/extensions/question_failure_message.dart';
 import 'package:mindflow/features/paths/data/models/learning_path.dart';
 import 'package:mindflow/features/paths/data/repositories/path_repository.dart';
+import 'package:mindflow/features/reminders/presentation/widgets/reminder_offer.dart';
 import 'package:mindflow/features/study/data/models/quiz.dart';
 import 'package:mindflow/features/study/presentation/quiz/bloc/quiz_cubit.dart';
 import 'package:mindflow/features/study/presentation/quiz/widgets/quiz_option_tile.dart';
@@ -425,6 +426,8 @@ class _Results extends StatelessWidget {
                   ),
                 ),
               ),
+              // Reminders make the most sense now that cards are waiting.
+              const ReminderOffer(),
               // Arrives once the result is stored.
               AnimatedSize(
                 duration: const Duration(milliseconds: 250),
