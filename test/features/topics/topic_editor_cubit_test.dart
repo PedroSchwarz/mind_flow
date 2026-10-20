@@ -79,9 +79,10 @@ void main() {
     ).thenAnswer((_) async => chess.copyWith(id: 'topic-2', name: 'Stoicism')),
     build: () => TopicEditorCubit(topicRepository: repository),
     act: (cubit) async {
-      cubit.nameChanged('Stoicism');
-      cubit.colorSelected(.amber);
-      cubit.iconSelected(.psychology);
+      cubit
+        ..nameChanged('Stoicism')
+        ..colorSelected(.amber)
+        ..iconSelected(.psychology);
       await cubit.save(takenNames: taken, languageCode: 'es');
     },
     skip: 3,
