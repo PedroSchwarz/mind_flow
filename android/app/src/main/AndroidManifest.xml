@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Release builds call Gemini; debug and profile add this on their own. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Puts the scheduled review reminders back after a reboot. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <application
