@@ -1,5 +1,6 @@
 # Builds the version a tag names, for Android and iOS, and sends it to
-# testers with Firebase App Distribution. Push a tag like v1.2.0 to release
+# testers with Firebase App Distribution. Set the version in pubspec.yaml,
+# merge it, then push a tag like v1.2.0 that matches it to release
 # 1.2.0:
 #
 #   git tag v1.2.0 && git push origin v1.2.0
@@ -57,7 +58,14 @@ jobs:
             echo "::error::Tag $GITHUB_REF_NAME isn't a version like v1.2.0"
             exit 1
           fi
-          echo "name=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+          name=${BASH_REMATCH[1]}
+          # The pubspec names the version too; the two must agree.
+          pubspec=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml)
+          if [ "$pubspec" != "$name" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match the pubspec version $pubspec"
+            exit 1
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
           # The version the project pins for fvm.
           echo "flutter=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
 
