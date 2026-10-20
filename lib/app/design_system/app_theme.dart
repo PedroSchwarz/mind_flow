@@ -23,7 +23,7 @@ abstract final class AppTheme {
       useMaterial3: true,
       brightness: brightness,
       colorScheme: colorScheme,
-      fontFamily: 'Intel',
+      fontFamily: 'Inter',
       extensions: [scheme],
       scaffoldBackgroundColor: scheme.backgroundPage,
       canvasColor: scheme.backgroundPage,
@@ -45,7 +45,7 @@ abstract final class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
-          fontFamily: 'Intel',
+          fontFamily: 'Inter',
           fontSize: 18,
           fontWeight: FontWeight.w600,
           color: scheme.textPrimary,
@@ -161,13 +161,13 @@ abstract final class AppTheme {
         barrierColor: scheme.overlay,
         shape: RoundedRectangleBorder(borderRadius: .circular(AppSpacing.xxl)),
         titleTextStyle: TextStyle(
-          fontFamily: 'Intel',
+          fontFamily: 'Inter',
           fontSize: 20,
           fontWeight: FontWeight.w600,
           color: scheme.textPrimary,
         ),
         contentTextStyle: TextStyle(
-          fontFamily: 'Intel',
+          fontFamily: 'Inter',
           fontSize: 15,
           color: scheme.textSecondary,
         ),

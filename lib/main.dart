@@ -1,5 +1,7 @@
 import 'package:bloc/bloc.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:mindflow/app/app.dart';
@@ -15,6 +17,12 @@ Future<void> main() async {
   usePathUrlStrategy();
 
   Bloc.observer = AppBlocObserver();
+  // Inter is bundled, so its license goes on the licenses page.
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks([
+      'Inter',
+    ], await rootBundle.loadString('assets/fonts/inter/OFL.txt'));
+  });
 
   await dotenv.load();
 
