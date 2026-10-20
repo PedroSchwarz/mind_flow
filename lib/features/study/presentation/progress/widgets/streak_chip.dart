@@ -46,9 +46,10 @@ class StreakChip extends StatelessWidget {
                   child: Icon(
                     AppIcons.localFireDepartment,
                     size: AppSpacing.xl,
+                    fill: streak > 0 ? 1 : 0,
                     color: streak > 0
                         ? colors.statusWarning
-                        : colors.textTertiary,
+                        : colors.textSecondary,
                   ),
                 ),
                 const Gap(AppSpacing.sm),

@@ -76,7 +76,7 @@ class _NodeTile extends StatelessWidget {
         colors.backgroundMuted,
         colors.textPrimary,
         RoundedRectangleBorder(
-          borderRadius: const .all(.circular(AppSpacing.md)),
+          borderRadius: const .all(.circular(AppSpacing.lg)),
           side: BorderSide(color: colors.borderDefault),
         ),
       ),
@@ -85,7 +85,7 @@ class _NodeTile extends StatelessWidget {
         colors.backgroundCard,
         colors.textBrand,
         RoundedRectangleBorder(
-          borderRadius: const .all(.circular(AppSpacing.md)),
+          borderRadius: const .all(.circular(AppSpacing.lg)),
           side: BorderSide(color: colors.textBrand, width: 1.5),
         ),
       ),
