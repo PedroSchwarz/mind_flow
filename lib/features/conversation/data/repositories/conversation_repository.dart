@@ -14,7 +14,8 @@ import 'package:mindflow/features/conversation/data/stores/conversations_store.d
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
 import 'package:mindflow/features/conversation/domain/enums/message_role.dart';
 import 'package:mindflow/features/study/data/models/quiz.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/topics/data/models/topic_catalog.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:uuid/uuid.dart';
 
@@ -33,13 +34,15 @@ class ConversationRepository {
     DateTime Function()? clock,
     Random? random,
     Duration deleteDelay = undoWindow,
+    TopicCatalog Function()? topics,
   }) : _genkit = genkit,
        _store = store,
        _model = model,
        _uuid = uuid,
        _clock = clock ?? DateTime.now,
        _random = random ?? Random(),
-       _deleteDelay = deleteDelay;
+       _deleteDelay = deleteDelay,
+       _topics = topics ?? (() => const TopicCatalog());
 
   static const String defaultModel = 'gemini-3.8-flash';
   static const int recentLimit = 5;
@@ -70,6 +73,9 @@ class ConversationRepository {
 
   /// How long [deleteLater] waits: [undoWindow], shorter in tests.
   final Duration _deleteDelay;
+
+  /// The current topics, to name the learner's own to the model.
+  final TopicCatalog Function() _topics;
 
   /// Conversations deleted but still in their [undoWindow]: hidden from
   /// every list, deleted when their timer fires.
@@ -294,7 +300,14 @@ class ConversationRepository {
       () => _genkit.generate(
         model: googleAI.gemini(_model),
         system:
-            system ?? [_systemPrompt(interest, level), ?curriculum].join(' '),
+            system ??
+            [
+              _systemPrompt(
+                interest == null ? null : _topics().promptName(interest),
+                level,
+              ),
+              ?curriculum,
+            ].join(' '),
         messages: history,
         prompt: prompt,
         use: [retry(maxRetries: 3)],
@@ -463,7 +476,8 @@ class ConversationRepository {
       'the question. If you are not sure about something, say so instead of '
       'guessing.';
 
-  static String _systemPrompt(UserInterest? interest, LearningLevel? level) {
+  /// [topic] is the conversation's topic as the model is told about it.
+  static String _systemPrompt(String? topic, LearningLevel? level) {
     final String role = switch (level) {
       null =>
         'You answer questions in a learning app. Be clear, accurate and '
@@ -475,10 +489,10 @@ class ConversationRepository {
             'learner already knows, use a concrete example or analogy, and '
             'end with one short question that checks their understanding.',
     };
-    final topic = interest == null
+    final about = topic == null
         ? ''
-        : ' The conversation is about ${interest.name}: answer from the '
-              'perspective of this topic.';
-    return '$role$topic $_formatting';
+        : ' The conversation is about $topic: answer from the perspective '
+              'of this topic.';
+    return '$role$about $_formatting';
   }
 }

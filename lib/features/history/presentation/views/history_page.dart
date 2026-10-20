@@ -14,8 +14,9 @@ import 'package:mindflow/features/history/presentation/widgets/history_conversat
 import 'package:mindflow/features/home/presentation/views/home_page.dart';
 import 'package:mindflow/features/home/presentation/widgets/conversation_history.dart';
 import 'package:mindflow/features/home/presentation/widgets/interest_filter_bar.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
-import 'package:mindflow/features/user/presentation/extensions/user_interest_label.dart';
+import 'package:mindflow/features/topics/presentation/extensions/user_interest_display.dart';
+import 'package:mindflow/features/topics/presentation/widgets/topic_scope.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 import 'package:mindflow/l10n/l10n.dart';
 
 class HistoryPage extends StatefulWidget {
@@ -96,11 +97,11 @@ class _HistoryPageState extends State<HistoryPage> {
                 if (state.userInterests.isEmpty) {
                   return const SizedBox.shrink();
                 }
-                // Enum order, so the chips don't shuffle between launches.
+                // Catalog order, so the chips don't shuffle between launches.
                 return InterestFilterBar(
-                  interests: UserInterest.values
-                      .where(state.userInterests.contains)
-                      .toList(),
+                  interests: TopicScope.of(
+                    context,
+                  ).ordered(state.userInterests),
                   selected: state.selectedInterest,
                   onSelected: _cubit.toggleInterest,
                   noneLabel: l10n.filterAll,
@@ -135,7 +136,9 @@ class _HistoryPageState extends State<HistoryPage> {
                         icon: AppIcons.history,
                         title: interest == null
                             ? l10n.historyNoConversations
-                            : l10n.homeStartConversation(interest.label(l10n)),
+                            : l10n.homeStartConversation(
+                                interest.label(context),
+                              ),
                         action: AppButton.tonal(
                           onPressed: () => context.goNamed(HomePage.routeName),
                           icon: AppIcons.chatBubble,

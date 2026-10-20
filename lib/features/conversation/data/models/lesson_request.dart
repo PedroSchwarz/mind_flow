@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 
 part 'lesson_request.freezed.dart';
 

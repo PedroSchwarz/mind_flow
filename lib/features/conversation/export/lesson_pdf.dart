@@ -10,8 +10,9 @@ import 'package:mindflow/features/conversation/domain/enums/learning_level.dart'
 import 'package:mindflow/features/conversation/domain/enums/message_role.dart';
 import 'package:mindflow/features/conversation/export/markdown_pdf.dart';
 import 'package:mindflow/features/conversation/presentation/extensions/learning_level_label.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
-import 'package:mindflow/features/user/presentation/extensions/user_interest_label.dart';
+import 'package:mindflow/features/topics/data/models/topic_catalog.dart';
+import 'package:mindflow/features/topics/presentation/extensions/user_interest_display.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 import 'package:mindflow/l10n/l10n.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -31,6 +32,9 @@ Future<Uint8List> buildLessonPdf(
   ConversationThread thread, {
   required AppLocalizations l10n,
   LessonPdfFonts? fonts,
+
+  /// Names the learner's own topics.
+  TopicCatalog topics = const TopicCatalog(),
 
   /// Each answer's diagram as a PNG, by message id.
   Map<String, Uint8List> diagrams = const {},
@@ -70,79 +74,81 @@ Future<Uint8List> buildLessonPdf(
   final List<ConversationMessage> messages = thread.messages;
 
   final document =
-      pw.Document(title: conversation.question, creator: l10n.appTitle)
-        ..addPage(
-          pw.MultiPage(
-            theme: theme,
-            pageFormat: PdfPageFormat.a4,
-            margin: const pw.EdgeInsets.fromLTRB(48, 48, 48, 40),
-            footer: (context) => pw.Row(
-              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-              children: [
-                pw.Text(
-                  l10n.exportFooter(exported),
-                  style: body.copyWith(fontSize: 8, color: muted),
-                ),
-                pw.Text(
-                  l10n.exportPage(context.pageNumber, context.pagesCount),
-                  style: body.copyWith(fontSize: 8, color: muted),
-                ),
-              ],
-            ),
-            build: (context) => [
+      pw.Document(
+        title: conversation.question,
+        creator: l10n.appTitle,
+      )..addPage(
+        pw.MultiPage(
+          theme: theme,
+          pageFormat: PdfPageFormat.a4,
+          margin: const pw.EdgeInsets.fromLTRB(48, 48, 48, 40),
+          footer: (context) => pw.Row(
+            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+            children: [
               pw.Text(
-                l10n.appTitle.toUpperCase(),
-                style: body.copyWith(
-                  fontSize: 9,
-                  color: brand,
-                  fontWeight: pw.FontWeight.bold,
-                  letterSpacing: 1.5,
-                ),
+                l10n.exportFooter(exported),
+                style: body.copyWith(fontSize: 8, color: muted),
               ),
-              pw.SizedBox(height: 6),
               pw.Text(
-                conversation.question,
-                style: body.copyWith(
-                  fontSize: 22,
-                  fontWeight: pw.FontWeight.bold,
-                ),
+                l10n.exportPage(context.pageNumber, context.pagesCount),
+                style: body.copyWith(fontSize: 8, color: muted),
               ),
-              pw.SizedBox(height: 6),
-              pw.Text(
-                [
-                  switch (conversation.level) {
-                    final LearningLevel level => l10n.lessonLevel(
-                      level.label(l10n),
-                    ),
-                    null => l10n.exportConversation,
-                  },
-                  switch (conversation.interest) {
-                    final UserInterest interest => interest.label(l10n),
-                    null => l10n.interestGeneral,
-                  },
-                  DateFormat.yMMMd(locale).format(conversation.createdAt),
-                ].join(' · '),
-                style: body.copyWith(color: muted),
-              ),
-              pw.Divider(color: brand, thickness: 1, height: 24),
-              for (final (int index, ConversationMessage message)
-                  in messages.indexed)
-                ...switch (message.role) {
-                  // The opening question is the title.
-                  MessageRole.user when index == 0 => <pw.Widget>[],
-                  MessageRole.user => _question(message.text, body, brand),
-                  MessageRole.model => [
-                    ...markdownToPdf(message.text, style),
-                    if (diagrams[message.id] case final Uint8List png)
-                      _diagram(message.insights!, png, body, panel),
-                    if (message.insights case final AnswerInsights insights
-                        when insights.takeaways.isNotEmpty)
-                      _takeaways(insights, l10n, body, brand, panel),
-                  ],
-                },
             ],
           ),
-        );
+          build: (context) => [
+            pw.Text(
+              l10n.appTitle.toUpperCase(),
+              style: body.copyWith(
+                fontSize: 9,
+                color: brand,
+                fontWeight: pw.FontWeight.bold,
+                letterSpacing: 1.5,
+              ),
+            ),
+            pw.SizedBox(height: 6),
+            pw.Text(
+              conversation.question,
+              style: body.copyWith(
+                fontSize: 22,
+                fontWeight: pw.FontWeight.bold,
+              ),
+            ),
+            pw.SizedBox(height: 6),
+            pw.Text(
+              [
+                switch (conversation.level) {
+                  final LearningLevel level => l10n.lessonLevel(
+                    level.label(l10n),
+                  ),
+                  null => l10n.exportConversation,
+                },
+                switch (conversation.interest) {
+                  final UserInterest interest => interest.labelIn(topics, l10n),
+                  null => l10n.interestGeneral,
+                },
+                DateFormat.yMMMd(locale).format(conversation.createdAt),
+              ].join(' · '),
+              style: body.copyWith(color: muted),
+            ),
+            pw.Divider(color: brand, thickness: 1, height: 24),
+            for (final (int index, ConversationMessage message)
+                in messages.indexed)
+              ...switch (message.role) {
+                // The opening question is the title.
+                MessageRole.user when index == 0 => <pw.Widget>[],
+                MessageRole.user => _question(message.text, body, brand),
+                MessageRole.model => [
+                  ...markdownToPdf(message.text, style),
+                  if (diagrams[message.id] case final Uint8List png)
+                    _diagram(message.insights!, png, body, panel),
+                  if (message.insights case final AnswerInsights insights
+                      when insights.takeaways.isNotEmpty)
+                    _takeaways(insights, l10n, body, brand, panel),
+                ],
+              },
+          ],
+        ),
+      );
   return document.save();
 }
 

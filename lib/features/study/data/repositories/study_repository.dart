@@ -6,7 +6,7 @@ import 'package:mindflow/features/study/data/stores/study_store.dart';
 import 'package:mindflow/features/study/domain/enums/review_grade.dart';
 import 'package:mindflow/features/study/domain/level/level_recommendation.dart';
 import 'package:mindflow/features/study/domain/scheduling/card_schedule.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 import 'package:uuid/uuid.dart';
 
 /// Quiz results, review cards and the progress they add up to, kept on the

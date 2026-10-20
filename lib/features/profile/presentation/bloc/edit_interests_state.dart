@@ -15,8 +15,6 @@ abstract class EditInterestsState with _$EditInterestsState {
 
   const EditInterestsState._();
 
-  bool get canSelectAll => interests.length < UserInterest.values.length;
-
   bool get hasChanges =>
       interests.length != saved.length || !interests.containsAll(saved);
 

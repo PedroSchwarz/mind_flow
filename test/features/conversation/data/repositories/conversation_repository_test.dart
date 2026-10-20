@@ -14,7 +14,9 @@ import 'package:mindflow/features/conversation/data/stores/conversations_store.d
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
 import 'package:mindflow/features/conversation/domain/enums/message_role.dart';
 import 'package:mindflow/features/study/data/models/quiz.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/topics/data/models/custom_topic.dart';
+import 'package:mindflow/features/topics/data/models/topic_catalog.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 
 void main() {
   late AppDatabase db;
@@ -476,6 +478,35 @@ void main() {
       expect(system, contains('beginner'));
       expect(system, contains('music'));
     });
+
+    test(
+      "a custom topic is named to the model by the learner's name",
+      () async {
+        repository = ConversationRepository(
+          genkit: genkit,
+          model: 'fake',
+          store: ConversationsStore(db),
+          topics: () => TopicCatalog([
+            CustomTopic(
+              id: 'topic-1',
+              name: 'Chess',
+              color: .teal,
+              icon: .chess,
+              createdAt: DateTime(2026, 10, 20),
+            ),
+          ]),
+        );
+
+        await repository.generateAnswer(
+          'Best opening?',
+          interest: const UserInterest('topic-1'),
+        );
+
+        final String? system = systemPrompt(requests.single);
+        expect(system, contains('about Chess'));
+        expect(system, isNot(contains('topic-1')));
+      },
+    );
   });
 
   group('explain', () {

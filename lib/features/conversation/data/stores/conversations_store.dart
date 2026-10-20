@@ -4,7 +4,7 @@ import 'package:mindflow/features/conversation/data/models/answer_insights.dart'
 import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_message.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_summary.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 
 /// All SQL for conversations. Repositories use this, never the table directly.
 class ConversationsStore {

@@ -4,7 +4,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/home/presentation/widgets/conversation_history.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 import 'package:mindflow/l10n/l10n.dart';
 
 void main() {

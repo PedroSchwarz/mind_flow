@@ -6,6 +6,7 @@ import 'package:mindflow/features/profile/presentation/bloc/account_cubit.dart';
 import 'package:mindflow/features/reminders/data/repositories/reminder_repository.dart';
 import 'package:mindflow/features/study/data/repositories/daily_goal_repository.dart';
 import 'package:mindflow/features/study/data/repositories/study_repository.dart';
+import 'package:mindflow/features/topics/data/repositories/topic_repository.dart';
 import 'package:mindflow/features/user/data/repositories/user_repository.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rxdart/rxdart.dart';
@@ -23,6 +24,8 @@ class _MockPathRepository extends Mock implements PathRepository {}
 
 class _MockDailyGoalRepository extends Mock implements DailyGoalRepository {}
 
+class _MockTopicRepository extends Mock implements TopicRepository {}
+
 void main() {
   late _MockUserRepository userRepository;
   late _MockConversationRepository conversationRepository;
@@ -30,6 +33,7 @@ void main() {
   late _MockReminderRepository reminderRepository;
   late _MockPathRepository pathRepository;
   late _MockDailyGoalRepository dailyGoalRepository;
+  late _MockTopicRepository topicRepository;
   late BehaviorSubject<int> count;
 
   setUp(() {
@@ -39,6 +43,7 @@ void main() {
     reminderRepository = _MockReminderRepository();
     pathRepository = _MockPathRepository();
     dailyGoalRepository = _MockDailyGoalRepository();
+    topicRepository = _MockTopicRepository();
     count = BehaviorSubject.seeded(3);
     when(
       () => conversationRepository.watchCount(),
@@ -48,6 +53,7 @@ void main() {
     when(() => reminderRepository.clear()).thenAnswer((_) async {});
     when(() => pathRepository.clear()).thenAnswer((_) async {});
     when(() => dailyGoalRepository.clear()).thenAnswer((_) async {});
+    when(() => topicRepository.clear()).thenAnswer((_) async {});
     when(() => userRepository.clear()).thenAnswer((_) async {});
   });
 
@@ -60,6 +66,7 @@ void main() {
     reminderRepository: reminderRepository,
     pathRepository: pathRepository,
     dailyGoalRepository: dailyGoalRepository,
+    topicRepository: topicRepository,
   );
 
   const loaded = AccountState(conversationCount: 3);
@@ -118,7 +125,7 @@ void main() {
   );
 
   blocTest<AccountCubit, AccountState>(
-    'logout deletes the conversations, study data, paths and reminders, then the user',
+    'logout deletes the conversations, study data, paths, topics and reminders, then the user',
     build: build,
     seed: () => loaded,
     act: (cubit) => cubit.logout(),
@@ -130,6 +137,7 @@ void main() {
       () => conversationRepository.clear(),
       () => studyRepository.clear(),
       () => pathRepository.clear(),
+      () => topicRepository.clear(),
       () => reminderRepository.clear(),
       () => dailyGoalRepository.clear(),
       () => userRepository.clear(),

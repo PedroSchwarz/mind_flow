@@ -100,10 +100,7 @@ class StreakGoalCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                AppButton.text(
-                  onPressed: onChangeGoal,
-                  label: l10n.goalChange,
-                ),
+                AppButton.text(onPressed: onChangeGoal, label: l10n.goalChange),
               ],
             ),
           ],

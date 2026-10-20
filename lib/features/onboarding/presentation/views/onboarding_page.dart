@@ -197,9 +197,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
             builder: (context, state) {
               return InterestsGrid(
                 interests: state.interests,
-                canSelectAll: state.canSelectAll,
                 onSelected: _cubit.toggleInterest,
                 onSelectAll: _cubit.selectAllInterests,
+                onDeleted: _cubit.forgetInterest,
                 error: _buildError(error: state.error, l10n: l10n),
                 hint: state.hasInterests ? null : l10n.onboardingInterestsHint,
               );

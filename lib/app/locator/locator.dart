@@ -32,6 +32,10 @@ import 'package:mindflow/features/study/data/stores/study_store.dart';
 import 'package:mindflow/features/study/presentation/progress/bloc/progress_cubit.dart';
 import 'package:mindflow/features/study/presentation/quiz/bloc/quiz_cubit.dart';
 import 'package:mindflow/features/study/presentation/review/bloc/review_cubit.dart';
+import 'package:mindflow/features/topics/data/models/custom_topic.dart';
+import 'package:mindflow/features/topics/data/repositories/topic_repository.dart';
+import 'package:mindflow/features/topics/data/stores/topics_store.dart';
+import 'package:mindflow/features/topics/presentation/bloc/topic_editor_cubit.dart';
 import 'package:mindflow/features/user/data/repositories/user_repository.dart';
 
 final GetIt locator = GetIt.instance;
@@ -73,6 +77,31 @@ Future<void> configureDependencies() async {
       AppDatabase.new,
       dispose: (database) => database.close(),
     )
+    ..registerLazySingleton<TopicsStore>(
+      () => TopicsStore(locator<AppDatabase>()),
+    )
+    // Async init: every screen names topics, so they're read before the
+    // first one shows.
+    ..registerSingletonAsync<TopicRepository>(
+      () async {
+        final repository = TopicRepository(
+          store: locator<TopicsStore>(),
+          userRepository: locator<UserRepository>(),
+          genkit: genkit,
+          model: model,
+        );
+        await repository.load();
+        return repository;
+      },
+      dependsOn: [SecureStorage],
+      dispose: (repository) => repository.dispose(),
+    )
+    ..registerFactoryParam<TopicEditorCubit, CustomTopic?, void>(
+      (topic, _) => TopicEditorCubit(
+        topicRepository: locator<TopicRepository>(),
+        topic: topic,
+      ),
+    )
     ..registerLazySingleton<ConversationsStore>(
       () => ConversationsStore(locator<AppDatabase>()),
     )
@@ -81,6 +110,7 @@ Future<void> configureDependencies() async {
         genkit: genkit,
         store: locator<ConversationsStore>(),
         model: model,
+        topics: () => locator<TopicRepository>().current,
       );
     })
     ..registerLazySingleton<PathsStore>(
@@ -91,6 +121,7 @@ Future<void> configureDependencies() async {
         genkit: genkit,
         store: locator<PathsStore>(),
         model: model,
+        topics: () => locator<TopicRepository>().current,
       ),
     )
     ..registerFactory<PathCubit>(
@@ -135,7 +166,9 @@ Future<void> configureDependencies() async {
         pathRepository: locator<PathRepository>(),
       );
     })
-    ..registerLazySingleton<LessonExporter>(LessonExporter.new)
+    ..registerLazySingleton<LessonExporter>(
+      () => LessonExporter(topics: () => locator<TopicRepository>().current),
+    )
     ..registerFactory<LessonExportCubit>(
       () => LessonExportCubit(exporter: locator<LessonExporter>()),
     )
@@ -185,6 +218,7 @@ Future<void> configureDependencies() async {
         reminderRepository: locator<ReminderRepository>(),
         pathRepository: locator<PathRepository>(),
         dailyGoalRepository: locator<DailyGoalRepository>(),
+        topicRepository: locator<TopicRepository>(),
       );
     })
     ..registerFactory<ConversationThreadCubit>(() {

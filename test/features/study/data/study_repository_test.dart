@@ -14,7 +14,7 @@ import 'package:mindflow/features/study/data/repositories/study_repository.dart'
 import 'package:mindflow/features/study/data/stores/study_store.dart';
 import 'package:mindflow/features/study/domain/enums/review_grade.dart';
 import 'package:mindflow/features/study/domain/level/level_recommendation.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 
 void main() {
   late AppDatabase db;

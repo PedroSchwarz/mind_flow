@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:mindflow/app/design_system/design_system.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
-import 'package:mindflow/features/user/presentation/extensions/user_interest_color.dart';
-import 'package:mindflow/features/user/presentation/extensions/user_interest_icon.dart';
+import 'package:mindflow/features/topics/presentation/extensions/user_interest_display.dart';
+import 'package:mindflow/features/topics/presentation/widgets/topic_scope.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 import 'package:mindflow/features/user/presentation/extensions/user_interest_starters.dart';
 import 'package:mindflow/l10n/l10n.dart';
 
@@ -25,7 +25,11 @@ class StarterQuestions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    final List<StarterQuestion> starters = starterQuestionsFor(interests, l10n);
+    final List<StarterQuestion> starters = starterQuestionsFor(
+      interests,
+      TopicScope.of(context),
+      l10n,
+    );
     if (starters.isEmpty) return const SizedBox.shrink();
 
     return AppCard(
@@ -88,7 +92,7 @@ class _StarterRow extends StatelessWidget {
     final AppColorScheme colors = context.colors;
 
     return Material(
-      color: starter.interest.unselectedColor,
+      color: starter.interest.unselectedColor(context),
       borderRadius: _radius,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -103,7 +107,7 @@ class _StarterRow extends StatelessWidget {
             child: Row(
               children: [
                 Icon(
-                  starter.interest.icon,
+                  starter.interest.icon(context),
                   size: 20,
                   color: colors.textPrimary,
                 ),

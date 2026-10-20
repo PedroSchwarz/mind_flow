@@ -17,8 +17,15 @@ import 'package:mindflow/features/study/data/tables/review_cards.dart';
 import 'package:mindflow/features/study/data/tables/review_logs.dart';
 // The generated part maps `ReviewLogs.grade` to this enum.
 import 'package:mindflow/features/study/domain/enums/review_grade.dart';
-// The generated part maps `ConversationEntries.interest` to this enum.
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+// The generated part maps the `starters` column to this converter.
+import 'package:mindflow/features/topics/data/converters/string_list_converter.dart';
+import 'package:mindflow/features/topics/data/tables/custom_topics.dart';
+// The generated part maps `CustomTopics.color` and `.icon` to these enums.
+import 'package:mindflow/features/topics/domain/enums/topic_color.dart';
+import 'package:mindflow/features/topics/domain/enums/topic_icon.dart';
+// The generated part maps the `interest` columns to this model.
+import 'package:mindflow/features/user/data/converters/user_interest_converter.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -33,13 +40,14 @@ part 'app_database.g.dart';
     LearningPaths,
     PathSteps,
     ReviewLogs,
+    CustomTopics,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _open());
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   /// Emits right away and after every write to [tables], for streams that
   /// read several tables themselves.
@@ -102,6 +110,9 @@ class AppDatabase extends _$AppDatabase {
           "'backfill-' || id, id, NULL, last_reviewed_at FROM review_cards "
           'WHERE last_reviewed_at IS NOT NULL',
         );
+      },
+      from7To8: (m, schema) async {
+        await m.createTable(schema.customTopics);
       },
     ),
     beforeOpen: (details) async {

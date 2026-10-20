@@ -9,6 +9,7 @@ import 'package:mindflow/features/conversation/data/models/lesson_diagram.dart';
 import 'package:mindflow/features/conversation/export/lesson_pdf.dart';
 import 'package:mindflow/features/conversation/export/widget_capture.dart';
 import 'package:mindflow/features/conversation/presentation/widgets/lesson_diagram_view.dart';
+import 'package:mindflow/features/topics/data/models/topic_catalog.dart';
 import 'package:mindflow/l10n/l10n.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -18,8 +19,10 @@ class LessonExporter {
   LessonExporter({
     Future<LessonPdfFonts?> Function()? loadFonts,
     Future<bool> Function(Uint8List bytes, String filename)? share,
+    TopicCatalog Function()? topics,
   }) : _loadFonts = loadFonts ?? _googleFonts,
-       _share = share ?? _systemShare;
+       _share = share ?? _systemShare,
+       _topics = topics ?? (() => const TopicCatalog());
 
   /// Diagrams are drawn this wide, then scaled to the page: about the
   /// width of a phone, where their layout was designed.
@@ -27,6 +30,9 @@ class LessonExporter {
 
   final Future<LessonPdfFonts?> Function() _loadFonts;
   final Future<bool> Function(Uint8List bytes, String filename) _share;
+
+  /// The current topics, to name the learner's own.
+  final TopicCatalog Function() _topics;
 
   /// Builds the PDF in [locale]'s language and shares it. Whether the share
   /// sheet completed.
@@ -44,6 +50,7 @@ class LessonExporter {
       l10n: l10n,
       fonts: fonts,
       diagrams: diagrams,
+      topics: _topics(),
     );
     return _share(bytes, fileName(thread.conversation.question));
   }

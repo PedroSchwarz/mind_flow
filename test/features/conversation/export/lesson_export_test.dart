@@ -16,7 +16,7 @@ import 'package:mindflow/features/conversation/export/markdown_pdf.dart';
 import 'package:mindflow/features/conversation/export/widget_capture.dart';
 import 'package:mindflow/features/conversation/presentation/bloc/lesson_export_cubit.dart';
 import 'package:mindflow/features/conversation/presentation/widgets/lesson_diagram_view.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 import 'package:mindflow/l10n/l10n.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pdf/pdf.dart';

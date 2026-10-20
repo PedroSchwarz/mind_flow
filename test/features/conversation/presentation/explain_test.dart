@@ -12,7 +12,7 @@ import 'package:mindflow/features/conversation/domain/enums/learning_level.dart'
 import 'package:mindflow/features/conversation/presentation/explain/bloc/explain_cubit.dart';
 import 'package:mindflow/features/conversation/presentation/explain/widgets/explainable_markdown.dart';
 import 'package:mindflow/features/study/data/repositories/study_repository.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 import 'package:mindflow/l10n/l10n.dart';
 import 'package:mocktail/mocktail.dart';
 

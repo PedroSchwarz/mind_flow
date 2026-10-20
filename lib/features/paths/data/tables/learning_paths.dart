@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/user/data/converters/user_interest_converter.dart';
 
 /// A learning path: a goal broken into lessons taken one after another. Its
 /// steps are in `PathSteps`.
@@ -15,7 +15,8 @@ class LearningPaths extends Table {
   TextColumn get goal => text()();
   TextColumn get title => text()();
   TextColumn get summary => text()();
-  TextColumn get interest => textEnum<UserInterest>().nullable()();
+  TextColumn get interest =>
+      text().map(const UserInterestConverter()).nullable()();
   TextColumn get level => textEnum<LearningLevel>()();
   DateTimeColumn get createdAt => dateTime()();
 

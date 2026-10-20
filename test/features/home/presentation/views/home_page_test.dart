@@ -9,7 +9,7 @@ import 'package:mindflow/features/home/presentation/views/home_page.dart';
 import 'package:mindflow/features/study/domain/enums/daily_goal.dart';
 import 'package:mindflow/features/study/presentation/progress/bloc/progress_cubit.dart';
 import 'package:mindflow/features/user/data/models/user.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 import 'package:mindflow/l10n/l10n.dart';
 
 class _MockHomeCubit extends MockCubit<HomeState> implements HomeCubit {}

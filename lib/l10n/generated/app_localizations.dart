@@ -1593,13 +1593,13 @@ abstract class AppLocalizations {
   /// Starter question about music
   ///
   /// In en, this message translates to:
-  /// **'How does tempo change a song's mood?'**
+  /// **'How does tempo change a song\'\'s mood?'**
   String get starterMusic2;
 
   /// Starter question about gaming
   ///
   /// In en, this message translates to:
-  /// **'What makes a game's difficulty feel fair?'**
+  /// **'What makes a game\'\'s difficulty feel fair?'**
   String get starterGaming1;
 
   /// Starter question about gaming
@@ -1653,8 +1653,158 @@ abstract class AppLocalizations {
   /// Quiz results: confirms review reminders are on
   ///
   /// In en, this message translates to:
-  /// **'Reminders on. We'll nudge you at {time} when cards are due.'**
+  /// **'Reminders on. We\'\'ll nudge you at {time} when cards are due.'**
   String reminderOfferEnabled(String time);
+
+  /// Interests grid: last tile, opens the sheet to make a topic
+  ///
+  /// In en, this message translates to:
+  /// **'Add topic'**
+  String get topicAdd;
+
+  /// Topic editor: title when making a topic
+  ///
+  /// In en, this message translates to:
+  /// **'New topic'**
+  String get topicNewTitle;
+
+  /// Topic editor: title when changing a topic the learner made
+  ///
+  /// In en, this message translates to:
+  /// **'Edit topic'**
+  String get topicEditTitle;
+
+  /// Topic editor: subtitle under the title
+  ///
+  /// In en, this message translates to:
+  /// **'Name it, then pick an icon and a color.'**
+  String get topicEditorMessage;
+
+  /// Topic editor: label above the name field
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get topicNameLabel;
+
+  /// Topic editor: placeholder in the name field
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Chess, History, Investing'**
+  String get topicNameHint;
+
+  /// Topic editor: error when the name matches another topic
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a topic with this name.'**
+  String get topicNameTaken;
+
+  /// Topic editor: label above the icon picker
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get topicIconLabel;
+
+  /// Topic editor: label above the color swatches
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get topicColorLabel;
+
+  /// Topic editor: button that saves a new topic
+  ///
+  /// In en, this message translates to:
+  /// **'Add topic'**
+  String get topicCreate;
+
+  /// Topic editor: button that saves changes to a topic
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get topicSave;
+
+  /// Topic editor: error when the topic could not be stored
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'\'t save the topic. Please try again.'**
+  String get topicSaveError;
+
+  /// Topic editor: button that deletes the topic being edited
+  ///
+  /// In en, this message translates to:
+  /// **'Delete topic'**
+  String get topicDelete;
+
+  /// Dialog title before deleting a topic
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this topic?'**
+  String get topicDeleteTitle;
+
+  /// Dialog message before deleting a topic
+  ///
+  /// In en, this message translates to:
+  /// **'Its conversations, cards and paths stay, without a topic.'**
+  String get topicDeleteMessage;
+
+  /// Interests grid: accessibility label of a custom topic's edit button
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {topic}'**
+  String topicEdit(String topic);
+
+  /// Interests grid: shown instead of the add tile once the limit is reached
+  ///
+  /// In en, this message translates to:
+  /// **'You can make up to {count} topics.'**
+  String topicLimitReached(int count);
+
+  /// Topic editor: name of a color swatch, read by screen readers
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get topicColorBlue;
+
+  /// Topic editor: name of a color swatch, read by screen readers
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get topicColorGreen;
+
+  /// Topic editor: name of a color swatch, read by screen readers
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get topicColorOrange;
+
+  /// Topic editor: name of a color swatch, read by screen readers
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get topicColorRed;
+
+  /// Topic editor: name of a color swatch, read by screen readers
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get topicColorPink;
+
+  /// Topic editor: name of a color swatch, read by screen readers
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get topicColorPurple;
+
+  /// Topic editor: name of a color swatch, read by screen readers
+  ///
+  /// In en, this message translates to:
+  /// **'Amber'**
+  String get topicColorAmber;
+
+  /// Topic editor: name of a color swatch, read by screen readers
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get topicColorTeal;
 }
 
 class _AppLocalizationsDelegate

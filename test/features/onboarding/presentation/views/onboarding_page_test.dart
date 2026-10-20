@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mindflow/app/locator/locator.dart';
 import 'package:mindflow/features/onboarding/presentation/bloc/onboarding_cubit.dart';
 import 'package:mindflow/features/onboarding/presentation/views/onboarding_page.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 import 'package:mindflow/l10n/l10n.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -101,9 +101,7 @@ void main() {
     expect(find.text('Pick at least one to continue.'), findsNothing);
   });
 
-  testWidgets('system back on the interests goes back a step', (
-    tester,
-  ) async {
+  testWidgets('system back on the interests goes back a step', (tester) async {
     await pump(tester, interestsStep);
 
     await tester.binding.handlePopRoute();

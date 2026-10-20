@@ -5,7 +5,7 @@ import 'package:mindflow/features/study/data/models/review_card.dart';
 import 'package:mindflow/features/study/domain/enums/review_grade.dart';
 import 'package:mindflow/features/study/domain/level/level_recommendation.dart';
 import 'package:mindflow/features/study/domain/scheduling/card_schedule.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 
 /// What progress is computed from, read in one go.
 typedef StudyRecords = ({

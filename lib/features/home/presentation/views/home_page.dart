@@ -23,8 +23,9 @@ import 'package:mindflow/features/study/presentation/progress/views/progress_pag
 import 'package:mindflow/features/study/presentation/progress/widgets/streak_chip.dart';
 import 'package:mindflow/features/study/presentation/quiz/views/quiz_page.dart';
 import 'package:mindflow/features/study/presentation/review/views/review_page.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
-import 'package:mindflow/features/user/presentation/extensions/user_interest_label.dart';
+import 'package:mindflow/features/topics/presentation/extensions/user_interest_display.dart';
+import 'package:mindflow/features/topics/presentation/widgets/topic_scope.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 import 'package:mindflow/l10n/l10n.dart';
 
 /// Ask anything, get an answer with study notes, then keep going: continue
@@ -194,11 +195,11 @@ class _HomePageState extends State<HomePage> {
                   if (state.userInterests.isEmpty) {
                     return const SizedBox.shrink();
                   }
-                  // Enum order, so the chips don't shuffle between launches.
+                  // Catalog order, so the chips don't shuffle between launches.
                   return InterestFilterBar(
-                    interests: UserInterest.values
-                        .where(state.userInterests.contains)
-                        .toList(),
+                    interests: TopicScope.of(
+                      context,
+                    ).ordered(state.userInterests),
                     selected: state.selectedInterest,
                     onSelected: _cubit.toggleInterest,
                     noneLabel: l10n.filterAll,
@@ -578,7 +579,7 @@ class _RecentConversations extends StatelessWidget {
               conversations: history,
               emptyMessage: interest == null
                   ? l10n.homeNoConversations
-                  : l10n.homeStartConversation(interest.label(l10n)),
+                  : l10n.homeStartConversation(interest.label(context)),
             );
           },
         ),

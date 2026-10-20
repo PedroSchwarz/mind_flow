@@ -3,8 +3,7 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:gap/gap.dart';
 import 'package:mindflow/app/design_system/design_system.dart';
 import 'package:mindflow/features/study/data/models/review_card.dart';
-import 'package:mindflow/features/user/presentation/extensions/user_interest_color.dart';
-import 'package:mindflow/features/user/presentation/extensions/user_interest_label.dart';
+import 'package:mindflow/features/topics/presentation/extensions/user_interest_display.dart';
 import 'package:mindflow/features/user/presentation/widgets/interest_tag.dart';
 import 'package:mindflow/l10n/l10n.dart';
 
@@ -54,8 +53,8 @@ class Flashcard extends StatelessWidget {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: InterestTag(
-                    label: interest.label(l10n),
-                    color: interest.unselectedColor,
+                    label: interest.label(context),
+                    color: interest.unselectedColor(context),
                   ),
                 ),
                 const Gap(AppSpacing.xl),
