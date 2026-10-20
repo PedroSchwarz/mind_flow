@@ -144,11 +144,7 @@ class _Marker extends StatelessWidget {
       .locked => (
         colors.backgroundMuted,
         null,
-        Icon(
-          AppIcons.lock,
-          size: AppSpacing.xl,
-          color: colors.textTertiary,
-        ),
+        Icon(AppIcons.lock, size: AppSpacing.xl, color: colors.textTertiary),
       ),
     };
 

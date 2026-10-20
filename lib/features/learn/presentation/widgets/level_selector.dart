@@ -58,10 +58,14 @@ class _LevelOption extends StatelessWidget {
         duration: const Duration(milliseconds: 150),
         curve: Curves.easeOut,
         decoration: BoxDecoration(
-          color: isSelected ? colors.interactiveSecondary : colors.backgroundCard,
+          color: isSelected
+              ? colors.interactiveSecondary
+              : colors.backgroundCard,
           borderRadius: const BorderRadius.all(Radius.circular(AppSpacing.lg)),
           border: Border.all(
-            color: isSelected ? colors.interactivePrimary : colors.borderDefault,
+            color: isSelected
+                ? colors.interactivePrimary
+                : colors.borderDefault,
             width: isSelected ? 2 : 1,
           ),
         ),

@@ -85,10 +85,7 @@ class AppButton extends StatelessWidget {
     final Widget? leading = isLoading
         ? SizedBox.square(
             dimension: _iconSize - 4,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: foreground,
-            ),
+            child: CircularProgressIndicator(strokeWidth: 2, color: foreground),
           )
         : switch (icon) {
             final IconData icon => Icon(icon, size: _iconSize),

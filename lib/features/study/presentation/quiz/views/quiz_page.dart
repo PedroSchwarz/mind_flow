@@ -453,7 +453,11 @@ class _Results extends StatelessWidget {
                   expand: true,
                 ),
               ] else
-                AppButton(onPressed: onDone, label: l10n.quizDone, expand: true),
+                AppButton(
+                  onPressed: onDone,
+                  label: l10n.quizDone,
+                  expand: true,
+                ),
               const Gap(AppSpacing.sm),
               AppButton.text(
                 onPressed: onRetake,

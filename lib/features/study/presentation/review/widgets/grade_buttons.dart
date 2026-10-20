@@ -72,6 +72,7 @@ class _GradeButton extends StatelessWidget {
 
   /// When the card comes back with this grade.
   final String delay;
+
   /// The tile's fill, and its edge's hue; the label stays in primary text
   /// for contrast.
   final (Color background, Color accent) tone;

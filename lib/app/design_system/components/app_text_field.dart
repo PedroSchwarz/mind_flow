@@ -93,7 +93,9 @@ class _AppTextFieldState extends State<AppTextField> {
           duration: const Duration(milliseconds: 150),
           curve: Curves.easeOut,
           decoration: BoxDecoration(
-            borderRadius: const BorderRadius.all(Radius.circular(AppSpacing.lg)),
+            borderRadius: const BorderRadius.all(
+              Radius.circular(AppSpacing.lg),
+            ),
             boxShadow: [
               if (showHalo)
                 BoxShadow(

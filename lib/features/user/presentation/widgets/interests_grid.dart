@@ -80,11 +80,7 @@ class InterestsGrid extends StatelessWidget {
           const Gap(AppSpacing.lg),
           Row(
             children: [
-              Icon(
-                AppIcons.info,
-                size: 20,
-                color: context.colors.statusError,
-              ),
+              Icon(AppIcons.info, size: 20, color: context.colors.statusError),
               const Gap(AppSpacing.md),
               Expanded(
                 child: Text(
@@ -182,7 +178,9 @@ class _InterestTile extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: context.textTheme.bodyLarge?.copyWith(
-                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w500,
                     ),
                   ),
                 ],

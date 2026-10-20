@@ -219,7 +219,10 @@ class _MenuTile extends StatelessWidget {
           color: context.colors.textSecondary,
         ),
       ),
-      trailing: Icon(AppIcons.chevronRight, color: context.colors.textSecondary),
+      trailing: Icon(
+        AppIcons.chevronRight,
+        color: context.colors.textSecondary,
+      ),
       shape: const RoundedRectangleBorder(),
       onTap: onTap,
     );

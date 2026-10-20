@@ -83,22 +83,19 @@ class _OnboardingPageState extends State<OnboardingPage> {
                         duration: const Duration(milliseconds: 250),
                         switchInCurve: Curves.easeOut,
                         switchOutCurve: Curves.easeIn,
-                        transitionBuilder: (child, animation) =>
-                            FadeTransition(
-                              opacity: animation,
-                              child: SlideTransition(
-                                position: Tween(
-                                  begin: const Offset(0.04, 0),
-                                  end: Offset.zero,
-                                ).animate(animation),
-                                child: child,
-                              ),
-                            ),
+                        transitionBuilder: (child, animation) => FadeTransition(
+                          opacity: animation,
+                          child: SlideTransition(
+                            position: Tween(
+                              begin: const Offset(0.04, 0),
+                              end: Offset.zero,
+                            ).animate(animation),
+                            child: child,
+                          ),
+                        ),
                         child: switch (step) {
                           OnboardingStep.username => _buildUsernameStep(l10n),
-                          OnboardingStep.interests => _buildInterestsStep(
-                            l10n,
-                          ),
+                          OnboardingStep.interests => _buildInterestsStep(l10n),
                         },
                       ),
                     ),
