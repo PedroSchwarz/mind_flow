@@ -4,11 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mindflow/app/design_system/app_color_scheme.dart';
-import 'package:mindflow/app/design_system/app_spacing.dart';
-import 'package:mindflow/app/design_system/app_theme.dart';
+import 'package:mindflow/app/design_system/design_system.dart';
 import 'package:mindflow/app/locator/locator.dart';
-import 'package:mindflow/app/widgets/send_button.dart';
 import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:mindflow/features/conversation/presentation/views/conversation_thread_page.dart';
@@ -18,14 +15,19 @@ import 'package:mindflow/features/home/presentation/bloc/home_cubit.dart';
 import 'package:mindflow/features/home/presentation/widgets/answer_view.dart';
 import 'package:mindflow/features/home/presentation/widgets/conversation_history.dart';
 import 'package:mindflow/features/home/presentation/widgets/interest_filter_bar.dart';
+import 'package:mindflow/features/learn/presentation/views/learn_page.dart';
 import 'package:mindflow/features/profile/presentation/views/profile_page.dart';
 import 'package:mindflow/features/study/presentation/progress/bloc/progress_cubit.dart';
 import 'package:mindflow/features/study/presentation/progress/views/progress_page.dart';
 import 'package:mindflow/features/study/presentation/progress/widgets/streak_chip.dart';
+import 'package:mindflow/features/study/presentation/quiz/views/quiz_page.dart';
+import 'package:mindflow/features/study/presentation/review/views/review_page.dart';
 import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 import 'package:mindflow/features/user/presentation/extensions/user_interest_label.dart';
 import 'package:mindflow/l10n/l10n.dart';
 
+/// Ask anything, get an answer with study notes, then keep going: continue
+/// the thread, take a quiz, review cards or start a lesson.
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -38,7 +40,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   late final HomeCubit _cubit;
 
-  /// The streak and today's goal, for the chip.
+  /// The streak and today's goal, for the chip, and the cards due.
   late final ProgressCubit _progressCubit;
 
   /// Owned here so the field can be cleared when the cubit resets the
@@ -60,7 +62,10 @@ class _HomePageState extends State<HomePage> {
     super.dispose();
   }
 
-  void _submit() => unawaited(_cubit.submit());
+  void _submit() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    unawaited(_cubit.submit());
+  }
 
   void _openThread(Conversation conversation) {
     unawaited(
@@ -82,6 +87,15 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  void _quiz(Conversation conversation) {
+    unawaited(
+      context.pushNamed<void>(
+        QuizPage.routeName,
+        pathParameters: {'id': conversation.id},
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
@@ -96,47 +110,58 @@ class _HomePageState extends State<HomePage> {
       listener: (context, state) => _questionController.text = state.question,
       child: Scaffold(
         appBar: AppBar(
-          leading: BlocSelector<HomeCubit, HomeState, String?>(
-            bloc: _cubit,
-            selector: (state) => state.user?.username,
-            builder: (context, username) {
-              if (username == null || username.isEmpty) {
-                return const SizedBox.shrink();
-              }
-              return IconButton(
-                tooltip: l10n.profileOpen,
-                onPressed: () =>
-                    unawaited(context.pushNamed<void>(ProfilePage.routeName)),
-                icon: CircleAvatar(
-                  radius: AppSpacing.xl,
-                  // characters: the first grapheme, so an emoji or accented
-                  // initial isn't cut in half.
-                  child: Text(username.characters.first.toUpperCase()),
-                ),
-              );
-            },
-          ),
-          title: Column(
-            crossAxisAlignment: .start,
-            mainAxisSize: .min,
+          toolbarHeight: 64,
+          titleSpacing: AppSpacing.xl,
+          title: Row(
             children: [
               BlocSelector<HomeCubit, HomeState, String?>(
                 bloc: _cubit,
                 selector: (state) => state.user?.username,
                 builder: (context, username) {
-                  if (username == null) return const SizedBox.shrink();
-                  return Text(
-                    l10n.homeGreeting(
-                      PartOfDay.of(DateTime.now()).name,
-                      username,
+                  if (username == null || username.isEmpty) {
+                    return const SizedBox.shrink();
+                  }
+                  return Padding(
+                    padding: const EdgeInsets.only(right: AppSpacing.lg),
+                    child: _Avatar(
+                      username: username,
+                      tooltip: l10n.profileOpen,
+                      onTap: () => unawaited(
+                        context.pushNamed<void>(ProfilePage.routeName),
+                      ),
                     ),
                   );
                 },
               ),
-              Text(
-                l10n.homeTitle,
-                style: context.textTheme.bodyMedium?.copyWith(
-                  color: context.colors.textSecondary,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    BlocSelector<HomeCubit, HomeState, String?>(
+                      bloc: _cubit,
+                      selector: (state) => state.user?.username,
+                      builder: (context, username) {
+                        if (username == null) return const SizedBox.shrink();
+                        return Text(
+                          l10n.homeGreeting(
+                            PartOfDay.of(DateTime.now()).name,
+                            username,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        );
+                      },
+                    ),
+                    Text(
+                      l10n.homeTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.textTheme.bodyMedium?.copyWith(
+                        color: context.colors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -150,12 +175,14 @@ class _HomePageState extends State<HomePage> {
                     unawaited(context.pushNamed<void>(ProgressPage.routeName)),
               ),
             ),
-            const Gap(AppSpacing.lg),
+            const Gap(AppSpacing.xl),
           ],
         ),
         body: CustomScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           slivers: [
             const SliverGap(AppSpacing.md),
+            // The interest is the new question's, and filters the history.
             SliverToBoxAdapter(
               child: BlocBuilder<HomeCubit, HomeState>(
                 bloc: _cubit,
@@ -173,57 +200,21 @@ class _HomePageState extends State<HomePage> {
                         .toList(),
                     selected: state.selectedInterest,
                     onSelected: _cubit.toggleInterest,
+                    noneLabel: l10n.filterAll,
+                    onClear: _cubit.clearInterest,
                   );
                 },
               ),
             ),
+            const SliverGap(AppSpacing.lg),
             SliverPadding(
-              padding: const .symmetric(horizontal: AppSpacing.xl),
-              sliver: SliverList.list(
-                children: [
-                  BlocSelector<HomeCubit, HomeState, bool>(
-                    bloc: _cubit,
-                    selector: (state) => state.selectedInterest != null,
-                    builder: (context, hasFilters) {
-                      return Align(
-                        alignment: .centerLeft,
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 400),
-                          child: hasFilters
-                              ? ActionChip(
-                                  onPressed: _cubit.clearInterest,
-                                  avatar: const Icon(Icons.close),
-                                  label: Text(l10n.homeClearFilters),
-                                )
-                              : const SizedBox.shrink(),
-                        ),
-                      );
-                    },
-                  ),
-                  const Gap(AppSpacing.md),
-                  TextField(
-                    controller: _questionController,
-                    onTapOutside: (_) {
-                      FocusManager.instance.primaryFocus?.unfocus();
-                    },
-                    onChanged: _cubit.questionChanged,
-                    decoration: .new(
-                      hint: Text(l10n.messageHint),
-                      label: Text(l10n.messageLabel),
-                      suffixIcon: BlocSelector<HomeCubit, HomeState, bool>(
-                        bloc: _cubit,
-                        selector: (state) => state.canSubmit,
-                        builder: (context, canSubmit) => SendButton(
-                          tooltip: l10n.startConversation,
-                          onPressed: canSubmit ? _submit : null,
-                        ),
-                      ),
-                    ),
-                    minLines: 1,
-                    maxLines: 10,
-                    textCapitalization: .sentences,
-                  ),
-                ],
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+              sliver: SliverToBoxAdapter(
+                child: _AskComposer(
+                  cubit: _cubit,
+                  controller: _questionController,
+                  onSubmit: _submit,
+                ),
               ),
             ),
             // Its own sliver, so the answer's title can stay pinned above it.
@@ -236,53 +227,55 @@ class _HomePageState extends State<HomePage> {
                 onDismissConversation: _cubit.onDismissConversation,
                 onContinueConversation: _openThread,
                 onAskFollowUp: _askFollowUp,
+                onQuiz: _quiz,
+                onRetry: _submit,
               ),
             ),
             const SliverGap(AppSpacing.xxxl),
-            const SliverToBoxAdapter(child: Divider()),
+            SliverToBoxAdapter(
+              child: SectionHeader(title: l10n.homeKeepLearning),
+            ),
+            const SliverGap(AppSpacing.sm),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+              sliver: SliverToBoxAdapter(
+                child: BlocSelector<ProgressCubit, ProgressState, int>(
+                  bloc: _progressCubit,
+                  selector: (state) => state.progress?.dueCardCount ?? 0,
+                  builder: (context, dueCount) => _QuickActions(
+                    dueCount: dueCount,
+                    onReview: () => context.goNamed(ReviewPage.routeName),
+                    onLearn: () => context.goNamed(LearnPage.routeName),
+                  ),
+                ),
+              ),
+            ),
+            const SliverGap(AppSpacing.xxxl),
             // Stays under the app bar while the conversations scroll; opaque so
             // the rows don't show through it.
             PinnedHeaderSliver(
               child: ColoredBox(
                 color: Theme.of(context).scaffoldBackgroundColor,
                 child: Padding(
-                  padding: const .fromLTRB(
-                    AppSpacing.xl,
-                    AppSpacing.md,
-                    AppSpacing.md,
-                    AppSpacing.md,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          l10n.homeRecentConversations,
-                          style: context.textTheme.titleLarge,
-                        ),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                  child: BlocSelector<HomeCubit, HomeState, String>(
+                    bloc: _cubit,
+                    selector: (state) => state.conversationCount,
+                    builder: (context, count) => SectionHeader(
+                      title: l10n.homeRecentConversations,
+                      count: count,
+                      actionLabel: l10n.historySeeAll,
+                      onAction: () => context.goNamed(HistoryPage.routeName),
+                      padding: const EdgeInsets.only(
+                        left: AppSpacing.xl,
+                        right: AppSpacing.md,
                       ),
-                      const Gap(AppSpacing.xl),
-                      BlocSelector<HomeCubit, HomeState, String>(
-                        bloc: _cubit,
-                        selector: (state) => state.conversationCount,
-                        builder: (context, count) {
-                          return Text(
-                            count,
-                            style: context.textTheme.bodyMedium?.copyWith(
-                              color: context.colors.textSecondary,
-                            ),
-                          );
-                        },
-                      ),
-                      const Gap(AppSpacing.md),
-                      TextButton(
-                        onPressed: () => context.goNamed(HistoryPage.routeName),
-                        child: Text(l10n.historySeeAll),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
             ),
+            const SliverGap(AppSpacing.sm),
             BlocBuilder<HomeCubit, HomeState>(
               bloc: _cubit,
               buildWhen: (previous, current) =>
@@ -308,8 +301,215 @@ class _HomePageState extends State<HomePage> {
                 );
               },
             ),
-            const SliverGap(AppSpacing.xxxl),
+            const SliverGap(AppSpacing.xxxxl),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The question field and the button that asks it.
+class _AskComposer extends StatelessWidget {
+  const _AskComposer({
+    required this.cubit,
+    required this.controller,
+    required this.onSubmit,
+  });
+
+  final HomeCubit cubit;
+  final TextEditingController controller;
+  final VoidCallback onSubmit;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppTextField(
+          controller: controller,
+          label: l10n.homeAskLabel,
+          hint: l10n.messageHint,
+          onChanged: cubit.questionChanged,
+          minLines: 2,
+          maxLines: 8,
+          textCapitalization: TextCapitalization.sentences,
+        ),
+        const Gap(AppSpacing.lg),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.homeAskHelper,
+                style: context.textTheme.bodySmall?.copyWith(
+                  color: context.colors.textSecondary,
+                ),
+              ),
+            ),
+            const Gap(AppSpacing.lg),
+            BlocSelector<HomeCubit, HomeState, (bool, bool)>(
+              bloc: cubit,
+              selector: (state) =>
+                  (state.canSubmit, state.answer is AnswerLoading),
+              builder: (context, submit) {
+                final (bool canSubmit, bool isLoading) = submit;
+                return AppButton(
+                  label: l10n.homeAsk,
+                  icon: AppIcons.send,
+                  isLoading: isLoading,
+                  onPressed: canSubmit || isLoading ? onSubmit : null,
+                );
+              },
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Shortcuts to the other ways of learning: due cards first, then lessons.
+class _QuickActions extends StatelessWidget {
+  const _QuickActions({
+    required this.dueCount,
+    required this.onReview,
+    required this.onLearn,
+  });
+
+  final int dueCount;
+  final VoidCallback onReview;
+  final VoidCallback onLearn;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: _QuickAction(
+              icon: AppIcons.style,
+              title: l10n.navReview,
+              subtitle: l10n.reviewDueCount(dueCount),
+              isHighlighted: dueCount > 0,
+              onTap: onReview,
+            ),
+          ),
+          const Gap(AppSpacing.lg),
+          Expanded(
+            child: _QuickAction(
+              icon: AppIcons.school,
+              title: l10n.homeQuickLearn,
+              subtitle: l10n.learnSubtitle,
+              onTap: onLearn,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuickAction extends StatelessWidget {
+  const _QuickAction({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    this.isHighlighted = false,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  /// Something is waiting here: the subtitle takes the brand color.
+  final bool isHighlighted;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppColorScheme colors = context.colors;
+
+    return AppCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              IconTile(icon: icon, filled: isHighlighted),
+              const Spacer(),
+              Icon(
+                AppIcons.arrowForward,
+                size: 20,
+                color: colors.textSecondary,
+              ),
+            ],
+          ),
+          const Gap(AppSpacing.lg),
+          Text(title, style: context.textTheme.titleSmall),
+          const Gap(AppSpacing.xs),
+          Text(
+            subtitle,
+            style: context.textTheme.bodySmall?.copyWith(
+              color: isHighlighted ? colors.textBrand : colors.textSecondary,
+              fontWeight: isHighlighted ? FontWeight.w600 : null,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The learner's initial: opens the profile.
+class _Avatar extends StatelessWidget {
+  const _Avatar({
+    required this.username,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  final String username;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppColorScheme colors = context.colors;
+
+    return Tooltip(
+      message: tooltip,
+      child: Semantics(
+        button: true,
+        label: tooltip,
+        excludeSemantics: true,
+        child: Material(
+          color: colors.interactiveSecondary,
+          shape: const CircleBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: SizedBox.square(
+              dimension: 44,
+              child: Center(
+                child: Text(
+                  // characters: the first grapheme, so an emoji or accented
+                  // initial isn't cut in half.
+                  username.characters.first.toUpperCase(),
+                  style: context.textTheme.titleMedium?.copyWith(
+                    color: colors.onInteractiveSecondary,
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );

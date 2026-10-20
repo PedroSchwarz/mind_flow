@@ -107,7 +107,7 @@ abstract class AppLocalizations {
   /// App bar subtitle of the home page, below the greeting
   ///
   /// In en, this message translates to:
-  /// **'What do you wanna talk about?'**
+  /// **'What do you want to learn today?'**
   String get homeTitle;
 
   /// App bar title of the home page, greeting the user by the time of day
@@ -1397,6 +1397,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Conversation'**
   String get exportConversation;
+
+  /// Filter chip that shows every interest
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// Label above the question field on Home
+  ///
+  /// In en, this message translates to:
+  /// **'Ask anything'**
+  String get homeAskLabel;
+
+  /// Button that sends the question on Home
+  ///
+  /// In en, this message translates to:
+  /// **'Ask'**
+  String get homeAsk;
+
+  /// Next to the Ask button on Home
+  ///
+  /// In en, this message translates to:
+  /// **'Answers come with study notes you can quiz yourself on.'**
+  String get homeAskHelper;
+
+  /// Home section with shortcuts to Review and Learn
+  ///
+  /// In en, this message translates to:
+  /// **'Keep learning'**
+  String get homeKeepLearning;
+
+  /// Shortcut to the Learn tab
+  ///
+  /// In en, this message translates to:
+  /// **'Start a lesson'**
+  String get homeQuickLearn;
+
+  /// Under the disabled lesson buttons while the topic is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Type what you want to learn to start.'**
+  String get learnStartHint;
+
+  /// Under the right option once a quiz answer is revealed
+  ///
+  /// In en, this message translates to:
+  /// **'Correct'**
+  String get quizOptionCorrect;
+
+  /// Under the wrong option the learner picked
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer'**
+  String get quizOptionYours;
+
+  /// Quiz results button that opens Review, where missed questions are due now
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Review the missed card} other{Review {count} missed cards}}'**
+  String quizReviewMissed(int count);
+
+  /// Review tab button when every card is done
+  ///
+  /// In en, this message translates to:
+  /// **'Learn something new'**
+  String get reviewLearnSomethingNew;
+
+  /// Onboarding progress
+  ///
+  /// In en, this message translates to:
+  /// **'Step {current} of {total}'**
+  String onboardingStepOf(int current, int total);
+
+  /// Title of the first onboarding step
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Mindflow'**
+  String get onboardingWelcomeTitle;
+
+  /// Below the first onboarding title
+  ///
+  /// In en, this message translates to:
+  /// **'Ask anything, learn at your level, then lock it in with quizzes and review cards.'**
+  String get onboardingWelcomeMessage;
+
+  /// Title of the interests onboarding step
+  ///
+  /// In en, this message translates to:
+  /// **'What are you curious about?'**
+  String get onboardingInterestsTitle;
+
+  /// Below the interests onboarding title
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a few topics. Lessons and suggestions lean on them, and you can change them anytime.'**
+  String get onboardingInterestsMessage;
+
+  /// Button to the next onboarding step
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get onboardingContinue;
 }
 
 class _AppLocalizationsDelegate

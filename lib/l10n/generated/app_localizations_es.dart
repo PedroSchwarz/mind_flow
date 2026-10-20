@@ -12,7 +12,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get appTitle => 'Mindflow';
 
   @override
-  String get homeTitle => '¿De qué quieres hablar?';
+  String get homeTitle => '¿Qué quieres aprender hoy?';
 
   @override
   String homeGreeting(String period, String username) {
@@ -848,4 +848,68 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get exportConversation => 'Conversación';
+
+  @override
+  String get filterAll => 'Todos';
+
+  @override
+  String get homeAskLabel => 'Pregunta lo que quieras';
+
+  @override
+  String get homeAsk => 'Preguntar';
+
+  @override
+  String get homeAskHelper =>
+      'Las respuestas incluyen notas de estudio para ponerte a prueba.';
+
+  @override
+  String get homeKeepLearning => 'Sigue aprendiendo';
+
+  @override
+  String get homeQuickLearn => 'Empezar una lección';
+
+  @override
+  String get learnStartHint => 'Escribe lo que quieres aprender para empezar.';
+
+  @override
+  String get quizOptionCorrect => 'Correcta';
+
+  @override
+  String get quizOptionYours => 'Tu respuesta';
+
+  @override
+  String quizReviewMissed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Repasar $count tarjetas falladas',
+      one: 'Repasar la tarjeta fallada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewLearnSomethingNew => 'Aprender algo nuevo';
+
+  @override
+  String onboardingStepOf(int current, int total) {
+    return 'Paso $current de $total';
+  }
+
+  @override
+  String get onboardingWelcomeTitle => 'Te damos la bienvenida a Mindflow';
+
+  @override
+  String get onboardingWelcomeMessage =>
+      'Pregunta lo que quieras, aprende a tu nivel y afiánzalo con cuestionarios y tarjetas de repaso.';
+
+  @override
+  String get onboardingInterestsTitle => '¿Qué te da curiosidad?';
+
+  @override
+  String get onboardingInterestsMessage =>
+      'Elige algunos temas. Las lecciones y sugerencias se basan en ellos, y puedes cambiarlos cuando quieras.';
+
+  @override
+  String get onboardingContinue => 'Continuar';
 }

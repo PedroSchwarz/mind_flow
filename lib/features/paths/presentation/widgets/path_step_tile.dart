@@ -126,7 +126,7 @@ class _Marker extends StatelessWidget {
         colors.interactivePrimary,
         null,
         Icon(
-          Icons.check,
+          AppIcons.check,
           size: AppSpacing.xl,
           color: colors.onInteractivePrimary,
         ),
@@ -144,11 +144,7 @@ class _Marker extends StatelessWidget {
       .locked => (
         colors.backgroundMuted,
         null,
-        Icon(
-          Icons.lock_outline,
-          size: AppSpacing.xl,
-          color: colors.textTertiary,
-        ),
+        Icon(AppIcons.lock, size: AppSpacing.xl, color: colors.textTertiary),
       ),
     };
 
@@ -215,7 +211,7 @@ class _Actions extends StatelessWidget {
         children: [
           FilledButton.icon(
             onPressed: onStart,
-            icon: const Icon(Icons.school_outlined),
+            icon: const Icon(AppIcons.school),
             label: Text(l10n.pathStartLesson),
           ),
           const Gap(AppSpacing.md),
@@ -232,7 +228,7 @@ class _Actions extends StatelessWidget {
             children: [
               FilledButton.icon(
                 onPressed: () => onTakeQuiz(lesson),
-                icon: const Icon(Icons.quiz_outlined),
+                icon: const Icon(AppIcons.quiz),
                 label: Text(l10n.pathTakeQuiz),
               ),
               OutlinedButton(

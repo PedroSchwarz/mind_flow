@@ -86,7 +86,7 @@ class StudyNotesPlaceholder extends StatelessWidget {
 
     return Row(
       children: [
-        Icon(Icons.auto_awesome_outlined, size: AppSpacing.xl, color: color),
+        Icon(AppIcons.autoAwesome, size: AppSpacing.xl, color: color),
         const Gap(AppSpacing.md),
         // The shimmer repaints every frame; keep that inside this line.
         RepaintBoundary(
@@ -115,7 +115,7 @@ class _Takeaways extends StatelessWidget {
     final Color accent = context.colors.textBrand;
 
     return _NotesSection(
-      icon: Icons.lightbulb_outline,
+      icon: AppIcons.lightbulb,
       title: context.l10n.insightsTakeaways,
       initiallyExpanded: initiallyExpanded,
       child: Column(
@@ -131,7 +131,7 @@ class _Takeaways extends StatelessWidget {
                     // Centers the icon on the first line.
                     padding: const .only(top: AppSpacing.xs),
                     child: Icon(
-                      Icons.check_circle_outline,
+                      AppIcons.checkCircle,
                       size: AppSpacing.xl,
                       color: accent,
                     ),
@@ -203,13 +203,13 @@ class _Diagram extends StatelessWidget {
     final AppLocalizations l10n = context.l10n;
 
     return _NotesSection(
-      icon: Icons.account_tree_outlined,
+      icon: AppIcons.accountTree,
       title: diagram.title.isEmpty ? l10n.diagramTitle : diagram.title,
       initiallyExpanded: initiallyExpanded,
       trailing: IconButton(
         tooltip: l10n.diagramExpand,
         visualDensity: .compact,
-        icon: const Icon(Icons.open_in_full, size: AppSpacing.xl),
+        icon: const Icon(AppIcons.openInFull, size: AppSpacing.xl),
         onPressed: () => unawaited(_openFullScreen(context)),
       ),
       child: Padding(
@@ -295,7 +295,7 @@ class _NotesSectionState extends State<_NotesSection> {
                     turns: _expanded ? 0.5 : 0,
                     duration: _duration,
                     child: Icon(
-                      Icons.expand_more,
+                      AppIcons.expandMore,
                       color: context.colors.textSecondary,
                     ),
                   ),
@@ -347,7 +347,7 @@ class _FollowUpButton extends StatelessWidget {
         children: [
           Expanded(child: Text(question)),
           const Gap(AppSpacing.md),
-          const Icon(Icons.north_east, size: AppSpacing.xl),
+          const Icon(AppIcons.northEast, size: AppSpacing.xl),
         ],
       ),
     );

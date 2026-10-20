@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:mindflow/app/design_system/design_system.dart';
 import 'package:mindflow/app/locator/locator.dart';
+import 'package:mindflow/features/learn/presentation/views/learn_page.dart';
 import 'package:mindflow/features/study/data/models/review_card.dart';
 import 'package:mindflow/features/study/domain/enums/review_grade.dart';
 import 'package:mindflow/features/study/presentation/review/bloc/review_cubit.dart';
@@ -49,6 +51,8 @@ class _ReviewPageState extends State<ReviewPage> {
 
     return Scaffold(
       appBar: AppBar(
+        toolbarHeight: 64,
+        titleSpacing: AppSpacing.xl,
         title: Column(
           crossAxisAlignment: .start,
           mainAxisSize: .min,
@@ -78,17 +82,27 @@ class _ReviewPageState extends State<ReviewPage> {
           if (cards == null) return const SizedBox.shrink();
           if (cards.isEmpty) {
             return _Message(
-              icon: Icons.style_outlined,
+              icon: AppIcons.style,
               title: l10n.reviewEmptyTitle,
               message: l10n.reviewEmptyMessage,
+              action: AppButton(
+                onPressed: () => context.goNamed(LearnPage.routeName),
+                icon: AppIcons.school,
+                label: l10n.homeQuickLearn,
+              ),
             );
           }
           if (current == null) {
             final DateTime? nextDueAt = state.nextDueAt;
             final locale = Localizations.localeOf(context).toString();
             return _Message(
-              icon: Icons.task_alt,
+              icon: AppIcons.taskAlt,
               title: l10n.reviewDoneTitle,
+              action: AppButton.tonal(
+                onPressed: () => context.goNamed(LearnPage.routeName),
+                icon: AppIcons.school,
+                label: l10n.reviewLearnSomethingNew,
+              ),
               message: [
                 if (state.reviewedCount > 0)
                   l10n.reviewSessionCount(state.reviewedCount),
@@ -104,6 +118,7 @@ class _ReviewPageState extends State<ReviewPage> {
           return _Session(
             card: current,
             remaining: state.dueCards.length,
+            reviewed: state.reviewedCount,
             state: state,
             onReveal: _cubit.reveal,
             onGrade: (grade) => unawaited(_cubit.grade(grade)),
@@ -118,6 +133,7 @@ class _Session extends StatelessWidget {
   const _Session({
     required this.card,
     required this.remaining,
+    required this.reviewed,
     required this.state,
     required this.onReveal,
     required this.onGrade,
@@ -125,6 +141,9 @@ class _Session extends StatelessWidget {
 
   final ReviewCard card;
   final int remaining;
+
+  /// Cards graded in this session, for the progress bar.
+  final int reviewed;
   final ReviewState state;
   final VoidCallback onReveal;
   final ValueChanged<ReviewGrade> onGrade;
@@ -140,13 +159,33 @@ class _Session extends StatelessWidget {
           child: ListView(
             padding: const .all(AppSpacing.xl),
             children: [
-              Text(
-                l10n.reviewRemaining(remaining),
-                style: context.textTheme.labelLarge?.copyWith(
-                  color: context.colors.textSecondary,
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: const .all(.circular(AppSpacing.sm)),
+                      // Slides to the new value instead of jumping.
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween(end: reviewed / (reviewed + remaining)),
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeOutCubic,
+                        builder: (context, value, _) => LinearProgressIndicator(
+                          value: value,
+                          minHeight: AppSpacing.md,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const Gap(AppSpacing.lg),
+                  Text(
+                    l10n.reviewRemaining(remaining),
+                    style: context.textTheme.labelLarge?.copyWith(
+                      color: context.colors.textSecondary,
+                    ),
+                  ),
+                ],
               ),
-              const Gap(AppSpacing.md),
+              const Gap(AppSpacing.xl),
               // A new key per card, so the next one slides in.
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 250),
@@ -164,6 +203,8 @@ class _Session extends StatelessWidget {
                   key: ValueKey(card.id),
                   card: card,
                   isRevealed: state.isRevealed,
+                  // The whole card reveals the answer: a bigger target.
+                  onReveal: state.isRevealed ? null : onReveal,
                 ),
               ),
             ],
@@ -184,9 +225,11 @@ class _Session extends StatelessWidget {
                     now: state.now,
                     onGrade: onGrade,
                   )
-                : FilledButton(
+                : AppButton(
                     onPressed: onReveal,
-                    child: Text(l10n.reviewShowAnswer),
+                    icon: AppIcons.touchApp,
+                    label: l10n.reviewShowAnswer,
+                    expand: true,
                   ),
           ),
         ),
@@ -200,38 +243,23 @@ class _Message extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.message,
+    this.action,
   });
 
   final IconData icon;
   final String title;
   final String message;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
-        padding: const .all(AppSpacing.xxxl),
-        child: Column(
-          mainAxisSize: .min,
-          children: [
-            Icon(icon, size: 56, color: context.colors.textBrand),
-            const Gap(AppSpacing.xl),
-            Text(
-              title,
-              textAlign: .center,
-              style: context.textTheme.titleLarge,
-            ),
-            if (message.isNotEmpty) ...[
-              const Gap(AppSpacing.md),
-              Text(
-                message,
-                textAlign: .center,
-                style: context.textTheme.bodyMedium?.copyWith(
-                  color: context.colors.textSecondary,
-                ),
-              ),
-            ],
-          ],
+      child: SingleChildScrollView(
+        child: EmptyState(
+          icon: icon,
+          title: title,
+          message: message,
+          action: action,
         ),
       ),
     );

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mindflow/app/design_system/app_icons.dart';
 import 'package:mindflow/app/locator/locator.dart';
 import 'package:mindflow/features/reminders/data/models/reminder_settings.dart';
 import 'package:mindflow/features/reminders/presentation/bloc/reminder_settings_cubit.dart';
@@ -72,7 +73,7 @@ class _ReminderSettingsPageState extends State<ReminderSettingsPage> {
             return ListView(
               children: [
                 SwitchListTile(
-                  secondary: const Icon(Icons.notifications_outlined),
+                  secondary: const Icon(AppIcons.notifications),
                   title: Text(l10n.remindersEnabled),
                   subtitle: Text(l10n.remindersEnabledSubtitle),
                   value: settings.isEnabled,
@@ -84,7 +85,7 @@ class _ReminderSettingsPageState extends State<ReminderSettingsPage> {
                 const Divider(),
                 ListTile(
                   enabled: settings.isEnabled && !state.isBusy,
-                  leading: const Icon(Icons.schedule_outlined),
+                  leading: const Icon(AppIcons.schedule),
                   title: Text(l10n.remindersTime),
                   subtitle: Text(formatReminderTime(context, settings)),
                   onTap: () => unawaited(_pickTime(settings)),

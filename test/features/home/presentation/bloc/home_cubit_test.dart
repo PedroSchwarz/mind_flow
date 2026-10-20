@@ -697,6 +697,7 @@ void main() {
           answer: const AnswerState.loading(partial: '…'),
         ),
         idle.copyWith(
+          question: 'Q',
           answer: const AnswerState.failure(QuestionFailure.quotaExceeded),
         ),
       ],
@@ -723,6 +724,7 @@ void main() {
           answer: const AnswerState.loading(partial: '…'),
         ),
         idle.copyWith(
+          question: 'Q',
           answer: const AnswerState.failure(QuestionFailure.unknown),
         ),
       ],

@@ -15,7 +15,9 @@ import 'package:mindflow/features/reminders/presentation/views/reminder_settings
 import 'package:mindflow/features/study/presentation/progress/views/progress_page.dart';
 import 'package:mindflow/features/user/data/models/user.dart';
 import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/user/presentation/extensions/user_interest_color.dart';
 import 'package:mindflow/features/user/presentation/extensions/user_interest_label.dart';
+import 'package:mindflow/features/user/presentation/widgets/interest_tag.dart';
 import 'package:mindflow/l10n/l10n.dart';
 
 /// The profile menu: each row opens the page that changes it.
@@ -59,52 +61,68 @@ class _ProfilePageState extends State<ProfilePage> {
           // Logged out: the page is on its way out.
           if (user == null) return const SizedBox.shrink();
 
+          final List<Widget> rows = [
+            _MenuTile(
+              icon: AppIcons.person,
+              title: l10n.profileUsername,
+              subtitle: user.username,
+              onTap: () => _open(EditUsernamePage.routeName),
+            ),
+            _MenuTile(
+              icon: AppIcons.interests,
+              title: l10n.profileInterests,
+              // Enum order, like the chips on the home page.
+              subtitle: UserInterest.values
+                  .where(user.interests.contains)
+                  .map((interest) => interest.label(l10n))
+                  .join(', '),
+              onTap: () => _open(EditInterestsPage.routeName),
+            ),
+            _MenuTile(
+              icon: AppIcons.insights,
+              title: l10n.profileProgress,
+              subtitle: l10n.profileProgressSubtitle,
+              onTap: () => _open(ProgressPage.routeName),
+            ),
+            // Only where notifications can be scheduled.
+            if (locator<ReviewNotifications>().isSupported)
+              _MenuTile(
+                icon: AppIcons.notifications,
+                title: l10n.profileReminders,
+                subtitle: l10n.profileRemindersSubtitle,
+                onTap: () => _open(ReminderSettingsPage.routeName),
+              ),
+            _MenuTile(
+              icon: AppIcons.manageAccounts,
+              title: l10n.profileAccount,
+              subtitle: l10n.profileAccountSubtitle,
+              onTap: () => _open(AccountPage.routeName),
+            ),
+          ];
+
           return ListView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.xl,
+              AppSpacing.md,
+              AppSpacing.xl,
+              AppSpacing.xxxl,
+            ),
             children: [
-              _ProfileHeader(username: user.username),
-              const Divider(),
-              _MenuTile(
-                icon: Icons.person_outline,
-                title: l10n.profileUsername,
-                subtitle: user.username,
-                onTap: () => _open(EditUsernamePage.routeName),
-              ),
-              const Divider(),
-              _MenuTile(
-                icon: Icons.interests_outlined,
-                title: l10n.profileInterests,
-                // Enum order, like the chips on the home page.
-                subtitle: UserInterest.values
-                    .where(user.interests.contains)
-                    .map((interest) => interest.label(l10n))
-                    .join(', '),
-                onTap: () => _open(EditInterestsPage.routeName),
-              ),
-              const Divider(),
-              _MenuTile(
-                icon: Icons.insights_outlined,
-                title: l10n.profileProgress,
-                subtitle: l10n.profileProgressSubtitle,
-                onTap: () => _open(ProgressPage.routeName),
-              ),
-              const Divider(),
-              // Only where notifications can be scheduled.
-              if (locator<ReviewNotifications>().isSupported) ...[
-                _MenuTile(
-                  icon: Icons.notifications_outlined,
-                  title: l10n.profileReminders,
-                  subtitle: l10n.profileRemindersSubtitle,
-                  onTap: () => _open(ReminderSettingsPage.routeName),
+              _ProfileHeader(user: user),
+              const Gap(AppSpacing.xxl),
+              // One grouped card: the rows read as a single settings list.
+              AppCard(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                child: Column(
+                  children: [
+                    for (final (int index, Widget row) in rows.indexed) ...[
+                      if (index > 0)
+                        const Divider(indent: 72, endIndent: AppSpacing.xl),
+                      row,
+                    ],
+                  ],
                 ),
-                const Divider(),
-              ],
-              _MenuTile(
-                icon: Icons.manage_accounts_outlined,
-                title: l10n.profileAccount,
-                subtitle: l10n.profileAccountSubtitle,
-                onTap: () => _open(AccountPage.routeName),
               ),
-              const Divider(),
             ],
           );
         },
@@ -114,31 +132,61 @@ class _ProfilePageState extends State<ProfilePage> {
 }
 
 class _ProfileHeader extends StatelessWidget {
-  const _ProfileHeader({required this.username});
+  const _ProfileHeader({required this.user});
 
-  final String username;
+  final User user;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const .all(AppSpacing.xxxl),
+    final AppColorScheme colors = context.colors;
+    final AppLocalizations l10n = context.l10n;
+
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.xxl),
       child: Column(
         children: [
-          CircleAvatar(
-            radius: AppSpacing.xxxxl + AppSpacing.md,
-            // characters: the first grapheme, so an emoji or accented
-            // initial isn't cut in half.
-            child: Text(
-              username.characters.first.toUpperCase(),
-              style: context.textTheme.headlineMedium,
+          SizedBox.square(
+            dimension: 72,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.interactiveSecondary,
+                shape: BoxShape.circle,
+              ),
+              child: Center(
+                child: Text(
+                  // characters: the first grapheme, so an emoji or accented
+                  // initial isn't cut in half.
+                  user.username.characters.first.toUpperCase(),
+                  style: context.textTheme.headlineMedium?.copyWith(
+                    color: colors.onInteractiveSecondary,
+                  ),
+                ),
+              ),
             ),
           ),
           const Gap(AppSpacing.lg),
           Text(
-            username,
+            user.username,
             style: context.textTheme.titleLarge,
-            textAlign: .center,
+            textAlign: TextAlign.center,
           ),
+          if (user.interests.isNotEmpty) ...[
+            const Gap(AppSpacing.lg),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                // Enum order, like the chips on the home page.
+                for (final UserInterest interest in UserInterest.values)
+                  if (user.interests.contains(interest))
+                    InterestTag(
+                      label: interest.label(l10n),
+                      color: interest.unselectedColor,
+                    ),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -161,10 +209,21 @@ class _MenuTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: Icon(icon),
-      title: Text(title),
-      subtitle: Text(subtitle, maxLines: 1, overflow: .ellipsis),
-      trailing: const Icon(Icons.chevron_right),
+      leading: IconTile(icon: icon),
+      title: Text(title, style: context.textTheme.titleSmall),
+      subtitle: Text(
+        subtitle,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: context.textTheme.bodySmall?.copyWith(
+          color: context.colors.textSecondary,
+        ),
+      ),
+      trailing: Icon(
+        AppIcons.chevronRight,
+        color: context.colors.textSecondary,
+      ),
+      shape: const RoundedRectangleBorder(),
       onTap: onTap,
     );
   }

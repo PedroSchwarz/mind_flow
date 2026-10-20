@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:mindflow/app/design_system/design_system.dart';
+import 'package:mindflow/l10n/l10n.dart';
 
 /// How an option looks once the right answer is revealed.
 enum QuizOptionStatus {
@@ -32,6 +33,12 @@ class QuizOptionTile extends StatelessWidget {
 
   static const BorderRadius _radius = .all(.circular(AppSpacing.lg));
 
+  String? _resultLabel(BuildContext context) => switch (status) {
+    .correct => context.l10n.quizOptionCorrect,
+    .wrong => context.l10n.quizOptionYours,
+    .open || .dimmed => null,
+  };
+
   @override
   Widget build(BuildContext context) {
     final AppColorScheme colors = context.colors;
@@ -56,16 +63,37 @@ class QuizOptionTile extends StatelessWidget {
           child: InkWell(
             borderRadius: _radius,
             onTap: status == .open ? onTap : null,
-            child: Padding(
-              padding: const .all(AppSpacing.lg),
-              child: Row(
-                children: [
-                  _Marker(index: index, status: status),
-                  const Gap(AppSpacing.lg),
-                  Expanded(
-                    child: Text(text, style: context.textTheme.bodyLarge),
-                  ),
-                ],
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
+              child: Padding(
+                padding: const .all(AppSpacing.lg),
+                child: Row(
+                  children: [
+                    _Marker(index: index, status: status),
+                    const Gap(AppSpacing.lg),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: .start,
+                        children: [
+                          Text(text, style: context.textTheme.bodyLarge),
+                          // A word too, so the result never rests on color.
+                          if (_resultLabel(context) case final String label)
+                            Padding(
+                              padding: const .only(top: AppSpacing.xs),
+                              child: Text(
+                                label,
+                                style: context.textTheme.labelMedium?.copyWith(
+                                  color: status == .correct
+                                      ? colors.statusSuccess
+                                      : colors.statusError,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -88,8 +116,12 @@ class _Marker extends StatelessWidget {
     return SizedBox.square(
       dimension: AppSpacing.xxxl + AppSpacing.sm,
       child: switch (status) {
-        .correct => Icon(Icons.check_circle, color: colors.statusSuccess),
-        .wrong => Icon(Icons.cancel, color: colors.statusError),
+        .correct => Icon(
+          AppIcons.checkCircle,
+          fill: 1,
+          color: colors.statusSuccess,
+        ),
+        .wrong => Icon(AppIcons.cancel, fill: 1, color: colors.statusError),
         .open || .dimmed => DecoratedBox(
           decoration: BoxDecoration(
             shape: .circle,

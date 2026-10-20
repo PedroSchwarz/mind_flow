@@ -172,12 +172,13 @@ class HomeCubit extends Cubit<HomeState> {
     } on QuestionException catch (e, st) {
       addError(e, st);
       if (isClosed) return;
-      emit(state.copyWith(answer: .failure(e.failure), question: ''));
+      // The question stays in the field, so trying again is one tap.
+      emit(state.copyWith(answer: .failure(e.failure)));
       return;
     } on Exception catch (e, st) {
       addError(e, st);
       if (isClosed) return;
-      emit(state.copyWith(answer: const .failure(.unknown), question: ''));
+      emit(state.copyWith(answer: const .failure(.unknown)));
       return;
     }
 

@@ -125,17 +125,22 @@ class _ConversationThreadPageState extends State<ConversationThreadPage> {
               // Only between replies: a quiz covers the whole thread.
               selector: (state) =>
                   state.isSending ? null : state.thread?.conversation.id,
-              builder: (context, conversationId) => IconButton(
-                tooltip: l10n.quizAction,
-                onPressed: conversationId == null
-                    ? null
-                    : () => unawaited(
-                        context.pushNamed<void>(
-                          QuizPage.routeName,
-                          pathParameters: {'id': conversationId},
+              // Labelled, not just an icon: quizzing is the next step after
+              // a lesson, so it should be easy to find.
+              builder: (context, conversationId) => Padding(
+                padding: const .only(left: AppSpacing.sm),
+                child: AppButton.tonal(
+                  onPressed: conversationId == null
+                      ? null
+                      : () => unawaited(
+                          context.pushNamed<void>(
+                            QuizPage.routeName,
+                            pathParameters: {'id': conversationId},
+                          ),
                         ),
-                      ),
-                icon: const Icon(Icons.quiz_outlined),
+                  icon: AppIcons.quiz,
+                  label: l10n.quizAction,
+                ),
               ),
             ),
             BlocSelector<
@@ -164,10 +169,11 @@ class _ConversationThreadPageState extends State<ConversationThreadPage> {
                               dimension: AppSpacing.xxl,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Icon(Icons.ios_share),
+                          : const Icon(AppIcons.iosShare),
                     ),
                   ),
             ),
+            const Gap(AppSpacing.sm),
           ],
         ),
         body: Column(
@@ -264,10 +270,10 @@ class _LessonFailed extends StatelessWidget {
               style: context.textTheme.bodyLarge,
             ),
             const Gap(AppSpacing.xl),
-            FilledButton.tonalIcon(
+            AppButton.tonal(
               onPressed: onRetry,
-              icon: const Icon(Icons.refresh),
-              label: Text(l10n.lessonRetry),
+              icon: AppIcons.refresh,
+              label: l10n.lessonRetry,
             ),
           ],
         ),

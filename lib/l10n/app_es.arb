@@ -1,7 +1,7 @@
 {
   "@@locale": "es",
   "appTitle": "Mindflow",
-  "homeTitle": "¿De qué quieres hablar?",
+  "homeTitle": "¿Qué quieres aprender hoy?",
   "homeGreeting": "{period, select, morning{Buenos días, {username}} afternoon{Buenas tardes, {username}} other{Buenas noches, {username}}}",
   "messageLabel": "Mensaje",
   "messageHint": "¿De qué quieres hablar?",
@@ -214,5 +214,22 @@
   "exportFailed": "No se pudo crear el PDF. Inténtalo de nuevo.",
   "exportFooter": "Exportado desde Mindflow el {date}",
   "exportPage": "Página {page} de {total}",
-  "exportConversation": "Conversación"
+  "exportConversation": "Conversación",
+  "filterAll": "Todos",
+  "homeAskLabel": "Pregunta lo que quieras",
+  "homeAsk": "Preguntar",
+  "homeAskHelper": "Las respuestas incluyen notas de estudio para ponerte a prueba.",
+  "homeKeepLearning": "Sigue aprendiendo",
+  "homeQuickLearn": "Empezar una lección",
+  "learnStartHint": "Escribe lo que quieres aprender para empezar.",
+  "quizOptionCorrect": "Correcta",
+  "quizOptionYours": "Tu respuesta",
+  "quizReviewMissed": "{count, plural, =1{Repasar la tarjeta fallada} other{Repasar {count} tarjetas falladas}}",
+  "reviewLearnSomethingNew": "Aprender algo nuevo",
+  "onboardingStepOf": "Paso {current} de {total}",
+  "onboardingWelcomeTitle": "Te damos la bienvenida a Mindflow",
+  "onboardingWelcomeMessage": "Pregunta lo que quieras, aprende a tu nivel y afiánzalo con cuestionarios y tarjetas de repaso.",
+  "onboardingInterestsTitle": "¿Qué te da curiosidad?",
+  "onboardingInterestsMessage": "Elige algunos temas. Las lecciones y sugerencias se basan en ellos, y puedes cambiarlos cuando quieras.",
+  "onboardingContinue": "Continuar"
 }

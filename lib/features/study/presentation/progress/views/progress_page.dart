@@ -52,6 +52,7 @@ class _ProgressPageState extends State<ProgressPage> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
+    final double safeAreaBottom = MediaQuery.viewPaddingOf(context).bottom;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.progressTitle)),
@@ -75,29 +76,29 @@ class _ProgressPageState extends State<ProgressPage> {
               _StatGrid(
                 stats: [
                   (
-                    icon: Icons.chat_bubble_outline,
+                    icon: AppIcons.chatBubble,
                     value: '${progress.questionCount}',
                     label: l10n.progressQuestions,
                   ),
                   (
-                    icon: Icons.school_outlined,
+                    icon: AppIcons.school,
                     value: '${progress.lessonCount}',
                     label: l10n.progressLessons,
                   ),
                   (
-                    icon: Icons.quiz_outlined,
+                    icon: AppIcons.quiz,
                     value: '${progress.quizCount}',
                     label: l10n.progressQuizzes,
                   ),
                   (
-                    icon: Icons.track_changes,
+                    icon: AppIcons.trackChanges,
                     value: accuracy == null
                         ? '–'
                         : '${(accuracy * 100).round()}%',
                     label: l10n.progressAccuracy,
                   ),
                   (
-                    icon: Icons.workspace_premium_outlined,
+                    icon: AppIcons.workspacePremium,
                     value: l10n.progressMasteredOf(
                       progress.masteredCardCount,
                       progress.cardCount,
@@ -105,15 +106,18 @@ class _ProgressPageState extends State<ProgressPage> {
                     label: l10n.progressCardsMastered,
                   ),
                   (
-                    icon: Icons.style_outlined,
+                    icon: AppIcons.style,
                     value: '${progress.dueCardCount}',
                     label: l10n.progressCardsDue,
                   ),
                 ],
               ),
               const Gap(AppSpacing.xxxl),
-              Text(l10n.progressByTopic, style: context.textTheme.titleMedium),
-              const Gap(AppSpacing.lg),
+              SectionHeader(
+                title: l10n.progressByTopic,
+                padding: EdgeInsets.zero,
+              ),
+              const Gap(AppSpacing.sm),
               if (progress.conversationsByInterest.isEmpty)
                 Text(
                   l10n.progressNoTopics,
@@ -130,6 +134,7 @@ class _ProgressPageState extends State<ProgressPage> {
                     // Most first: the first bar is full.
                     share: count / progress.conversationsByInterest.first.count,
                   ),
+              Gap(safeAreaBottom),
             ],
           );
         },
@@ -179,28 +184,22 @@ class _StatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: context.colors.backgroundCard,
-        borderRadius: const .all(.circular(AppSpacing.xl)),
-      ),
-      child: Padding(
-        padding: const .all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: .start,
-          children: [
-            Icon(stat.icon, color: context.colors.textBrand),
-            const Gap(AppSpacing.md),
-            Text(stat.value, style: context.textTheme.headlineSmall),
-            const Gap(AppSpacing.xs),
-            Text(
-              stat.label,
-              style: context.textTheme.labelMedium?.copyWith(
-                color: context.colors.textSecondary,
-              ),
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: .start,
+        children: [
+          IconTile(icon: stat.icon, size: 36),
+          const Gap(AppSpacing.lg),
+          Text(stat.value, style: context.textTheme.headlineSmall),
+          const Gap(AppSpacing.xs),
+          Text(
+            stat.label,
+            style: context.textTheme.labelMedium?.copyWith(
+              color: context.colors.textSecondary,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -99,9 +99,10 @@ class _ExplainSheetState extends State<_ExplainSheet> {
                               style: context.textTheme.bodyMedium,
                             ),
                             const Gap(AppSpacing.md),
-                            FilledButton.tonal(
+                            AppButton.tonal(
                               onPressed: () => unawaited(_cubit.retry()),
-                              child: Text(l10n.explainRetry),
+                              icon: AppIcons.refresh,
+                              label: l10n.explainRetry,
                             ),
                           ],
                         ),
@@ -124,7 +125,7 @@ class _ExplainSheetState extends State<_ExplainSheet> {
                         if (widget.onAsk != null)
                           OutlinedButton.icon(
                             onPressed: () => _ask(state.phrase),
-                            icon: const Icon(Icons.forum_outlined),
+                            icon: const Icon(AppIcons.forum),
                             label: Text(l10n.explainAskInThread),
                           ),
                       ],
@@ -197,9 +198,9 @@ class _SaveCardButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final (IconData icon, String label) = switch (status) {
-      .saved => (Icons.check, l10n.explainCardSaved),
-      .failed => (Icons.refresh, l10n.explainCardFailed),
-      .none || .saving => (Icons.style_outlined, l10n.explainSaveCard),
+      .saved => (AppIcons.check, l10n.explainCardSaved),
+      .failed => (AppIcons.refresh, l10n.explainCardFailed),
+      .none || .saving => (AppIcons.style, l10n.explainSaveCard),
     };
 
     return FilledButton.icon(

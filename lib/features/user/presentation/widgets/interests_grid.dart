@@ -3,9 +3,12 @@ import 'package:gap/gap.dart';
 import 'package:mindflow/app/design_system/design_system.dart';
 import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 import 'package:mindflow/features/user/presentation/extensions/user_interest_color.dart';
+import 'package:mindflow/features/user/presentation/extensions/user_interest_icon.dart';
 import 'package:mindflow/features/user/presentation/extensions/user_interest_label.dart';
 import 'package:mindflow/l10n/l10n.dart';
 
+/// Every interest as a tile to toggle, with how many are picked and a way
+/// to pick them all. Fills the height it's given.
 class InterestsGrid extends StatelessWidget {
   const InterestsGrid({
     required this.interests,
@@ -27,10 +30,9 @@ class InterestsGrid extends StatelessWidget {
     final AppLocalizations l10n = context.l10n;
 
     return Column(
-      crossAxisAlignment: .stretch,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
-          crossAxisAlignment: .end,
           children: [
             Expanded(
               child: Text(
@@ -38,46 +40,57 @@ class InterestsGrid extends StatelessWidget {
                   interests.length,
                   UserInterest.values.length,
                 ),
-                style: context.textTheme.bodyMedium,
+                style: context.textTheme.labelLarge?.copyWith(
+                  color: context.colors.textSecondary,
+                ),
               ),
             ),
             const Gap(AppSpacing.lg),
-            ActionChip(
-              label: Text(l10n.onboardingSelectAll),
+            AppButton.text(
               onPressed: canSelectAll ? onSelectAll : null,
+              icon: AppIcons.taskAlt,
+              label: l10n.onboardingSelectAll,
             ),
           ],
         ),
-        const Gap(AppSpacing.lg),
+        const Gap(AppSpacing.md),
         Expanded(
           child: GridView.builder(
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
               mainAxisSpacing: AppSpacing.lg,
               crossAxisSpacing: AppSpacing.lg,
-              childAspectRatio: 1.5,
+              childAspectRatio: 1.45,
             ),
             itemCount: UserInterest.values.length,
             itemBuilder: (context, index) {
-              final UserInterest interest = .values[index];
+              final UserInterest interest = UserInterest.values[index];
 
               return _InterestTile(
                 label: interest.label(l10n),
-                unselectedColor: interest.unselectedColor,
-                selectedColor: interest.selectedColor,
+                icon: interest.icon,
+                accent: interest.color,
                 isSelected: interests.contains(interest),
                 onTap: () => onSelected(interest),
               );
             },
           ),
         ),
-        if (error case final String interestError?) ...[
-          const Gap(AppSpacing.xl),
-          Text(
-            interestError,
-            style: context.textTheme.bodyMedium?.copyWith(
-              color: context.colors.statusError,
-            ),
+        if (error case final String interestError) ...[
+          const Gap(AppSpacing.lg),
+          Row(
+            children: [
+              Icon(AppIcons.info, size: 20, color: context.colors.statusError),
+              const Gap(AppSpacing.md),
+              Expanded(
+                child: Text(
+                  interestError,
+                  style: context.textTheme.bodyMedium?.copyWith(
+                    color: context.colors.statusError,
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ],
@@ -85,53 +98,92 @@ class InterestsGrid extends StatelessWidget {
   }
 }
 
+/// An interest to toggle: its icon and name on a 16% tint of its accent,
+/// 50% with a 2px border and a check badge once selected.
 class _InterestTile extends StatelessWidget {
   const _InterestTile({
     required this.label,
-    required this.unselectedColor,
-    required this.selectedColor,
+    required this.icon,
+    required this.accent,
     required this.isSelected,
     required this.onTap,
   });
 
   final String label;
-  final Color unselectedColor;
-  final Color selectedColor;
+  final IconData icon;
+  final Color accent;
   final bool isSelected;
   final VoidCallback onTap;
 
+  static const BorderRadius _radius = BorderRadius.all(
+    Radius.circular(AppSpacing.xl),
+  );
+
   @override
   Widget build(BuildContext context) {
-    final BorderRadius radius = .circular(
-      isSelected ? AppSpacing.xl : AppSpacing.md,
-    );
+    final AppColorScheme colors = context.colors;
 
     return Semantics(
+      button: true,
       selected: isSelected,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
+        duration: const Duration(milliseconds: 150),
         curve: Curves.easeOut,
         decoration: BoxDecoration(
-          border: .all(
-            color: isSelected
-                ? context.colors.borderStrong
-                : context.colors.borderDefault,
+          borderRadius: _radius,
+          color: accent.withValues(alpha: isSelected ? 0.5 : 0.16),
+          border: Border.all(
+            color: isSelected ? colors.textPrimary : Colors.transparent,
+            width: 2,
           ),
-          borderRadius: radius,
-          color: isSelected ? selectedColor : unselectedColor,
         ),
         // Transparent Material above the tint so the ripple stays visible.
         child: Material(
-          type: .transparency,
+          type: MaterialType.transparency,
+          borderRadius: _radius,
+          clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
-            borderRadius: radius,
-            child: Center(
-              child: Text(
-                label,
-                style: context.textTheme.bodyLarge?.copyWith(
-                  fontWeight: isSelected ? .w700 : null,
-                ),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        icon,
+                        size: 28,
+                        fill: isSelected ? 1 : 0,
+                        color: colors.textPrimary,
+                      ),
+                      const Spacer(),
+                      AnimatedScale(
+                        scale: isSelected ? 1 : 0,
+                        duration: const Duration(milliseconds: 150),
+                        curve: Curves.easeOut,
+                        child: Icon(
+                          AppIcons.checkCircle,
+                          size: 22,
+                          fill: 1,
+                          color: colors.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const Spacer(),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.textTheme.bodyLarge?.copyWith(
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

@@ -60,7 +60,7 @@ class LevelSuggestion extends StatelessWidget {
           crossAxisAlignment: .start,
           children: [
             Icon(
-              Icons.auto_awesome_outlined,
+              AppIcons.autoAwesome,
               size: AppSpacing.xxl,
               color: context.colors.textBrand,
             ),

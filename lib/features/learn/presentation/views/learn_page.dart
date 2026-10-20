@@ -6,7 +6,6 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mindflow/app/design_system/design_system.dart';
 import 'package:mindflow/app/locator/locator.dart';
-import 'package:mindflow/app/widgets/send_button.dart';
 import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_summary.dart';
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
@@ -25,8 +24,9 @@ import 'package:mindflow/features/study/domain/level/level_recommendation.dart';
 import 'package:mindflow/features/user/domain/enums/user_interest.dart';
 import 'package:mindflow/l10n/l10n.dart';
 
-/// Guided lessons: a topic, an interest and a level start one in the thread
-/// page, or plan a learning path of several. Quick questions stay on Home.
+/// Guided lessons, built top to bottom: what to learn, its topic and the
+/// level, then one lesson or a learning path of several. Quick questions
+/// stay on Home.
 class LearnPage extends StatefulWidget {
   const LearnPage({super.key});
 
@@ -79,6 +79,13 @@ class _LearnPageState extends State<LearnPage> {
     _cubit.lessonStarted();
   }
 
+  /// Back to no interest in particular.
+  void _clearInterest() {
+    if (_cubit.state.interest case final UserInterest interest) {
+      _cubit.toggleInterest(interest);
+    }
+  }
+
   void _openPath(LearningPath path) {
     unawaited(
       context.pushNamed<void>(
@@ -111,9 +118,11 @@ class _LearnPageState extends State<LearnPage> {
       listener: (context, state) => _topicController.text = state.topic,
       child: Scaffold(
         appBar: AppBar(
+          toolbarHeight: 64,
+          titleSpacing: AppSpacing.xl,
           title: Column(
-            crossAxisAlignment: .start,
-            mainAxisSize: .min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
               Text(l10n.learnTitle),
               Text(
@@ -126,7 +135,28 @@ class _LearnPageState extends State<LearnPage> {
           ),
         ),
         body: CustomScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                AppSpacing.md,
+                AppSpacing.xl,
+                AppSpacing.none,
+              ),
+              sliver: SliverToBoxAdapter(
+                child: AppTextField(
+                  controller: _topicController,
+                  label: l10n.learnTopicLabel,
+                  hint: l10n.learnTopicHint,
+                  onChanged: _cubit.topicChanged,
+                  onSubmitted: (_) => _start(),
+                  maxLines: 4,
+                  textCapitalization: TextCapitalization.sentences,
+                  textInputAction: TextInputAction.go,
+                ),
+              ),
+            ),
             BlocBuilder<LearnCubit, LearnState>(
               bloc: _cubit,
               buildWhen: (previous, current) =>
@@ -138,9 +168,9 @@ class _LearnPageState extends State<LearnPage> {
                 }
                 return SliverList.list(
                   children: [
-                    const Gap(AppSpacing.md),
-                    _SectionTitle(l10n.learnInterestTitle),
-                    const Gap(AppSpacing.md),
+                    const Gap(AppSpacing.xxl),
+                    _FieldLabel(l10n.learnInterestTitle),
+                    const Gap(AppSpacing.sm),
                     // Enum order, so the chips don't shuffle between launches.
                     InterestFilterBar(
                       interests: UserInterest.values
@@ -148,26 +178,20 @@ class _LearnPageState extends State<LearnPage> {
                           .toList(),
                       selected: state.interest,
                       onSelected: _cubit.toggleInterest,
+                      noneLabel: l10n.interestGeneral,
+                      onClear: _clearInterest,
                     ),
                   ],
                 );
               },
             ),
             SliverPadding(
-              padding: const .symmetric(horizontal: AppSpacing.xl),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
               sliver: SliverList.list(
                 children: [
-                  const Gap(AppSpacing.xxxl),
-                  _SectionTitle(l10n.learnLevelTitle, padded: false),
+                  const Gap(AppSpacing.xxl),
+                  _FieldLabel(l10n.learnLevelTitle, padded: false),
                   const Gap(AppSpacing.md),
-                  BlocSelector<LearnCubit, LearnState, LearningLevel>(
-                    bloc: _cubit,
-                    selector: (state) => state.level,
-                    builder: (context, level) => LevelSelector(
-                      selected: level,
-                      onChanged: _cubit.levelChanged,
-                    ),
-                  ),
                   BlocSelector<
                     LearnCubit,
                     LearnState,
@@ -178,62 +202,75 @@ class _LearnPageState extends State<LearnPage> {
                     builder: (context, selection) => AnimatedSize(
                       duration: const Duration(milliseconds: 200),
                       curve: Curves.easeOut,
-                      alignment: .topCenter,
+                      alignment: Alignment.topCenter,
                       child: switch (selection) {
                         (
                           final LevelRecommendation recommendation?,
                           final level,
                         ) =>
                           Padding(
-                            padding: const .only(top: AppSpacing.lg),
+                            padding: const EdgeInsets.only(
+                              bottom: AppSpacing.md,
+                            ),
                             child: LevelSuggestion(
                               recommendation: recommendation,
                               selected: level,
                               onUse: _cubit.useRecommendedLevel,
                             ),
                           ),
-                        (null, _) => const SizedBox(width: .infinity),
+                        (null, _) => const SizedBox(width: double.infinity),
                       },
                     ),
                   ),
-                  const Gap(AppSpacing.xxxl),
-                  TextField(
-                    controller: _topicController,
-                    onTapOutside: (_) {
-                      FocusManager.instance.primaryFocus?.unfocus();
-                    },
-                    onChanged: _cubit.topicChanged,
-                    onSubmitted: (_) => _start(),
-                    decoration: .new(
-                      hint: Text(l10n.learnTopicHint),
-                      label: Text(l10n.learnTopicLabel),
-                      suffixIcon: BlocSelector<LearnCubit, LearnState, bool>(
-                        bloc: _cubit,
-                        selector: (state) => state.canStart,
-                        builder: (context, canStart) => SendButton(
-                          tooltip: l10n.learnStart,
-                          icon: Icons.school_outlined,
-                          onPressed: canStart ? _start : null,
-                        ),
-                      ),
+                  BlocSelector<LearnCubit, LearnState, LearningLevel>(
+                    bloc: _cubit,
+                    selector: (state) => state.level,
+                    builder: (context, level) => LevelSelector(
+                      selected: level,
+                      onChanged: _cubit.levelChanged,
                     ),
-                    minLines: 1,
-                    maxLines: 4,
-                    textCapitalization: .sentences,
-                    textInputAction: .go,
                   ),
-                  const Gap(AppSpacing.md),
-                  // The topic as several lessons in order instead of one.
-                  Align(
-                    alignment: .centerLeft,
-                    child: BlocSelector<LearnCubit, LearnState, bool>(
-                      bloc: _cubit,
-                      selector: (state) => state.canStart,
-                      builder: (context, canStart) => TextButton.icon(
-                        onPressed: canStart ? _planPath : null,
-                        icon: const Icon(Icons.route_outlined),
-                        label: Text(l10n.learnPlanPath),
-                      ),
+                  const Gap(AppSpacing.xxxl),
+                  BlocSelector<LearnCubit, LearnState, bool>(
+                    bloc: _cubit,
+                    selector: (state) => state.canStart,
+                    builder: (context, canStart) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        AppButton(
+                          onPressed: canStart ? _start : null,
+                          icon: AppIcons.school,
+                          label: l10n.learnStart,
+                          expand: true,
+                        ),
+                        const Gap(AppSpacing.md),
+                        // The topic as several lessons in order instead of
+                        // one.
+                        AppButton.tonal(
+                          onPressed: canStart ? _planPath : null,
+                          icon: AppIcons.route,
+                          label: l10n.learnPlanPath,
+                          expand: true,
+                        ),
+                        AnimatedSize(
+                          duration: const Duration(milliseconds: 150),
+                          child: canStart
+                              ? const SizedBox(width: double.infinity)
+                              : Padding(
+                                  padding: const EdgeInsets.only(
+                                    top: AppSpacing.md,
+                                  ),
+                                  child: Text(
+                                    l10n.learnStartHint,
+                                    textAlign: TextAlign.center,
+                                    style: context.textTheme.bodySmall
+                                        ?.copyWith(
+                                          color: context.colors.textSecondary,
+                                        ),
+                                  ),
+                                ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -248,17 +285,22 @@ class _LearnPageState extends State<LearnPage> {
                 }
                 return SliverList.list(
                   children: [
-                    const Gap(AppSpacing.xxl),
-                    _SectionTitle(l10n.learnPathsTitle),
-                    const Gap(AppSpacing.md),
+                    const Gap(AppSpacing.xxxl),
+                    SectionHeader(
+                      title: l10n.learnPathsTitle,
+                      count: '${paths.length}',
+                    ),
+                    const Gap(AppSpacing.sm),
                     SizedBox(
-                      height: 148,
+                      height: 156,
                       child: ListView.separated(
-                        scrollDirection: .horizontal,
-                        padding: const .symmetric(horizontal: AppSpacing.xl),
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.xl,
+                        ),
                         itemCount: paths.length,
                         separatorBuilder: (context, index) =>
-                            const Gap(AppSpacing.md),
+                            const Gap(AppSpacing.lg),
                         itemBuilder: (context, index) => PathCard(
                           path: paths[index],
                           onTap: () => _openPath(paths[index]),
@@ -270,21 +312,25 @@ class _LearnPageState extends State<LearnPage> {
               },
             ),
             const SliverGap(AppSpacing.xxxl),
-            const SliverToBoxAdapter(child: Divider()),
             // Stays under the app bar while the lessons scroll; opaque so the
             // rows don't show through it.
             PinnedHeaderSliver(
               child: ColoredBox(
                 color: Theme.of(context).scaffoldBackgroundColor,
                 child: Padding(
-                  padding: const .all(AppSpacing.xl),
-                  child: Text(
-                    l10n.learnLessonsTitle,
-                    style: context.textTheme.titleLarge,
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                  child: BlocSelector<LearnCubit, LearnState, int?>(
+                    bloc: _cubit,
+                    selector: (state) => state.lessons?.length,
+                    builder: (context, count) => SectionHeader(
+                      title: l10n.learnLessonsTitle,
+                      count: count == null || count == 0 ? null : '$count',
+                    ),
                   ),
                 ),
               ),
             ),
+            const SliverGap(AppSpacing.sm),
             BlocSelector<LearnCubit, LearnState, List<ConversationSummary>?>(
               bloc: _cubit,
               selector: (state) => state.lessons,
@@ -293,38 +339,45 @@ class _LearnPageState extends State<LearnPage> {
                   return const ConversationHistorySkeleton(count: 3);
                 }
                 if (lessons.isEmpty) {
-                  return SliverPadding(
-                    padding: const .symmetric(horizontal: AppSpacing.xl),
-                    sliver: SliverToBoxAdapter(
-                      child: Text(
-                        l10n.learnNoLessons,
-                        style: context.textTheme.bodyMedium?.copyWith(
-                          color: context.colors.textSecondary,
-                        ),
-                      ),
+                  return SliverToBoxAdapter(
+                    child: EmptyState(
+                      icon: AppIcons.school,
+                      title: l10n.learnNoLessons,
+                      compact: true,
                     ),
                   );
                 }
-                return SliverList.separated(
-                  itemCount: lessons.length,
-                  separatorBuilder: (context, index) => const Divider(),
-                  itemBuilder: (context, index) {
-                    final ConversationSummary lesson = lessons[index];
-                    return ConversationDismissible(
-                      id: lesson.conversation.id,
-                      onDelete: () => _cubit.deleteLesson(lesson),
-                      onUndo: () => _cubit.undoDeleteLesson(lesson),
-                      isLesson: true,
-                      child: HistoryConversationTile(
-                        summary: lesson,
-                        onTap: () => _openLesson(lesson.conversation),
-                      ),
-                    );
-                  },
+                return SliverPadding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xl,
+                  ),
+                  sliver: SliverList.separated(
+                    itemCount: lessons.length,
+                    separatorBuilder: (context, index) =>
+                        const Gap(AppSpacing.md),
+                    itemBuilder: (context, index) {
+                      final ConversationSummary lesson = lessons[index];
+                      return ClipRRect(
+                        borderRadius: const BorderRadius.all(
+                          Radius.circular(AppSpacing.xl),
+                        ),
+                        child: ConversationDismissible(
+                          id: lesson.conversation.id,
+                          onDelete: () => _cubit.deleteLesson(lesson),
+                          onUndo: () => _cubit.undoDeleteLesson(lesson),
+                          isLesson: true,
+                          child: HistoryConversationTile(
+                            summary: lesson,
+                            onTap: () => _openLesson(lesson.conversation),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                 );
               },
             ),
-            const SliverGap(AppSpacing.xxxl),
+            const SliverGap(AppSpacing.xxxxl),
           ],
         ),
       ),
@@ -332,8 +385,9 @@ class _LearnPageState extends State<LearnPage> {
   }
 }
 
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.title, {this.padded = true});
+/// Names a part of the lesson form.
+class _FieldLabel extends StatelessWidget {
+  const _FieldLabel(this.title, {this.padded = true});
 
   final String title;
 
@@ -343,10 +397,12 @@ class _SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: .symmetric(horizontal: padded ? AppSpacing.xl : AppSpacing.none),
+      padding: EdgeInsets.symmetric(
+        horizontal: padded ? AppSpacing.xl : AppSpacing.none,
+      ),
       child: Text(
         title,
-        style: context.textTheme.titleSmall?.copyWith(
+        style: context.textTheme.labelLarge?.copyWith(
           color: context.colors.textSecondary,
         ),
       ),

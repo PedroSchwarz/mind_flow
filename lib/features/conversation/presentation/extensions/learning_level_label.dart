@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mindflow/app/design_system/app_icons.dart';
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
 import 'package:mindflow/l10n/l10n.dart';
 
@@ -21,9 +22,9 @@ extension LearningLevelLabel on LearningLevel {
 
   IconData get icon {
     return switch (this) {
-      .beginner => Icons.eco_outlined,
-      .student => Icons.school_outlined,
-      .expert => Icons.workspace_premium_outlined,
+      .beginner => AppIcons.eco,
+      .student => AppIcons.school,
+      .expert => AppIcons.workspacePremium,
     };
   }
 }

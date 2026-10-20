@@ -44,7 +44,7 @@ class StreakChip extends StatelessWidget {
                   share: state.todayShare,
                   size: AppSpacing.xxxxl,
                   child: Icon(
-                    Icons.local_fire_department,
+                    AppIcons.localFireDepartment,
                     size: AppSpacing.xl,
                     color: streak > 0
                         ? colors.statusWarning
