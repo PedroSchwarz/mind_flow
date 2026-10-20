@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mindflow/app/design_system/design_system.dart';
 import 'package:mindflow/app/locator/locator.dart';
@@ -53,6 +54,11 @@ class _EditUsernamePageState extends State<EditUsernamePage> {
             child: Column(
               crossAxisAlignment: .stretch,
               children: [
+                PageHeading(
+                  title: l10n.profileUsernameTitle,
+                  message: l10n.profileUsernameMessage,
+                ),
+                const Gap(AppSpacing.xxxl),
                 BlocSelector<
                   EditUsernameCubit,
                   EditUsernameState,
@@ -64,6 +70,10 @@ class _EditUsernamePageState extends State<EditUsernamePage> {
                     return UsernameForm(
                       initialValue: _cubit.state.username,
                       onChanged: _cubit.usernameChanged,
+                      onSubmitted: (_) {
+                        if (_cubit.state.canSave) _save();
+                      },
+                      autofocus: true,
                       error: switch (error) {
                         .empty => l10n.onboardingUsernameError,
                         .saveFailed => l10n.profileSaveError,

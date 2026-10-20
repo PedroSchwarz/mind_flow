@@ -177,17 +177,26 @@ class _PathView extends StatelessWidget {
         AppSpacing.xxxxl,
       ),
       children: [
-        if (path.summary.isNotEmpty) ...[
-          Text(
-            path.summary,
-            style: context.textTheme.bodyLarge?.copyWith(
-              color: context.colors.textSecondary,
-            ),
+        AppCard(
+          padding: const .all(AppSpacing.xl),
+          child: Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              // The title is in the app bar: the card says where it leads.
+              if (path.summary.isNotEmpty) ...[
+                Text(
+                  path.summary,
+                  style: context.textTheme.bodyMedium?.copyWith(
+                    color: context.colors.textSecondary,
+                  ),
+                ),
+                const Gap(AppSpacing.xl),
+              ],
+              _Progress(path: path),
+            ],
           ),
-          const Gap(AppSpacing.xl),
-        ],
-        _Progress(path: path),
-        const Gap(AppSpacing.xxxl),
+        ),
+        const Gap(AppSpacing.xxl),
         for (final (int index, PathStep step) in path.steps.indexed)
           PathStepTile(
             number: index + 1,
@@ -201,11 +210,29 @@ class _PathView extends StatelessWidget {
           ),
         if (path.isComplete) ...[
           const Gap(AppSpacing.xl),
-          Text(
-            l10n.pathCompleteMessage,
-            textAlign: .center,
-            style: context.textTheme.titleMedium?.copyWith(
-              color: context.colors.textBrand,
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: context.colors.statusSuccessBg,
+              borderRadius: const .all(.circular(AppSpacing.xl)),
+            ),
+            child: Padding(
+              padding: const .all(AppSpacing.xl),
+              child: Row(
+                children: [
+                  Icon(
+                    AppIcons.emojiEvents,
+                    fill: 1,
+                    color: context.colors.statusSuccess,
+                  ),
+                  const Gap(AppSpacing.lg),
+                  Expanded(
+                    child: Text(
+                      l10n.pathCompleteMessage,
+                      style: context.textTheme.titleSmall,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -258,51 +285,80 @@ class _Planning extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color color = context.colors.backgroundMuted;
+    final AppColorScheme colors = context.colors;
+
+    // Opaque masks: the shimmer only paints where they are.
+    Widget bar(double height, {double widthFactor = 1}) => FractionallySizedBox(
+      widthFactor: widthFactor,
+      child: SizedBox(
+        height: height,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.backgroundCard,
+            borderRadius: const .all(.circular(AppSpacing.sm)),
+          ),
+        ),
+      ),
+    );
 
     return ListView(
       padding: const .all(AppSpacing.xl),
       children: [
-        Text(context.l10n.pathPlanning, style: context.textTheme.titleMedium),
-        const Gap(AppSpacing.xxxl),
+        Row(
+          children: [
+            const SizedBox.square(
+              dimension: AppSpacing.xl,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            const Gap(AppSpacing.lg),
+            Text(
+              context.l10n.pathPlanning,
+              style: context.textTheme.titleMedium,
+            ),
+          ],
+        ),
+        const Gap(AppSpacing.xxl),
         // The shimmer repaints every frame; keep that inside the skeleton.
         RepaintBoundary(
-          child: Shimmer.fromColors(
-            baseColor: color,
-            highlightColor: context.colors.backgroundCard,
-            child: Column(
-              children: [
-                for (var i = 0; i < 4; i++)
-                  Padding(
-                    padding: const .only(bottom: AppSpacing.xxxl),
-                    child: Row(
-                      crossAxisAlignment: .start,
-                      children: [
-                        CircleAvatar(
-                          radius: AppSpacing.xl,
-                          backgroundColor: color,
-                        ),
-                        const Gap(AppSpacing.lg),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: .start,
-                            children: [
-                              Container(height: AppSpacing.xl, color: color),
-                              const Gap(AppSpacing.md),
-                              FractionallySizedBox(
-                                widthFactor: 0.7,
-                                child: Container(
-                                  height: AppSpacing.lg,
-                                  color: color,
-                                ),
+          child: ExcludeSemantics(
+            child: Shimmer.fromColors(
+              baseColor: colors.borderSubtle,
+              highlightColor: colors.borderDefault,
+              child: Column(
+                children: [
+                  for (var i = 0; i < 4; i++)
+                    Padding(
+                      padding: const .only(bottom: AppSpacing.xl),
+                      child: Row(
+                        crossAxisAlignment: .start,
+                        children: [
+                          SizedBox.square(
+                            dimension: AppSpacing.xxxxl,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: colors.backgroundCard,
+                                shape: .circle,
                               ),
-                            ],
+                            ),
                           ),
-                        ),
-                      ],
+                          const Gap(AppSpacing.lg),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: .start,
+                              children: [
+                                bar(AppSpacing.xl),
+                                const Gap(AppSpacing.md),
+                                bar(AppSpacing.lg, widthFactor: 0.7),
+                                const Gap(AppSpacing.md),
+                                bar(AppSpacing.lg, widthFactor: 0.5),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -327,30 +383,18 @@ class _Message extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
-        padding: const .all(AppSpacing.xxxl),
-        child: Column(
-          mainAxisSize: .min,
-          children: [
-            Icon(
-              icon,
-              size: AppSpacing.xxxxl,
-              color: context.colors.textSecondary,
+      child: SingleChildScrollView(
+        child: EmptyState(
+          icon: icon,
+          title: message,
+          action: switch ((action, onAction)) {
+            (final String label?, final VoidCallback retry?) => AppButton.tonal(
+              onPressed: retry,
+              icon: AppIcons.refresh,
+              label: label,
             ),
-            const Gap(AppSpacing.lg),
-            Text(
-              message,
-              textAlign: .center,
-              style: context.textTheme.bodyLarge,
-            ),
-            if ((action, onAction) case (
-              final String action?,
-              final VoidCallback onAction?,
-            )) ...[
-              const Gap(AppSpacing.xl),
-              AppButton.tonal(onPressed: onAction, label: action),
-            ],
-          ],
+            _ => null,
+          },
         ),
       ),
     );

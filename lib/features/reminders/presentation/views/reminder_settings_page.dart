@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:mindflow/app/design_system/app_icons.dart';
+import 'package:mindflow/app/design_system/design_system.dart';
 import 'package:mindflow/app/locator/locator.dart';
 import 'package:mindflow/features/reminders/data/models/reminder_settings.dart';
 import 'package:mindflow/features/reminders/presentation/bloc/reminder_settings_cubit.dart';
@@ -71,26 +71,42 @@ class _ReminderSettingsPageState extends State<ReminderSettingsPage> {
             final ReminderSettings settings = state.settings;
 
             return ListView(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                AppSpacing.md,
+                AppSpacing.xl,
+                AppSpacing.xxxl,
+              ),
               children: [
-                SwitchListTile(
-                  secondary: const Icon(AppIcons.notifications),
-                  title: Text(l10n.remindersEnabled),
-                  subtitle: Text(l10n.remindersEnabledSubtitle),
-                  value: settings.isEnabled,
-                  onChanged: state.isBusy
-                      ? null
-                      : (isEnabled) =>
-                            unawaited(_cubit.setEnabled(isEnabled: isEnabled)),
+                SettingsGroup(
+                  children: [
+                    SettingsRow(
+                      icon: AppIcons.notifications,
+                      title: l10n.remindersEnabled,
+                      subtitle: l10n.remindersEnabledSubtitle,
+                      enabled: !state.isBusy,
+                      onTap: () => unawaited(
+                        _cubit.setEnabled(isEnabled: !settings.isEnabled),
+                      ),
+                      trailing: Switch(
+                        value: settings.isEnabled,
+                        onChanged: state.isBusy
+                            ? null
+                            : (isEnabled) => unawaited(
+                                _cubit.setEnabled(isEnabled: isEnabled),
+                              ),
+                      ),
+                    ),
+                    SettingsRow(
+                      enabled: settings.isEnabled && !state.isBusy,
+                      icon: AppIcons.schedule,
+                      title: l10n.remindersTime,
+                      subtitle: formatReminderTime(context, settings),
+                      showChevron: true,
+                      onTap: () => unawaited(_pickTime(settings)),
+                    ),
+                  ],
                 ),
-                const Divider(),
-                ListTile(
-                  enabled: settings.isEnabled && !state.isBusy,
-                  leading: const Icon(AppIcons.schedule),
-                  title: Text(l10n.remindersTime),
-                  subtitle: Text(formatReminderTime(context, settings)),
-                  onTap: () => unawaited(_pickTime(settings)),
-                ),
-                const Divider(),
               ],
             );
           },

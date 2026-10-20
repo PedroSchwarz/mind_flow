@@ -49,29 +49,27 @@ class LevelSuggestion extends StatelessWidget {
       ),
     };
 
+    // Tinted with the brand: it's advice, from the learner's own results.
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: context.colors.backgroundMuted,
+        color: context.colors.backgroundCard,
         borderRadius: const .all(.circular(AppSpacing.lg)),
+        border: .all(color: context.colors.interactiveSecondary, width: 2),
       ),
       child: Padding(
         padding: const .all(AppSpacing.lg),
         child: Row(
           crossAxisAlignment: .start,
           children: [
-            Icon(
-              AppIcons.autoAwesome,
-              size: AppSpacing.xxl,
-              color: context.colors.textBrand,
-            ),
-            const Gap(AppSpacing.md),
+            const IconTile(icon: AppIcons.autoAwesome, size: 32, filled: true),
+            const Gap(AppSpacing.lg),
             Expanded(
               child: Column(
                 crossAxisAlignment: .start,
                 children: [
                   Text(
                     l10n.levelSuggestionTitle,
-                    style: context.textTheme.labelLarge,
+                    style: context.textTheme.titleSmall,
                   ),
                   const Gap(AppSpacing.xs),
                   Text(
@@ -81,14 +79,11 @@ class LevelSuggestion extends StatelessWidget {
                     ),
                   ),
                   if (selected != level) ...[
-                    const Gap(AppSpacing.sm),
-                    TextButton(
+                    const Gap(AppSpacing.md),
+                    AppButton.tonal(
                       onPressed: onUse,
-                      style: TextButton.styleFrom(
-                        padding: const .symmetric(horizontal: AppSpacing.md),
-                        visualDensity: .compact,
-                      ),
-                      child: Text(l10n.levelSuggestionUse(level.label(l10n))),
+                      icon: AppIcons.check,
+                      label: l10n.levelSuggestionUse(level.label(l10n)),
                     ),
                   ],
                 ],

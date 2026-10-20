@@ -273,6 +273,29 @@ abstract final class AppTheme {
         linearTrackColor: scheme.backgroundMuted,
         circularTrackColor: Colors.transparent,
       ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return scheme.onInteractiveDisabled;
+          }
+          return states.contains(WidgetState.selected)
+              ? scheme.onInteractivePrimary
+              : scheme.textTertiary;
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return scheme.interactiveDisabled;
+          }
+          return states.contains(WidgetState.selected)
+              ? scheme.interactivePrimary
+              : scheme.backgroundMuted;
+        }),
+        trackOutlineColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? Colors.transparent
+              : scheme.textTertiary,
+        ),
+      ),
       badgeTheme: BadgeThemeData(
         backgroundColor: scheme.interactivePrimary,
         textColor: scheme.onInteractivePrimary,

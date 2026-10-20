@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mindflow/app/design_system/design_system.dart';
 import 'package:mindflow/app/locator/locator.dart';
@@ -79,7 +80,6 @@ class _AccountPageState extends State<AccountPage> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    final Color error = context.colors.statusError;
 
     return BlocListener<AccountCubit, AccountState>(
       bloc: _cubit,
@@ -93,42 +93,77 @@ class _AccountPageState extends State<AccountPage> {
             final int? count = state.conversationCount;
 
             return ListView(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                AppSpacing.md,
+                AppSpacing.xl,
+                AppSpacing.xxxl,
+              ),
               children: [
-                ListTile(
-                  leading: const Icon(AppIcons.smartphone),
-                  title: Text(l10n.accountStorageTitle),
-                  subtitle: Text(
-                    [
-                      l10n.accountStorageMessage,
-                      if (count != null) l10n.historyConversationCount(count),
-                    ].join('\n'),
+                // What's kept, and where: the context for what's below.
+                AppCard(
+                  padding: const EdgeInsets.all(AppSpacing.xl),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const IconTile(icon: AppIcons.smartphone),
+                      const Gap(AppSpacing.lg),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.accountStorageTitle,
+                              style: context.textTheme.titleSmall,
+                            ),
+                            const Gap(AppSpacing.xs),
+                            Text(
+                              l10n.accountStorageMessage,
+                              style: context.textTheme.bodySmall?.copyWith(
+                                color: context.colors.textSecondary,
+                              ),
+                            ),
+                            if (count != null) ...[
+                              const Gap(AppSpacing.md),
+                              Text(
+                                l10n.historyConversationCount(count),
+                                style: context.textTheme.labelLarge,
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const Divider(),
-                ListTile(
-                  enabled: state.canClearHistory,
-                  leading: const Icon(AppIcons.deleteSweep),
-                  title: Text(l10n.accountClearHistory),
-                  subtitle: Text(l10n.accountClearHistorySubtitle),
-                  trailing: state.status == .clearingHistory
-                      ? const _Progress()
-                      : null,
-                  onTap: () => unawaited(_clearHistory()),
+                const Gap(AppSpacing.xxl),
+                // Both delete data: red, and each asks first.
+                SettingsGroup(
+                  children: [
+                    SettingsRow(
+                      enabled: state.canClearHistory,
+                      destructive: true,
+                      icon: AppIcons.deleteSweep,
+                      title: l10n.accountClearHistory,
+                      subtitle: l10n.accountClearHistorySubtitle,
+                      trailing: state.status == .clearingHistory
+                          ? const _Progress()
+                          : null,
+                      onTap: () => unawaited(_clearHistory()),
+                    ),
+                    SettingsRow(
+                      enabled: !state.isBusy,
+                      destructive: true,
+                      icon: AppIcons.logout,
+                      title: l10n.accountLogout,
+                      subtitle: l10n.accountLogoutSubtitle,
+                      trailing: state.status == .loggingOut
+                          ? const _Progress()
+                          : null,
+                      onTap: () => unawaited(_logout()),
+                    ),
+                  ],
                 ),
-                const Divider(),
-                ListTile(
-                  enabled: !state.isBusy,
-                  iconColor: error,
-                  textColor: error,
-                  leading: const Icon(AppIcons.logout),
-                  title: Text(l10n.accountLogout),
-                  subtitle: Text(l10n.accountLogoutSubtitle),
-                  trailing: state.status == .loggingOut
-                      ? const _Progress()
-                      : null,
-                  onTap: () => unawaited(_logout()),
-                ),
-                const Divider(),
               ],
             );
           },

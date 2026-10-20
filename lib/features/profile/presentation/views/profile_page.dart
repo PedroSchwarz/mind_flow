@@ -62,13 +62,15 @@ class _ProfilePageState extends State<ProfilePage> {
           if (user == null) return const SizedBox.shrink();
 
           final List<Widget> rows = [
-            _MenuTile(
+            SettingsRow(
+              showChevron: true,
               icon: AppIcons.person,
               title: l10n.profileUsername,
               subtitle: user.username,
               onTap: () => _open(EditUsernamePage.routeName),
             ),
-            _MenuTile(
+            SettingsRow(
+              showChevron: true,
               icon: AppIcons.interests,
               title: l10n.profileInterests,
               // Enum order, like the chips on the home page.
@@ -78,7 +80,8 @@ class _ProfilePageState extends State<ProfilePage> {
                   .join(', '),
               onTap: () => _open(EditInterestsPage.routeName),
             ),
-            _MenuTile(
+            SettingsRow(
+              showChevron: true,
               icon: AppIcons.insights,
               title: l10n.profileProgress,
               subtitle: l10n.profileProgressSubtitle,
@@ -86,13 +89,15 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
             // Only where notifications can be scheduled.
             if (locator<ReviewNotifications>().isSupported)
-              _MenuTile(
+              SettingsRow(
+                showChevron: true,
                 icon: AppIcons.notifications,
                 title: l10n.profileReminders,
                 subtitle: l10n.profileRemindersSubtitle,
                 onTap: () => _open(ReminderSettingsPage.routeName),
               ),
-            _MenuTile(
+            SettingsRow(
+              showChevron: true,
               icon: AppIcons.manageAccounts,
               title: l10n.profileAccount,
               subtitle: l10n.profileAccountSubtitle,
@@ -110,19 +115,7 @@ class _ProfilePageState extends State<ProfilePage> {
             children: [
               _ProfileHeader(user: user),
               const Gap(AppSpacing.xxl),
-              // One grouped card: the rows read as a single settings list.
-              AppCard(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                child: Column(
-                  children: [
-                    for (final (int index, Widget row) in rows.indexed) ...[
-                      if (index > 0)
-                        const Divider(indent: 72, endIndent: AppSpacing.xl),
-                      row,
-                    ],
-                  ],
-                ),
-              ),
+              SettingsGroup(children: rows),
             ],
           );
         },
@@ -189,42 +182,6 @@ class _ProfileHeader extends StatelessWidget {
           ],
         ],
       ),
-    );
-  }
-}
-
-class _MenuTile extends StatelessWidget {
-  const _MenuTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      leading: IconTile(icon: icon),
-      title: Text(title, style: context.textTheme.titleSmall),
-      subtitle: Text(
-        subtitle,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: context.textTheme.bodySmall?.copyWith(
-          color: context.colors.textSecondary,
-        ),
-      ),
-      trailing: Icon(
-        AppIcons.chevronRight,
-        color: context.colors.textSecondary,
-      ),
-      shape: const RoundedRectangleBorder(),
-      onTap: onTap,
     );
   }
 }

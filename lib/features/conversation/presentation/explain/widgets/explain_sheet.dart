@@ -94,9 +94,21 @@ class _ExplainSheetState extends State<_ExplainSheet> {
                         Column(
                           crossAxisAlignment: .start,
                           children: [
-                            Text(
-                              failure.message(l10n),
-                              style: context.textTheme.bodyMedium,
+                            Row(
+                              crossAxisAlignment: .start,
+                              children: [
+                                Icon(
+                                  AppIcons.cloudOff,
+                                  color: context.colors.statusError,
+                                ),
+                                const Gap(AppSpacing.md),
+                                Expanded(
+                                  child: Text(
+                                    failure.message(l10n),
+                                    style: context.textTheme.bodyMedium,
+                                  ),
+                                ),
+                              ],
                             ),
                             const Gap(AppSpacing.md),
                             AppButton.tonal(
@@ -107,7 +119,12 @@ class _ExplainSheetState extends State<_ExplainSheet> {
                           ],
                         ),
                       ExplainState(explanation: '') => const _Writing(),
-                      _ => MarkdownBody(data: state.explanation),
+                      _ => MarkdownBody(
+                        data: state.explanation,
+                        styleSheet: MarkdownStyleSheet.fromTheme(
+                          Theme.of(context),
+                        ).copyWith(p: context.textTheme.bodyLarge),
+                      ),
                     },
                   ),
                   if (state.isDone) ...[
@@ -123,10 +140,10 @@ class _ExplainSheetState extends State<_ExplainSheet> {
                               : null,
                         ),
                         if (widget.onAsk != null)
-                          OutlinedButton.icon(
+                          AppButton.outlined(
                             onPressed: () => _ask(state.phrase),
-                            icon: const Icon(AppIcons.forum),
-                            label: Text(l10n.explainAskInThread),
+                            icon: AppIcons.forum,
+                            label: l10n.explainAskInThread,
                           ),
                       ],
                     ),
@@ -148,21 +165,35 @@ class _Quote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppColorScheme colors = context.colors;
+
     return DecoratedBox(
       decoration: BoxDecoration(
-        border: Border(
-          left: BorderSide(color: context.colors.textBrand, width: 3),
-        ),
+        color: colors.interactiveSecondary,
+        borderRadius: const .all(.circular(AppSpacing.lg)),
       ),
       child: Padding(
-        padding: const .only(left: AppSpacing.lg),
-        child: Text(
-          phrase,
-          maxLines: 4,
-          overflow: .ellipsis,
-          style: context.textTheme.titleMedium?.copyWith(
-            fontStyle: FontStyle.italic,
-          ),
+        padding: const .all(AppSpacing.lg),
+        child: Row(
+          crossAxisAlignment: .start,
+          children: [
+            Icon(
+              AppIcons.autoAwesome,
+              size: 20,
+              color: colors.onInteractiveSecondary,
+            ),
+            const Gap(AppSpacing.md),
+            Expanded(
+              child: Text(
+                phrase,
+                maxLines: 4,
+                overflow: .ellipsis,
+                style: context.textTheme.titleMedium?.copyWith(
+                  color: colors.onInteractiveSecondary,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -203,10 +234,11 @@ class _SaveCardButton extends StatelessWidget {
       .none || .saving => (AppIcons.style, l10n.explainSaveCard),
     };
 
-    return FilledButton.icon(
+    return AppButton(
       onPressed: onPressed,
-      icon: Icon(icon),
-      label: Text(label),
+      isLoading: status == .saving,
+      icon: icon,
+      label: label,
     );
   }
 }

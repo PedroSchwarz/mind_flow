@@ -142,7 +142,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
             excludeFromSemantics: true,
           ),
           const Gap(AppSpacing.xxl),
-          _StepHeading(
+          PageHeading(
             title: l10n.onboardingWelcomeTitle,
             message: l10n.onboardingWelcomeMessage,
           ),
@@ -169,7 +169,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
       key: const ValueKey(OnboardingStep.interests),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _StepHeading(
+        PageHeading(
           title: l10n.onboardingInterestsTitle,
           message: l10n.onboardingInterestsMessage,
         ),
@@ -270,33 +270,6 @@ class _StepBar extends StatelessWidget {
           l10n.onboardingStepOf(current, total),
           style: context.textTheme.labelMedium?.copyWith(
             color: colors.textSecondary,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _StepHeading extends StatelessWidget {
-  const _StepHeading({required this.title, required this.message});
-
-  final String title;
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Semantics(
-          header: true,
-          child: Text(title, style: context.textTheme.headlineSmall),
-        ),
-        const Gap(AppSpacing.md),
-        Text(
-          message,
-          style: context.textTheme.bodyLarge?.copyWith(
-            color: context.colors.textSecondary,
           ),
         ),
       ],
