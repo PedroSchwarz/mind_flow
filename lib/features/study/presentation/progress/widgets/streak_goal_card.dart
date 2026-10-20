@@ -44,9 +44,12 @@ class StreakGoalCard extends StatelessWidget {
                 Icon(
                   AppIcons.localFireDepartment,
                   size: 48,
+                  // Filled once there's a streak; secondary text when there
+                  // isn't, so the icon keeps 3:1 on the amber card.
+                  fill: streak > 0 ? 1 : 0,
                   color: streak > 0
                       ? colors.statusWarning
-                      : colors.textTertiary,
+                      : colors.textSecondary,
                 ),
                 const Gap(AppSpacing.lg),
                 Expanded(
@@ -97,9 +100,9 @@ class StreakGoalCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                TextButton(
+                AppButton.text(
                   onPressed: onChangeGoal,
-                  child: Text(l10n.goalChange),
+                  label: l10n.goalChange,
                 ),
               ],
             ),
