@@ -1,7 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:mindflow/features/user/data/repositories/user_repository.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 
 part 'onboarding_cubit.freezed.dart';
 part 'onboarding_state.dart';
@@ -40,9 +40,20 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     );
   }
 
-  void selectAllInterests() {
-    if (!state.canSelectAll) return;
-    emit(state.copyWith(interests: UserInterest.values.toSet(), error: null));
+  /// Picks every one of [all], the topics there are.
+  void selectAllInterests(List<UserInterest> all) {
+    if (state.interests.containsAll(all)) return;
+    emit(
+      state.copyWith(
+        interests: state.interests.union(all.toSet()),
+        error: null,
+      ),
+    );
+  }
+
+  /// Drops [interest], whose topic was deleted, from the selection.
+  void forgetInterest(UserInterest interest) {
+    emit(state.copyWith(interests: state.interests.difference({interest})));
   }
 
   void handleBack() {

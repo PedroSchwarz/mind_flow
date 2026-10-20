@@ -11,7 +11,7 @@ import 'package:mindflow/features/conversation/domain/enums/learning_level.dart'
 import 'package:mindflow/features/conversation/domain/enums/message_role.dart';
 import 'package:mindflow/features/conversation/presentation/bloc/conversation_thread_cubit.dart';
 import 'package:mindflow/features/paths/data/repositories/path_repository.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rxdart/rxdart.dart';
 

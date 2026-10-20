@@ -12,7 +12,7 @@ import 'package:mindflow/features/study/data/repositories/study_repository.dart'
 import 'package:mindflow/features/study/domain/level/level_recommendation.dart';
 import 'package:mindflow/features/user/data/models/user.dart';
 import 'package:mindflow/features/user/data/repositories/user_repository.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -70,7 +70,7 @@ void main() {
     users = BehaviorSubject.seeded(user);
     lessons = BehaviorSubject.seeded([lesson]);
     recommendations = {
-      for (final UserInterest? interest in [null, ...UserInterest.values])
+      for (final UserInterest? interest in [null, ...UserInterest.builtIns])
         interest: BehaviorSubject.seeded(null),
     };
     when(

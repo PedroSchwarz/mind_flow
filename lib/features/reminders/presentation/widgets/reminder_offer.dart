@@ -190,19 +190,13 @@ class _Enabled extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: colors.statusSuccessBg,
-          borderRadius: const BorderRadius.all(
-            Radius.circular(AppSpacing.lg),
-          ),
+          borderRadius: const BorderRadius.all(Radius.circular(AppSpacing.lg)),
         ),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Row(
             children: [
-              Icon(
-                AppIcons.checkCircle,
-                fill: 1,
-                color: colors.statusSuccess,
-              ),
+              Icon(AppIcons.checkCircle, fill: 1, color: colors.statusSuccess),
               const Gap(AppSpacing.md),
               Expanded(
                 child: Text(

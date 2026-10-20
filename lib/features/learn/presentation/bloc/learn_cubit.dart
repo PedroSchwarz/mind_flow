@@ -12,7 +12,7 @@ import 'package:mindflow/features/study/data/repositories/study_repository.dart'
 import 'package:mindflow/features/study/domain/level/level_recommendation.dart';
 import 'package:mindflow/features/user/data/models/user.dart';
 import 'package:mindflow/features/user/data/repositories/user_repository.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 
 part 'learn_cubit.freezed.dart';
 part 'learn_state.dart';

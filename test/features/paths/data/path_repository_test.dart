@@ -15,7 +15,7 @@ import 'package:mindflow/features/paths/data/models/learning_path.dart';
 import 'package:mindflow/features/paths/data/repositories/path_repository.dart';
 import 'package:mindflow/features/paths/data/stores/paths_store.dart';
 import 'package:mindflow/features/study/data/stores/study_store.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 
 void main() {
   late AppDatabase db;

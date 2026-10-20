@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:mindflow/app/design_system/design_system.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
-import 'package:mindflow/features/user/presentation/extensions/user_interest_color.dart';
-import 'package:mindflow/features/user/presentation/extensions/user_interest_icon.dart';
-import 'package:mindflow/features/user/presentation/extensions/user_interest_label.dart';
-import 'package:mindflow/l10n/l10n.dart';
+import 'package:mindflow/features/topics/presentation/extensions/user_interest_display.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 
 /// Horizontal row of interest chips; at most one is [selected].
 ///
@@ -30,7 +27,6 @@ class InterestFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppLocalizations l10n = context.l10n;
     final String? noneLabel = this.noneLabel;
 
     final List<Widget> chips = [
@@ -42,9 +38,9 @@ class InterestFilterBar extends StatelessWidget {
         ),
       for (final UserInterest interest in interests)
         AccentChip(
-          label: interest.label(l10n),
-          icon: interest.icon,
-          accent: interest.color,
+          label: interest.label(context),
+          icon: interest.icon(context),
+          accent: interest.color(context),
           isSelected: selected == interest,
           onTap: () => onSelected(interest),
         ),

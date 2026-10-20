@@ -8,7 +8,8 @@ import 'package:mindflow/features/conversation/domain/enums/learning_level.dart'
 import 'package:mindflow/features/paths/data/models/learning_path.dart';
 import 'package:mindflow/features/paths/data/models/path_plan.dart';
 import 'package:mindflow/features/paths/data/stores/paths_store.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/topics/data/models/topic_catalog.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 import 'package:uuid/uuid.dart';
 
 /// What a new learning path is for.
@@ -27,11 +28,13 @@ class PathRepository {
     required String model,
     Uuid uuid = const Uuid(),
     DateTime Function()? clock,
+    TopicCatalog Function()? topics,
   }) : _genkit = genkit,
        _store = store,
        _model = model,
        _uuid = uuid,
-       _clock = clock ?? DateTime.now;
+       _clock = clock ?? DateTime.now,
+       _topics = topics ?? (() => const TopicCatalog());
 
   /// Share of a quiz to get right to pass a step.
   static const double passScore = 0.7;
@@ -43,6 +46,9 @@ class PathRepository {
   final String _model;
   final Uuid _uuid;
   final DateTime Function() _clock;
+
+  /// The current topics, to name the learner's own to the model.
+  final TopicCatalog Function() _topics;
 
   /// Plans a path toward [request]'s goal and stores it.
   ///
@@ -166,11 +172,11 @@ class PathRepository {
   /// Deletes every path.
   Future<void> clear() => _store.clear();
 
-  static String _planPrompt(PathRequest request) {
+  String _planPrompt(PathRequest request) {
     final String topic = switch (request.interest) {
       final UserInterest interest =>
-        ' The learner is interested in ${interest.name}: draw examples from '
-            'it where they fit.',
+        ' The learner is interested in ${_topics().promptName(interest)}: '
+            'draw examples from it where they fit.',
       null => '',
     };
     return "You design learning paths. Break the learner's goal into "

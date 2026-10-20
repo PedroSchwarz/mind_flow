@@ -22,9 +22,27 @@ class $AssetsAppiconGen {
   List<AssetGenImage> get values => [appicon];
 }
 
+class $AssetsFontsGen {
+  const $AssetsFontsGen();
+
+  /// Directory path: assets/fonts/inter
+  $AssetsFontsInterGen get inter => const $AssetsFontsInterGen();
+}
+
+class $AssetsFontsInterGen {
+  const $AssetsFontsInterGen();
+
+  /// File path: assets/fonts/inter/OFL.txt
+  String get ofl => 'assets/fonts/inter/OFL.txt';
+
+  /// List of all assets
+  List<String> get values => [ofl];
+}
+
 abstract final class Assets {
   static const String aEnv = '.env';
   static const $AssetsAppiconGen appicon = $AssetsAppiconGen();
+  static const $AssetsFontsGen fonts = $AssetsFontsGen();
 
   /// List of all assets
   static List<String> get values => [aEnv];

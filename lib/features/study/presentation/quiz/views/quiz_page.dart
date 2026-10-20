@@ -575,33 +575,37 @@ class _PathOutcome extends StatelessWidget {
     final AppColorScheme colors = context.colors;
     // Passing is good news in the success tone; not passing yet is a quiet
     // card with a flag, never an error.
-    final (IconData icon, String message, Color background, Color accent) =
-        switch (outcome) {
-          (isPathComplete: true, passed: _, nextStep: _) => (
-            AppIcons.emojiEvents,
-            l10n.quizPathComplete,
-            colors.statusSuccessBg,
-            colors.statusSuccess,
-          ),
-          (passed: true, nextStep: final String next, isPathComplete: _) => (
-            AppIcons.lockOpen,
-            l10n.quizPathStepPassed(next),
-            colors.statusSuccessBg,
-            colors.statusSuccess,
-          ),
-          (passed: true, nextStep: null, isPathComplete: _) => (
-            AppIcons.checkCircle,
-            l10n.quizPathStepPassedAlone,
-            colors.statusSuccessBg,
-            colors.statusSuccess,
-          ),
-          (passed: false, nextStep: _, isPathComplete: _) => (
-            AppIcons.flag,
-            l10n.quizPathNotPassed((PathRepository.passScore * 100).round()),
-            colors.backgroundCard,
-            colors.textSecondary,
-          ),
-        };
+    final (
+      IconData icon,
+      String message,
+      Color background,
+      Color accent,
+    ) = switch (outcome) {
+      (isPathComplete: true, passed: _, nextStep: _) => (
+        AppIcons.emojiEvents,
+        l10n.quizPathComplete,
+        colors.statusSuccessBg,
+        colors.statusSuccess,
+      ),
+      (passed: true, nextStep: final String next, isPathComplete: _) => (
+        AppIcons.lockOpen,
+        l10n.quizPathStepPassed(next),
+        colors.statusSuccessBg,
+        colors.statusSuccess,
+      ),
+      (passed: true, nextStep: null, isPathComplete: _) => (
+        AppIcons.checkCircle,
+        l10n.quizPathStepPassedAlone,
+        colors.statusSuccessBg,
+        colors.statusSuccess,
+      ),
+      (passed: false, nextStep: _, isPathComplete: _) => (
+        AppIcons.flag,
+        l10n.quizPathNotPassed((PathRepository.passScore * 100).round()),
+        colors.backgroundCard,
+        colors.textSecondary,
+      ),
+    };
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -615,9 +619,7 @@ class _PathOutcome extends StatelessWidget {
           children: [
             Icon(icon, fill: 1, color: accent),
             const Gap(AppSpacing.md),
-            Expanded(
-              child: Text(message, style: context.textTheme.bodyMedium),
-            ),
+            Expanded(child: Text(message, style: context.textTheme.bodyMedium)),
           ],
         ),
       ),

@@ -86,9 +86,7 @@ void main() {
       expect(await repository.shouldOffer(), isTrue);
 
       await repository.markOffered();
-      verify(
-        () => preferences.setBool(ReminderRepository.promptedKey, true),
-      );
+      verify(() => preferences.setBool(ReminderRepository.promptedKey, true));
 
       when(
         () => preferences.getBool(ReminderRepository.promptedKey),

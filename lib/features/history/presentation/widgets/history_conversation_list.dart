@@ -8,10 +8,8 @@ import 'package:mindflow/features/conversation/domain/enums/learning_level.dart'
 import 'package:mindflow/features/conversation/presentation/extensions/learning_level_label.dart';
 import 'package:mindflow/features/conversation/presentation/widgets/conversation_dismissible.dart';
 import 'package:mindflow/features/history/presentation/bloc/history_cubit.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
-import 'package:mindflow/features/user/presentation/extensions/user_interest_color.dart';
-import 'package:mindflow/features/user/presentation/extensions/user_interest_icon.dart';
-import 'package:mindflow/features/user/presentation/extensions/user_interest_label.dart';
+import 'package:mindflow/features/topics/presentation/extensions/user_interest_display.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 import 'package:mindflow/l10n/l10n.dart';
 
 /// Sliver with the conversations grouped by day. Each day's header stays
@@ -167,8 +165,8 @@ class HistoryConversationTile extends StatelessWidget {
             crossAxisAlignment: .start,
             children: [
               IconTile(
-                icon: interest?.icon ?? AppIcons.chatBubble,
-                background: interest?.unselectedColor,
+                icon: interest?.icon(context) ?? AppIcons.chatBubble,
+                background: interest?.unselectedColor(context),
                 foreground: interest == null
                     ? null
                     : context.colors.textPrimary,
@@ -183,7 +181,7 @@ class HistoryConversationTile extends StatelessWidget {
                         Expanded(
                           child: Text(
                             [
-                              interest?.label(l10n) ?? l10n.interestGeneral,
+                              interest?.label(context) ?? l10n.interestGeneral,
                               if (level != null)
                                 l10n.lessonLevel(level.label(l10n)),
                             ].join(' · '),

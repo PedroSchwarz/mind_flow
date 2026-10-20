@@ -21,7 +21,8 @@ import 'package:mindflow/features/paths/data/models/learning_path.dart';
 import 'package:mindflow/features/paths/presentation/views/path_page.dart';
 import 'package:mindflow/features/paths/presentation/widgets/path_card.dart';
 import 'package:mindflow/features/study/domain/level/level_recommendation.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/topics/presentation/widgets/topic_scope.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 import 'package:mindflow/l10n/l10n.dart';
 
 /// Guided lessons, built top to bottom: what to learn, its topic and the
@@ -171,11 +172,11 @@ class _LearnPageState extends State<LearnPage> {
                     const Gap(AppSpacing.xxl),
                     _FieldLabel(l10n.learnInterestTitle),
                     const Gap(AppSpacing.sm),
-                    // Enum order, so the chips don't shuffle between launches.
+                    // Catalog order, so the chips don't shuffle between launches.
                     InterestFilterBar(
-                      interests: UserInterest.values
-                          .where(state.userInterests.contains)
-                          .toList(),
+                      interests: TopicScope.of(
+                        context,
+                      ).ordered(state.userInterests),
                       selected: state.interest,
                       onSelected: _cubit.toggleInterest,
                       noneLabel: l10n.interestGeneral,

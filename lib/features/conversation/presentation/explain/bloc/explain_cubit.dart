@@ -4,7 +4,7 @@ import 'package:mindflow/features/conversation/data/exceptions/question_exceptio
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
 import 'package:mindflow/features/study/data/repositories/study_repository.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 
 part 'explain_cubit.freezed.dart';
 part 'explain_state.dart';

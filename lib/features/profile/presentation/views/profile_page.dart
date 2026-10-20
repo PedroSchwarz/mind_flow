@@ -13,10 +13,10 @@ import 'package:mindflow/features/profile/presentation/views/edit_username_page.
 import 'package:mindflow/features/reminders/data/notifications/review_notifications.dart';
 import 'package:mindflow/features/reminders/presentation/views/reminder_settings_page.dart';
 import 'package:mindflow/features/study/presentation/progress/views/progress_page.dart';
+import 'package:mindflow/features/topics/presentation/extensions/user_interest_display.dart';
+import 'package:mindflow/features/topics/presentation/widgets/topic_scope.dart';
 import 'package:mindflow/features/user/data/models/user.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
-import 'package:mindflow/features/user/presentation/extensions/user_interest_color.dart';
-import 'package:mindflow/features/user/presentation/extensions/user_interest_label.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 import 'package:mindflow/features/user/presentation/widgets/interest_tag.dart';
 import 'package:mindflow/l10n/l10n.dart';
 
@@ -73,10 +73,10 @@ class _ProfilePageState extends State<ProfilePage> {
               showChevron: true,
               icon: AppIcons.interests,
               title: l10n.profileInterests,
-              // Enum order, like the chips on the home page.
-              subtitle: UserInterest.values
-                  .where(user.interests.contains)
-                  .map((interest) => interest.label(l10n))
+              // Catalog order, like the chips on the home page.
+              subtitle: TopicScope.of(context)
+                  .ordered(user.interests)
+                  .map((interest) => interest.label(context))
                   .join(', '),
               onTap: () => _open(EditInterestsPage.routeName),
             ),
@@ -132,7 +132,6 @@ class _ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppColorScheme colors = context.colors;
-    final AppLocalizations l10n = context.l10n;
 
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.xxl),
@@ -170,13 +169,14 @@ class _ProfileHeader extends StatelessWidget {
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,
               children: [
-                // Enum order, like the chips on the home page.
-                for (final UserInterest interest in UserInterest.values)
-                  if (user.interests.contains(interest))
-                    InterestTag(
-                      label: interest.label(l10n),
-                      color: interest.unselectedColor,
-                    ),
+                // Catalog order, like the chips on the home page.
+                for (final UserInterest interest in TopicScope.of(
+                  context,
+                ).ordered(user.interests))
+                  InterestTag(
+                    label: interest.label(context),
+                    color: interest.unselectedColor(context),
+                  ),
               ],
             ),
           ],

@@ -1312,5 +1312,117 @@
         "type": "String"
       }
     }
+  },
+  "topicAdd": "Add topic",
+  "@topicAdd": {
+    "description": "Interests grid: last tile, opens the sheet to make a topic"
+  },
+  "topicNewTitle": "New topic",
+  "@topicNewTitle": {
+    "description": "Topic editor: title when making a topic"
+  },
+  "topicEditTitle": "Edit topic",
+  "@topicEditTitle": {
+    "description": "Topic editor: title when changing a topic the learner made"
+  },
+  "topicEditorMessage": "Name it, then pick an icon and a color.",
+  "@topicEditorMessage": {
+    "description": "Topic editor: subtitle under the title"
+  },
+  "topicNameLabel": "Name",
+  "@topicNameLabel": {
+    "description": "Topic editor: label above the name field"
+  },
+  "topicNameHint": "e.g. Chess, History, Investing",
+  "@topicNameHint": {
+    "description": "Topic editor: placeholder in the name field"
+  },
+  "topicNameTaken": "You already have a topic with this name.",
+  "@topicNameTaken": {
+    "description": "Topic editor: error when the name matches another topic"
+  },
+  "topicIconLabel": "Icon",
+  "@topicIconLabel": {
+    "description": "Topic editor: label above the icon picker"
+  },
+  "topicColorLabel": "Color",
+  "@topicColorLabel": {
+    "description": "Topic editor: label above the color swatches"
+  },
+  "topicCreate": "Add topic",
+  "@topicCreate": {
+    "description": "Topic editor: button that saves a new topic"
+  },
+  "topicSave": "Save changes",
+  "@topicSave": {
+    "description": "Topic editor: button that saves changes to a topic"
+  },
+  "topicSaveError": "Couldn''t save the topic. Please try again.",
+  "@topicSaveError": {
+    "description": "Topic editor: error when the topic could not be stored"
+  },
+  "topicDelete": "Delete topic",
+  "@topicDelete": {
+    "description": "Topic editor: button that deletes the topic being edited"
+  },
+  "topicDeleteTitle": "Delete this topic?",
+  "@topicDeleteTitle": {
+    "description": "Dialog title before deleting a topic"
+  },
+  "topicDeleteMessage": "Its conversations, cards and paths stay, without a topic.",
+  "@topicDeleteMessage": {
+    "description": "Dialog message before deleting a topic"
+  },
+  "topicEdit": "Edit {topic}",
+  "@topicEdit": {
+    "description": "Interests grid: accessibility label of a custom topic's edit button",
+    "placeholders": {
+      "topic": {
+        "type": "String",
+        "example": "Chess"
+      }
+    }
+  },
+  "topicLimitReached": "You can make up to {count} topics.",
+  "@topicLimitReached": {
+    "description": "Interests grid: shown instead of the add tile once the limit is reached",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "topicColorBlue": "Blue",
+  "@topicColorBlue": {
+    "description": "Topic editor: name of a color swatch, read by screen readers"
+  },
+  "topicColorGreen": "Green",
+  "@topicColorGreen": {
+    "description": "Topic editor: name of a color swatch, read by screen readers"
+  },
+  "topicColorOrange": "Orange",
+  "@topicColorOrange": {
+    "description": "Topic editor: name of a color swatch, read by screen readers"
+  },
+  "topicColorRed": "Red",
+  "@topicColorRed": {
+    "description": "Topic editor: name of a color swatch, read by screen readers"
+  },
+  "topicColorPink": "Pink",
+  "@topicColorPink": {
+    "description": "Topic editor: name of a color swatch, read by screen readers"
+  },
+  "topicColorPurple": "Purple",
+  "@topicColorPurple": {
+    "description": "Topic editor: name of a color swatch, read by screen readers"
+  },
+  "topicColorAmber": "Amber",
+  "@topicColorAmber": {
+    "description": "Topic editor: name of a color swatch, read by screen readers"
+  },
+  "topicColorTeal": "Teal",
+  "@topicColorTeal": {
+    "description": "Topic editor: name of a color swatch, read by screen readers"
   }
 }

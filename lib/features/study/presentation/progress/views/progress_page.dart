@@ -9,10 +9,8 @@ import 'package:mindflow/features/study/data/models/study_progress.dart';
 import 'package:mindflow/features/study/domain/enums/daily_goal.dart';
 import 'package:mindflow/features/study/presentation/progress/bloc/progress_cubit.dart';
 import 'package:mindflow/features/study/presentation/progress/widgets/streak_goal_card.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
-import 'package:mindflow/features/user/presentation/extensions/user_interest_color.dart';
-import 'package:mindflow/features/user/presentation/extensions/user_interest_icon.dart';
-import 'package:mindflow/features/user/presentation/extensions/user_interest_label.dart';
+import 'package:mindflow/features/topics/presentation/extensions/user_interest_display.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 import 'package:mindflow/l10n/l10n.dart';
 
 /// The streak and daily goal, what was asked, quizzed and memorized, and
@@ -227,11 +225,11 @@ class _TopicBar extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(interest.icon, size: AppSpacing.xl),
+              Icon(interest.icon(context), size: AppSpacing.xl),
               const Gap(AppSpacing.md),
               Expanded(
                 child: Text(
-                  interest.label(context.l10n),
+                  interest.label(context),
                   style: context.textTheme.labelLarge,
                 ),
               ),
@@ -253,8 +251,8 @@ class _TopicBar extends StatelessWidget {
               builder: (context, value, _) => LinearProgressIndicator(
                 value: value,
                 minHeight: AppSpacing.md,
-                color: interest.color,
-                backgroundColor: interest.unselectedColor,
+                color: interest.color(context),
+                backgroundColor: interest.unselectedColor(context),
               ),
             ),
           ),

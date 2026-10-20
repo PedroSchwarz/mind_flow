@@ -7,6 +7,7 @@ import 'package:mindflow/features/paths/data/repositories/path_repository.dart';
 import 'package:mindflow/features/reminders/data/repositories/reminder_repository.dart';
 import 'package:mindflow/features/study/data/repositories/daily_goal_repository.dart';
 import 'package:mindflow/features/study/data/repositories/study_repository.dart';
+import 'package:mindflow/features/topics/data/repositories/topic_repository.dart';
 import 'package:mindflow/features/user/data/repositories/user_repository.dart';
 
 part 'account_cubit.freezed.dart';
@@ -22,12 +23,14 @@ class AccountCubit extends Cubit<AccountState> {
     required ReminderRepository reminderRepository,
     required PathRepository pathRepository,
     required DailyGoalRepository dailyGoalRepository,
+    required TopicRepository topicRepository,
   }) : _userRepository = userRepository,
        _conversationRepository = conversationRepository,
        _studyRepository = studyRepository,
        _reminderRepository = reminderRepository,
        _pathRepository = pathRepository,
        _dailyGoalRepository = dailyGoalRepository,
+       _topicRepository = topicRepository,
        super(const AccountState());
 
   final UserRepository _userRepository;
@@ -36,6 +39,7 @@ class AccountCubit extends Cubit<AccountState> {
   final ReminderRepository _reminderRepository;
   final PathRepository _pathRepository;
   final DailyGoalRepository _dailyGoalRepository;
+  final TopicRepository _topicRepository;
   StreamSubscription<int>? _countSubscription;
 
   void load() {
@@ -71,6 +75,8 @@ class AccountCubit extends Cubit<AccountState> {
       await _conversationRepository.clear();
       await _studyRepository.clear();
       await _pathRepository.clear();
+      // After what refers to them, so nothing is left about a lost topic.
+      await _topicRepository.clear();
       // Whoever onboards next opts in to reminders on their own.
       await _reminderRepository.clear();
       await _dailyGoalRepository.clear();

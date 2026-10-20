@@ -21,8 +21,6 @@ abstract class OnboardingState with _$OnboardingState {
 
   bool get hasInterests => interests.isNotEmpty;
 
-  bool get canSelectAll => interests.length < UserInterest.values.length;
-
   /// Whether the current step has what it needs to move on.
   bool get canContinue => switch (step) {
     .username => isUsernameValid,

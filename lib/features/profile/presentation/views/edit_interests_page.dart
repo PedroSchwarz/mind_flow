@@ -68,9 +68,9 @@ class _EditInterestsPageState extends State<EditInterestsPage> {
                     builder: (context, state) {
                       return InterestsGrid(
                         interests: state.interests,
-                        canSelectAll: state.canSelectAll,
                         onSelected: _cubit.toggleInterest,
                         onSelectAll: _cubit.selectAllInterests,
+                        onDeleted: _cubit.forgetInterest,
                         error: switch (state.error) {
                           .empty => l10n.onboardingInterestsError,
                           .saveFailed => l10n.profileSaveError,

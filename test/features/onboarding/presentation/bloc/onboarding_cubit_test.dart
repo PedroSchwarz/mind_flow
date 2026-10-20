@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mindflow/features/onboarding/presentation/bloc/onboarding_cubit.dart';
 import 'package:mindflow/features/user/data/models/user.dart';
 import 'package:mindflow/features/user/data/repositories/user_repository.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockUserRepository extends Mock implements UserRepository {}
@@ -58,18 +58,44 @@ void main() {
     blocTest<OnboardingCubit, OnboardingState>(
       'selects every interest',
       build: buildCubit,
-      act: (cubit) => cubit.selectAllInterests(),
-      expect: () => [initial.copyWith(interests: UserInterest.values.toSet())],
+      act: (cubit) => cubit.selectAllInterests(UserInterest.builtIns),
+      expect: () => [
+        initial.copyWith(interests: UserInterest.builtIns.toSet()),
+      ],
     );
 
     blocTest<OnboardingCubit, OnboardingState>(
       'does nothing when everything is already selected',
       build: buildCubit,
-      seed: () => initial.copyWith(interests: UserInterest.values.toSet()),
-      act: (cubit) => cubit.selectAllInterests(),
+      seed: () => initial.copyWith(interests: UserInterest.builtIns.toSet()),
+      act: (cubit) => cubit.selectAllInterests(UserInterest.builtIns),
       expect: () => const <OnboardingState>[],
     );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'keeps what was picked and adds the rest',
+      build: buildCubit,
+      seed: () => initial.copyWith(interests: {const UserInterest('chess')}),
+      act: (cubit) => cubit.selectAllInterests(UserInterest.builtIns),
+      expect: () => [
+        initial.copyWith(
+          interests: {const UserInterest('chess'), ...UserInterest.builtIns},
+        ),
+      ],
+    );
   });
+
+  blocTest<OnboardingCubit, OnboardingState>(
+    'forgets a deleted topic',
+    build: buildCubit,
+    seed: () => initial.copyWith(
+      interests: {UserInterest.food, const UserInterest('chess')},
+    ),
+    act: (cubit) => cubit.forgetInterest(const UserInterest('chess')),
+    expect: () => [
+      initial.copyWith(interests: {UserInterest.food}),
+    ],
+  );
 
   group('handleNext', () {
     blocTest<OnboardingCubit, OnboardingState>(

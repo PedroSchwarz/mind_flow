@@ -9,7 +9,7 @@ import 'package:mindflow/features/conversation/data/models/conversation_thread.d
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:mindflow/features/user/data/models/user.dart';
 import 'package:mindflow/features/user/data/repositories/user_repository.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 
 part 'home_cubit.freezed.dart';
 part 'home_state.dart';

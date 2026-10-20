@@ -910,10 +910,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileUsernameTitle => 'What should we call you?';
 
   @override
-  String get profileUsernameMessage => 'Mindflow greets you by this name on Home.';
+  String get profileUsernameMessage =>
+      'Mindflow greets you by this name on Home.';
 
   @override
-  String get goalPickerMessage => 'Each question, quiz and card review counts toward it.';
+  String get goalPickerMessage =>
+      'Each question, quiz and card review counts toward it.';
 
   @override
   String get onboardingInterestsHint => 'Pick at least one to continue.';
@@ -922,7 +924,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeStarterTitle => 'Not sure where to start?';
 
   @override
-  String get homeStarterMessage => 'Tap a question to ask it. Answers come with study notes and a quiz.';
+  String get homeStarterMessage =>
+      'Tap a question to ask it. Answers come with study notes and a quiz.';
 
   @override
   String get starterTechnology1 => 'How does the internet actually move data?';
@@ -970,7 +973,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderOfferTitle => 'Get a nudge when these are due?';
 
   @override
-  String get reminderOfferMessage => 'Once a day, only when cards are waiting. You can change it in Profile.';
+  String get reminderOfferMessage =>
+      'Once a day, only when cards are waiting. You can change it in Profile.';
 
   @override
   String get reminderOfferAccept => 'Remind me';
@@ -985,4 +989,84 @@ class AppLocalizationsEn extends AppLocalizations {
   String reminderOfferEnabled(String time) {
     return 'Reminders on. We\'ll nudge you at $time when cards are due.';
   }
+
+  @override
+  String get topicAdd => 'Add topic';
+
+  @override
+  String get topicNewTitle => 'New topic';
+
+  @override
+  String get topicEditTitle => 'Edit topic';
+
+  @override
+  String get topicEditorMessage => 'Name it, then pick an icon and a color.';
+
+  @override
+  String get topicNameLabel => 'Name';
+
+  @override
+  String get topicNameHint => 'e.g. Chess, History, Investing';
+
+  @override
+  String get topicNameTaken => 'You already have a topic with this name.';
+
+  @override
+  String get topicIconLabel => 'Icon';
+
+  @override
+  String get topicColorLabel => 'Color';
+
+  @override
+  String get topicCreate => 'Add topic';
+
+  @override
+  String get topicSave => 'Save changes';
+
+  @override
+  String get topicSaveError => 'Couldn\'t save the topic. Please try again.';
+
+  @override
+  String get topicDelete => 'Delete topic';
+
+  @override
+  String get topicDeleteTitle => 'Delete this topic?';
+
+  @override
+  String get topicDeleteMessage =>
+      'Its conversations, cards and paths stay, without a topic.';
+
+  @override
+  String topicEdit(String topic) {
+    return 'Edit $topic';
+  }
+
+  @override
+  String topicLimitReached(int count) {
+    return 'You can make up to $count topics.';
+  }
+
+  @override
+  String get topicColorBlue => 'Blue';
+
+  @override
+  String get topicColorGreen => 'Green';
+
+  @override
+  String get topicColorOrange => 'Orange';
+
+  @override
+  String get topicColorRed => 'Red';
+
+  @override
+  String get topicColorPink => 'Pink';
+
+  @override
+  String get topicColorPurple => 'Purple';
+
+  @override
+  String get topicColorAmber => 'Amber';
+
+  @override
+  String get topicColorTeal => 'Teal';
 }

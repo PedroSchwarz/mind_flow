@@ -8,7 +8,7 @@ import 'package:mindflow/features/paths/data/repositories/path_repository.dart';
 import 'package:mindflow/features/study/data/models/quiz.dart';
 import 'package:mindflow/features/study/data/repositories/study_repository.dart';
 import 'package:mindflow/features/study/presentation/quiz/bloc/quiz_cubit.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockConversationRepository extends Mock

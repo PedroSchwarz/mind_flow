@@ -6,7 +6,7 @@ import 'package:mindflow/features/reminders/data/notifications/review_notificati
 import 'package:mindflow/features/splash/presentation/bloc/splash_cubit.dart';
 import 'package:mindflow/features/user/data/models/user.dart';
 import 'package:mindflow/features/user/data/repositories/user_repository.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockUserRepository extends Mock implements UserRepository {}

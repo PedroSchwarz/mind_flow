@@ -3,10 +3,8 @@ import 'package:gap/gap.dart';
 import 'package:mindflow/app/design_system/design_system.dart';
 import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/presentation/widgets/conversation_dismissible.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
-import 'package:mindflow/features/user/presentation/extensions/user_interest_color.dart';
-import 'package:mindflow/features/user/presentation/extensions/user_interest_icon.dart';
-import 'package:mindflow/features/user/presentation/extensions/user_interest_label.dart';
+import 'package:mindflow/features/topics/presentation/extensions/user_interest_display.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 import 'package:mindflow/features/user/presentation/widgets/interest_tag.dart';
 import 'package:mindflow/l10n/l10n.dart';
 import 'package:shimmer/shimmer.dart';
@@ -81,8 +79,8 @@ class ConversationHistory extends StatelessWidget {
                   horizontal: AppSpacing.lg,
                 ),
                 leading: IconTile(
-                  icon: interest?.icon ?? AppIcons.chatBubble,
-                  background: interest?.unselectedColor,
+                  icon: interest?.icon(context) ?? AppIcons.chatBubble,
+                  background: interest?.unselectedColor(context),
                   foreground: interest == null ? null : colors.textPrimary,
                 ),
                 title: Text(
@@ -105,8 +103,8 @@ class ConversationHistory extends StatelessWidget {
                     ),
                     const Gap(AppSpacing.md),
                     InterestTag(
-                      label: interest?.label(l10n) ?? l10n.interestGeneral,
-                      color: interest?.unselectedColor,
+                      label: interest?.label(context) ?? l10n.interestGeneral,
+                      color: interest?.unselectedColor(context),
                     ),
                   ],
                 ),

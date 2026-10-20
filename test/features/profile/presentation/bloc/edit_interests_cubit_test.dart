@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mindflow/features/profile/presentation/bloc/edit_interests_cubit.dart';
 import 'package:mindflow/features/user/data/models/user.dart';
 import 'package:mindflow/features/user/data/repositories/user_repository.dart';
-import 'package:mindflow/features/user/domain/enums/user_interest.dart';
+import 'package:mindflow/features/user/domain/models/user_interest.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockUserRepository extends Mock implements UserRepository {}
@@ -60,8 +60,24 @@ void main() {
   blocTest<EditInterestsCubit, EditInterestsState>(
     'select all selects every interest',
     build: build,
-    act: (cubit) => cubit.selectAllInterests(),
-    expect: () => [initial.copyWith(interests: UserInterest.values.toSet())],
+    act: (cubit) => cubit.selectAllInterests(UserInterest.builtIns),
+    expect: () => [initial.copyWith(interests: UserInterest.builtIns.toSet())],
+  );
+
+  blocTest<EditInterestsCubit, EditInterestsState>(
+    'forgets a deleted topic, as saved too, so it is no change',
+    build: build,
+    seed: () => initial.copyWith(
+      saved: {UserInterest.music, const UserInterest('chess')},
+      interests: {UserInterest.music, const UserInterest('chess')},
+    ),
+    act: (cubit) => cubit.forgetInterest(const UserInterest('chess')),
+    expect: () => [
+      initial.copyWith(
+        saved: {UserInterest.music},
+        interests: {UserInterest.music},
+      ),
+    ],
   );
 
   blocTest<EditInterestsCubit, EditInterestsState>(

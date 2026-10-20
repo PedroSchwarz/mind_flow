@@ -23,6 +23,40 @@ abstract final class AppIcons {
   static const IconData stadiaController = Symbols.stadia_controller_rounded;
   static const IconData foodBank = Symbols.food_bank_rounded;
 
+  // Custom topics: the ones a learner can pick for a topic they make.
+  static const IconData menuBook = Symbols.menu_book_rounded;
+  static const IconData autoStories = Symbols.auto_stories_rounded;
+  static const IconData historyEdu = Symbols.history_edu_rounded;
+  static const IconData language = Symbols.language_rounded;
+  static const IconData public = Symbols.public_rounded;
+  static const IconData science = Symbols.science_rounded;
+  static const IconData calculate = Symbols.calculate_rounded;
+  static const IconData psychology = Symbols.psychology_rounded;
+  static const IconData code = Symbols.code_rounded;
+  static const IconData rocketLaunch = Symbols.rocket_launch_rounded;
+  static const IconData park = Symbols.park_rounded;
+  static const IconData pets = Symbols.pets_rounded;
+  static const IconData hiking = Symbols.hiking_rounded;
+  static const IconData sportsSoccer = Symbols.sports_soccer_rounded;
+  static const IconData sportsBasketball = Symbols.sports_basketball_rounded;
+  static const IconData selfImprovement = Symbols.self_improvement_rounded;
+  static const IconData palette = Symbols.palette_rounded;
+  static const IconData brush = Symbols.brush_rounded;
+  static const IconData photoCamera = Symbols.photo_camera_rounded;
+  static const IconData theaterComedy = Symbols.theater_comedy_rounded;
+  static const IconData piano = Symbols.piano_rounded;
+  static const IconData chess = Symbols.chess_rounded;
+  static const IconData extension = Symbols.extension_rounded;
+  static const IconData favorite = Symbols.favorite_rounded;
+  static const IconData savings = Symbols.savings_rounded;
+  static const IconData accountBalance = Symbols.account_balance_rounded;
+  static const IconData trendingUp = Symbols.trending_up_rounded;
+  static const IconData gavel = Symbols.gavel_rounded;
+  static const IconData flight = Symbols.flight_rounded;
+  static const IconData travelExplore = Symbols.travel_explore_rounded;
+  static const IconData restaurant = Symbols.restaurant_rounded;
+  static const IconData localCafe = Symbols.local_cafe_rounded;
+
   // Status and results.
   static const IconData checkCircle = Symbols.check_circle_rounded;
   static const IconData cancel = Symbols.cancel_rounded;
@@ -43,6 +77,7 @@ abstract final class AppIcons {
   static const IconData close = Symbols.close_rounded;
   static const IconData delete = Symbols.delete_rounded;
   static const IconData deleteSweep = Symbols.delete_sweep_rounded;
+  static const IconData edit = Symbols.edit_rounded;
   static const IconData expandMore = Symbols.expand_more_rounded;
   static const IconData iosShare = Symbols.ios_share_rounded;
   static const IconData logout = Symbols.logout_rounded;
