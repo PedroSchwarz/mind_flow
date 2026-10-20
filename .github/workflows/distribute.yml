@@ -101,8 +101,6 @@ jobs:
 
       - run: flutter pub get
 
-      - run: flutter analyze --no-fatal-infos
-
       - name: Write the API key and the upload key
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -119,6 +117,10 @@ jobs:
             echo "keyAlias=$ANDROID_KEY_ALIAS"
             echo "keyPassword=$ANDROID_KEY_PASSWORD"
           } > android/key.properties
+
+      # After .env is written: the app bundles it, and a missing asset is a
+      # warning that fails the analysis.
+      - run: flutter analyze --no-fatal-infos
 
       # The run number only grows, so every upload can update the last one.
       - name: Build the APK
