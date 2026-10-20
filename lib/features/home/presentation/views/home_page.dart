@@ -49,6 +49,9 @@ class _HomePageState extends State<HomePage> {
   /// question.
   final TextEditingController _questionController = TextEditingController();
 
+  /// Whether the answer sheet is showing.
+  bool _isSheetOpen = false;
+
   @override
   void initState() {
     super.initState();
@@ -89,6 +92,88 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  /// A new question, a past conversation, or a failure while the sheet is
+  /// closed shows up in the sheet. Not an answer still being written after
+  /// its sheet was closed: that one is saved to the history quietly.
+  bool _opensSheet(AnswerState previous, AnswerState current) {
+    if (_isSheetOpen) return false;
+    return switch (current) {
+      AnswerLoading(partial: '') => previous is! AnswerLoading,
+      AnswerHistory() => previous is! AnswerHistory,
+      AnswerFailure() => true,
+      _ => false,
+    };
+  }
+
+  /// Shows the answer in a sheet that follows it as it's written. Closing
+  /// the sheet clears the answer, as its close button does.
+  Future<void> _showAnswerSheet() async {
+    _isSheetOpen = true;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.9,
+        minChildSize: 0.5,
+        snap: true,
+        snapSizes: const [0.9],
+        builder: (context, scrollController) =>
+            BlocConsumer<HomeCubit, HomeState>(
+              bloc: _cubit,
+              // Cleared while showing, by its close button or by deleting
+              // the conversation in it: the sheet goes too. Its own route,
+              // even if a page was opened over it since.
+              listenWhen: (previous, current) =>
+                  previous.answer is! AnswerInitial &&
+                  current.answer is AnswerInitial,
+              listener: (context, state) {
+                final ModalRoute<Object?>? sheet = ModalRoute.of(context);
+                if (sheet == null || !sheet.isActive) return;
+                // Animated when it's on top; at once when it's covered.
+                if (sheet.isCurrent) {
+                  Navigator.of(context).pop();
+                } else {
+                  Navigator.of(context).removeRoute(sheet);
+                }
+              },
+              buildWhen: (previous, current) =>
+                  previous.answer != current.answer,
+              builder: (context, state) => CustomScrollView(
+                controller: scrollController,
+                slivers: [
+                  AnswerView(
+                    answer: state.answer,
+                    inSheet: true,
+                    onDismissAnswer: _cubit.onDismissAnswer,
+                    onDismissConversation: _cubit.onDismissConversation,
+                    onContinueConversation: _openThread,
+                    onAskFollowUp: _askFollowUp,
+                    onQuiz: _quiz,
+                    onRetry: _submit,
+                  ),
+                  SliverGap(
+                    AppSpacing.xxl + MediaQuery.viewPaddingOf(context).bottom,
+                  ),
+                ],
+              ),
+            ),
+      ),
+    );
+    _isSheetOpen = false;
+    if (!mounted) return;
+    switch (_cubit.state.answer) {
+      case AnswerHistory():
+        _cubit.onDismissConversation();
+      // Still being written: it's saved to the history once it's done.
+      case AnswerInitial() || AnswerLoading():
+        break;
+      case AnswerSuccess() || AnswerFailure():
+        _cubit.onDismissAnswer();
+    }
+  }
+
   void _quiz(Conversation conversation) {
     unawaited(
       context.pushNamed<void>(
@@ -102,14 +187,26 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
 
-    return BlocListener<HomeCubit, HomeState>(
-      bloc: _cubit,
-      // The question is reset once it's answered: empty the field too.
-      // Typing never triggers this, since the field already holds the text.
-      listenWhen: (previous, current) =>
-          previous.question != current.question &&
-          current.question != _questionController.text,
-      listener: (context, state) => _questionController.text = state.question,
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<HomeCubit, HomeState>(
+          bloc: _cubit,
+          // The question is reset once it's answered: empty the field too.
+          // Typing never triggers this, since the field already holds the
+          // text.
+          listenWhen: (previous, current) =>
+              previous.question != current.question &&
+              current.question != _questionController.text,
+          listener: (context, state) =>
+              _questionController.text = state.question,
+        ),
+        BlocListener<HomeCubit, HomeState>(
+          bloc: _cubit,
+          listenWhen: (previous, current) =>
+              _opensSheet(previous.answer, current.answer),
+          listener: (context, state) => unawaited(_showAnswerSheet()),
+        ),
+      ],
       child: Scaffold(
         appBar: AppBar(
           toolbarHeight: 64,
@@ -217,20 +314,6 @@ class _HomePageState extends State<HomePage> {
                   controller: _questionController,
                   onSubmit: _submit,
                 ),
-              ),
-            ),
-            // Its own sliver, so the answer's title can stay pinned above it.
-            BlocSelector<HomeCubit, HomeState, AnswerState>(
-              bloc: _cubit,
-              selector: (state) => state.answer,
-              builder: (context, answer) => AnswerView(
-                answer: answer,
-                onDismissAnswer: _cubit.onDismissAnswer,
-                onDismissConversation: _cubit.onDismissConversation,
-                onContinueConversation: _openThread,
-                onAskFollowUp: _askFollowUp,
-                onQuiz: _quiz,
-                onRetry: _submit,
               ),
             ),
             // Before the first question: somewhere to start.

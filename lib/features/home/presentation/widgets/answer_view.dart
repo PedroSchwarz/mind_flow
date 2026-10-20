@@ -15,7 +15,7 @@ import 'package:shimmer/shimmer.dart';
 /// Sliver with the answer section: a skeleton until the answer starts, the
 /// answer as it's written, a new or past answer with its study notes, or the
 /// failure message. Nothing before the first question. Place
-/// it inside a [CustomScrollView].
+/// it inside a [CustomScrollView], on a page or in a sheet ([inSheet]).
 ///
 /// The title and close button of an answer stay pinned while its card is on
 /// screen, then scroll away with it.
@@ -28,6 +28,7 @@ class AnswerView extends StatelessWidget {
     required this.onAskFollowUp,
     this.onQuiz,
     this.onRetry,
+    this.inSheet = false,
     super.key,
   });
 
@@ -46,6 +47,10 @@ class AnswerView extends StatelessWidget {
   /// Asks the failed question again; no retry button without it.
   final VoidCallback? onRetry;
 
+  /// Shown in a bottom sheet: no gap above it, under the drag handle, and
+  /// the pinned title takes the sheet's color.
+  final bool inSheet;
+
   static const BorderRadius _cardRadius = .all(.circular(AppSpacing.xl));
 
   @override
@@ -55,10 +60,12 @@ class AnswerView extends StatelessWidget {
     return switch (answer) {
       AnswerInitial() => const SliverToBoxAdapter(),
       AnswerLoading(:final String partial) when partial.isNotEmpty => _Section(
+        inSheet: inSheet,
         title: l10n.answerTitle,
         child: _AnswerCard(answer: partial),
       ),
       AnswerLoading() => _Section(
+        inSheet: inSheet,
         title: l10n.answerLoadingTitle,
         // The shimmer repaints every frame; the boundary keeps that from
         // repainting the rest of the scroll view.
@@ -89,6 +96,7 @@ class AnswerView extends StatelessWidget {
         :final bool isWritingNotes,
       ) =>
         _Section(
+          inSheet: inSheet,
           title: l10n.answerTitle,
           onClose: onDismissAnswer,
           child: _AnswerCard(
@@ -115,6 +123,7 @@ class AnswerView extends StatelessWidget {
         ),
       // The latest exchange: that's where "continue" picks up.
       AnswerHistory(:final ConversationThread thread) => _Section(
+        inSheet: inSheet,
         title: thread.latestQuestion,
         onClose: onDismissConversation,
         child: _AnswerCard(
@@ -134,9 +143,9 @@ class AnswerView extends StatelessWidget {
         ),
       ),
       AnswerFailure(:final QuestionFailure failure) => SliverPadding(
-        padding: const .fromLTRB(
+        padding: .fromLTRB(
           AppSpacing.xl,
-          AppSpacing.xxl,
+          inSheet ? AppSpacing.none : AppSpacing.xxl,
           AppSpacing.xl,
           AppSpacing.none,
         ),
@@ -151,20 +160,32 @@ class AnswerView extends StatelessWidget {
 /// Title row above [child]. With [onClose] the row is pinned: it stays under
 /// the app bar while [child] scrolls beneath it, and leaves with it.
 class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.child, this.onClose});
+  const _Section({
+    required this.title,
+    required this.child,
+    required this.inSheet,
+    this.onClose,
+  });
 
   final String title;
   final Widget child;
+  final bool inSheet;
   final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context) {
-    final Widget header = _SectionHeader(title: title, onClose: onClose);
+    final Widget header = _SectionHeader(
+      title: title,
+      onClose: onClose,
+      color: inSheet
+          ? Theme.of(context).bottomSheetTheme.modalBackgroundColor
+          : null,
+    );
 
     return SliverMainAxisGroup(
       slivers: [
         // With the header's own vertical padding, the same xxxl gap as before.
-        const SliverGap(AppSpacing.xxxl - AppSpacing.md),
+        if (!inSheet) const SliverGap(AppSpacing.xxxl - AppSpacing.md),
         if (onClose != null)
           PinnedHeaderSliver(child: header)
         else
@@ -181,16 +202,19 @@ class _Section extends StatelessWidget {
 /// Compact on purpose: it's pinned over the answer, so the title is capped at
 /// two lines.
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.title, this.onClose});
+  const _SectionHeader({required this.title, this.onClose, this.color});
 
   final String title;
   final VoidCallback? onClose;
+
+  /// What it's on; the page's background when `null`.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
       // Opaque, so the card doesn't show through while it scrolls under.
-      color: Theme.of(context).scaffoldBackgroundColor,
+      color: color ?? Theme.of(context).scaffoldBackgroundColor,
       child: Padding(
         padding: const .symmetric(
           horizontal: AppSpacing.xl,
