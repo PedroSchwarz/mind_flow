@@ -62,32 +62,12 @@ class AnswerView extends StatelessWidget {
       AnswerLoading(:final String partial) when partial.isNotEmpty => _Section(
         inSheet: inSheet,
         title: l10n.answerTitle,
-        child: _AnswerCard(answer: partial),
+        child: _AnswerCard(answer: partial, plain: inSheet),
       ),
       AnswerLoading() => _Section(
         inSheet: inSheet,
         title: l10n.answerLoadingTitle,
-        // The shimmer repaints every frame; the boundary keeps that from
-        // repainting the rest of the scroll view.
-        child: RepaintBoundary(
-          child: ExcludeSemantics(
-            child: Shimmer.fromColors(
-              baseColor: context.colors.borderSubtle,
-              highlightColor: context.colors.borderDefault,
-              child: SizedBox(
-                height: 300,
-                width: .infinity,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    // Opaque mask: the shimmer only paints where this is.
-                    color: context.colors.backgroundCard,
-                    borderRadius: _cardRadius,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
+        child: _AnswerSkeleton(plain: inSheet),
       ),
       AnswerSuccess(
         :final String answer,
@@ -100,6 +80,7 @@ class AnswerView extends StatelessWidget {
           title: l10n.answerTitle,
           onClose: onDismissAnswer,
           child: _AnswerCard(
+            plain: inSheet,
             answer: answer,
             conversation: conversation,
             insights: insights,
@@ -127,6 +108,7 @@ class AnswerView extends StatelessWidget {
         title: thread.latestQuestion,
         onClose: onDismissConversation,
         child: _AnswerCard(
+          plain: inSheet,
           answer: thread.latestAnswer,
           conversation: thread.conversation,
           followUpCount: thread.followUpCount,
@@ -157,8 +139,9 @@ class AnswerView extends StatelessWidget {
   }
 }
 
-/// Title row above [child]. With [onClose] the row is pinned: it stays under
-/// the app bar while [child] scrolls beneath it, and leaves with it.
+/// Title row above [child]. With [onClose], or in a sheet, the row is
+/// pinned: it stays on top while [child] scrolls beneath it, and leaves with
+/// it. A sheet has no close button: it's dragged away instead.
 class _Section extends StatelessWidget {
   const _Section({
     required this.title,
@@ -176,7 +159,7 @@ class _Section extends StatelessWidget {
   Widget build(BuildContext context) {
     final Widget header = _SectionHeader(
       title: title,
-      onClose: onClose,
+      onClose: inSheet ? null : onClose,
       color: inSheet
           ? Theme.of(context).bottomSheetTheme.modalBackgroundColor
           : null,
@@ -186,7 +169,7 @@ class _Section extends StatelessWidget {
       slivers: [
         // With the header's own vertical padding, the same xxxl gap as before.
         if (!inSheet) const SliverGap(AppSpacing.xxxl - AppSpacing.md),
-        if (onClose != null)
+        if (onClose != null || inSheet)
           PinnedHeaderSliver(child: header)
         else
           SliverToBoxAdapter(child: header),
@@ -256,9 +239,13 @@ class _AnswerCard extends StatelessWidget {
     this.onContinue,
     this.onFollowUp,
     this.onQuiz,
+    this.plain = false,
   });
 
   final String answer;
+
+  /// Without the card around it, as in a sheet.
+  final bool plain;
 
   /// `null` until the answer is saved.
   final Conversation? conversation;
@@ -275,79 +262,176 @@ class _AnswerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final content = Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        if (followUpCount > 0) ...[
+          Row(
+            children: [
+              Icon(
+                AppIcons.forum,
+                size: AppSpacing.xl,
+                color: context.colors.textSecondary,
+              ),
+              const Gap(AppSpacing.sm),
+              Text(
+                context.l10n.answerFollowUpCount(followUpCount),
+                style: context.textTheme.labelMedium?.copyWith(
+                  color: context.colors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+          const Gap(AppSpacing.md),
+        ],
+        ExplainableMarkdown(
+          data: answer,
+          conversation: conversation,
+          onAsk: onFollowUp,
+        ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+          alignment: .topCenter,
+          child: switch ((insights, isWritingNotes)) {
+            (final AnswerInsights insights?, _) => Padding(
+              padding: const .only(top: AppSpacing.xl),
+              child: StudyNotes(insights: insights, onFollowUp: onFollowUp),
+            ),
+            (null, true) => const Padding(
+              padding: .only(top: AppSpacing.xl),
+              child: StudyNotesPlaceholder(),
+            ),
+            (null, false) => const SizedBox(width: .infinity),
+          },
+        ),
+        if (onContinue case final VoidCallback onContinue?) ...[
+          const Gap(AppSpacing.xl),
+          // What to do with the answer: go deeper, or check it stuck.
+          Wrap(
+            spacing: AppSpacing.md,
+            runSpacing: AppSpacing.md,
+            children: [
+              AppButton.tonal(
+                onPressed: onContinue,
+                icon: AppIcons.forum,
+                label: context.l10n.continueConversation,
+              ),
+              if (onQuiz case final VoidCallback onQuiz?)
+                AppButton.outlined(
+                  onPressed: onQuiz,
+                  icon: AppIcons.quiz,
+                  label: context.l10n.quizAction,
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+    // A sheet is already a surface of its own: the answer fills it.
+    if (plain) return content;
+
     return DecoratedBox(
       decoration: BoxDecoration(
         color: context.colors.backgroundCard,
         borderRadius: AnswerView._cardRadius,
         border: .all(color: context.colors.borderSubtle),
       ),
-      child: Padding(
-        padding: const .all(AppSpacing.xl),
-        child: Column(
-          crossAxisAlignment: .stretch,
-          children: [
-            if (followUpCount > 0) ...[
-              Row(
-                children: [
-                  Icon(
-                    AppIcons.forum,
-                    size: AppSpacing.xl,
-                    color: context.colors.textSecondary,
-                  ),
-                  const Gap(AppSpacing.sm),
-                  Text(
-                    context.l10n.answerFollowUpCount(followUpCount),
-                    style: context.textTheme.labelMedium?.copyWith(
-                      color: context.colors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
+      child: Padding(padding: const .all(AppSpacing.xl), child: content),
+    );
+  }
+}
+
+/// Shimmering lines in the shape of an answer as it's usually written: an
+/// opening paragraph, a heading, a short paragraph, a list and a closing
+/// line. On the answer card unless [plain].
+class _AnswerSkeleton extends StatelessWidget {
+  const _AnswerSkeleton({required this.plain});
+
+  final bool plain;
+
+  /// Widths of each block's lines, as a share of the full width.
+  static const List<double> _opening = [1, 0.95, 0.6];
+  static const List<double> _paragraph = [1, 0.75];
+  static const List<double> _list = [0.8, 0.7, 0.55];
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget lines = Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        for (final double width in _opening) _Line(width: width),
+        const Gap(AppSpacing.lg),
+        const _Line(width: 0.45, height: 18),
+        const Gap(AppSpacing.xs),
+        for (final double width in _paragraph) _Line(width: width),
+        const Gap(AppSpacing.sm),
+        for (final double width in _list)
+          Row(
+            children: [
+              const SizedBox(width: AppSpacing.sm),
+              const _Line(width: 1, height: 8, dot: true),
               const Gap(AppSpacing.md),
+              Expanded(child: _Line(width: width)),
             ],
-            ExplainableMarkdown(
-              data: answer,
-              conversation: conversation,
-              onAsk: onFollowUp,
-            ),
-            AnimatedSize(
-              duration: const Duration(milliseconds: 250),
-              curve: Curves.easeOut,
-              alignment: .topCenter,
-              child: switch ((insights, isWritingNotes)) {
-                (final AnswerInsights insights?, _) => Padding(
-                  padding: const .only(top: AppSpacing.xl),
-                  child: StudyNotes(insights: insights, onFollowUp: onFollowUp),
-                ),
-                (null, true) => const Padding(
-                  padding: .only(top: AppSpacing.xl),
-                  child: StudyNotesPlaceholder(),
-                ),
-                (null, false) => const SizedBox(width: .infinity),
-              },
-            ),
-            if (onContinue case final VoidCallback onContinue?) ...[
-              const Gap(AppSpacing.xl),
-              // What to do with the answer: go deeper, or check it stuck.
-              Wrap(
-                spacing: AppSpacing.md,
-                runSpacing: AppSpacing.md,
-                children: [
-                  AppButton.tonal(
-                    onPressed: onContinue,
-                    icon: AppIcons.forum,
-                    label: context.l10n.continueConversation,
-                  ),
-                  if (onQuiz case final VoidCallback onQuiz?)
-                    AppButton.outlined(
-                      onPressed: onQuiz,
-                      icon: AppIcons.quiz,
-                      label: context.l10n.quizAction,
-                    ),
-                ],
-              ),
-            ],
-          ],
+          ),
+        const Gap(AppSpacing.lg),
+        const _Line(width: 0.85),
+      ],
+    );
+
+    // The shimmer repaints every frame; the boundary keeps that from
+    // repainting the rest of the scroll view.
+    final Widget shimmer = RepaintBoundary(
+      child: ExcludeSemantics(
+        child: Shimmer.fromColors(
+          baseColor: context.colors.borderSubtle,
+          highlightColor: context.colors.borderDefault,
+          child: lines,
+        ),
+      ),
+    );
+    if (plain) return shimmer;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: context.colors.backgroundCard,
+        borderRadius: AnswerView._cardRadius,
+        border: .all(color: context.colors.borderSubtle),
+      ),
+      child: Padding(padding: const .all(AppSpacing.xl), child: shimmer),
+    );
+  }
+}
+
+/// One line of text to come, [width] of what's left of the row. With [dot],
+/// a list bullet instead.
+class _Line extends StatelessWidget {
+  const _Line({required this.width, this.height = 12, this.dot = false});
+
+  final double width;
+  final double height;
+  final bool dot;
+
+  @override
+  Widget build(BuildContext context) {
+    // Opaque mask: the shimmer only paints where this is.
+    final Widget bar = DecoratedBox(
+      decoration: BoxDecoration(
+        color: context.colors.backgroundCard,
+        borderRadius: .circular(height / 2),
+      ),
+    );
+    if (dot) return SizedBox.square(dimension: height, child: bar);
+
+    // Each line takes a body line's height: the bar and the space around it.
+    return SizedBox(
+      height: height + AppSpacing.md,
+      child: Align(
+        alignment: .centerLeft,
+        child: FractionallySizedBox(
+          widthFactor: width,
+          child: SizedBox(height: height, child: bar),
         ),
       ),
     );

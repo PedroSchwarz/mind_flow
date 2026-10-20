@@ -50,7 +50,11 @@ void main() {
   Conversation? continued;
   (Conversation, String)? asked;
 
-  Future<void> pump(WidgetTester tester, AnswerState answer) {
+  Future<void> pump(
+    WidgetTester tester,
+    AnswerState answer, {
+    bool inSheet = false,
+  }) {
     controller = ScrollController();
     addTearDown(controller.dispose);
     dismissed = 0;
@@ -66,6 +70,7 @@ void main() {
             slivers: [
               AnswerView(
                 answer: answer,
+                inSheet: inSheet,
                 onDismissAnswer: () => dismissed++,
                 onDismissConversation: () => dismissed++,
                 onContinueConversation: (c) => continued = c,
@@ -93,6 +98,25 @@ void main() {
     expect(find.text('Why?'), findsOneWidget);
     expect(find.text('Best album?'), findsNothing);
     expect(find.text('1 follow-up'), findsOneWidget);
+  });
+
+  testWidgets('in a sheet: no close button and no card, title still pinned', (
+    tester,
+  ) async {
+    await pump(tester, AnswerState.history(thread), inSheet: true);
+
+    expect(find.byTooltip('Close'), findsNothing);
+    expect(
+      find.ancestor(
+        of: find.text('1 follow-up'),
+        matching: find.byType(DecoratedBox),
+      ),
+      findsNothing,
+    );
+
+    controller.jumpTo(600);
+    await tester.pump();
+    expect(top(tester, find.text('Why?')), greaterThanOrEqualTo(0));
   });
 
   testWidgets('keeps the title and close button pinned over its answer', (
