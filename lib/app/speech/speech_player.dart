@@ -26,13 +26,14 @@ class SpeechPlayer {
   Future<void> stop() => _tts.stop();
 
   Future<void> _prepare() async {
-    if (_isReady) return;
     // Playback, not ambient: a learner who taps a phrase expects to hear it
-    // even with the silent switch on.
+    // even with the silent switch on. Every time: recording switches the
+    // session to play-and-record, which would leave this on the earpiece.
     await _tts.setIosAudioCategory(.playback, [
       .duckOthers,
       .interruptSpokenAudioAndMixWithOthers,
     ]);
+    if (_isReady) return;
     await _tts.setSpeechRate(learnerRate);
     _isReady = true;
   }

@@ -1446,9 +1446,9 @@
       }
     }
   },
-  "speakPhrase": "Listen: {phrase}",
+  "speakPhrase": "Practice: {phrase}",
   "@speakPhrase": {
-    "description": "Screen reader label of a phrase in a lesson that is read aloud when tapped",
+    "description": "Screen reader label of a phrase in a lesson; tapping it opens practice for it",
     "placeholders": {
       "phrase": {
         "type": "String"
@@ -1463,5 +1463,58 @@
         "type": "String"
       }
     }
+  },
+  "practiceHint": "Listen, then say it yourself to hear how close you got.",
+  "@practiceHint": {
+    "description": "Practice sheet: explains what to do with the phrase"
+  },
+  "practiceListen": "Listen",
+  "@practiceListen": {
+    "description": "Practice sheet: button that reads the phrase aloud"
+  },
+  "practiceRecord": "Say it",
+  "@practiceRecord": {
+    "description": "Practice sheet: button that starts recording the learner saying the phrase"
+  },
+  "practiceStop": "Stop",
+  "@practiceStop": {
+    "description": "Practice sheet: button that stops recording and checks the pronunciation"
+  },
+  "practiceRecording": "Listening… tap Stop when finished.",
+  "@practiceRecording": {
+    "description": "Practice sheet: shown while recording"
+  },
+  "practiceChecking": "Checking your pronunciation…",
+  "@practiceChecking": {
+    "description": "Practice sheet: shown while the recording is rated"
+  },
+  "practiceRatingGood": "Sounds good!",
+  "@practiceRatingGood": {
+    "description": "Practice sheet: rating when the phrase was said well"
+  },
+  "practiceRatingClose": "Almost there",
+  "@practiceRatingClose": {
+    "description": "Practice sheet: rating when the phrase was understandable with a sound or two off"
+  },
+  "practiceRatingTryAgain": "Try again",
+  "@practiceRatingTryAgain": {
+    "description": "Practice sheet: rating when the phrase was hard to understand"
+  },
+  "practiceHeard": "Heard: “{text}”",
+  "@practiceHeard": {
+    "description": "Practice sheet: what the learner said, as it was heard",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceHeardNothing": "No speech was heard.",
+  "@practiceHeardNothing": {
+    "description": "Practice sheet: the recording had no speech"
+  },
+  "practiceMicrophoneDenied": "Mindflow needs the microphone to hear you. Allow it in Settings.",
+  "@practiceMicrophoneDenied": {
+    "description": "Practice sheet: microphone permission was denied"
   }
 }

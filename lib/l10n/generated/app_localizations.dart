@@ -1832,10 +1832,10 @@ abstract class AppLocalizations {
   /// **'Speaking practice · {language}'**
   String speakingPracticeChip(String language);
 
-  /// Screen reader label of a phrase in a lesson that is read aloud when tapped
+  /// Screen reader label of a phrase in a lesson; tapping it opens practice for it
   ///
   /// In en, this message translates to:
-  /// **'Listen: {phrase}'**
+  /// **'Practice: {phrase}'**
   String speakPhrase(String phrase);
 
   /// Shown when a phrase can't be read aloud because the device has no voice for its language
@@ -1843,6 +1843,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This device has no {language} voice. Add one in your text-to-speech settings.'**
   String speechVoiceMissing(String language);
+
+  /// Practice sheet: explains what to do with the phrase
+  ///
+  /// In en, this message translates to:
+  /// **'Listen, then say it yourself to hear how close you got.'**
+  String get practiceHint;
+
+  /// Practice sheet: button that reads the phrase aloud
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get practiceListen;
+
+  /// Practice sheet: button that starts recording the learner saying the phrase
+  ///
+  /// In en, this message translates to:
+  /// **'Say it'**
+  String get practiceRecord;
+
+  /// Practice sheet: button that stops recording and checks the pronunciation
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get practiceStop;
+
+  /// Practice sheet: shown while recording
+  ///
+  /// In en, this message translates to:
+  /// **'Listening… tap Stop when finished.'**
+  String get practiceRecording;
+
+  /// Practice sheet: shown while the recording is rated
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your pronunciation…'**
+  String get practiceChecking;
+
+  /// Practice sheet: rating when the phrase was said well
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds good!'**
+  String get practiceRatingGood;
+
+  /// Practice sheet: rating when the phrase was understandable with a sound or two off
+  ///
+  /// In en, this message translates to:
+  /// **'Almost there'**
+  String get practiceRatingClose;
+
+  /// Practice sheet: rating when the phrase was hard to understand
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get practiceRatingTryAgain;
+
+  /// Practice sheet: what the learner said, as it was heard
+  ///
+  /// In en, this message translates to:
+  /// **'Heard: “{text}”'**
+  String practiceHeard(String text);
+
+  /// Practice sheet: the recording had no speech
+  ///
+  /// In en, this message translates to:
+  /// **'No speech was heard.'**
+  String get practiceHeardNothing;
+
+  /// Practice sheet: microphone permission was denied
+  ///
+  /// In en, this message translates to:
+  /// **'Mindflow needs the microphone to hear you. Allow it in Settings.'**
+  String get practiceMicrophoneDenied;
 }
 
 class _AppLocalizationsDelegate

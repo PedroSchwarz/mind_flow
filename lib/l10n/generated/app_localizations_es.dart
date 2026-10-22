@@ -1101,11 +1101,51 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String speakPhrase(String phrase) {
-    return 'Escuchar: $phrase';
+    return 'Practicar: $phrase';
   }
 
   @override
   String speechVoiceMissing(String language) {
     return 'Este dispositivo no tiene una voz en $language. Añade una en los ajustes de texto a voz del sistema.';
   }
+
+  @override
+  String get practiceHint =>
+      'Escucha y luego dilo tú para saber qué tan cerca estuviste.';
+
+  @override
+  String get practiceListen => 'Escuchar';
+
+  @override
+  String get practiceRecord => 'Dilo';
+
+  @override
+  String get practiceStop => 'Detener';
+
+  @override
+  String get practiceRecording => 'Escuchando… toca Detener al terminar.';
+
+  @override
+  String get practiceChecking => 'Revisando tu pronunciación…';
+
+  @override
+  String get practiceRatingGood => '¡Suena bien!';
+
+  @override
+  String get practiceRatingClose => 'Casi lo tienes';
+
+  @override
+  String get practiceRatingTryAgain => 'Inténtalo de nuevo';
+
+  @override
+  String practiceHeard(String text) {
+    return 'Se escuchó: “$text”';
+  }
+
+  @override
+  String get practiceHeardNothing => 'No se escuchó ninguna voz.';
+
+  @override
+  String get practiceMicrophoneDenied =>
+      'Mindflow necesita el micrófono para oírte. Permítelo en Ajustes.';
 }

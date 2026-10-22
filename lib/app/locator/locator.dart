@@ -4,6 +4,7 @@ import 'package:genkit_google_genai/genkit_google_genai.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mindflow/app/database/app_database.dart';
 import 'package:mindflow/app/speech/speech_player.dart';
+import 'package:mindflow/app/speech/voice_recorder.dart';
 import 'package:mindflow/app/storage/secure_storage.dart';
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:mindflow/features/conversation/data/stores/conversations_store.dart';
@@ -26,6 +27,8 @@ import 'package:mindflow/features/reminders/data/notifications/review_notificati
 import 'package:mindflow/features/reminders/data/repositories/reminder_repository.dart';
 import 'package:mindflow/features/reminders/data/review_reminder_scheduler.dart';
 import 'package:mindflow/features/reminders/presentation/bloc/reminder_settings_cubit.dart';
+import 'package:mindflow/features/speaking/data/repositories/pronunciation_repository.dart';
+import 'package:mindflow/features/speaking/presentation/bloc/phrase_practice_cubit.dart';
 import 'package:mindflow/features/splash/presentation/bloc/splash_cubit.dart';
 import 'package:mindflow/features/study/data/repositories/daily_goal_repository.dart';
 import 'package:mindflow/features/study/data/repositories/study_repository.dart';
@@ -131,6 +134,18 @@ Future<void> configureDependencies() async {
     ..registerLazySingleton<SpeechPlayer>(
       SpeechPlayer.new,
       dispose: (player) => player.stop(),
+    )
+    ..registerLazySingleton<PronunciationRepository>(
+      () => PronunciationRepository(genkit: genkit, model: model),
+    )
+    // Each practice sheet records with its own recorder, released on close.
+    ..registerFactoryParam<PhrasePracticeCubit, PhrasePracticeRequest, void>(
+      (request, _) => PhrasePracticeCubit(
+        request: request,
+        speechPlayer: locator<SpeechPlayer>(),
+        recorder: VoiceRecorder(),
+        pronunciationRepository: locator<PronunciationRepository>(),
+      ),
     )
     ..registerLazySingleton<StudyStore>(
       () => StudyStore(locator<AppDatabase>()),

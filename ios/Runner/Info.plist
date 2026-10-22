@@ -8,6 +8,8 @@
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
 	<string>Mindflow</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Mindflow listens while you say a phrase, to tell you how your pronunciation sounds. Recordings aren't kept.</string>
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>

@@ -7,6 +7,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   flutter_timezone
   flutter_tts
   printing
+  record_windows
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST

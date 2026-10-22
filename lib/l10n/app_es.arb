@@ -287,6 +287,18 @@
   "speakingPracticeMessage": "Las nuevas lecciones marcan frases en este idioma: toca una para escucharla.",
   "speakingPracticeOff": "Desactivada",
   "speakingPracticeChip": "Práctica oral · {language}",
-  "speakPhrase": "Escuchar: {phrase}",
-  "speechVoiceMissing": "Este dispositivo no tiene una voz en {language}. Añade una en los ajustes de texto a voz del sistema."
+  "speakPhrase": "Practicar: {phrase}",
+  "speechVoiceMissing": "Este dispositivo no tiene una voz en {language}. Añade una en los ajustes de texto a voz del sistema.",
+  "practiceHint": "Escucha y luego dilo tú para saber qué tan cerca estuviste.",
+  "practiceListen": "Escuchar",
+  "practiceRecord": "Dilo",
+  "practiceStop": "Detener",
+  "practiceRecording": "Escuchando… toca Detener al terminar.",
+  "practiceChecking": "Revisando tu pronunciación…",
+  "practiceRatingGood": "¡Suena bien!",
+  "practiceRatingClose": "Casi lo tienes",
+  "practiceRatingTryAgain": "Inténtalo de nuevo",
+  "practiceHeard": "Se escuchó: “{text}”",
+  "practiceHeardNothing": "No se escuchó ninguna voz.",
+  "practiceMicrophoneDenied": "Mindflow necesita el micrófono para oírte. Permítelo en Ajustes."
 }

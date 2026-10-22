@@ -5,10 +5,9 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:gap/gap.dart';
 import 'package:markdown/markdown.dart' as md;
 import 'package:mindflow/app/design_system/design_system.dart';
-import 'package:mindflow/app/locator/locator.dart';
-import 'package:mindflow/app/speech/speech_player.dart';
 import 'package:mindflow/features/conversation/domain/enums/practice_language.dart';
 import 'package:mindflow/features/conversation/domain/speech/speak_links.dart';
+import 'package:mindflow/features/speaking/presentation/widgets/phrase_practice_sheet.dart';
 import 'package:mindflow/l10n/l10n.dart';
 
 /// Reads `[phrase](speak:)` as a `speak` element instead of a link. Ahead of
@@ -59,7 +58,8 @@ class SpeakPhraseBuilder extends MarkdownElementBuilder {
   }
 }
 
-/// A phrase in the language being practiced: tapping it reads it aloud.
+/// A phrase in the language being practiced: tapping it opens the practice
+/// sheet, which reads it aloud and listens to the learner say it.
 class SpeakablePhrase extends StatelessWidget {
   const SpeakablePhrase({
     required this.phrase,
@@ -71,19 +71,6 @@ class SpeakablePhrase extends StatelessWidget {
   final String phrase;
   final PracticeLanguage language;
   final TextStyle? style;
-
-  Future<void> _speak(BuildContext context) async {
-    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-    final String missing = context.l10n.speechVoiceMissing(language.nativeName);
-    final bool spoken = await locator<SpeechPlayer>().speak(
-      phrase,
-      language: language.tag,
-    );
-    if (spoken) return;
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(missing)));
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -101,7 +88,13 @@ class SpeakablePhrase extends StatelessWidget {
         borderRadius: const .all(.circular(AppSpacing.sm)),
         child: InkWell(
           borderRadius: const .all(.circular(AppSpacing.sm)),
-          onTap: () => unawaited(_speak(context)),
+          onTap: () => unawaited(
+            showPhrasePracticeSheet(
+              context,
+              phrase: phrase,
+              language: language,
+            ),
+          ),
           child: Padding(
             padding: const .symmetric(
               horizontal: AppSpacing.sm,
