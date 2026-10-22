@@ -1516,5 +1516,13 @@
   "practiceMicrophoneDenied": "Mindflow needs the microphone to hear you. Allow it in Settings.",
   "@practiceMicrophoneDenied": {
     "description": "Practice sheet: microphone permission was denied"
+  },
+  "quizSayIt": "Say your answer aloud.",
+  "@quizSayIt": {
+    "description": "Quiz: shown under a question answered by speaking"
+  },
+  "quizCantSpeak": "Can''t speak now",
+  "@quizCantSpeak": {
+    "description": "Quiz: button that answers a spoken question by picking an option instead"
   }
 }

@@ -94,6 +94,29 @@ void main() {
       expect(cards.last.schedule.dueAt, now.add(const Duration(days: 1)));
     });
 
+    test('cards keep phrases as plain text', () async {
+      await repository.saveQuizResult(
+        quiz: const Quiz(
+          questions: [
+            QuizQuestion(
+              question: 'How do you say hello?',
+              options: ['Hallo', 'Danke'],
+              correctIndex: 0,
+              explanation: '[Hallo](speak:) fits anytime.',
+              isSpoken: true,
+            ),
+          ],
+        ),
+        answers: const [-1],
+        conversationId: 'c-1',
+        interest: null,
+        level: null,
+      );
+
+      final ReviewCard card = (await repository.watchCards().first).single;
+      expect(card.back, '**Hallo**\n\nHallo fits anytime.');
+    });
+
     test('keeps cards and results when the conversation goes', () async {
       await takeQuiz();
 

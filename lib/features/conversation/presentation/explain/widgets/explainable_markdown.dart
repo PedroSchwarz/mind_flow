@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/domain/enums/practice_language.dart';
 import 'package:mindflow/features/conversation/presentation/explain/widgets/explain_sheet.dart';
@@ -79,14 +78,9 @@ class _ExplainableMarkdownState extends State<ExplainableMarkdown> {
           ],
         );
       },
-      child: MarkdownBody(
+      child: SpeakableMarkdown(
         data: widget.data,
-        inlineSyntaxes: [SpeakLinkSyntax()],
-        builders: {
-          SpeakLinkSyntax.tag: SpeakPhraseBuilder(
-            language: widget.practiceLanguage,
-          ),
-        },
+        language: widget.practiceLanguage,
       ),
     );
   }

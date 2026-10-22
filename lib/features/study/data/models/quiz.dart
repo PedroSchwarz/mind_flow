@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:mindflow/features/conversation/domain/enums/practice_language.dart';
 import 'package:schemantic/schemantic.dart';
 
 part 'quiz.freezed.dart';
@@ -7,7 +8,13 @@ part 'quiz.g.dart';
 /// Multiple-choice questions about a conversation.
 @freezed
 abstract class Quiz with _$Quiz {
-  const factory Quiz({required List<QuizQuestion> questions}) = _Quiz;
+  const factory Quiz({
+    required List<QuizQuestion> questions,
+
+    /// For a lesson practicing a language: spoken questions are answered in
+    /// it. Set after the model answers; it isn't asked for.
+    PracticeLanguage? practiceLanguage,
+  }) = _Quiz;
 
   factory Quiz.fromJson(Map<String, dynamic> json) => _$QuizFromJson(json);
 
@@ -35,6 +42,12 @@ abstract class Quiz with _$Quiz {
                 'type': 'string',
                 'description': 'Why that answer is correct, in one sentence',
               },
+              'spoken': {
+                'type': 'boolean',
+                'description':
+                    'Answered by saying the correct option aloud instead of '
+                    'picking it; only when asked for',
+              },
             },
             'required': ['question', 'options', 'correctIndex', 'explanation'],
           },
@@ -53,6 +66,12 @@ abstract class QuizQuestion with _$QuizQuestion {
     required List<String> options,
     required int correctIndex,
     required String explanation,
+
+    /// Answered by saying [correctAnswer] aloud; the options stay for when
+    /// the learner can't speak.
+    // Freezed passes it on to the generated class.
+    // ignore: invalid_annotation_target
+    @JsonKey(name: 'spoken') @Default(false) bool isSpoken,
   }) = _QuizQuestion;
 
   factory QuizQuestion.fromJson(Map<String, dynamic> json) =>

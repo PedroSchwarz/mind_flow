@@ -15,7 +15,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Quiz {
 
- List<QuizQuestion> get questions;
+ List<QuizQuestion> get questions;/// For a lesson practicing a language: spoken questions are answered in
+/// it. Set after the model answers; it isn't asked for.
+ PracticeLanguage? get practiceLanguage;
 /// Create a copy of Quiz
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +30,16 @@ $QuizCopyWith<Quiz> get copyWith => _$QuizCopyWithImpl<Quiz>(this as Quiz, _$ide
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Quiz&&const DeepCollectionEquality().equals(other.questions, questions));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Quiz&&const DeepCollectionEquality().equals(other.questions, questions)&&(identical(other.practiceLanguage, practiceLanguage) || other.practiceLanguage == practiceLanguage));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(questions));
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(questions),practiceLanguage);
 
 @override
 String toString() {
-  return 'Quiz(questions: $questions)';
+  return 'Quiz(questions: $questions, practiceLanguage: $practiceLanguage)';
 }
 
 
@@ -48,7 +50,7 @@ abstract mixin class $QuizCopyWith<$Res>  {
   factory $QuizCopyWith(Quiz value, $Res Function(Quiz) _then) = _$QuizCopyWithImpl;
 @useResult
 $Res call({
- List<QuizQuestion> questions
+ List<QuizQuestion> questions, PracticeLanguage? practiceLanguage
 });
 
 
@@ -65,10 +67,11 @@ class _$QuizCopyWithImpl<$Res>
 
 /// Create a copy of Quiz
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? questions = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? questions = null,Object? practiceLanguage = freezed,}) {
   return _then(_self.copyWith(
 questions: null == questions ? _self.questions : questions // ignore: cast_nullable_to_non_nullable
-as List<QuizQuestion>,
+as List<QuizQuestion>,practiceLanguage: freezed == practiceLanguage ? _self.practiceLanguage : practiceLanguage // ignore: cast_nullable_to_non_nullable
+as PracticeLanguage?,
   ));
 }
 
@@ -153,10 +156,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<QuizQuestion> questions)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<QuizQuestion> questions,  PracticeLanguage? practiceLanguage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Quiz() when $default != null:
-return $default(_that.questions);case _:
+return $default(_that.questions,_that.practiceLanguage);case _:
   return orElse();
 
 }
@@ -174,10 +177,10 @@ return $default(_that.questions);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<QuizQuestion> questions)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<QuizQuestion> questions,  PracticeLanguage? practiceLanguage)  $default,) {final _that = this;
 switch (_that) {
 case _Quiz():
-return $default(_that.questions);case _:
+return $default(_that.questions,_that.practiceLanguage);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -194,10 +197,10 @@ return $default(_that.questions);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<QuizQuestion> questions)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<QuizQuestion> questions,  PracticeLanguage? practiceLanguage)?  $default,) {final _that = this;
 switch (_that) {
 case _Quiz() when $default != null:
-return $default(_that.questions);case _:
+return $default(_that.questions,_that.practiceLanguage);case _:
   return null;
 
 }
@@ -209,7 +212,7 @@ return $default(_that.questions);case _:
 @JsonSerializable()
 
 class _Quiz implements Quiz {
-  const _Quiz({required final  List<QuizQuestion> questions}): _questions = questions;
+  const _Quiz({required final  List<QuizQuestion> questions, this.practiceLanguage}): _questions = questions;
   factory _Quiz.fromJson(Map<String, dynamic> json) => _$QuizFromJson(json);
 
  final  List<QuizQuestion> _questions;
@@ -219,6 +222,9 @@ class _Quiz implements Quiz {
   return EqualUnmodifiableListView(_questions);
 }
 
+/// For a lesson practicing a language: spoken questions are answered in
+/// it. Set after the model answers; it isn't asked for.
+@override final  PracticeLanguage? practiceLanguage;
 
 /// Create a copy of Quiz
 /// with the given fields replaced by the non-null parameter values.
@@ -233,16 +239,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Quiz&&const DeepCollectionEquality().equals(other._questions, _questions));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Quiz&&const DeepCollectionEquality().equals(other._questions, _questions)&&(identical(other.practiceLanguage, practiceLanguage) || other.practiceLanguage == practiceLanguage));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_questions));
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_questions),practiceLanguage);
 
 @override
 String toString() {
-  return 'Quiz(questions: $questions)';
+  return 'Quiz(questions: $questions, practiceLanguage: $practiceLanguage)';
 }
 
 
@@ -253,7 +259,7 @@ abstract mixin class _$QuizCopyWith<$Res> implements $QuizCopyWith<$Res> {
   factory _$QuizCopyWith(_Quiz value, $Res Function(_Quiz) _then) = __$QuizCopyWithImpl;
 @override @useResult
 $Res call({
- List<QuizQuestion> questions
+ List<QuizQuestion> questions, PracticeLanguage? practiceLanguage
 });
 
 
@@ -270,10 +276,11 @@ class __$QuizCopyWithImpl<$Res>
 
 /// Create a copy of Quiz
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? questions = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? questions = null,Object? practiceLanguage = freezed,}) {
   return _then(_Quiz(
 questions: null == questions ? _self._questions : questions // ignore: cast_nullable_to_non_nullable
-as List<QuizQuestion>,
+as List<QuizQuestion>,practiceLanguage: freezed == practiceLanguage ? _self.practiceLanguage : practiceLanguage // ignore: cast_nullable_to_non_nullable
+as PracticeLanguage?,
   ));
 }
 
@@ -284,7 +291,11 @@ as List<QuizQuestion>,
 /// @nodoc
 mixin _$QuizQuestion {
 
- String get question; List<String> get options; int get correctIndex; String get explanation;
+ String get question; List<String> get options; int get correctIndex; String get explanation;/// Answered by saying [correctAnswer] aloud; the options stay for when
+/// the learner can't speak.
+// Freezed passes it on to the generated class.
+// ignore: invalid_annotation_target
+@JsonKey(name: 'spoken') bool get isSpoken;
 /// Create a copy of QuizQuestion
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -297,16 +308,16 @@ $QuizQuestionCopyWith<QuizQuestion> get copyWith => _$QuizQuestionCopyWithImpl<Q
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QuizQuestion&&(identical(other.question, question) || other.question == question)&&const DeepCollectionEquality().equals(other.options, options)&&(identical(other.correctIndex, correctIndex) || other.correctIndex == correctIndex)&&(identical(other.explanation, explanation) || other.explanation == explanation));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is QuizQuestion&&(identical(other.question, question) || other.question == question)&&const DeepCollectionEquality().equals(other.options, options)&&(identical(other.correctIndex, correctIndex) || other.correctIndex == correctIndex)&&(identical(other.explanation, explanation) || other.explanation == explanation)&&(identical(other.isSpoken, isSpoken) || other.isSpoken == isSpoken));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,question,const DeepCollectionEquality().hash(options),correctIndex,explanation);
+int get hashCode => Object.hash(runtimeType,question,const DeepCollectionEquality().hash(options),correctIndex,explanation,isSpoken);
 
 @override
 String toString() {
-  return 'QuizQuestion(question: $question, options: $options, correctIndex: $correctIndex, explanation: $explanation)';
+  return 'QuizQuestion(question: $question, options: $options, correctIndex: $correctIndex, explanation: $explanation, isSpoken: $isSpoken)';
 }
 
 
@@ -317,7 +328,7 @@ abstract mixin class $QuizQuestionCopyWith<$Res>  {
   factory $QuizQuestionCopyWith(QuizQuestion value, $Res Function(QuizQuestion) _then) = _$QuizQuestionCopyWithImpl;
 @useResult
 $Res call({
- String question, List<String> options, int correctIndex, String explanation
+ String question, List<String> options, int correctIndex, String explanation,@JsonKey(name: 'spoken') bool isSpoken
 });
 
 
@@ -334,13 +345,14 @@ class _$QuizQuestionCopyWithImpl<$Res>
 
 /// Create a copy of QuizQuestion
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? question = null,Object? options = null,Object? correctIndex = null,Object? explanation = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? question = null,Object? options = null,Object? correctIndex = null,Object? explanation = null,Object? isSpoken = null,}) {
   return _then(_self.copyWith(
 question: null == question ? _self.question : question // ignore: cast_nullable_to_non_nullable
 as String,options: null == options ? _self.options : options // ignore: cast_nullable_to_non_nullable
 as List<String>,correctIndex: null == correctIndex ? _self.correctIndex : correctIndex // ignore: cast_nullable_to_non_nullable
 as int,explanation: null == explanation ? _self.explanation : explanation // ignore: cast_nullable_to_non_nullable
-as String,
+as String,isSpoken: null == isSpoken ? _self.isSpoken : isSpoken // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -425,10 +437,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String question,  List<String> options,  int correctIndex,  String explanation)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String question,  List<String> options,  int correctIndex,  String explanation, @JsonKey(name: 'spoken')  bool isSpoken)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _QuizQuestion() when $default != null:
-return $default(_that.question,_that.options,_that.correctIndex,_that.explanation);case _:
+return $default(_that.question,_that.options,_that.correctIndex,_that.explanation,_that.isSpoken);case _:
   return orElse();
 
 }
@@ -446,10 +458,10 @@ return $default(_that.question,_that.options,_that.correctIndex,_that.explanatio
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String question,  List<String> options,  int correctIndex,  String explanation)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String question,  List<String> options,  int correctIndex,  String explanation, @JsonKey(name: 'spoken')  bool isSpoken)  $default,) {final _that = this;
 switch (_that) {
 case _QuizQuestion():
-return $default(_that.question,_that.options,_that.correctIndex,_that.explanation);case _:
+return $default(_that.question,_that.options,_that.correctIndex,_that.explanation,_that.isSpoken);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -466,10 +478,10 @@ return $default(_that.question,_that.options,_that.correctIndex,_that.explanatio
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String question,  List<String> options,  int correctIndex,  String explanation)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String question,  List<String> options,  int correctIndex,  String explanation, @JsonKey(name: 'spoken')  bool isSpoken)?  $default,) {final _that = this;
 switch (_that) {
 case _QuizQuestion() when $default != null:
-return $default(_that.question,_that.options,_that.correctIndex,_that.explanation);case _:
+return $default(_that.question,_that.options,_that.correctIndex,_that.explanation,_that.isSpoken);case _:
   return null;
 
 }
@@ -481,7 +493,7 @@ return $default(_that.question,_that.options,_that.correctIndex,_that.explanatio
 @JsonSerializable()
 
 class _QuizQuestion extends QuizQuestion {
-  const _QuizQuestion({required this.question, required final  List<String> options, required this.correctIndex, required this.explanation}): _options = options,super._();
+  const _QuizQuestion({required this.question, required final  List<String> options, required this.correctIndex, required this.explanation, @JsonKey(name: 'spoken') this.isSpoken = false}): _options = options,super._();
   factory _QuizQuestion.fromJson(Map<String, dynamic> json) => _$QuizQuestionFromJson(json);
 
 @override final  String question;
@@ -494,6 +506,11 @@ class _QuizQuestion extends QuizQuestion {
 
 @override final  int correctIndex;
 @override final  String explanation;
+/// Answered by saying [correctAnswer] aloud; the options stay for when
+/// the learner can't speak.
+// Freezed passes it on to the generated class.
+// ignore: invalid_annotation_target
+@override@JsonKey(name: 'spoken') final  bool isSpoken;
 
 /// Create a copy of QuizQuestion
 /// with the given fields replaced by the non-null parameter values.
@@ -508,16 +525,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _QuizQuestion&&(identical(other.question, question) || other.question == question)&&const DeepCollectionEquality().equals(other._options, _options)&&(identical(other.correctIndex, correctIndex) || other.correctIndex == correctIndex)&&(identical(other.explanation, explanation) || other.explanation == explanation));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _QuizQuestion&&(identical(other.question, question) || other.question == question)&&const DeepCollectionEquality().equals(other._options, _options)&&(identical(other.correctIndex, correctIndex) || other.correctIndex == correctIndex)&&(identical(other.explanation, explanation) || other.explanation == explanation)&&(identical(other.isSpoken, isSpoken) || other.isSpoken == isSpoken));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,question,const DeepCollectionEquality().hash(_options),correctIndex,explanation);
+int get hashCode => Object.hash(runtimeType,question,const DeepCollectionEquality().hash(_options),correctIndex,explanation,isSpoken);
 
 @override
 String toString() {
-  return 'QuizQuestion(question: $question, options: $options, correctIndex: $correctIndex, explanation: $explanation)';
+  return 'QuizQuestion(question: $question, options: $options, correctIndex: $correctIndex, explanation: $explanation, isSpoken: $isSpoken)';
 }
 
 
@@ -528,7 +545,7 @@ abstract mixin class _$QuizQuestionCopyWith<$Res> implements $QuizQuestionCopyWi
   factory _$QuizQuestionCopyWith(_QuizQuestion value, $Res Function(_QuizQuestion) _then) = __$QuizQuestionCopyWithImpl;
 @override @useResult
 $Res call({
- String question, List<String> options, int correctIndex, String explanation
+ String question, List<String> options, int correctIndex, String explanation,@JsonKey(name: 'spoken') bool isSpoken
 });
 
 
@@ -545,13 +562,14 @@ class __$QuizQuestionCopyWithImpl<$Res>
 
 /// Create a copy of QuizQuestion
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? question = null,Object? options = null,Object? correctIndex = null,Object? explanation = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? question = null,Object? options = null,Object? correctIndex = null,Object? explanation = null,Object? isSpoken = null,}) {
   return _then(_QuizQuestion(
 question: null == question ? _self.question : question // ignore: cast_nullable_to_non_nullable
 as String,options: null == options ? _self._options : options // ignore: cast_nullable_to_non_nullable
 as List<String>,correctIndex: null == correctIndex ? _self.correctIndex : correctIndex // ignore: cast_nullable_to_non_nullable
 as int,explanation: null == explanation ? _self.explanation : explanation // ignore: cast_nullable_to_non_nullable
-as String,
+as String,isSpoken: null == isSpoken ? _self.isSpoken : isSpoken // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

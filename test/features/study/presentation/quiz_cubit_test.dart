@@ -5,6 +5,7 @@ import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_thread.dart';
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:mindflow/features/paths/data/repositories/path_repository.dart';
+import 'package:mindflow/features/speaking/domain/enums/pronunciation_rating.dart';
 import 'package:mindflow/features/study/data/models/quiz.dart';
 import 'package:mindflow/features/study/data/repositories/study_repository.dart';
 import 'package:mindflow/features/study/presentation/quiz/bloc/quiz_cubit.dart';
@@ -185,6 +186,70 @@ void main() {
       ),
     ),
   );
+
+  group('spoken questions', () {
+    final Quiz spoken = quiz.copyWith(
+      questions: [
+        for (final QuizQuestion question in quiz.questions)
+          question.copyWith(isSpoken: true),
+      ],
+    );
+
+    blocTest<QuizCubit, QuizState>(
+      'said well enough picks the right answer',
+      build: build,
+      seed: () => QuizState.answering(quiz: spoken, answers: const []),
+      act: (cubit) => cubit
+        ..answerSpoken(PronunciationRating.close)
+        // The first rating counts.
+        ..answerSpoken(PronunciationRating.tryAgain),
+      expect: () => [
+        QuizState.answering(quiz: spoken, answers: const [], selected: 0),
+      ],
+    );
+
+    blocTest<QuizCubit, QuizState>(
+      'try again misses it',
+      build: build,
+      seed: () => QuizState.answering(quiz: spoken, answers: const []),
+      act: (cubit) => cubit.answerSpoken(PronunciationRating.tryAgain),
+      expect: () => [
+        QuizState.answering(
+          quiz: spoken,
+          answers: const [],
+          selected: missedSpoken,
+        ),
+      ],
+    );
+
+    blocTest<QuizCubit, QuizState>(
+      'a missed spoken answer scores as wrong',
+      build: build,
+      seed: () =>
+          QuizState.answering(quiz: spoken, answers: const [0], selected: -1),
+      act: (cubit) => cubit.next(),
+      verify: (cubit) => expect((cubit.state as QuizFinished).correctCount, 1),
+    );
+
+    blocTest<QuizCubit, QuizState>(
+      'only spoken questions take a spoken answer',
+      build: build,
+      seed: () => const QuizState.answering(quiz: quiz, answers: []),
+      act: (cubit) => cubit.answerSpoken(PronunciationRating.good),
+      expect: () => <QuizState>[],
+    );
+
+    blocTest<QuizCubit, QuizState>(
+      "can't speak turns this and the later ones into picks",
+      build: build,
+      seed: () => QuizState.answering(quiz: spoken, answers: const [0]),
+      act: (cubit) => cubit.cantSpeak(),
+      verify: (cubit) {
+        final Quiz quiz = (cubit.state as QuizAnswering).quiz;
+        expect(quiz.questions.map((q) => q.isSpoken), [true, false]);
+      },
+    );
+  });
 
   test('the answering state knows its question', () {
     const answering = QuizAnswering(quiz: quiz, answers: [0]);

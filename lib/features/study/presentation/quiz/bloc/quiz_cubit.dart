@@ -5,6 +5,7 @@ import 'package:mindflow/features/conversation/data/models/conversation_thread.d
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:mindflow/features/paths/data/models/learning_path.dart';
 import 'package:mindflow/features/paths/data/repositories/path_repository.dart';
+import 'package:mindflow/features/speaking/domain/enums/pronunciation_rating.dart';
 import 'package:mindflow/features/study/data/models/quiz.dart';
 import 'package:mindflow/features/study/data/repositories/study_repository.dart';
 
@@ -62,6 +63,43 @@ class QuizCubit extends Cubit<QuizState> {
   void select(int index) {
     if (state case QuizAnswering(selected: null) && final answering) {
       emit(answering.copyWith(selected: index));
+    }
+  }
+
+  /// Answers the current spoken question with how it was said: good or
+  /// close picks the right option; try again misses it.
+  void answerSpoken(PronunciationRating rating) {
+    if (state case QuizAnswering(selected: null) && final answering
+        when answering.question.isSpoken) {
+      emit(
+        answering.copyWith(
+          selected: rating == .tryAgain
+              ? missedSpoken
+              : answering.question.correctIndex,
+        ),
+      );
+    }
+  }
+
+  /// The learner can't speak now: this and the remaining spoken questions
+  /// are answered by picking an option instead.
+  void cantSpeak() {
+    if (state case QuizAnswering(selected: null) && final answering) {
+      final Quiz quiz = answering.quiz;
+      emit(
+        answering.copyWith(
+          quiz: quiz.copyWith(
+            questions: [
+              for (final (int index, QuizQuestion question)
+                  in quiz.questions.indexed)
+                if (index < answering.index)
+                  question
+                else
+                  question.copyWith(isSpoken: false),
+            ],
+          ),
+        ),
+      );
     }
   }
 

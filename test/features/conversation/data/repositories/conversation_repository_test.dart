@@ -725,6 +725,61 @@ void main() {
       },
     );
 
+    group('in a lesson practicing a language', () {
+      const reply =
+          '''{"questions": [{"question": "How do you say good morning?", "options": ["Guten Morgen", "Gute Nacht", "Hallo", "Tschüss"], "correctIndex": 0, "explanation": "[Guten Morgen](speak:) is for mornings.", "spoken": true}, {"question": "How do you say good night?", "options": ["Gute Nacht", "Guten Tag", "Hallo", "Danke"], "correctIndex": 0, "explanation": "[Gute Nacht](speak:) is for bedtime.", "spoken": true}, {"question": "How do you say hello?", "options": ["Hallo", "Danke", "Bitte", "Ja"], "correctIndex": 0, "explanation": "[Hallo](speak:) fits anytime.", "spoken": true}, {"question": "Which is formal?", "options": ["[Auf Wiedersehen](speak:)", "Tschüss", "Hallo", "Ciao"], "correctIndex": 0, "explanation": "It is the formal goodbye.", "spoken": false}]}''';
+
+      test('asks for spoken questions and keeps at most '
+          '${ConversationRepository.maxSpokenQuestions}', () async {
+        final Conversation lesson = await repository.save(
+          question: 'Greetings',
+          answer: 'Say [Hallo](speak:).',
+          level: LearningLevel.beginner,
+          practiceLanguage: PracticeLanguage.german,
+        );
+        respond = () async => answering(reply);
+
+        final Quiz quiz = await repository.generateQuiz(lesson.id);
+
+        expect(quiz.practiceLanguage, PracticeLanguage.german);
+        expect(quiz.questions.map((q) => q.isSpoken), [
+          true,
+          true,
+          false,
+          false,
+        ]);
+        expect(quiz.questions.first.correctAnswer, 'Guten Morgen');
+        // Explanations keep their phrases to hear; options are plain.
+        expect(quiz.questions.first.explanation, contains('(speak:)'));
+        expect(quiz.questions.last.correctAnswer, 'Auf Wiedersehen');
+        final ModelRequest request = requests.single;
+        expect(systemPrompt(request), contains('spoken'));
+        final String transcript = request.messages.last.content
+            .map((part) => part.text)
+            .join();
+        expect(transcript, contains('[Hallo](speak:)'));
+      });
+
+      test('other lessons get no spoken questions or marked phrases', () async {
+        final Conversation lesson = await repository.save(
+          question: 'Greetings',
+          answer: 'Say [Hallo](speak:).',
+          level: LearningLevel.beginner,
+        );
+        respond = () async => answering(reply);
+
+        final Quiz quiz = await repository.generateQuiz(lesson.id);
+
+        expect(quiz.practiceLanguage, isNull);
+        expect(quiz.questions.where((q) => q.isSpoken), isEmpty);
+        expect(
+          quiz.questions.first.explanation,
+          'Guten Morgen is for mornings.',
+        );
+        expect(systemPrompt(requests.single), isNot(contains('spoken')));
+      });
+    });
+
     test('fails when no question is usable', () async {
       final Conversation conversation = await repository.save(
         question: 'Q',

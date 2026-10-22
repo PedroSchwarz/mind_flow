@@ -1915,6 +1915,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mindflow needs the microphone to hear you. Allow it in Settings.'**
   String get practiceMicrophoneDenied;
+
+  /// Quiz: shown under a question answered by speaking
+  ///
+  /// In en, this message translates to:
+  /// **'Say your answer aloud.'**
+  String get quizSayIt;
+
+  /// Quiz: button that answers a spoken question by picking an option instead
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'\'t speak now'**
+  String get quizCantSpeak;
 }
 
 class _AppLocalizationsDelegate

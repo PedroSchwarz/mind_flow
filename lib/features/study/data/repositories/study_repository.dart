@@ -1,4 +1,5 @@
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
+import 'package:mindflow/features/conversation/domain/speech/speak_links.dart';
 import 'package:mindflow/features/study/data/models/quiz.dart';
 import 'package:mindflow/features/study/data/models/review_card.dart';
 import 'package:mindflow/features/study/data/models/study_progress.dart';
@@ -51,7 +52,10 @@ class StudyRepository {
           conversationId: conversationId,
           interest: interest,
           front: question.question,
-          back: '**${question.correctAnswer}**\n\n${question.explanation}',
+          // Cards don't read phrases aloud: plain text.
+          back:
+              '**${question.correctAnswer}**\n\n'
+              '${withoutSpeakLinks(question.explanation)}',
           schedule: isRight(index)
               ? CardSchedule.initial(now).next(.good, now)
               : CardSchedule.initial(now),

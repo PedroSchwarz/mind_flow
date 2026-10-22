@@ -50,6 +50,10 @@ class ConversationRepository {
   static const int recentLimit = 5;
   static const int quizLength = 5;
 
+  /// Spoken questions in a quiz on a lesson practicing a language: a few,
+  /// so a misheard answer can't sink the score.
+  static const int maxSpokenQuestions = 2;
+
   /// How long a deleted conversation can be brought back.
   static const Duration undoWindow = Duration(seconds: 5);
 
@@ -222,7 +226,9 @@ class ConversationRepository {
   }
 
   /// Up to [quizLength] multiple-choice questions on the whole thread, at
-  /// the conversation's level.
+  /// the conversation's level. For a lesson practicing a language, up to
+  /// [maxSpokenQuestions] of them are answered aloud, and explanations mark
+  /// its phrases to hear and say.
   ///
   /// Throws a [QuestionException] when they can't be generated.
   Future<Quiz> generateQuiz(String conversationId) async {
@@ -234,33 +240,74 @@ class ConversationRepository {
       );
     }
 
+    final PracticeLanguage? language = thread.conversation.practiceLanguage;
     final GenerateResponseHelper<Quiz> response = await guardModelCall(
       () => _genkit.generate(
         model: googleAI.gemini(_model),
-        system: _quizPrompt(thread.conversation.level),
-        prompt: thread.messages.map(_transcriptLine).join('\n\n'),
+        system: [
+          _quizPrompt(thread.conversation.level),
+          if (language != null) _spokenQuizPrompt(language),
+        ].join(' '),
+        prompt: thread.messages
+            .map((message) => _transcriptLine(message, language: language))
+            .join('\n\n'),
         outputSchema: Quiz.schema,
         outputConstrained: true,
         use: [retry(maxRetries: 3)],
       ),
     );
+    var spoken = 0;
     final List<QuizQuestion> questions = [
       for (final QuizQuestion question
           in response.output?.questions ?? const <QuizQuestion>[])
-        if (question.isValid) _shuffled(question),
+        if (_cleaned(question, language) case final cleaned
+            when cleaned.isValid)
+          _shuffled(
+            cleaned.copyWith(
+              isSpoken: cleaned.isSpoken && spoken++ < maxSpokenQuestions,
+            ),
+          ),
     ].take(quizLength).toList();
     if (questions.isEmpty) {
       throw const QuestionException(QuestionFailure.emptyAnswer);
     }
-    return Quiz(questions: questions);
+    return Quiz(questions: questions, practiceLanguage: language);
   }
 
-  static String _transcriptLine(ConversationMessage message) {
+  /// Options are tapped and spoken answers compared as plain text, so only
+  /// explanations keep phrases marked to be spoken, and only in a lesson
+  /// practicing a [language].
+  static QuizQuestion _cleaned(
+    QuizQuestion question,
+    PracticeLanguage? language,
+  ) {
+    return question.copyWith(
+      question: withoutSpeakLinks(question.question).trim(),
+      options: [
+        for (final String option in question.options)
+          withoutSpeakLinks(option).trim(),
+      ],
+      explanation: language == null
+          ? withoutSpeakLinks(question.explanation)
+          : question.explanation,
+      isSpoken: language != null && question.isSpoken,
+    );
+  }
+
+  /// Phrases stay marked in a lesson practicing a [language], so the model
+  /// sees which ones to ask about.
+  static String _transcriptLine(
+    ConversationMessage message, {
+    PracticeLanguage? language,
+  }) {
     final String speaker = switch (message.role) {
       MessageRole.user => 'Learner',
       MessageRole.model => 'Answer',
     };
-    return '$speaker:\n${withoutSpeakLinks(message.text)}';
+    final String text = language == null
+        ? withoutSpeakLinks(message.text)
+        : message.text;
+    return '$speaker:\n$text';
   }
 
   QuizQuestion _shuffled(QuizQuestion question) {
@@ -477,6 +524,18 @@ class ConversationRepository {
         'applying them. Each has four plausible options with exactly one '
         'correct, and a one-sentence explanation of why. Use the language of '
         'the conversation.';
+  }
+
+  static String _spokenQuizPrompt(PracticeLanguage language) {
+    final String name = language.nativeName;
+    return 'The learner is practicing speaking $name. Make 1 or 2 of the '
+        'questions spoken, setting spoken to true: ask how to say something '
+        'from the conversation in $name, without giving the phrase away, '
+        'and make the correct option that phrase in $name, so the learner '
+        'answers by saying it aloud. Write questions and options as plain '
+        'text; in explanations, write $name phrases as [phrase](speak:). '
+        'Spell every word with its own letters and accents (ü, ß, ç, ã), '
+        'never transliterated.';
   }
 
   static String _practicePrompt(PracticeLanguage language) {

@@ -300,5 +300,7 @@
   "practiceRatingTryAgain": "Inténtalo de nuevo",
   "practiceHeard": "Se escuchó: “{text}”",
   "practiceHeardNothing": "No se escuchó ninguna voz.",
-  "practiceMicrophoneDenied": "Mindflow necesita el micrófono para oírte. Permítelo en Ajustes."
+  "practiceMicrophoneDenied": "Mindflow necesita el micrófono para oírte. Permítelo en Ajustes.",
+  "quizSayIt": "Di tu respuesta en voz alta.",
+  "quizCantSpeak": "No puedo hablar ahora"
 }

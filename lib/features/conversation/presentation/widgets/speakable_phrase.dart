@@ -10,6 +10,31 @@ import 'package:mindflow/features/conversation/domain/speech/speak_links.dart';
 import 'package:mindflow/features/speaking/presentation/widgets/phrase_practice_sheet.dart';
 import 'package:mindflow/l10n/l10n.dart';
 
+/// Markdown whose phrases marked to be spoken open practice when tapped.
+/// Without a [language] they're only emphasized.
+class SpeakableMarkdown extends StatelessWidget {
+  const SpeakableMarkdown({
+    required this.data,
+    this.language,
+    this.styleSheet,
+    super.key,
+  });
+
+  final String data;
+  final PracticeLanguage? language;
+  final MarkdownStyleSheet? styleSheet;
+
+  @override
+  Widget build(BuildContext context) {
+    return MarkdownBody(
+      data: data,
+      styleSheet: styleSheet,
+      inlineSyntaxes: [SpeakLinkSyntax()],
+      builders: {SpeakLinkSyntax.tag: SpeakPhraseBuilder(language: language)},
+    );
+  }
+}
+
 /// Reads `[phrase](speak:)` as a `speak` element instead of a link. Ahead of
 /// the link syntax, so it never becomes one.
 class SpeakLinkSyntax extends md.InlineSyntax {

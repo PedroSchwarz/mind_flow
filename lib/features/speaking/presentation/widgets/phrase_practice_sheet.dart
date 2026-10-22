@@ -10,6 +10,7 @@ import 'package:mindflow/features/conversation/domain/enums/practice_language.da
 import 'package:mindflow/features/conversation/presentation/extensions/question_failure_message.dart';
 import 'package:mindflow/features/speaking/data/models/pronunciation_feedback.dart';
 import 'package:mindflow/features/speaking/presentation/bloc/phrase_practice_cubit.dart';
+import 'package:mindflow/features/speaking/presentation/widgets/practice_feedback.dart';
 import 'package:mindflow/l10n/l10n.dart';
 
 /// Practices [phrase] in a bottom sheet: it's read aloud as the sheet
@@ -154,29 +155,30 @@ class _Status extends StatelessWidget {
     final AppLocalizations l10n = context.l10n;
 
     final Widget? child = switch (state) {
-      PhrasePracticeState(step: .recording) => _Note(
+      PhrasePracticeState(step: .recording) => PracticeNote(
         icon: AppIcons.mic,
         color: context.colors.statusError,
         text: l10n.practiceRecording,
       ),
-      PhrasePracticeState(step: .checking) => _Note(
+      PhrasePracticeState(step: .checking) => PracticeNote(
         icon: AppIcons.autoAwesome,
         color: context.colors.textBrand,
         text: l10n.practiceChecking,
       ),
-      PhrasePracticeState(isMicrophoneDenied: true) => _Note(
+      PhrasePracticeState(isMicrophoneDenied: true) => PracticeNote(
         icon: AppIcons.info,
         color: context.colors.statusWarning,
         text: l10n.practiceMicrophoneDenied,
       ),
-      PhrasePracticeState(failure: final QuestionFailure failure?) => _Note(
-        icon: AppIcons.cloudOff,
-        color: context.colors.statusError,
-        text: failure.message(l10n),
-      ),
+      PhrasePracticeState(failure: final QuestionFailure failure?) =>
+        PracticeNote(
+          icon: AppIcons.cloudOff,
+          color: context.colors.statusError,
+          text: failure.message(l10n),
+        ),
       PhrasePracticeState(feedback: final PronunciationFeedback feedback?) =>
-        _FeedbackCard(feedback: feedback),
-      PhrasePracticeState(isVoiceMissing: true) => _Note(
+        PronunciationFeedbackCard(feedback: feedback),
+      PhrasePracticeState(isVoiceMissing: true) => PracticeNote(
         icon: AppIcons.info,
         color: context.colors.statusWarning,
         text: l10n.speechVoiceMissing(language.nativeName),
@@ -191,115 +193,5 @@ class _Status extends StatelessWidget {
       ),
       null => const SizedBox(width: .infinity),
     };
-  }
-}
-
-class _Note extends StatelessWidget {
-  const _Note({required this.icon, required this.color, required this.text});
-
-  final IconData icon;
-  final Color color;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      liveRegion: true,
-      child: Row(
-        crossAxisAlignment: .start,
-        children: [
-          Icon(icon, size: 20, color: color),
-          const Gap(AppSpacing.md),
-          Expanded(child: Text(text, style: context.textTheme.bodyMedium)),
-        ],
-      ),
-    );
-  }
-}
-
-class _FeedbackCard extends StatelessWidget {
-  const _FeedbackCard({required this.feedback});
-
-  final PronunciationFeedback feedback;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = context.l10n;
-    final AppColorScheme colors = context.colors;
-
-    final (
-      IconData icon,
-      Color color,
-      Color background,
-      String title,
-    ) = switch (feedback.rating) {
-      .good => (
-        AppIcons.checkCircle,
-        colors.statusSuccess,
-        colors.statusSuccessBg,
-        l10n.practiceRatingGood,
-      ),
-      .close => (
-        AppIcons.trendingUp,
-        colors.statusWarning,
-        colors.statusWarningBg,
-        l10n.practiceRatingClose,
-      ),
-      .tryAgain => (
-        AppIcons.refresh,
-        colors.statusError,
-        colors.statusErrorBg,
-        l10n.practiceRatingTryAgain,
-      ),
-    };
-
-    return Semantics(
-      liveRegion: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: background,
-          borderRadius: const .all(.circular(AppSpacing.xl)),
-        ),
-        child: Padding(
-          padding: const .all(AppSpacing.xl),
-          child: Column(
-            crossAxisAlignment: .stretch,
-            children: [
-              Row(
-                children: [
-                  Icon(icon, fill: 1, color: color),
-                  const Gap(AppSpacing.md),
-                  Expanded(
-                    child: Text(title, style: context.textTheme.titleMedium),
-                  ),
-                ],
-              ),
-              const Gap(AppSpacing.md),
-              Text(
-                feedback.heard.isEmpty
-                    ? l10n.practiceHeardNothing
-                    : l10n.practiceHeard(feedback.heard),
-                style: context.textTheme.bodyMedium?.copyWith(
-                  color: colors.textSecondary,
-                ),
-              ),
-              for (final String tip in feedback.tips) ...[
-                const Gap(AppSpacing.md),
-                Row(
-                  crossAxisAlignment: .start,
-                  children: [
-                    Text('•', style: context.textTheme.bodyMedium),
-                    const Gap(AppSpacing.md),
-                    Expanded(
-                      child: Text(tip, style: context.textTheme.bodyMedium),
-                    ),
-                  ],
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }

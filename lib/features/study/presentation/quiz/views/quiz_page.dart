@@ -3,24 +3,30 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mindflow/app/design_system/design_system.dart';
 import 'package:mindflow/app/locator/locator.dart';
 import 'package:mindflow/features/conversation/data/exceptions/question_exception.dart';
+import 'package:mindflow/features/conversation/domain/enums/practice_language.dart';
 import 'package:mindflow/features/conversation/presentation/extensions/question_failure_message.dart';
+import 'package:mindflow/features/conversation/presentation/widgets/speakable_phrase.dart';
 import 'package:mindflow/features/paths/data/models/learning_path.dart';
 import 'package:mindflow/features/paths/data/repositories/path_repository.dart';
 import 'package:mindflow/features/reminders/presentation/widgets/reminder_offer.dart';
+import 'package:mindflow/features/speaking/domain/enums/pronunciation_rating.dart';
 import 'package:mindflow/features/study/data/models/quiz.dart';
 import 'package:mindflow/features/study/presentation/quiz/bloc/quiz_cubit.dart';
 import 'package:mindflow/features/study/presentation/quiz/widgets/quiz_option_tile.dart';
+import 'package:mindflow/features/study/presentation/quiz/widgets/quiz_spoken_answer.dart';
 import 'package:mindflow/features/study/presentation/review/views/review_page.dart';
 import 'package:mindflow/l10n/l10n.dart';
 import 'package:shimmer/shimmer.dart';
 
 /// A multiple-choice quiz on one conversation, one question at a time, with
-/// the right answer and why after each pick.
+/// the right answer and why after each pick. In a lesson practicing a
+/// language, a question or two is answered by saying the phrase aloud.
 class QuizPage extends StatefulWidget {
   const QuizPage({required this.conversationId, super.key});
 
@@ -102,6 +108,8 @@ class _QuizPageState extends State<QuizPage> {
                       key: ValueKey(answering.index),
                       state: answering,
                       onSelect: _cubit.select,
+                      onSpoken: _cubit.answerSpoken,
+                      onCantSpeak: _cubit.cantSpeak,
                       onNext: () => unawaited(_cubit.next()),
                     ),
                     final QuizFinished finished => _Results(
@@ -176,12 +184,16 @@ class _QuestionView extends StatelessWidget {
   const _QuestionView({
     required this.state,
     required this.onSelect,
+    required this.onSpoken,
+    required this.onCantSpeak,
     required this.onNext,
     super.key,
   });
 
   final QuizAnswering state;
   final ValueChanged<int> onSelect;
+  final ValueChanged<PronunciationRating> onSpoken;
+  final VoidCallback onCantSpeak;
 
   /// A light tap for a right answer, a heavier one for a wrong one: felt
   /// together with the colors.
@@ -194,6 +206,15 @@ class _QuestionView extends StatelessWidget {
     onSelect(index);
   }
 
+  void _spoken(PronunciationRating rating) {
+    unawaited(
+      rating == .tryAgain
+          ? HapticFeedback.heavyImpact()
+          : HapticFeedback.lightImpact(),
+    );
+    onSpoken(rating);
+  }
+
   final VoidCallback onNext;
 
   @override
@@ -201,6 +222,8 @@ class _QuestionView extends StatelessWidget {
     final AppLocalizations l10n = context.l10n;
     final QuizQuestion question = state.question;
     final int? selected = state.selected;
+    final PracticeLanguage? language = state.quiz.practiceLanguage;
+    final bool isSpoken = question.isSpoken && language != null;
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -216,9 +239,28 @@ class _QuestionView extends StatelessWidget {
             ),
             children: [
               Text(question.question, style: context.textTheme.titleLarge),
-              const Gap(AppSpacing.xxl),
+              if (isSpoken) ...[
+                const Gap(AppSpacing.md),
+                Text(
+                  l10n.quizSayIt,
+                  style: context.textTheme.bodyMedium?.copyWith(
+                    color: context.colors.textSecondary,
+                  ),
+                ),
+                const Gap(AppSpacing.xxl),
+                QuizSpokenAnswer(
+                  phrase: question.correctAnswer,
+                  language: language,
+                  isAnswered: selected != null,
+                  onRated: _spoken,
+                  onCantSpeak: onCantSpeak,
+                ),
+              ] else
+                const Gap(AppSpacing.xxl),
               for (final (int index, String option)
-                  in question.options.indexed) ...[
+                  in isSpoken
+                      ? const <(int, String)>[]
+                      : question.options.indexed) ...[
                 QuizOptionTile(
                   index: index,
                   text: option,
@@ -242,7 +284,13 @@ class _QuestionView extends StatelessWidget {
                         padding: const .only(top: AppSpacing.md),
                         child: _Feedback(
                           isCorrect: selected == question.correctIndex,
-                          explanation: question.explanation,
+                          // A spoken answer shows the phrase, to hear and
+                          // practice again.
+                          explanation: isSpoken
+                              ? '[${question.correctAnswer}](speak:)\n\n'
+                                    '${question.explanation}'
+                              : question.explanation,
+                          language: language,
                         ),
                       ),
               ),
@@ -272,10 +320,17 @@ class _QuestionView extends StatelessWidget {
 }
 
 class _Feedback extends StatelessWidget {
-  const _Feedback({required this.isCorrect, required this.explanation});
+  const _Feedback({
+    required this.isCorrect,
+    required this.explanation,
+    this.language,
+  });
 
   final bool isCorrect;
+
+  /// Markdown; phrases marked to be spoken open practice in [language].
   final String explanation;
+  final PracticeLanguage? language;
 
   @override
   Widget build(BuildContext context) {
@@ -309,7 +364,13 @@ class _Feedback extends StatelessWidget {
               ],
             ),
             const Gap(AppSpacing.md),
-            Text(explanation, style: context.textTheme.bodyLarge),
+            SpeakableMarkdown(
+              data: explanation,
+              language: language,
+              styleSheet: MarkdownStyleSheet.fromTheme(
+                Theme.of(context),
+              ).copyWith(p: context.textTheme.bodyLarge),
+            ),
           ],
         ),
       ),

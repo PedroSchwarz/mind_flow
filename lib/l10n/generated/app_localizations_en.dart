@@ -1134,4 +1134,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get practiceMicrophoneDenied =>
       'Mindflow needs the microphone to hear you. Allow it in Settings.';
+
+  @override
+  String get quizSayIt => 'Say your answer aloud.';
+
+  @override
+  String get quizCantSpeak => 'Can\'t speak now';
 }
