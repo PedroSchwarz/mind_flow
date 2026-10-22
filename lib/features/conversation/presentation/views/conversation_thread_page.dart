@@ -217,6 +217,7 @@ class _ConversationThreadPageState extends State<ConversationThreadPage> {
                       }
                       return ThreadMessageList(
                         conversation: state.thread?.conversation,
+                        practiceLanguage: state.practiceLanguage,
                         messages: state.thread?.messages ?? const [],
                         pending: state.pending,
                         partialAnswer: state.partialAnswer,

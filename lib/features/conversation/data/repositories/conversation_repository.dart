@@ -13,6 +13,8 @@ import 'package:mindflow/features/conversation/data/models/conversation_thread.d
 import 'package:mindflow/features/conversation/data/stores/conversations_store.dart';
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
 import 'package:mindflow/features/conversation/domain/enums/message_role.dart';
+import 'package:mindflow/features/conversation/domain/enums/practice_language.dart';
+import 'package:mindflow/features/conversation/domain/speech/speak_links.dart';
 import 'package:mindflow/features/study/data/models/quiz.dart';
 import 'package:mindflow/features/topics/data/models/topic_catalog.dart';
 import 'package:mindflow/features/user/domain/models/user_interest.dart';
@@ -89,12 +91,14 @@ class ConversationRepository {
   /// When [interest] is set, the conversation is about that topic. With a
   /// [level] the answer is a lesson at that level; without one it's a quick,
   /// direct answer. [curriculum] places a lesson within a learning path.
+  /// With [practiceLanguage], phrases in it are marked to be heard and said.
   /// [onPartial] follows the answer while it's written.
   Future<String> generateAnswer(
     String question, {
     UserInterest? interest,
     LearningLevel? level,
     String? curriculum,
+    PracticeLanguage? practiceLanguage,
     PartialAnswerCallback? onPartial,
   }) {
     return _generate(
@@ -102,6 +106,7 @@ class ConversationRepository {
       interest: interest,
       level: level,
       curriculum: curriculum,
+      practiceLanguage: practiceLanguage,
       onPartial: onPartial,
     );
   }
@@ -157,6 +162,7 @@ class ConversationRepository {
       prompt: question.text,
       interest: thread.conversation.interest,
       level: thread.conversation.level,
+      practiceLanguage: thread.conversation.practiceLanguage,
       onPartial: onPartial,
     );
     final reply = ConversationMessage(
@@ -190,7 +196,7 @@ class ConversationRepository {
             system: _insightsPrompt,
             prompt:
                 'Question:\n${thread.latestQuestion}\n\n'
-                'Answer:\n${thread.latestAnswer}',
+                'Answer:\n${withoutSpeakLinks(thread.latestAnswer)}',
             outputSchema: AnswerInsights.schema,
             outputConstrained: true,
             use: [retry(maxRetries: 3)],
@@ -254,7 +260,7 @@ class ConversationRepository {
       MessageRole.user => 'Learner',
       MessageRole.model => 'Answer',
     };
-    return '$speaker:\n${message.text}';
+    return '$speaker:\n${withoutSpeakLinks(message.text)}';
   }
 
   QuizQuestion _shuffled(QuizQuestion question) {
@@ -293,6 +299,7 @@ class ConversationRepository {
     required LearningLevel? level,
     String? system,
     String? curriculum,
+    PracticeLanguage? practiceLanguage,
     List<Message>? history,
     PartialAnswerCallback? onPartial,
   }) async {
@@ -307,6 +314,7 @@ class ConversationRepository {
                 level,
               ),
               ?curriculum,
+              if (practiceLanguage != null) _practicePrompt(practiceLanguage),
             ].join(' '),
         messages: history,
         prompt: prompt,
@@ -365,6 +373,7 @@ class ConversationRepository {
     required String answer,
     UserInterest? interest,
     LearningLevel? level,
+    PracticeLanguage? practiceLanguage,
   }) async {
     final conversation = Conversation(
       id: _uuid.v4(),
@@ -373,6 +382,7 @@ class ConversationRepository {
       answer: answer,
       createdAt: _clock(),
       level: level,
+      practiceLanguage: practiceLanguage,
     );
     await _store.insert(conversation);
     return conversation;
@@ -467,6 +477,17 @@ class ConversationRepository {
         'applying them. Each has four plausible options with exactly one '
         'correct, and a one-sentence explanation of why. Use the language of '
         'the conversation.';
+  }
+
+  static String _practicePrompt(PracticeLanguage language) {
+    return 'The learner is learning to understand and speak '
+        '${language.nativeName} (${language.tag}). Explain in the language '
+        'of the question, and write every ${language.nativeName} word, '
+        'phrase or sentence the learner should hear or say as a Markdown '
+        'link to speak:, like [phrase](speak:), so the app can read it '
+        'aloud. One phrase or sentence per link, only text in '
+        '${language.nativeName} inside it, and translations or notes '
+        'outside it. Include a few short phrases to practice saying aloud.';
   }
 
   static const String _formatting =

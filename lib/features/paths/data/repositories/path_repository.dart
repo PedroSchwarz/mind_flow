@@ -5,6 +5,7 @@ import 'package:genkit_google_genai/genkit_google_genai.dart';
 import 'package:mindflow/features/conversation/data/exceptions/question_exception.dart';
 import 'package:mindflow/features/conversation/data/models/lesson_request.dart';
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
+import 'package:mindflow/features/conversation/domain/enums/practice_language.dart';
 import 'package:mindflow/features/paths/data/models/learning_path.dart';
 import 'package:mindflow/features/paths/data/models/path_plan.dart';
 import 'package:mindflow/features/paths/data/stores/paths_store.dart';
@@ -83,6 +84,7 @@ class PathRepository {
       interest: request.interest,
       level: request.level,
       createdAt: _clock(),
+      practiceLanguage: PracticeLanguage.fromTag(plan.practiceLanguage),
       steps: [
         for (final PlannedStep step in steps)
           PathStep(
@@ -113,6 +115,7 @@ class PathRepository {
       interest: path.interest,
       level: path.level,
       pathStepId: step.id,
+      practiceLanguage: path.practiceLanguage,
       curriculum:
           'This lesson is step ${index + 1} of ${path.steps.length} in the '
           'learning path "${path.title}" toward the goal "${path.goal}". '
@@ -120,6 +123,12 @@ class PathRepository {
           'By the end, the learner should be able to: ${step.objective} '
           'Stay within this step; later steps cover the rest.',
     );
+  }
+
+  /// Turns speaking practice on in [language] for lessons started from now
+  /// on, or off when it's `null`.
+  Future<void> setPracticeLanguage(String pathId, PracticeLanguage? language) {
+    return _store.updatePracticeLanguage(pathId, language);
   }
 
   /// Ties step [stepId] to its lesson, once the lesson is saved.
@@ -185,7 +194,9 @@ class PathRepository {
         'builds on the ones before it and is small enough for one sitting. '
         'Give each a short title naming its topic and a one-sentence '
         'objective saying what the learner can do after it. Also give the '
-        'path a short title and a one-sentence summary.$topic Use the '
+        'path a short title and a one-sentence summary. When the goal is to '
+        'speak a language, set the language to practice and plan lessons '
+        'around everyday situations and phrases to say aloud.$topic Use the '
         'language of the goal.';
   }
 }

@@ -11,6 +11,7 @@ import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/data/models/lesson_request.dart';
 import 'package:mindflow/features/conversation/data/stores/conversations_store.dart';
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
+import 'package:mindflow/features/conversation/domain/enums/practice_language.dart';
 import 'package:mindflow/features/paths/data/models/learning_path.dart';
 import 'package:mindflow/features/paths/data/repositories/path_repository.dart';
 import 'package:mindflow/features/paths/data/stores/paths_store.dart';
@@ -129,6 +130,37 @@ void main() {
       expect(path.steps, hasLength(PathRepository.maxSteps));
     });
 
+    test('a goal to speak a language practices it', () async {
+      plan['practiceLanguage'] = 'de-DE';
+
+      final LearningPath path = await repository.create(request);
+
+      expect(path.practiceLanguage, PracticeLanguage.german);
+      expect(
+        (await repository.watch(path.id).first)?.practiceLanguage,
+        PracticeLanguage.german,
+      );
+      expect(
+        repository.lessonFor(path, 0).practiceLanguage,
+        PracticeLanguage.german,
+      );
+    });
+
+    test('other goals practice no language', () async {
+      final LearningPath path = await repository.create(request);
+
+      expect(path.practiceLanguage, isNull);
+      expect(repository.lessonFor(path, 0).practiceLanguage, isNull);
+    });
+
+    test('an unknown language is left out', () async {
+      plan['practiceLanguage'] = 'tlh';
+
+      final LearningPath path = await repository.create(request);
+
+      expect(path.practiceLanguage, isNull);
+    });
+
     test('fails when too few steps come back', () async {
       plan['steps'] = [step('Averages'), step('  ')];
 
@@ -144,6 +176,19 @@ void main() {
       );
       expect(await repository.watchAll().first, isEmpty);
     });
+  });
+
+  test('the practice language can be changed and turned off', () async {
+    final LearningPath path = await repository.create(request);
+
+    await repository.setPracticeLanguage(path.id, PracticeLanguage.french);
+    expect(
+      (await repository.watch(path.id).first)?.practiceLanguage,
+      PracticeLanguage.french,
+    );
+
+    await repository.setPracticeLanguage(path.id, null);
+    expect((await repository.watch(path.id).first)?.practiceLanguage, isNull);
   });
 
   test("a step's lesson knows where it sits in the path", () async {

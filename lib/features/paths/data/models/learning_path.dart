@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
+import 'package:mindflow/features/conversation/domain/enums/practice_language.dart';
 import 'package:mindflow/features/user/domain/models/user_interest.dart';
 
 part 'learning_path.freezed.dart';
@@ -23,6 +24,10 @@ abstract class LearningPath with _$LearningPath {
 
     /// In order; never empty.
     required List<PathStep> steps,
+
+    /// The language its lessons practice hearing and saying; `null` when
+    /// the path isn't about speaking a language.
+    PracticeLanguage? practiceLanguage,
   }) = _LearningPath;
 
   const LearningPath._();

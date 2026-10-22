@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:mindflow/app/database/app_database.dart';
+import 'package:mindflow/features/conversation/domain/enums/practice_language.dart';
 import 'package:mindflow/features/paths/data/models/learning_path.dart';
 
 /// All SQL for learning paths. Repositories use this, never the tables
@@ -24,6 +25,7 @@ class PathsStore {
               interest: Value(path.interest),
               level: path.level,
               createdAt: path.createdAt,
+              practiceLanguage: Value(path.practiceLanguage),
             ),
           );
       await _db.batch((batch) {
@@ -73,6 +75,15 @@ class PathsStore {
     return (_db.update(_db.pathSteps)..where((t) => t.id.equals(stepId))).write(
       PathStepsCompanion(conversationId: Value(conversationId)),
     );
+  }
+
+  /// [language] `null` turns speaking practice off.
+  Future<void> updatePracticeLanguage(
+    String pathId,
+    PracticeLanguage? language,
+  ) {
+    return (_db.update(_db.learningPaths)..where((t) => t.id.equals(pathId)))
+        .write(LearningPathsCompanion(practiceLanguage: Value(language)));
   }
 
   Future<void> updateResult(
@@ -142,6 +153,7 @@ class PathsStore {
             level: row.level,
             createdAt: row.createdAt,
             steps: stepsByPath[row.id] ?? const [],
+            practiceLanguage: row.practiceLanguage,
           ),
       ];
     });

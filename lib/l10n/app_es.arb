@@ -282,5 +282,11 @@
   "topicColorPink": "Rosa",
   "topicColorPurple": "Morado",
   "topicColorAmber": "Ámbar",
-  "topicColorTeal": "Turquesa"
+  "topicColorTeal": "Turquesa",
+  "speakingPracticeTitle": "Práctica oral",
+  "speakingPracticeMessage": "Las nuevas lecciones marcan frases en este idioma: toca una para escucharla.",
+  "speakingPracticeOff": "Desactivada",
+  "speakingPracticeChip": "Práctica oral · {language}",
+  "speakPhrase": "Escuchar: {phrase}",
+  "speechVoiceMissing": "Este dispositivo no tiene una voz en {language}. Añade una en los ajustes de texto a voz del sistema."
 }

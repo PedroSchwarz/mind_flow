@@ -84,6 +84,18 @@ class $ConversationEntriesTable extends ConversationEntries
         $ConversationEntriesTable.$converterinsightsn,
       );
   @override
+  late final GeneratedColumnWithTypeConverter<PracticeLanguage?, String>
+  practiceLanguage =
+      GeneratedColumn<String>(
+        'practice_language',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<PracticeLanguage?>(
+        $ConversationEntriesTable.$converterpracticeLanguagen,
+      );
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     interest,
@@ -92,6 +104,7 @@ class $ConversationEntriesTable extends ConversationEntries
     createdAt,
     level,
     insights,
+    practiceLanguage,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -177,6 +190,13 @@ class $ConversationEntriesTable extends ConversationEntries
           data['${effectivePrefix}insights'],
         ),
       ),
+      practiceLanguage: $ConversationEntriesTable.$converterpracticeLanguagen
+          .fromSql(
+            attachedDatabase.typeMapping.read(
+              DriftSqlType.string,
+              data['${effectivePrefix}practice_language'],
+            ),
+          ),
     );
   }
 
@@ -197,6 +217,14 @@ class $ConversationEntriesTable extends ConversationEntries
       const AnswerInsightsConverter();
   static TypeConverter<AnswerInsights?, String?> $converterinsightsn =
       NullAwareTypeConverter.wrap($converterinsights);
+  static JsonTypeConverter2<PracticeLanguage, String, String>
+  $converterpracticeLanguage = const EnumNameConverter<PracticeLanguage>(
+    PracticeLanguage.values,
+  );
+  static JsonTypeConverter2<PracticeLanguage?, String?, String?>
+  $converterpracticeLanguagen = JsonTypeConverter2.asNullable(
+    $converterpracticeLanguage,
+  );
 }
 
 class ConversationRow extends DataClass implements Insertable<ConversationRow> {
@@ -213,6 +241,9 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
 
   /// Study notes for [answer], added after it's saved.
   final AnswerInsights? insights;
+
+  /// For lessons practicing a language: the one its marked phrases are in.
+  final PracticeLanguage? practiceLanguage;
   const ConversationRow({
     required this.id,
     this.interest,
@@ -221,6 +252,7 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
     required this.createdAt,
     this.level,
     this.insights,
+    this.practiceLanguage,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -244,6 +276,13 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
         $ConversationEntriesTable.$converterinsightsn.toSql(insights),
       );
     }
+    if (!nullToAbsent || practiceLanguage != null) {
+      map['practice_language'] = Variable<String>(
+        $ConversationEntriesTable.$converterpracticeLanguagen.toSql(
+          practiceLanguage,
+        ),
+      );
+    }
     return map;
   }
 
@@ -262,6 +301,9 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
       insights: insights == null && nullToAbsent
           ? const Value.absent()
           : Value(insights),
+      practiceLanguage: practiceLanguage == null && nullToAbsent
+          ? const Value.absent()
+          : Value(practiceLanguage),
     );
   }
 
@@ -280,6 +322,8 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
         serializer.fromJson<String?>(json['level']),
       ),
       insights: serializer.fromJson<AnswerInsights?>(json['insights']),
+      practiceLanguage: $ConversationEntriesTable.$converterpracticeLanguagen
+          .fromJson(serializer.fromJson<String?>(json['practiceLanguage'])),
     );
   }
   @override
@@ -295,6 +339,11 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
         $ConversationEntriesTable.$converterleveln.toJson(level),
       ),
       'insights': serializer.toJson<AnswerInsights?>(insights),
+      'practiceLanguage': serializer.toJson<String?>(
+        $ConversationEntriesTable.$converterpracticeLanguagen.toJson(
+          practiceLanguage,
+        ),
+      ),
     };
   }
 
@@ -306,6 +355,7 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
     DateTime? createdAt,
     Value<LearningLevel?> level = const Value.absent(),
     Value<AnswerInsights?> insights = const Value.absent(),
+    Value<PracticeLanguage?> practiceLanguage = const Value.absent(),
   }) => ConversationRow(
     id: id ?? this.id,
     interest: interest.present ? interest.value : this.interest,
@@ -314,6 +364,9 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
     createdAt: createdAt ?? this.createdAt,
     level: level.present ? level.value : this.level,
     insights: insights.present ? insights.value : this.insights,
+    practiceLanguage: practiceLanguage.present
+        ? practiceLanguage.value
+        : this.practiceLanguage,
   );
   ConversationRow copyWithCompanion(ConversationEntriesCompanion data) {
     return ConversationRow(
@@ -324,6 +377,9 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       level: data.level.present ? data.level.value : this.level,
       insights: data.insights.present ? data.insights.value : this.insights,
+      practiceLanguage: data.practiceLanguage.present
+          ? data.practiceLanguage.value
+          : this.practiceLanguage,
     );
   }
 
@@ -336,14 +392,23 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
           ..write('answer: $answer, ')
           ..write('createdAt: $createdAt, ')
           ..write('level: $level, ')
-          ..write('insights: $insights')
+          ..write('insights: $insights, ')
+          ..write('practiceLanguage: $practiceLanguage')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, interest, question, answer, createdAt, level, insights);
+  int get hashCode => Object.hash(
+    id,
+    interest,
+    question,
+    answer,
+    createdAt,
+    level,
+    insights,
+    practiceLanguage,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -354,7 +419,8 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
           other.answer == this.answer &&
           other.createdAt == this.createdAt &&
           other.level == this.level &&
-          other.insights == this.insights);
+          other.insights == this.insights &&
+          other.practiceLanguage == this.practiceLanguage);
 }
 
 class ConversationEntriesCompanion extends UpdateCompanion<ConversationRow> {
@@ -365,6 +431,7 @@ class ConversationEntriesCompanion extends UpdateCompanion<ConversationRow> {
   final Value<DateTime> createdAt;
   final Value<LearningLevel?> level;
   final Value<AnswerInsights?> insights;
+  final Value<PracticeLanguage?> practiceLanguage;
   final Value<int> rowid;
   const ConversationEntriesCompanion({
     this.id = const Value.absent(),
@@ -374,6 +441,7 @@ class ConversationEntriesCompanion extends UpdateCompanion<ConversationRow> {
     this.createdAt = const Value.absent(),
     this.level = const Value.absent(),
     this.insights = const Value.absent(),
+    this.practiceLanguage = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ConversationEntriesCompanion.insert({
@@ -384,6 +452,7 @@ class ConversationEntriesCompanion extends UpdateCompanion<ConversationRow> {
     required DateTime createdAt,
     this.level = const Value.absent(),
     this.insights = const Value.absent(),
+    this.practiceLanguage = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        question = Value(question),
@@ -397,6 +466,7 @@ class ConversationEntriesCompanion extends UpdateCompanion<ConversationRow> {
     Expression<DateTime>? createdAt,
     Expression<String>? level,
     Expression<String>? insights,
+    Expression<String>? practiceLanguage,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -407,6 +477,7 @@ class ConversationEntriesCompanion extends UpdateCompanion<ConversationRow> {
       if (createdAt != null) 'created_at': createdAt,
       if (level != null) 'level': level,
       if (insights != null) 'insights': insights,
+      if (practiceLanguage != null) 'practice_language': practiceLanguage,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -419,6 +490,7 @@ class ConversationEntriesCompanion extends UpdateCompanion<ConversationRow> {
     Value<DateTime>? createdAt,
     Value<LearningLevel?>? level,
     Value<AnswerInsights?>? insights,
+    Value<PracticeLanguage?>? practiceLanguage,
     Value<int>? rowid,
   }) {
     return ConversationEntriesCompanion(
@@ -429,6 +501,7 @@ class ConversationEntriesCompanion extends UpdateCompanion<ConversationRow> {
       createdAt: createdAt ?? this.createdAt,
       level: level ?? this.level,
       insights: insights ?? this.insights,
+      practiceLanguage: practiceLanguage ?? this.practiceLanguage,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -463,6 +536,13 @@ class ConversationEntriesCompanion extends UpdateCompanion<ConversationRow> {
         $ConversationEntriesTable.$converterinsightsn.toSql(insights.value),
       );
     }
+    if (practiceLanguage.present) {
+      map['practice_language'] = Variable<String>(
+        $ConversationEntriesTable.$converterpracticeLanguagen.toSql(
+          practiceLanguage.value,
+        ),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -479,6 +559,7 @@ class ConversationEntriesCompanion extends UpdateCompanion<ConversationRow> {
           ..write('createdAt: $createdAt, ')
           ..write('level: $level, ')
           ..write('insights: $insights, ')
+          ..write('practiceLanguage: $practiceLanguage, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2174,6 +2255,18 @@ class $LearningPathsTable extends LearningPaths
     requiredDuringInsert: true,
   );
   @override
+  late final GeneratedColumnWithTypeConverter<PracticeLanguage?, String>
+  practiceLanguage =
+      GeneratedColumn<String>(
+        'practice_language',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<PracticeLanguage?>(
+        $LearningPathsTable.$converterpracticeLanguagen,
+      );
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     goal,
@@ -2182,6 +2275,7 @@ class $LearningPathsTable extends LearningPaths
     interest,
     level,
     createdAt,
+    practiceLanguage,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2273,6 +2367,12 @@ class $LearningPathsTable extends LearningPaths
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      practiceLanguage: $LearningPathsTable.$converterpracticeLanguagen.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}practice_language'],
+        ),
+      ),
     );
   }
 
@@ -2287,6 +2387,14 @@ class $LearningPathsTable extends LearningPaths
       NullAwareTypeConverter.wrap($converterinterest);
   static JsonTypeConverter2<LearningLevel, String, String> $converterlevel =
       const EnumNameConverter<LearningLevel>(LearningLevel.values);
+  static JsonTypeConverter2<PracticeLanguage, String, String>
+  $converterpracticeLanguage = const EnumNameConverter<PracticeLanguage>(
+    PracticeLanguage.values,
+  );
+  static JsonTypeConverter2<PracticeLanguage?, String?, String?>
+  $converterpracticeLanguagen = JsonTypeConverter2.asNullable(
+    $converterpracticeLanguage,
+  );
 }
 
 class PathRow extends DataClass implements Insertable<PathRow> {
@@ -2299,6 +2407,9 @@ class PathRow extends DataClass implements Insertable<PathRow> {
   final UserInterest? interest;
   final LearningLevel level;
   final DateTime createdAt;
+
+  /// The language its lessons practice speaking; `null` for most paths.
+  final PracticeLanguage? practiceLanguage;
   const PathRow({
     required this.id,
     required this.goal,
@@ -2307,6 +2418,7 @@ class PathRow extends DataClass implements Insertable<PathRow> {
     this.interest,
     required this.level,
     required this.createdAt,
+    this.practiceLanguage,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2326,6 +2438,11 @@ class PathRow extends DataClass implements Insertable<PathRow> {
       );
     }
     map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || practiceLanguage != null) {
+      map['practice_language'] = Variable<String>(
+        $LearningPathsTable.$converterpracticeLanguagen.toSql(practiceLanguage),
+      );
+    }
     return map;
   }
 
@@ -2340,6 +2457,9 @@ class PathRow extends DataClass implements Insertable<PathRow> {
           : Value(interest),
       level: Value(level),
       createdAt: Value(createdAt),
+      practiceLanguage: practiceLanguage == null && nullToAbsent
+          ? const Value.absent()
+          : Value(practiceLanguage),
     );
   }
 
@@ -2358,6 +2478,8 @@ class PathRow extends DataClass implements Insertable<PathRow> {
         serializer.fromJson<String>(json['level']),
       ),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      practiceLanguage: $LearningPathsTable.$converterpracticeLanguagen
+          .fromJson(serializer.fromJson<String?>(json['practiceLanguage'])),
     );
   }
   @override
@@ -2373,6 +2495,11 @@ class PathRow extends DataClass implements Insertable<PathRow> {
         $LearningPathsTable.$converterlevel.toJson(level),
       ),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'practiceLanguage': serializer.toJson<String?>(
+        $LearningPathsTable.$converterpracticeLanguagen.toJson(
+          practiceLanguage,
+        ),
+      ),
     };
   }
 
@@ -2384,6 +2511,7 @@ class PathRow extends DataClass implements Insertable<PathRow> {
     Value<UserInterest?> interest = const Value.absent(),
     LearningLevel? level,
     DateTime? createdAt,
+    Value<PracticeLanguage?> practiceLanguage = const Value.absent(),
   }) => PathRow(
     id: id ?? this.id,
     goal: goal ?? this.goal,
@@ -2392,6 +2520,9 @@ class PathRow extends DataClass implements Insertable<PathRow> {
     interest: interest.present ? interest.value : this.interest,
     level: level ?? this.level,
     createdAt: createdAt ?? this.createdAt,
+    practiceLanguage: practiceLanguage.present
+        ? practiceLanguage.value
+        : this.practiceLanguage,
   );
   PathRow copyWithCompanion(LearningPathsCompanion data) {
     return PathRow(
@@ -2402,6 +2533,9 @@ class PathRow extends DataClass implements Insertable<PathRow> {
       interest: data.interest.present ? data.interest.value : this.interest,
       level: data.level.present ? data.level.value : this.level,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      practiceLanguage: data.practiceLanguage.present
+          ? data.practiceLanguage.value
+          : this.practiceLanguage,
     );
   }
 
@@ -2414,14 +2548,23 @@ class PathRow extends DataClass implements Insertable<PathRow> {
           ..write('summary: $summary, ')
           ..write('interest: $interest, ')
           ..write('level: $level, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('practiceLanguage: $practiceLanguage')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, goal, title, summary, interest, level, createdAt);
+  int get hashCode => Object.hash(
+    id,
+    goal,
+    title,
+    summary,
+    interest,
+    level,
+    createdAt,
+    practiceLanguage,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2432,7 +2575,8 @@ class PathRow extends DataClass implements Insertable<PathRow> {
           other.summary == this.summary &&
           other.interest == this.interest &&
           other.level == this.level &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.practiceLanguage == this.practiceLanguage);
 }
 
 class LearningPathsCompanion extends UpdateCompanion<PathRow> {
@@ -2443,6 +2587,7 @@ class LearningPathsCompanion extends UpdateCompanion<PathRow> {
   final Value<UserInterest?> interest;
   final Value<LearningLevel> level;
   final Value<DateTime> createdAt;
+  final Value<PracticeLanguage?> practiceLanguage;
   final Value<int> rowid;
   const LearningPathsCompanion({
     this.id = const Value.absent(),
@@ -2452,6 +2597,7 @@ class LearningPathsCompanion extends UpdateCompanion<PathRow> {
     this.interest = const Value.absent(),
     this.level = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.practiceLanguage = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LearningPathsCompanion.insert({
@@ -2462,6 +2608,7 @@ class LearningPathsCompanion extends UpdateCompanion<PathRow> {
     this.interest = const Value.absent(),
     required LearningLevel level,
     required DateTime createdAt,
+    this.practiceLanguage = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        goal = Value(goal),
@@ -2477,6 +2624,7 @@ class LearningPathsCompanion extends UpdateCompanion<PathRow> {
     Expression<String>? interest,
     Expression<String>? level,
     Expression<DateTime>? createdAt,
+    Expression<String>? practiceLanguage,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2487,6 +2635,7 @@ class LearningPathsCompanion extends UpdateCompanion<PathRow> {
       if (interest != null) 'interest': interest,
       if (level != null) 'level': level,
       if (createdAt != null) 'created_at': createdAt,
+      if (practiceLanguage != null) 'practice_language': practiceLanguage,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2499,6 +2648,7 @@ class LearningPathsCompanion extends UpdateCompanion<PathRow> {
     Value<UserInterest?>? interest,
     Value<LearningLevel>? level,
     Value<DateTime>? createdAt,
+    Value<PracticeLanguage?>? practiceLanguage,
     Value<int>? rowid,
   }) {
     return LearningPathsCompanion(
@@ -2509,6 +2659,7 @@ class LearningPathsCompanion extends UpdateCompanion<PathRow> {
       interest: interest ?? this.interest,
       level: level ?? this.level,
       createdAt: createdAt ?? this.createdAt,
+      practiceLanguage: practiceLanguage ?? this.practiceLanguage,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2541,6 +2692,13 @@ class LearningPathsCompanion extends UpdateCompanion<PathRow> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (practiceLanguage.present) {
+      map['practice_language'] = Variable<String>(
+        $LearningPathsTable.$converterpracticeLanguagen.toSql(
+          practiceLanguage.value,
+        ),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2557,6 +2715,7 @@ class LearningPathsCompanion extends UpdateCompanion<PathRow> {
           ..write('interest: $interest, ')
           ..write('level: $level, ')
           ..write('createdAt: $createdAt, ')
+          ..write('practiceLanguage: $practiceLanguage, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3948,6 +4107,7 @@ typedef $$ConversationEntriesTableCreateCompanionBuilder =
       required DateTime createdAt,
       Value<LearningLevel?> level,
       Value<AnswerInsights?> insights,
+      Value<PracticeLanguage?> practiceLanguage,
       Value<int> rowid,
     });
 typedef $$ConversationEntriesTableUpdateCompanionBuilder =
@@ -3959,6 +4119,7 @@ typedef $$ConversationEntriesTableUpdateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<LearningLevel?> level,
       Value<AnswerInsights?> insights,
+      Value<PracticeLanguage?> practiceLanguage,
       Value<int> rowid,
     });
 
@@ -4097,6 +4258,12 @@ class $$ConversationEntriesTableFilterComposer
   ColumnWithTypeConverterFilters<AnswerInsights?, AnswerInsights, String>
   get insights => $composableBuilder(
     column: $table.insights,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<PracticeLanguage?, PracticeLanguage, String>
+  get practiceLanguage => $composableBuilder(
+    column: $table.practiceLanguage,
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
@@ -4244,6 +4411,11 @@ class $$ConversationEntriesTableOrderingComposer
     column: $table.insights,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get practiceLanguage => $composableBuilder(
+    column: $table.practiceLanguage,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ConversationEntriesTableAnnotationComposer
@@ -4275,6 +4447,12 @@ class $$ConversationEntriesTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<AnswerInsights?, String> get insights =>
       $composableBuilder(column: $table.insights, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<PracticeLanguage?, String>
+  get practiceLanguage => $composableBuilder(
+    column: $table.practiceLanguage,
+    builder: (column) => column,
+  );
 
   Expression<T> conversationMessagesRefs<T extends Object>(
     Expression<T> Function($$ConversationMessagesTableAnnotationComposer a) f,
@@ -4426,6 +4604,8 @@ class $$ConversationEntriesTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<LearningLevel?> level = const Value.absent(),
                 Value<AnswerInsights?> insights = const Value.absent(),
+                Value<PracticeLanguage?> practiceLanguage =
+                    const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ConversationEntriesCompanion(
                 id: id,
@@ -4435,6 +4615,7 @@ class $$ConversationEntriesTableTableManager
                 createdAt: createdAt,
                 level: level,
                 insights: insights,
+                practiceLanguage: practiceLanguage,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -4446,6 +4627,8 @@ class $$ConversationEntriesTableTableManager
                 required DateTime createdAt,
                 Value<LearningLevel?> level = const Value.absent(),
                 Value<AnswerInsights?> insights = const Value.absent(),
+                Value<PracticeLanguage?> practiceLanguage =
+                    const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ConversationEntriesCompanion.insert(
                 id: id,
@@ -4455,6 +4638,7 @@ class $$ConversationEntriesTableTableManager
                 createdAt: createdAt,
                 level: level,
                 insights: insights,
+                practiceLanguage: practiceLanguage,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -5860,6 +6044,7 @@ typedef $$LearningPathsTableCreateCompanionBuilder =
       Value<UserInterest?> interest,
       required LearningLevel level,
       required DateTime createdAt,
+      Value<PracticeLanguage?> practiceLanguage,
       Value<int> rowid,
     });
 typedef $$LearningPathsTableUpdateCompanionBuilder =
@@ -5871,6 +6056,7 @@ typedef $$LearningPathsTableUpdateCompanionBuilder =
       Value<UserInterest?> interest,
       Value<LearningLevel> level,
       Value<DateTime> createdAt,
+      Value<PracticeLanguage?> practiceLanguage,
       Value<int> rowid,
     });
 
@@ -5947,6 +6133,12 @@ class $$LearningPathsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnWithTypeConverterFilters<PracticeLanguage?, PracticeLanguage, String>
+  get practiceLanguage => $composableBuilder(
+    column: $table.practiceLanguage,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
   Expression<bool> pathStepsRefs(
     Expression<bool> Function($$PathStepsTableFilterComposer f) f,
   ) {
@@ -6016,6 +6208,11 @@ class $$LearningPathsTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get practiceLanguage => $composableBuilder(
+    column: $table.practiceLanguage,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LearningPathsTableAnnotationComposer
@@ -6047,6 +6244,12 @@ class $$LearningPathsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<PracticeLanguage?, String>
+  get practiceLanguage => $composableBuilder(
+    column: $table.practiceLanguage,
+    builder: (column) => column,
+  );
 
   Expression<T> pathStepsRefs<T extends Object>(
     Expression<T> Function($$PathStepsTableAnnotationComposer a) f,
@@ -6109,6 +6312,8 @@ class $$LearningPathsTableTableManager
                 Value<UserInterest?> interest = const Value.absent(),
                 Value<LearningLevel> level = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<PracticeLanguage?> practiceLanguage =
+                    const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LearningPathsCompanion(
                 id: id,
@@ -6118,6 +6323,7 @@ class $$LearningPathsTableTableManager
                 interest: interest,
                 level: level,
                 createdAt: createdAt,
+                practiceLanguage: practiceLanguage,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -6129,6 +6335,8 @@ class $$LearningPathsTableTableManager
                 Value<UserInterest?> interest = const Value.absent(),
                 required LearningLevel level,
                 required DateTime createdAt,
+                Value<PracticeLanguage?> practiceLanguage =
+                    const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LearningPathsCompanion.insert(
                 id: id,
@@ -6138,6 +6346,7 @@ class $$LearningPathsTableTableManager
                 interest: interest,
                 level: level,
                 createdAt: createdAt,
+                practiceLanguage: practiceLanguage,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

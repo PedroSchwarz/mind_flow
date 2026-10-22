@@ -3,16 +3,19 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:mindflow/features/conversation/data/models/conversation.dart';
+import 'package:mindflow/features/conversation/domain/enums/practice_language.dart';
 import 'package:mindflow/features/conversation/presentation/explain/widgets/explain_sheet.dart';
+import 'package:mindflow/features/conversation/presentation/widgets/speakable_phrase.dart';
 import 'package:mindflow/l10n/l10n.dart';
 
 /// An answer whose text can be selected across paragraphs, with "Explain"
 /// in the selection menu: the selection is explained in the context of the
-/// whole answer.
+/// whole answer. Phrases marked to be spoken read aloud when tapped.
 class ExplainableMarkdown extends StatefulWidget {
   const ExplainableMarkdown({
     required this.data,
     this.conversation,
+    this.practiceLanguage,
     this.onAsk,
     super.key,
   });
@@ -22,6 +25,9 @@ class ExplainableMarkdown extends StatefulWidget {
   /// Where the answer belongs, for the level, interest and saved cards;
   /// `null` before it's saved.
   final Conversation? conversation;
+
+  /// The voice for marked phrases; without one they're only emphasized.
+  final PracticeLanguage? practiceLanguage;
 
   /// Asks a fuller question about the selection in the thread.
   final ValueChanged<String>? onAsk;
@@ -73,7 +79,15 @@ class _ExplainableMarkdownState extends State<ExplainableMarkdown> {
           ],
         );
       },
-      child: MarkdownBody(data: widget.data),
+      child: MarkdownBody(
+        data: widget.data,
+        inlineSyntaxes: [SpeakLinkSyntax()],
+        builders: {
+          SpeakLinkSyntax.tag: SpeakPhraseBuilder(
+            language: widget.practiceLanguage,
+          ),
+        },
+      ),
     );
   }
 }

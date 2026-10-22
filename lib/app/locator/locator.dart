@@ -3,6 +3,7 @@ import 'package:genkit/genkit.dart';
 import 'package:genkit_google_genai/genkit_google_genai.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mindflow/app/database/app_database.dart';
+import 'package:mindflow/app/speech/speech_player.dart';
 import 'package:mindflow/app/storage/secure_storage.dart';
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:mindflow/features/conversation/data/stores/conversations_store.dart';
@@ -126,6 +127,10 @@ Future<void> configureDependencies() async {
     )
     ..registerFactory<PathCubit>(
       () => PathCubit(pathRepository: locator<PathRepository>()),
+    )
+    ..registerLazySingleton<SpeechPlayer>(
+      SpeechPlayer.new,
+      dispose: (player) => player.stop(),
     )
     ..registerLazySingleton<StudyStore>(
       () => StudyStore(locator<AppDatabase>()),

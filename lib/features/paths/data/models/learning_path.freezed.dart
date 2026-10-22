@@ -16,7 +16,9 @@ mixin _$LearningPath {
 
  String get id;/// What the learner asked for, as typed.
  String get goal; String get title; String get summary; UserInterest? get interest; LearningLevel get level; DateTime get createdAt;/// In order; never empty.
- List<PathStep> get steps;
+ List<PathStep> get steps;/// The language its lessons practice hearing and saying; `null` when
+/// the path isn't about speaking a language.
+ PracticeLanguage? get practiceLanguage;
 /// Create a copy of LearningPath
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,16 +29,16 @@ $LearningPathCopyWith<LearningPath> get copyWith => _$LearningPathCopyWithImpl<L
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LearningPath&&(identical(other.id, id) || other.id == id)&&(identical(other.goal, goal) || other.goal == goal)&&(identical(other.title, title) || other.title == title)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.interest, interest) || other.interest == interest)&&(identical(other.level, level) || other.level == level)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&const DeepCollectionEquality().equals(other.steps, steps));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LearningPath&&(identical(other.id, id) || other.id == id)&&(identical(other.goal, goal) || other.goal == goal)&&(identical(other.title, title) || other.title == title)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.interest, interest) || other.interest == interest)&&(identical(other.level, level) || other.level == level)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&const DeepCollectionEquality().equals(other.steps, steps)&&(identical(other.practiceLanguage, practiceLanguage) || other.practiceLanguage == practiceLanguage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,goal,title,summary,interest,level,createdAt,const DeepCollectionEquality().hash(steps));
+int get hashCode => Object.hash(runtimeType,id,goal,title,summary,interest,level,createdAt,const DeepCollectionEquality().hash(steps),practiceLanguage);
 
 @override
 String toString() {
-  return 'LearningPath(id: $id, goal: $goal, title: $title, summary: $summary, interest: $interest, level: $level, createdAt: $createdAt, steps: $steps)';
+  return 'LearningPath(id: $id, goal: $goal, title: $title, summary: $summary, interest: $interest, level: $level, createdAt: $createdAt, steps: $steps, practiceLanguage: $practiceLanguage)';
 }
 
 
@@ -47,7 +49,7 @@ abstract mixin class $LearningPathCopyWith<$Res>  {
   factory $LearningPathCopyWith(LearningPath value, $Res Function(LearningPath) _then) = _$LearningPathCopyWithImpl;
 @useResult
 $Res call({
- String id, String goal, String title, String summary, UserInterest? interest, LearningLevel level, DateTime createdAt, List<PathStep> steps
+ String id, String goal, String title, String summary, UserInterest? interest, LearningLevel level, DateTime createdAt, List<PathStep> steps, PracticeLanguage? practiceLanguage
 });
 
 
@@ -64,7 +66,7 @@ class _$LearningPathCopyWithImpl<$Res>
 
 /// Create a copy of LearningPath
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? goal = null,Object? title = null,Object? summary = null,Object? interest = freezed,Object? level = null,Object? createdAt = null,Object? steps = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? goal = null,Object? title = null,Object? summary = null,Object? interest = freezed,Object? level = null,Object? createdAt = null,Object? steps = null,Object? practiceLanguage = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,goal: null == goal ? _self.goal : goal // ignore: cast_nullable_to_non_nullable
@@ -74,7 +76,8 @@ as String,interest: freezed == interest ? _self.interest : interest // ignore: c
 as UserInterest?,level: null == level ? _self.level : level // ignore: cast_nullable_to_non_nullable
 as LearningLevel,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,steps: null == steps ? _self.steps : steps // ignore: cast_nullable_to_non_nullable
-as List<PathStep>,
+as List<PathStep>,practiceLanguage: freezed == practiceLanguage ? _self.practiceLanguage : practiceLanguage // ignore: cast_nullable_to_non_nullable
+as PracticeLanguage?,
   ));
 }
 
@@ -159,10 +162,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String goal,  String title,  String summary,  UserInterest? interest,  LearningLevel level,  DateTime createdAt,  List<PathStep> steps)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String goal,  String title,  String summary,  UserInterest? interest,  LearningLevel level,  DateTime createdAt,  List<PathStep> steps,  PracticeLanguage? practiceLanguage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LearningPath() when $default != null:
-return $default(_that.id,_that.goal,_that.title,_that.summary,_that.interest,_that.level,_that.createdAt,_that.steps);case _:
+return $default(_that.id,_that.goal,_that.title,_that.summary,_that.interest,_that.level,_that.createdAt,_that.steps,_that.practiceLanguage);case _:
   return orElse();
 
 }
@@ -180,10 +183,10 @@ return $default(_that.id,_that.goal,_that.title,_that.summary,_that.interest,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String goal,  String title,  String summary,  UserInterest? interest,  LearningLevel level,  DateTime createdAt,  List<PathStep> steps)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String goal,  String title,  String summary,  UserInterest? interest,  LearningLevel level,  DateTime createdAt,  List<PathStep> steps,  PracticeLanguage? practiceLanguage)  $default,) {final _that = this;
 switch (_that) {
 case _LearningPath():
-return $default(_that.id,_that.goal,_that.title,_that.summary,_that.interest,_that.level,_that.createdAt,_that.steps);case _:
+return $default(_that.id,_that.goal,_that.title,_that.summary,_that.interest,_that.level,_that.createdAt,_that.steps,_that.practiceLanguage);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -200,10 +203,10 @@ return $default(_that.id,_that.goal,_that.title,_that.summary,_that.interest,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String goal,  String title,  String summary,  UserInterest? interest,  LearningLevel level,  DateTime createdAt,  List<PathStep> steps)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String goal,  String title,  String summary,  UserInterest? interest,  LearningLevel level,  DateTime createdAt,  List<PathStep> steps,  PracticeLanguage? practiceLanguage)?  $default,) {final _that = this;
 switch (_that) {
 case _LearningPath() when $default != null:
-return $default(_that.id,_that.goal,_that.title,_that.summary,_that.interest,_that.level,_that.createdAt,_that.steps);case _:
+return $default(_that.id,_that.goal,_that.title,_that.summary,_that.interest,_that.level,_that.createdAt,_that.steps,_that.practiceLanguage);case _:
   return null;
 
 }
@@ -215,7 +218,7 @@ return $default(_that.id,_that.goal,_that.title,_that.summary,_that.interest,_th
 
 
 class _LearningPath extends LearningPath {
-  const _LearningPath({required this.id, required this.goal, required this.title, required this.summary, required this.interest, required this.level, required this.createdAt, required final  List<PathStep> steps}): _steps = steps,super._();
+  const _LearningPath({required this.id, required this.goal, required this.title, required this.summary, required this.interest, required this.level, required this.createdAt, required final  List<PathStep> steps, this.practiceLanguage}): _steps = steps,super._();
   
 
 @override final  String id;
@@ -235,6 +238,9 @@ class _LearningPath extends LearningPath {
   return EqualUnmodifiableListView(_steps);
 }
 
+/// The language its lessons practice hearing and saying; `null` when
+/// the path isn't about speaking a language.
+@override final  PracticeLanguage? practiceLanguage;
 
 /// Create a copy of LearningPath
 /// with the given fields replaced by the non-null parameter values.
@@ -246,16 +252,16 @@ _$LearningPathCopyWith<_LearningPath> get copyWith => __$LearningPathCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LearningPath&&(identical(other.id, id) || other.id == id)&&(identical(other.goal, goal) || other.goal == goal)&&(identical(other.title, title) || other.title == title)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.interest, interest) || other.interest == interest)&&(identical(other.level, level) || other.level == level)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&const DeepCollectionEquality().equals(other._steps, _steps));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LearningPath&&(identical(other.id, id) || other.id == id)&&(identical(other.goal, goal) || other.goal == goal)&&(identical(other.title, title) || other.title == title)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.interest, interest) || other.interest == interest)&&(identical(other.level, level) || other.level == level)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&const DeepCollectionEquality().equals(other._steps, _steps)&&(identical(other.practiceLanguage, practiceLanguage) || other.practiceLanguage == practiceLanguage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,goal,title,summary,interest,level,createdAt,const DeepCollectionEquality().hash(_steps));
+int get hashCode => Object.hash(runtimeType,id,goal,title,summary,interest,level,createdAt,const DeepCollectionEquality().hash(_steps),practiceLanguage);
 
 @override
 String toString() {
-  return 'LearningPath(id: $id, goal: $goal, title: $title, summary: $summary, interest: $interest, level: $level, createdAt: $createdAt, steps: $steps)';
+  return 'LearningPath(id: $id, goal: $goal, title: $title, summary: $summary, interest: $interest, level: $level, createdAt: $createdAt, steps: $steps, practiceLanguage: $practiceLanguage)';
 }
 
 
@@ -266,7 +272,7 @@ abstract mixin class _$LearningPathCopyWith<$Res> implements $LearningPathCopyWi
   factory _$LearningPathCopyWith(_LearningPath value, $Res Function(_LearningPath) _then) = __$LearningPathCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String goal, String title, String summary, UserInterest? interest, LearningLevel level, DateTime createdAt, List<PathStep> steps
+ String id, String goal, String title, String summary, UserInterest? interest, LearningLevel level, DateTime createdAt, List<PathStep> steps, PracticeLanguage? practiceLanguage
 });
 
 
@@ -283,7 +289,7 @@ class __$LearningPathCopyWithImpl<$Res>
 
 /// Create a copy of LearningPath
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? goal = null,Object? title = null,Object? summary = null,Object? interest = freezed,Object? level = null,Object? createdAt = null,Object? steps = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? goal = null,Object? title = null,Object? summary = null,Object? interest = freezed,Object? level = null,Object? createdAt = null,Object? steps = null,Object? practiceLanguage = freezed,}) {
   return _then(_LearningPath(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,goal: null == goal ? _self.goal : goal // ignore: cast_nullable_to_non_nullable
@@ -293,7 +299,8 @@ as String,interest: freezed == interest ? _self.interest : interest // ignore: c
 as UserInterest?,level: null == level ? _self.level : level // ignore: cast_nullable_to_non_nullable
 as LearningLevel,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,steps: null == steps ? _self._steps : steps // ignore: cast_nullable_to_non_nullable
-as List<PathStep>,
+as List<PathStep>,practiceLanguage: freezed == practiceLanguage ? _self.practiceLanguage : practiceLanguage // ignore: cast_nullable_to_non_nullable
+as PracticeLanguage?,
   ));
 }
 

@@ -38,4 +38,9 @@ abstract class ConversationThreadState with _$ConversationThreadState {
   bool get lessonFailed => thread == null && lesson != null && !isSending;
 
   String? get title => thread?.conversation.question ?? lesson?.topic;
+
+  /// The language of the phrases to hear and say; also while a new lesson
+  /// is written, before it's saved.
+  PracticeLanguage? get practiceLanguage =>
+      thread?.conversation.practiceLanguage ?? lesson?.practiceLanguage;
 }

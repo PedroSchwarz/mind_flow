@@ -4,6 +4,7 @@ import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:mindflow/features/conversation/data/exceptions/question_exception.dart';
 import 'package:mindflow/features/conversation/data/models/lesson_request.dart';
+import 'package:mindflow/features/conversation/domain/enums/practice_language.dart';
 import 'package:mindflow/features/paths/data/models/learning_path.dart';
 import 'package:mindflow/features/paths/data/repositories/path_repository.dart';
 
@@ -64,6 +65,18 @@ class PathCubit extends Cubit<PathState> {
   /// The lesson for step [index], told where it sits in the path.
   LessonRequest lessonFor(int index) =>
       _pathRepository.lessonFor(state.path!, index);
+
+  /// Turns speaking practice on in [language], or off when it's `null`.
+  /// Lessons already started keep theirs.
+  Future<void> setPracticeLanguage(PracticeLanguage? language) async {
+    final LearningPath? path = state.path;
+    if (path == null) return;
+    try {
+      await _pathRepository.setPracticeLanguage(path.id, language);
+    } on Exception catch (e, st) {
+      addError(e, st);
+    }
+  }
 
   Future<void> delete() async {
     final LearningPath? path = state.path;

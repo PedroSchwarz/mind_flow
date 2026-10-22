@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:mindflow/app/design_system/design_system.dart';
 import 'package:mindflow/features/conversation/data/models/conversation.dart';
+import 'package:mindflow/features/conversation/domain/speech/speak_links.dart';
 import 'package:mindflow/features/conversation/presentation/widgets/conversation_dismissible.dart';
 import 'package:mindflow/features/topics/presentation/extensions/user_interest_display.dart';
 import 'package:mindflow/features/user/domain/models/user_interest.dart';
@@ -94,7 +95,7 @@ class ConversationHistory extends StatelessWidget {
                   children: [
                     const Gap(AppSpacing.xs),
                     Text(
-                      conversation.answer,
+                      withoutSpeakLinks(conversation.answer),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: context.textTheme.bodySmall?.copyWith(

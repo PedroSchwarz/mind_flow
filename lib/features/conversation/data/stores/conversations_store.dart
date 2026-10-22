@@ -155,6 +155,7 @@ class ConversationsStore {
             createdAt: conversation.createdAt,
             level: Value(conversation.level),
             insights: Value(conversation.insights),
+            practiceLanguage: Value(conversation.practiceLanguage),
           ),
         );
   }
@@ -199,6 +200,7 @@ class ConversationsStore {
       createdAt: row.createdAt,
       level: row.level,
       insights: row.insights,
+      practiceLanguage: row.practiceLanguage,
     );
   }
 }

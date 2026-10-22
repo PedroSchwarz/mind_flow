@@ -10,6 +10,8 @@ import 'package:mindflow/features/conversation/data/tables/conversation_messages
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
 // The generated part maps `ConversationMessages.role` to this enum.
 import 'package:mindflow/features/conversation/domain/enums/message_role.dart';
+// The generated part maps the `practiceLanguage` columns to this enum.
+import 'package:mindflow/features/conversation/domain/enums/practice_language.dart';
 import 'package:mindflow/features/paths/data/tables/learning_paths.dart';
 import 'package:mindflow/features/paths/data/tables/path_steps.dart';
 import 'package:mindflow/features/study/data/tables/quiz_results.dart';
@@ -47,7 +49,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _open());
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   /// Emits right away and after every write to [tables], for streams that
   /// read several tables themselves.
@@ -113,6 +115,16 @@ class AppDatabase extends _$AppDatabase {
       },
       from7To8: (m, schema) async {
         await m.createTable(schema.customTopics);
+      },
+      from8To9: (m, schema) async {
+        await m.addColumn(
+          schema.learningPaths,
+          schema.learningPaths.practiceLanguage,
+        );
+        await m.addColumn(
+          schema.conversationEntries,
+          schema.conversationEntries.practiceLanguage,
+        );
       },
     ),
     beforeOpen: (details) async {

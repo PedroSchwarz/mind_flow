@@ -1807,6 +1807,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Teal'**
   String get topicColorTeal;
+
+  /// Title of the sheet that picks the language a learning path practices speaking
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking practice'**
+  String get speakingPracticeTitle;
+
+  /// Explains speaking practice in the language picker
+  ///
+  /// In en, this message translates to:
+  /// **'New lessons mark phrases in this language: tap one to hear it.'**
+  String get speakingPracticeMessage;
+
+  /// Language picker option that turns speaking practice off
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get speakingPracticeOff;
+
+  /// Chip on a learning path showing the language it practices speaking; tap to change
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking practice · {language}'**
+  String speakingPracticeChip(String language);
+
+  /// Screen reader label of a phrase in a lesson that is read aloud when tapped
+  ///
+  /// In en, this message translates to:
+  /// **'Listen: {phrase}'**
+  String speakPhrase(String phrase);
+
+  /// Shown when a phrase can't be read aloud because the device has no voice for its language
+  ///
+  /// In en, this message translates to:
+  /// **'This device has no {language} voice. Add one in your text-to-speech settings.'**
+  String speechVoiceMissing(String language);
 }
 
 class _AppLocalizationsDelegate

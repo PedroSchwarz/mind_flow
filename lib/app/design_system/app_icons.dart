@@ -86,6 +86,7 @@ abstract final class AppIcons {
   static const IconData refresh = Symbols.refresh_rounded;
   static const IconData send = Symbols.send_rounded;
   static const IconData touchApp = Symbols.touch_app_rounded;
+  static const IconData volumeUp = Symbols.volume_up_rounded;
 
   // Learning.
   static const IconData accountTree = Symbols.account_tree_rounded;
@@ -98,6 +99,7 @@ abstract final class AppIcons {
   static const IconData lock = Symbols.lock_rounded;
   static const IconData lockOpen = Symbols.lock_open_rounded;
   static const IconData quiz = Symbols.quiz_rounded;
+  static const IconData recordVoiceOver = Symbols.record_voice_over_rounded;
   static const IconData route = Symbols.route_rounded;
   static const IconData trackChanges = Symbols.track_changes_rounded;
   static const IconData workspacePremium = Symbols.workspace_premium_rounded;

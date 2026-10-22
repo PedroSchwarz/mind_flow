@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:mindflow/features/conversation/data/models/answer_insights.dart';
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
+import 'package:mindflow/features/conversation/domain/enums/practice_language.dart';
 import 'package:mindflow/features/user/domain/models/user_interest.dart';
 
 part 'conversation.freezed.dart';
@@ -19,6 +20,10 @@ abstract class Conversation with _$Conversation {
 
     /// Study notes for [answer]; `null` until they're generated.
     AnswerInsights? insights,
+
+    /// For lessons practicing a language: the one its phrases to hear and
+    /// say are in.
+    PracticeLanguage? practiceLanguage,
   }) = _Conversation;
 
   const Conversation._();

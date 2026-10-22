@@ -18,7 +18,8 @@ mixin _$LessonRequest {
 /// its own.
  String? get pathStepId;/// Where the lesson sits in its path, told to the model so it builds on
 /// the earlier steps.
- String? get curriculum;
+ String? get curriculum;/// The language the lesson practices hearing and saying, from its path.
+ PracticeLanguage? get practiceLanguage;
 /// Create a copy of LessonRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,16 +30,16 @@ $LessonRequestCopyWith<LessonRequest> get copyWith => _$LessonRequestCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LessonRequest&&(identical(other.topic, topic) || other.topic == topic)&&(identical(other.interest, interest) || other.interest == interest)&&(identical(other.level, level) || other.level == level)&&(identical(other.pathStepId, pathStepId) || other.pathStepId == pathStepId)&&(identical(other.curriculum, curriculum) || other.curriculum == curriculum));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LessonRequest&&(identical(other.topic, topic) || other.topic == topic)&&(identical(other.interest, interest) || other.interest == interest)&&(identical(other.level, level) || other.level == level)&&(identical(other.pathStepId, pathStepId) || other.pathStepId == pathStepId)&&(identical(other.curriculum, curriculum) || other.curriculum == curriculum)&&(identical(other.practiceLanguage, practiceLanguage) || other.practiceLanguage == practiceLanguage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,topic,interest,level,pathStepId,curriculum);
+int get hashCode => Object.hash(runtimeType,topic,interest,level,pathStepId,curriculum,practiceLanguage);
 
 @override
 String toString() {
-  return 'LessonRequest(topic: $topic, interest: $interest, level: $level, pathStepId: $pathStepId, curriculum: $curriculum)';
+  return 'LessonRequest(topic: $topic, interest: $interest, level: $level, pathStepId: $pathStepId, curriculum: $curriculum, practiceLanguage: $practiceLanguage)';
 }
 
 
@@ -49,7 +50,7 @@ abstract mixin class $LessonRequestCopyWith<$Res>  {
   factory $LessonRequestCopyWith(LessonRequest value, $Res Function(LessonRequest) _then) = _$LessonRequestCopyWithImpl;
 @useResult
 $Res call({
- String topic, UserInterest? interest, LearningLevel level, String? pathStepId, String? curriculum
+ String topic, UserInterest? interest, LearningLevel level, String? pathStepId, String? curriculum, PracticeLanguage? practiceLanguage
 });
 
 
@@ -66,14 +67,15 @@ class _$LessonRequestCopyWithImpl<$Res>
 
 /// Create a copy of LessonRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? topic = null,Object? interest = freezed,Object? level = null,Object? pathStepId = freezed,Object? curriculum = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? topic = null,Object? interest = freezed,Object? level = null,Object? pathStepId = freezed,Object? curriculum = freezed,Object? practiceLanguage = freezed,}) {
   return _then(_self.copyWith(
 topic: null == topic ? _self.topic : topic // ignore: cast_nullable_to_non_nullable
 as String,interest: freezed == interest ? _self.interest : interest // ignore: cast_nullable_to_non_nullable
 as UserInterest?,level: null == level ? _self.level : level // ignore: cast_nullable_to_non_nullable
 as LearningLevel,pathStepId: freezed == pathStepId ? _self.pathStepId : pathStepId // ignore: cast_nullable_to_non_nullable
 as String?,curriculum: freezed == curriculum ? _self.curriculum : curriculum // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,practiceLanguage: freezed == practiceLanguage ? _self.practiceLanguage : practiceLanguage // ignore: cast_nullable_to_non_nullable
+as PracticeLanguage?,
   ));
 }
 
@@ -158,10 +160,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String topic,  UserInterest? interest,  LearningLevel level,  String? pathStepId,  String? curriculum)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String topic,  UserInterest? interest,  LearningLevel level,  String? pathStepId,  String? curriculum,  PracticeLanguage? practiceLanguage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LessonRequest() when $default != null:
-return $default(_that.topic,_that.interest,_that.level,_that.pathStepId,_that.curriculum);case _:
+return $default(_that.topic,_that.interest,_that.level,_that.pathStepId,_that.curriculum,_that.practiceLanguage);case _:
   return orElse();
 
 }
@@ -179,10 +181,10 @@ return $default(_that.topic,_that.interest,_that.level,_that.pathStepId,_that.cu
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String topic,  UserInterest? interest,  LearningLevel level,  String? pathStepId,  String? curriculum)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String topic,  UserInterest? interest,  LearningLevel level,  String? pathStepId,  String? curriculum,  PracticeLanguage? practiceLanguage)  $default,) {final _that = this;
 switch (_that) {
 case _LessonRequest():
-return $default(_that.topic,_that.interest,_that.level,_that.pathStepId,_that.curriculum);case _:
+return $default(_that.topic,_that.interest,_that.level,_that.pathStepId,_that.curriculum,_that.practiceLanguage);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -199,10 +201,10 @@ return $default(_that.topic,_that.interest,_that.level,_that.pathStepId,_that.cu
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String topic,  UserInterest? interest,  LearningLevel level,  String? pathStepId,  String? curriculum)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String topic,  UserInterest? interest,  LearningLevel level,  String? pathStepId,  String? curriculum,  PracticeLanguage? practiceLanguage)?  $default,) {final _that = this;
 switch (_that) {
 case _LessonRequest() when $default != null:
-return $default(_that.topic,_that.interest,_that.level,_that.pathStepId,_that.curriculum);case _:
+return $default(_that.topic,_that.interest,_that.level,_that.pathStepId,_that.curriculum,_that.practiceLanguage);case _:
   return null;
 
 }
@@ -214,7 +216,7 @@ return $default(_that.topic,_that.interest,_that.level,_that.pathStepId,_that.cu
 
 
 class _LessonRequest implements LessonRequest {
-  const _LessonRequest({required this.topic, required this.interest, required this.level, this.pathStepId, this.curriculum});
+  const _LessonRequest({required this.topic, required this.interest, required this.level, this.pathStepId, this.curriculum, this.practiceLanguage});
   
 
 @override final  String topic;
@@ -226,6 +228,8 @@ class _LessonRequest implements LessonRequest {
 /// Where the lesson sits in its path, told to the model so it builds on
 /// the earlier steps.
 @override final  String? curriculum;
+/// The language the lesson practices hearing and saying, from its path.
+@override final  PracticeLanguage? practiceLanguage;
 
 /// Create a copy of LessonRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -237,16 +241,16 @@ _$LessonRequestCopyWith<_LessonRequest> get copyWith => __$LessonRequestCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LessonRequest&&(identical(other.topic, topic) || other.topic == topic)&&(identical(other.interest, interest) || other.interest == interest)&&(identical(other.level, level) || other.level == level)&&(identical(other.pathStepId, pathStepId) || other.pathStepId == pathStepId)&&(identical(other.curriculum, curriculum) || other.curriculum == curriculum));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LessonRequest&&(identical(other.topic, topic) || other.topic == topic)&&(identical(other.interest, interest) || other.interest == interest)&&(identical(other.level, level) || other.level == level)&&(identical(other.pathStepId, pathStepId) || other.pathStepId == pathStepId)&&(identical(other.curriculum, curriculum) || other.curriculum == curriculum)&&(identical(other.practiceLanguage, practiceLanguage) || other.practiceLanguage == practiceLanguage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,topic,interest,level,pathStepId,curriculum);
+int get hashCode => Object.hash(runtimeType,topic,interest,level,pathStepId,curriculum,practiceLanguage);
 
 @override
 String toString() {
-  return 'LessonRequest(topic: $topic, interest: $interest, level: $level, pathStepId: $pathStepId, curriculum: $curriculum)';
+  return 'LessonRequest(topic: $topic, interest: $interest, level: $level, pathStepId: $pathStepId, curriculum: $curriculum, practiceLanguage: $practiceLanguage)';
 }
 
 
@@ -257,7 +261,7 @@ abstract mixin class _$LessonRequestCopyWith<$Res> implements $LessonRequestCopy
   factory _$LessonRequestCopyWith(_LessonRequest value, $Res Function(_LessonRequest) _then) = __$LessonRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String topic, UserInterest? interest, LearningLevel level, String? pathStepId, String? curriculum
+ String topic, UserInterest? interest, LearningLevel level, String? pathStepId, String? curriculum, PracticeLanguage? practiceLanguage
 });
 
 
@@ -274,14 +278,15 @@ class __$LessonRequestCopyWithImpl<$Res>
 
 /// Create a copy of LessonRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? topic = null,Object? interest = freezed,Object? level = null,Object? pathStepId = freezed,Object? curriculum = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? topic = null,Object? interest = freezed,Object? level = null,Object? pathStepId = freezed,Object? curriculum = freezed,Object? practiceLanguage = freezed,}) {
   return _then(_LessonRequest(
 topic: null == topic ? _self.topic : topic // ignore: cast_nullable_to_non_nullable
 as String,interest: freezed == interest ? _self.interest : interest // ignore: cast_nullable_to_non_nullable
 as UserInterest?,level: null == level ? _self.level : level // ignore: cast_nullable_to_non_nullable
 as LearningLevel,pathStepId: freezed == pathStepId ? _self.pathStepId : pathStepId // ignore: cast_nullable_to_non_nullable
 as String?,curriculum: freezed == curriculum ? _self.curriculum : curriculum // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,practiceLanguage: freezed == practiceLanguage ? _self.practiceLanguage : practiceLanguage // ignore: cast_nullable_to_non_nullable
+as PracticeLanguage?,
   ));
 }
 

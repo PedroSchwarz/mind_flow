@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:mindflow/features/conversation/domain/enums/practice_language.dart';
 import 'package:schemantic/schemantic.dart';
 
 part 'path_plan.freezed.dart';
@@ -15,6 +16,9 @@ abstract class PathPlan with _$PathPlan {
     required String title,
     required String summary,
     required List<PlannedStep> steps,
+
+    /// A [PracticeLanguage.tag] when the goal is to speak a language.
+    String? practiceLanguage,
   }) = _PathPlan;
 
   factory PathPlan.fromJson(Map<String, dynamic> json) =>
@@ -53,6 +57,17 @@ abstract class PathPlan with _$PathPlan {
             },
             'required': ['title', 'objective'],
           },
+        },
+        'practiceLanguage': {
+          'type': 'string',
+          'enum': [
+            for (final language in PracticeLanguage.values) language.tag,
+          ],
+          'description':
+              'Only when the goal is to understand and speak this language, '
+              'so the learner practices hearing and saying it. Leave it out '
+              "for anything else, including studying a language's history, "
+              'literature or linguistics',
         },
       },
       'required': ['title', 'summary', 'steps'],

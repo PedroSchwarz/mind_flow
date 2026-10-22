@@ -1083,4 +1083,29 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get topicColorTeal => 'Turquesa';
+
+  @override
+  String get speakingPracticeTitle => 'Práctica oral';
+
+  @override
+  String get speakingPracticeMessage =>
+      'Las nuevas lecciones marcan frases en este idioma: toca una para escucharla.';
+
+  @override
+  String get speakingPracticeOff => 'Desactivada';
+
+  @override
+  String speakingPracticeChip(String language) {
+    return 'Práctica oral · $language';
+  }
+
+  @override
+  String speakPhrase(String phrase) {
+    return 'Escuchar: $phrase';
+  }
+
+  @override
+  String speechVoiceMissing(String language) {
+    return 'Este dispositivo no tiene una voz en $language. Añade una en los ajustes de texto a voz del sistema.';
+  }
 }

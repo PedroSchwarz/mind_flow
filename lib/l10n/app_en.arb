@@ -1424,5 +1424,44 @@
   "topicColorTeal": "Teal",
   "@topicColorTeal": {
     "description": "Topic editor: name of a color swatch, read by screen readers"
+  },
+  "speakingPracticeTitle": "Speaking practice",
+  "@speakingPracticeTitle": {
+    "description": "Title of the sheet that picks the language a learning path practices speaking"
+  },
+  "speakingPracticeMessage": "New lessons mark phrases in this language: tap one to hear it.",
+  "@speakingPracticeMessage": {
+    "description": "Explains speaking practice in the language picker"
+  },
+  "speakingPracticeOff": "Off",
+  "@speakingPracticeOff": {
+    "description": "Language picker option that turns speaking practice off"
+  },
+  "speakingPracticeChip": "Speaking practice · {language}",
+  "@speakingPracticeChip": {
+    "description": "Chip on a learning path showing the language it practices speaking; tap to change",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "speakPhrase": "Listen: {phrase}",
+  "@speakPhrase": {
+    "description": "Screen reader label of a phrase in a lesson that is read aloud when tapped",
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "speechVoiceMissing": "This device has no {language} voice. Add one in your text-to-speech settings.",
+  "@speechVoiceMissing": {
+    "description": "Shown when a phrase can't be read aloud because the device has no voice for its language",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
   }
 }

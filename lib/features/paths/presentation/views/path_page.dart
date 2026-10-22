@@ -8,12 +8,14 @@ import 'package:mindflow/app/design_system/design_system.dart';
 import 'package:mindflow/app/locator/locator.dart';
 import 'package:mindflow/app/widgets/confirm_dialog.dart';
 import 'package:mindflow/features/conversation/data/exceptions/question_exception.dart';
+import 'package:mindflow/features/conversation/domain/enums/practice_language.dart';
 import 'package:mindflow/features/conversation/presentation/extensions/question_failure_message.dart';
 import 'package:mindflow/features/conversation/presentation/views/conversation_thread_page.dart';
 import 'package:mindflow/features/paths/data/models/learning_path.dart';
 import 'package:mindflow/features/paths/data/repositories/path_repository.dart';
 import 'package:mindflow/features/paths/presentation/bloc/path_cubit.dart';
 import 'package:mindflow/features/paths/presentation/widgets/path_step_tile.dart';
+import 'package:mindflow/features/paths/presentation/widgets/practice_language_picker.dart';
 import 'package:mindflow/features/study/presentation/quiz/views/quiz_page.dart';
 import 'package:mindflow/l10n/l10n.dart';
 import 'package:shimmer/shimmer.dart';
@@ -87,6 +89,14 @@ class _PathPageState extends State<PathPage> {
     );
   }
 
+  Future<void> _changePracticeLanguage() async {
+    final PracticeLanguageChoice? choice = await showPracticeLanguagePicker(
+      context,
+      selected: _cubit.state.path?.practiceLanguage,
+    );
+    if (choice != null) await _cubit.setPracticeLanguage(choice.language);
+  }
+
   Future<void> _delete() async {
     final AppLocalizations l10n = context.l10n;
     final bool confirmed = await showConfirmDialog(
@@ -137,6 +147,8 @@ class _PathPageState extends State<PathPage> {
                 onStart: _startLesson,
                 onOpenLesson: _openLesson,
                 onTakeQuiz: _takeQuiz,
+                onChangePracticeLanguage: () =>
+                    unawaited(_changePracticeLanguage()),
               ),
               // Deleted elsewhere, or a restored route that lost its request.
               _ when state.isLoaded || widget.pathId == null => _Message(
@@ -158,12 +170,14 @@ class _PathView extends StatelessWidget {
     required this.onStart,
     required this.onOpenLesson,
     required this.onTakeQuiz,
+    required this.onChangePracticeLanguage,
   });
 
   final LearningPath path;
   final ValueChanged<int> onStart;
   final ValueChanged<String> onOpenLesson;
   final ValueChanged<String> onTakeQuiz;
+  final VoidCallback onChangePracticeLanguage;
 
   @override
   Widget build(BuildContext context) {
@@ -188,6 +202,19 @@ class _PathView extends StatelessWidget {
                   path.summary,
                   style: context.textTheme.bodyMedium?.copyWith(
                     color: context.colors.textSecondary,
+                  ),
+                ),
+                const Gap(AppSpacing.xl),
+              ],
+              if (path.practiceLanguage
+                  case final PracticeLanguage language) ...[
+                Align(
+                  alignment: .centerLeft,
+                  child: AccentChip(
+                    label: l10n.speakingPracticeChip(language.nativeName),
+                    icon: AppIcons.recordVoiceOver,
+                    isSelected: false,
+                    onTap: onChangePracticeLanguage,
                   ),
                 ),
                 const Gap(AppSpacing.xl),

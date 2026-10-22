@@ -13,6 +13,7 @@ import 'package:mindflow/features/conversation/data/repositories/conversation_re
 import 'package:mindflow/features/conversation/data/stores/conversations_store.dart';
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
 import 'package:mindflow/features/conversation/domain/enums/message_role.dart';
+import 'package:mindflow/features/conversation/domain/enums/practice_language.dart';
 import 'package:mindflow/features/study/data/models/quiz.dart';
 import 'package:mindflow/features/topics/data/models/custom_topic.dart';
 import 'package:mindflow/features/topics/data/models/topic_catalog.dart';
@@ -443,6 +444,29 @@ void main() {
     ),
   );
 
+  test('a language lesson keeps practicing in its replies', () async {
+    final Conversation lesson = await repository.save(
+      question: 'Greetings',
+      answer: 'Say [Hallo](speak:).',
+      level: LearningLevel.beginner,
+      practiceLanguage: PracticeLanguage.german,
+    );
+
+    final ConversationThread thread = await repository.reply(
+      lesson.id,
+      'More?',
+    );
+
+    expect(thread.conversation.practiceLanguage, PracticeLanguage.german);
+    expect(
+      (await repository.watchThread(lesson.id).first)
+          ?.conversation
+          .practiceLanguage,
+      PracticeLanguage.german,
+    );
+    expect(systemPrompt(requests.single), contains('(speak:)'));
+  });
+
   group('generateAnswer', () {
     test('reports the answer as it is written', () async {
       chunks = ['Abbey', ' Road'];
@@ -477,6 +501,27 @@ void main() {
       expect(system, contains('tutor'));
       expect(system, contains('beginner'));
       expect(system, contains('music'));
+    });
+
+    test('a language lesson marks phrases to hear and say', () async {
+      await repository.generateAnswer(
+        'Greetings',
+        level: LearningLevel.beginner,
+        practiceLanguage: PracticeLanguage.german,
+      );
+
+      final String? system = systemPrompt(requests.single);
+      expect(system, contains('Deutsch (de-DE)'));
+      expect(system, contains('(speak:)'));
+    });
+
+    test('other lessons mark nothing', () async {
+      await repository.generateAnswer(
+        'Greetings',
+        level: LearningLevel.beginner,
+      );
+
+      expect(systemPrompt(requests.single), isNot(contains('speak:')));
     });
 
     test(

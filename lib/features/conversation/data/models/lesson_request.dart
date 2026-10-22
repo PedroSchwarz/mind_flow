@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
+import 'package:mindflow/features/conversation/domain/enums/practice_language.dart';
 import 'package:mindflow/features/user/domain/models/user_interest.dart';
 
 part 'lesson_request.freezed.dart';
@@ -20,5 +21,8 @@ abstract class LessonRequest with _$LessonRequest {
     /// Where the lesson sits in its path, told to the model so it builds on
     /// the earlier steps.
     String? curriculum,
+
+    /// The language the lesson practices hearing and saying, from its path.
+    PracticeLanguage? practiceLanguage,
   }) = _LessonRequest;
 }

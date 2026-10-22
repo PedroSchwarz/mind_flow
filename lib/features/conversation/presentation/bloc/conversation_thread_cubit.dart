@@ -7,6 +7,7 @@ import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_thread.dart';
 import 'package:mindflow/features/conversation/data/models/lesson_request.dart';
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
+import 'package:mindflow/features/conversation/domain/enums/practice_language.dart';
 import 'package:mindflow/features/paths/data/repositories/path_repository.dart';
 
 part 'conversation_thread_cubit.freezed.dart';
@@ -73,6 +74,7 @@ class ConversationThreadCubit extends Cubit<ConversationThreadState> {
         interest: lesson.interest,
         level: lesson.level,
         curriculum: lesson.curriculum,
+        practiceLanguage: lesson.practiceLanguage,
         onPartial: _onPartial,
       );
       if (isClosed) return;
@@ -81,6 +83,7 @@ class ConversationThreadCubit extends Cubit<ConversationThreadState> {
         answer: answer,
         interest: lesson.interest,
         level: lesson.level,
+        practiceLanguage: lesson.practiceLanguage,
       );
       if (lesson.pathStepId case final String stepId?) {
         await _pathRepository.linkLesson(stepId, conversation.id);

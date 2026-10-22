@@ -4,6 +4,7 @@ import 'package:mindflow/app/design_system/design_system.dart';
 import 'package:mindflow/features/conversation/data/models/answer_insights.dart';
 import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_message.dart';
+import 'package:mindflow/features/conversation/domain/enums/practice_language.dart';
 import 'package:mindflow/features/conversation/presentation/explain/widgets/explainable_markdown.dart';
 import 'package:mindflow/features/conversation/presentation/widgets/study_notes.dart';
 import 'package:mindflow/l10n/l10n.dart';
@@ -18,6 +19,7 @@ class ThreadMessageList extends StatelessWidget {
     required this.messages,
     required this.onFollowUp,
     this.conversation,
+    this.practiceLanguage,
     this.pending,
     this.partialAnswer = '',
     this.isWritingNotes = false,
@@ -29,6 +31,10 @@ class ThreadMessageList extends StatelessWidget {
   /// The thread's conversation, for explaining a selection in an answer;
   /// `null` while a new lesson isn't saved yet.
   final Conversation? conversation;
+
+  /// The voice for phrases marked to be spoken; also known while a new
+  /// lesson isn't saved yet.
+  final PracticeLanguage? practiceLanguage;
 
   /// A message sent but not answered yet, shown with a "thinking" bubble
   /// until [partialAnswer] starts.
@@ -54,7 +60,11 @@ class ThreadMessageList extends StatelessWidget {
         if (partialAnswer.isEmpty)
           () => const _ThinkingBubble()
         else
-          () => _AnswerBubble(text: partialAnswer, conversation: conversation),
+          () => _AnswerBubble(
+            text: partialAnswer,
+            conversation: conversation,
+            practiceLanguage: practiceLanguage,
+          ),
         () => _QuestionBubble(text: pending),
       ],
       for (final ConversationMessage message in messages.reversed)
@@ -69,6 +79,7 @@ class ThreadMessageList extends StatelessWidget {
               key: ValueKey(message.id),
               text: message.text,
               conversation: conversation,
+              practiceLanguage: practiceLanguage,
               onAsk: onFollowUp,
               insights: message.insights,
               isLatest: isLatest,
@@ -130,6 +141,7 @@ class _AnswerBubble extends StatelessWidget {
   const _AnswerBubble({
     required this.text,
     this.conversation,
+    this.practiceLanguage,
     this.onAsk,
     this.insights,
     this.isLatest = false,
@@ -140,6 +152,7 @@ class _AnswerBubble extends StatelessWidget {
 
   final String text;
   final Conversation? conversation;
+  final PracticeLanguage? practiceLanguage;
   final ValueChanged<String>? onAsk;
   final AnswerInsights? insights;
   final bool isLatest;
@@ -161,6 +174,7 @@ class _AnswerBubble extends StatelessWidget {
           ExplainableMarkdown(
             data: text,
             conversation: conversation,
+            practiceLanguage: practiceLanguage,
             onAsk: onAsk,
           ),
           AnimatedSize(

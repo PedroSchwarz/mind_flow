@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PathPlan {
 
- String get title; String get summary; List<PlannedStep> get steps;
+ String get title; String get summary; List<PlannedStep> get steps;/// A [PracticeLanguage.tag] when the goal is to speak a language.
+ String? get practiceLanguage;
 /// Create a copy of PathPlan
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +29,16 @@ $PathPlanCopyWith<PathPlan> get copyWith => _$PathPlanCopyWithImpl<PathPlan>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PathPlan&&(identical(other.title, title) || other.title == title)&&(identical(other.summary, summary) || other.summary == summary)&&const DeepCollectionEquality().equals(other.steps, steps));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PathPlan&&(identical(other.title, title) || other.title == title)&&(identical(other.summary, summary) || other.summary == summary)&&const DeepCollectionEquality().equals(other.steps, steps)&&(identical(other.practiceLanguage, practiceLanguage) || other.practiceLanguage == practiceLanguage));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,title,summary,const DeepCollectionEquality().hash(steps));
+int get hashCode => Object.hash(runtimeType,title,summary,const DeepCollectionEquality().hash(steps),practiceLanguage);
 
 @override
 String toString() {
-  return 'PathPlan(title: $title, summary: $summary, steps: $steps)';
+  return 'PathPlan(title: $title, summary: $summary, steps: $steps, practiceLanguage: $practiceLanguage)';
 }
 
 
@@ -48,7 +49,7 @@ abstract mixin class $PathPlanCopyWith<$Res>  {
   factory $PathPlanCopyWith(PathPlan value, $Res Function(PathPlan) _then) = _$PathPlanCopyWithImpl;
 @useResult
 $Res call({
- String title, String summary, List<PlannedStep> steps
+ String title, String summary, List<PlannedStep> steps, String? practiceLanguage
 });
 
 
@@ -65,12 +66,13 @@ class _$PathPlanCopyWithImpl<$Res>
 
 /// Create a copy of PathPlan
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? title = null,Object? summary = null,Object? steps = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? title = null,Object? summary = null,Object? steps = null,Object? practiceLanguage = freezed,}) {
   return _then(_self.copyWith(
 title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,summary: null == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
 as String,steps: null == steps ? _self.steps : steps // ignore: cast_nullable_to_non_nullable
-as List<PlannedStep>,
+as List<PlannedStep>,practiceLanguage: freezed == practiceLanguage ? _self.practiceLanguage : practiceLanguage // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -155,10 +157,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String title,  String summary,  List<PlannedStep> steps)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String title,  String summary,  List<PlannedStep> steps,  String? practiceLanguage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PathPlan() when $default != null:
-return $default(_that.title,_that.summary,_that.steps);case _:
+return $default(_that.title,_that.summary,_that.steps,_that.practiceLanguage);case _:
   return orElse();
 
 }
@@ -176,10 +178,10 @@ return $default(_that.title,_that.summary,_that.steps);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String title,  String summary,  List<PlannedStep> steps)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String title,  String summary,  List<PlannedStep> steps,  String? practiceLanguage)  $default,) {final _that = this;
 switch (_that) {
 case _PathPlan():
-return $default(_that.title,_that.summary,_that.steps);case _:
+return $default(_that.title,_that.summary,_that.steps,_that.practiceLanguage);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -196,10 +198,10 @@ return $default(_that.title,_that.summary,_that.steps);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String title,  String summary,  List<PlannedStep> steps)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String title,  String summary,  List<PlannedStep> steps,  String? practiceLanguage)?  $default,) {final _that = this;
 switch (_that) {
 case _PathPlan() when $default != null:
-return $default(_that.title,_that.summary,_that.steps);case _:
+return $default(_that.title,_that.summary,_that.steps,_that.practiceLanguage);case _:
   return null;
 
 }
@@ -211,7 +213,7 @@ return $default(_that.title,_that.summary,_that.steps);case _:
 
 @JsonSerializable(explicitToJson: true)
 class _PathPlan implements PathPlan {
-  const _PathPlan({required this.title, required this.summary, required final  List<PlannedStep> steps}): _steps = steps;
+  const _PathPlan({required this.title, required this.summary, required final  List<PlannedStep> steps, this.practiceLanguage}): _steps = steps;
   factory _PathPlan.fromJson(Map<String, dynamic> json) => _$PathPlanFromJson(json);
 
 @override final  String title;
@@ -223,6 +225,8 @@ class _PathPlan implements PathPlan {
   return EqualUnmodifiableListView(_steps);
 }
 
+/// A [PracticeLanguage.tag] when the goal is to speak a language.
+@override final  String? practiceLanguage;
 
 /// Create a copy of PathPlan
 /// with the given fields replaced by the non-null parameter values.
@@ -237,16 +241,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PathPlan&&(identical(other.title, title) || other.title == title)&&(identical(other.summary, summary) || other.summary == summary)&&const DeepCollectionEquality().equals(other._steps, _steps));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PathPlan&&(identical(other.title, title) || other.title == title)&&(identical(other.summary, summary) || other.summary == summary)&&const DeepCollectionEquality().equals(other._steps, _steps)&&(identical(other.practiceLanguage, practiceLanguage) || other.practiceLanguage == practiceLanguage));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,title,summary,const DeepCollectionEquality().hash(_steps));
+int get hashCode => Object.hash(runtimeType,title,summary,const DeepCollectionEquality().hash(_steps),practiceLanguage);
 
 @override
 String toString() {
-  return 'PathPlan(title: $title, summary: $summary, steps: $steps)';
+  return 'PathPlan(title: $title, summary: $summary, steps: $steps, practiceLanguage: $practiceLanguage)';
 }
 
 
@@ -257,7 +261,7 @@ abstract mixin class _$PathPlanCopyWith<$Res> implements $PathPlanCopyWith<$Res>
   factory _$PathPlanCopyWith(_PathPlan value, $Res Function(_PathPlan) _then) = __$PathPlanCopyWithImpl;
 @override @useResult
 $Res call({
- String title, String summary, List<PlannedStep> steps
+ String title, String summary, List<PlannedStep> steps, String? practiceLanguage
 });
 
 
@@ -274,12 +278,13 @@ class __$PathPlanCopyWithImpl<$Res>
 
 /// Create a copy of PathPlan
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? title = null,Object? summary = null,Object? steps = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? title = null,Object? summary = null,Object? steps = null,Object? practiceLanguage = freezed,}) {
   return _then(_PathPlan(
 title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,summary: null == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
 as String,steps: null == steps ? _self._steps : steps // ignore: cast_nullable_to_non_nullable
-as List<PlannedStep>,
+as List<PlannedStep>,practiceLanguage: freezed == practiceLanguage ? _self.practiceLanguage : practiceLanguage // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

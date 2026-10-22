@@ -5,6 +5,7 @@ import 'package:mindflow/app/design_system/design_system.dart';
 import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_summary.dart';
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
+import 'package:mindflow/features/conversation/domain/speech/speak_links.dart';
 import 'package:mindflow/features/conversation/presentation/extensions/learning_level_label.dart';
 import 'package:mindflow/features/conversation/presentation/widgets/conversation_dismissible.dart';
 import 'package:mindflow/features/history/presentation/bloc/history_cubit.dart';
@@ -208,7 +209,7 @@ class HistoryConversationTile extends StatelessWidget {
                     ),
                     const Gap(AppSpacing.xs),
                     Text(
-                      conversation.answer,
+                      withoutSpeakLinks(conversation.answer),
                       maxLines: 3,
                       overflow: .ellipsis,
                       style: context.textTheme.bodySmall?.copyWith(

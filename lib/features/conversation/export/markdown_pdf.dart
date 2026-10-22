@@ -252,6 +252,15 @@ class _MarkdownPdf {
               background: pw.BoxDecoration(color: style.codeBackground),
             ),
           ),
+          // A phrase to hear and say: emphasized, since paper can't speak.
+          md.Element(tag: 'a', :final attributes)
+              when attributes['href']?.startsWith('speak:') ?? false =>
+            pw.TextSpan(
+              children: _spans(
+                node.children ?? const [],
+                base.copyWith(fontWeight: pw.FontWeight.bold),
+              ),
+            ),
           md.Element(tag: 'a') => pw.TextSpan(
             children: _spans(
               node.children ?? const [],
