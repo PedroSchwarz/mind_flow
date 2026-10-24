@@ -25,6 +25,9 @@ class InterestFilterBar extends StatelessWidget {
   final String? noneLabel;
   final VoidCallback? onClear;
 
+  /// The widest phones are 440 wide.
+  static const double _wrapMinWidth = 460;
+
   @override
   Widget build(BuildContext context) {
     final String? noneLabel = this.noneLabel;
@@ -46,19 +49,37 @@ class InterestFilterBar extends StatelessWidget {
         ),
     ];
 
-    // 48px tall: the chips are 40, with room for a full touch target.
-    return SizedBox(
-      height: 48,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: chips.length,
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.xl,
-          vertical: AppSpacing.sm,
-        ),
-        separatorBuilder: (_, _) => const Gap(AppSpacing.md),
-        itemBuilder: (context, index) => chips[index],
-      ),
+    const padding = EdgeInsets.symmetric(
+      horizontal: AppSpacing.xl,
+      vertical: AppSpacing.sm,
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Wider than a phone: every chip in view, wrapping onto a second
+        // line if needed.
+        if (constraints.maxWidth > _wrapMinWidth) {
+          return Padding(
+            padding: padding,
+            child: Wrap(
+              spacing: AppSpacing.md,
+              runSpacing: AppSpacing.md,
+              children: chips,
+            ),
+          );
+        }
+        // Narrow: one row that scrolls. 48px tall: the chips are 40, with
+        // room for a full touch target.
+        return SizedBox(
+          height: 48,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: chips.length,
+            padding: padding,
+            separatorBuilder: (_, _) => const Gap(AppSpacing.md),
+            itemBuilder: (context, index) => chips[index],
+          ),
+        );
+      },
     );
   }
 }

@@ -176,73 +176,81 @@ class _ConversationThreadPageState extends State<ConversationThreadPage> {
             const Gap(AppSpacing.sm),
           ],
         ),
-        body: Column(
-          children: [
-            Expanded(
-              child:
-                  BlocBuilder<ConversationThreadCubit, ConversationThreadState>(
-                    bloc: _cubit,
-                    buildWhen: (previous, current) =>
-                        previous.isLoaded != current.isLoaded ||
-                        previous.thread != current.thread ||
-                        previous.pending != current.pending ||
-                        previous.partialAnswer != current.partialAnswer ||
-                        previous.isWritingNotes != current.isWritingNotes ||
-                        previous.lessonFailed != current.lessonFailed,
-                    builder: (context, state) {
-                      if (state.lessonFailed) {
-                        return _LessonFailed(
-                          failure: state.failure ?? .unknown,
-                          onRetry: () =>
-                              unawaited(_cubit.startLesson(state.lesson!)),
+        body: ContentWidth(
+          maxWidth: AppLayout.readingWidth,
+          builder: (context, insets) => Column(
+            children: [
+              Expanded(
+                child:
+                    BlocBuilder<
+                      ConversationThreadCubit,
+                      ConversationThreadState
+                    >(
+                      bloc: _cubit,
+                      buildWhen: (previous, current) =>
+                          previous.isLoaded != current.isLoaded ||
+                          previous.thread != current.thread ||
+                          previous.pending != current.pending ||
+                          previous.partialAnswer != current.partialAnswer ||
+                          previous.isWritingNotes != current.isWritingNotes ||
+                          previous.lessonFailed != current.lessonFailed,
+                      builder: (context, state) {
+                        if (state.lessonFailed) {
+                          return _LessonFailed(
+                            failure: state.failure ?? .unknown,
+                            onRetry: () =>
+                                unawaited(_cubit.startLesson(state.lesson!)),
+                          );
+                        }
+                        // A restored lesson route lost its lesson: there's
+                        // nothing to open.
+                        final bool isMissing =
+                            widget.conversationId == null &&
+                            widget.lesson == null;
+                        // Not read yet: the database answers within
+                        // milliseconds, so a spinner would only flash.
+                        if (!state.isLoaded && !isMissing) {
+                          return const SizedBox.shrink();
+                        }
+                        if (state.thread == null && !state.isSending) {
+                          return Center(
+                            child: Text(
+                              l10n.threadNotFound,
+                              style: context.textTheme.bodyLarge,
+                            ),
+                          );
+                        }
+                        return ThreadMessageList(
+                          insets: insets,
+                          conversation: state.thread?.conversation,
+                          practiceLanguage: state.practiceLanguage,
+                          messages: state.thread?.messages ?? const [],
+                          pending: state.pending,
+                          partialAnswer: state.partialAnswer,
+                          isWritingNotes: state.isWritingNotes,
+                          onFollowUp: (question) =>
+                              unawaited(_cubit.askFollowUp(question)),
                         );
-                      }
-                      // A restored lesson route lost its lesson: there's
-                      // nothing to open.
-                      final bool isMissing =
-                          widget.conversationId == null &&
-                          widget.lesson == null;
-                      // Not read yet: the database answers within
-                      // milliseconds, so a spinner would only flash.
-                      if (!state.isLoaded && !isMissing) {
-                        return const SizedBox.shrink();
-                      }
-                      if (state.thread == null && !state.isSending) {
-                        return Center(
-                          child: Text(
-                            l10n.threadNotFound,
-                            style: context.textTheme.bodyLarge,
-                          ),
-                        );
-                      }
-                      return ThreadMessageList(
-                        conversation: state.thread?.conversation,
-                        practiceLanguage: state.practiceLanguage,
-                        messages: state.thread?.messages ?? const [],
-                        pending: state.pending,
-                        partialAnswer: state.partialAnswer,
-                        isWritingNotes: state.isWritingNotes,
-                        onFollowUp: (question) =>
-                            unawaited(_cubit.askFollowUp(question)),
-                      );
-                    },
-                  ),
-            ),
-            BlocSelector<
-              ConversationThreadCubit,
-              ConversationThreadState,
-              bool
-            >(
-              bloc: _cubit,
-              selector: (state) => state.canSend,
-              builder: (context, canSend) => ThreadComposer(
-                controller: _controller,
-                canSend: canSend,
-                onChanged: _cubit.draftChanged,
-                onSend: _send,
+                      },
+                    ),
               ),
-            ),
-          ],
+              BlocSelector<
+                ConversationThreadCubit,
+                ConversationThreadState,
+                bool
+              >(
+                bloc: _cubit,
+                selector: (state) => state.canSend,
+                builder: (context, canSend) => ThreadComposer(
+                  insets: insets,
+                  controller: _controller,
+                  canSend: canSend,
+                  onChanged: _cubit.draftChanged,
+                  onSend: _send,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

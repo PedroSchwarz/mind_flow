@@ -55,70 +55,75 @@ class _ProfilePageState extends State<ProfilePage> {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.profileTitle)),
-      body: BlocBuilder<ProfileCubit, User?>(
-        bloc: _cubit,
-        builder: (context, user) {
-          // Logged out: the page is on its way out.
-          if (user == null) return const SizedBox.shrink();
+      body: ContentWidth(
+        maxWidth: AppLayout.formWidth,
+        builder: (context, insets) => BlocBuilder<ProfileCubit, User?>(
+          bloc: _cubit,
+          builder: (context, user) {
+            // Logged out: the page is on its way out.
+            if (user == null) return const SizedBox.shrink();
 
-          final List<Widget> rows = [
-            SettingsRow(
-              showChevron: true,
-              icon: AppIcons.person,
-              title: l10n.profileUsername,
-              subtitle: user.username,
-              onTap: () => _open(EditUsernamePage.routeName),
-            ),
-            SettingsRow(
-              showChevron: true,
-              icon: AppIcons.interests,
-              title: l10n.profileInterests,
-              // Catalog order, like the chips on the home page.
-              subtitle: TopicScope.of(context)
-                  .ordered(user.interests)
-                  .map((interest) => interest.label(context))
-                  .join(', '),
-              onTap: () => _open(EditInterestsPage.routeName),
-            ),
-            SettingsRow(
-              showChevron: true,
-              icon: AppIcons.insights,
-              title: l10n.profileProgress,
-              subtitle: l10n.profileProgressSubtitle,
-              onTap: () => _open(ProgressPage.routeName),
-            ),
-            // Only where notifications can be scheduled.
-            if (locator<ReviewNotifications>().isSupported)
+            final List<Widget> rows = [
               SettingsRow(
                 showChevron: true,
-                icon: AppIcons.notifications,
-                title: l10n.profileReminders,
-                subtitle: l10n.profileRemindersSubtitle,
-                onTap: () => _open(ReminderSettingsPage.routeName),
+                icon: AppIcons.person,
+                title: l10n.profileUsername,
+                subtitle: user.username,
+                onTap: () => _open(EditUsernamePage.routeName),
               ),
-            SettingsRow(
-              showChevron: true,
-              icon: AppIcons.manageAccounts,
-              title: l10n.profileAccount,
-              subtitle: l10n.profileAccountSubtitle,
-              onTap: () => _open(AccountPage.routeName),
-            ),
-          ];
+              SettingsRow(
+                showChevron: true,
+                icon: AppIcons.interests,
+                title: l10n.profileInterests,
+                // Catalog order, like the chips on the home page.
+                subtitle: TopicScope.of(context)
+                    .ordered(user.interests)
+                    .map((interest) => interest.label(context))
+                    .join(', '),
+                onTap: () => _open(EditInterestsPage.routeName),
+              ),
+              SettingsRow(
+                showChevron: true,
+                icon: AppIcons.insights,
+                title: l10n.profileProgress,
+                subtitle: l10n.profileProgressSubtitle,
+                onTap: () => _open(ProgressPage.routeName),
+              ),
+              // Only where notifications can be scheduled.
+              if (locator<ReviewNotifications>().isSupported)
+                SettingsRow(
+                  showChevron: true,
+                  icon: AppIcons.notifications,
+                  title: l10n.profileReminders,
+                  subtitle: l10n.profileRemindersSubtitle,
+                  onTap: () => _open(ReminderSettingsPage.routeName),
+                ),
+              SettingsRow(
+                showChevron: true,
+                icon: AppIcons.manageAccounts,
+                title: l10n.profileAccount,
+                subtitle: l10n.profileAccountSubtitle,
+                onTap: () => _open(AccountPage.routeName),
+              ),
+            ];
 
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.xl,
-              AppSpacing.md,
-              AppSpacing.xl,
-              AppSpacing.xxxl,
-            ),
-            children: [
-              _ProfileHeader(user: user),
-              const Gap(AppSpacing.xxl),
-              SettingsGroup(children: rows),
-            ],
-          );
-        },
+            return ListView(
+              padding:
+                  const EdgeInsets.fromLTRB(
+                    AppSpacing.xl,
+                    AppSpacing.md,
+                    AppSpacing.xl,
+                    AppSpacing.xxxl,
+                  ) +
+                  insets,
+              children: [
+                _ProfileHeader(user: user),
+                const Gap(AppSpacing.xxl),
+                SettingsGroup(children: rows),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

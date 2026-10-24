@@ -54,88 +54,92 @@ class _ProgressPageState extends State<ProgressPage> {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.progressTitle)),
-      body: BlocBuilder<ProgressCubit, ProgressState>(
-        bloc: _cubit,
-        builder: (context, state) {
-          // Not read yet: the database answers within milliseconds, so a
-          // spinner would only flash.
-          final StudyProgress? progress = state.progress;
-          if (progress == null) return const SizedBox.shrink();
-          final double? accuracy = progress.quizAccuracy;
+      body: ContentWidth(
+        maxWidth: AppLayout.readingWidth,
+        builder: (context, insets) => BlocBuilder<ProgressCubit, ProgressState>(
+          bloc: _cubit,
+          builder: (context, state) {
+            // Not read yet: the database answers within milliseconds, so a
+            // spinner would only flash.
+            final StudyProgress? progress = state.progress;
+            if (progress == null) return const SizedBox.shrink();
+            final double? accuracy = progress.quizAccuracy;
 
-          return ListView(
-            padding: const .all(AppSpacing.xl),
-            children: [
-              StreakGoalCard(
-                state: state,
-                onChangeGoal: () => unawaited(_changeGoal()),
-              ),
-              const Gap(AppSpacing.xl),
-              _StatGrid(
-                stats: [
-                  (
-                    icon: AppIcons.chatBubble,
-                    value: '${progress.questionCount}',
-                    label: l10n.progressQuestions,
-                  ),
-                  (
-                    icon: AppIcons.school,
-                    value: '${progress.lessonCount}',
-                    label: l10n.progressLessons,
-                  ),
-                  (
-                    icon: AppIcons.quiz,
-                    value: '${progress.quizCount}',
-                    label: l10n.progressQuizzes,
-                  ),
-                  (
-                    icon: AppIcons.trackChanges,
-                    value: accuracy == null
-                        ? '–'
-                        : '${(accuracy * 100).round()}%',
-                    label: l10n.progressAccuracy,
-                  ),
-                  (
-                    icon: AppIcons.workspacePremium,
-                    value: l10n.progressMasteredOf(
-                      progress.masteredCardCount,
-                      progress.cardCount,
+            return ListView(
+              padding: const EdgeInsets.all(AppSpacing.xl) + insets,
+              children: [
+                StreakGoalCard(
+                  state: state,
+                  onChangeGoal: () => unawaited(_changeGoal()),
+                ),
+                const Gap(AppSpacing.xl),
+                _StatGrid(
+                  stats: [
+                    (
+                      icon: AppIcons.chatBubble,
+                      value: '${progress.questionCount}',
+                      label: l10n.progressQuestions,
                     ),
-                    label: l10n.progressCardsMastered,
-                  ),
-                  (
-                    icon: AppIcons.style,
-                    value: '${progress.dueCardCount}',
-                    label: l10n.progressCardsDue,
-                  ),
-                ],
-              ),
-              const Gap(AppSpacing.xxxl),
-              SectionHeader(
-                title: l10n.progressByTopic,
-                padding: EdgeInsets.zero,
-              ),
-              const Gap(AppSpacing.sm),
-              if (progress.conversationsByInterest.isEmpty)
-                Text(
-                  l10n.progressNoTopics,
-                  style: context.textTheme.bodyMedium?.copyWith(
-                    color: context.colors.textSecondary,
-                  ),
-                )
-              else
-                for (final (:interest, :count)
-                    in progress.conversationsByInterest)
-                  _TopicBar(
-                    interest: interest,
-                    count: count,
-                    // Most first: the first bar is full.
-                    share: count / progress.conversationsByInterest.first.count,
-                  ),
-              Gap(safeAreaBottom),
-            ],
-          );
-        },
+                    (
+                      icon: AppIcons.school,
+                      value: '${progress.lessonCount}',
+                      label: l10n.progressLessons,
+                    ),
+                    (
+                      icon: AppIcons.quiz,
+                      value: '${progress.quizCount}',
+                      label: l10n.progressQuizzes,
+                    ),
+                    (
+                      icon: AppIcons.trackChanges,
+                      value: accuracy == null
+                          ? '–'
+                          : '${(accuracy * 100).round()}%',
+                      label: l10n.progressAccuracy,
+                    ),
+                    (
+                      icon: AppIcons.workspacePremium,
+                      value: l10n.progressMasteredOf(
+                        progress.masteredCardCount,
+                        progress.cardCount,
+                      ),
+                      label: l10n.progressCardsMastered,
+                    ),
+                    (
+                      icon: AppIcons.style,
+                      value: '${progress.dueCardCount}',
+                      label: l10n.progressCardsDue,
+                    ),
+                  ],
+                ),
+                const Gap(AppSpacing.xxxl),
+                SectionHeader(
+                  title: l10n.progressByTopic,
+                  padding: EdgeInsets.zero,
+                ),
+                const Gap(AppSpacing.sm),
+                if (progress.conversationsByInterest.isEmpty)
+                  Text(
+                    l10n.progressNoTopics,
+                    style: context.textTheme.bodyMedium?.copyWith(
+                      color: context.colors.textSecondary,
+                    ),
+                  )
+                else
+                  for (final (:interest, :count)
+                      in progress.conversationsByInterest)
+                    _TopicBar(
+                      interest: interest,
+                      count: count,
+                      // Most first: the first bar is full.
+                      share:
+                          count / progress.conversationsByInterest.first.count,
+                    ),
+                Gap(safeAreaBottom),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

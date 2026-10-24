@@ -113,6 +113,7 @@ class _HomePageState extends State<HomePage> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      constraints: const BoxConstraints(maxWidth: AppLayout.readingWidth),
       builder: (context) => DraggableScrollableSheet(
         expand: false,
         initialChildSize: 0.9,
@@ -183,6 +184,112 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  /// The interests to ask about, and the question.
+  List<Widget> _askSlivers(AppLocalizations l10n) => [
+    // The interest is the new question's, and filters the history.
+    SliverToBoxAdapter(
+      child: BlocBuilder<HomeCubit, HomeState>(
+        bloc: _cubit,
+        buildWhen: (previous, current) =>
+            previous.user?.interests != current.user?.interests ||
+            previous.selectedInterest != current.selectedInterest,
+        builder: (context, state) {
+          if (state.userInterests.isEmpty) {
+            return const SizedBox.shrink();
+          }
+          // Catalog order, so the chips don't shuffle between launches.
+          return InterestFilterBar(
+            interests: TopicScope.of(context).ordered(state.userInterests),
+            selected: state.selectedInterest,
+            onSelected: _cubit.toggleInterest,
+            noneLabel: l10n.filterAll,
+            onClear: _cubit.clearInterest,
+          );
+        },
+      ),
+    ),
+    const SliverGap(AppSpacing.lg),
+    SliverPadding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+      sliver: SliverToBoxAdapter(
+        child: _AskComposer(
+          cubit: _cubit,
+          controller: _questionController,
+          onSubmit: _submit,
+        ),
+      ),
+    ),
+  ];
+
+  /// Before the first question: somewhere to start.
+  Widget _starters({required double top}) =>
+      BlocSelector<HomeCubit, HomeState, Set<UserInterest>?>(
+        bloc: _cubit,
+        selector: (state) => state.isFirstRun && state.answer is AnswerInitial
+            ? state.userInterests
+            : null,
+        builder: (context, interests) => switch (interests) {
+          final Set<UserInterest> interests => SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.xl,
+              top,
+              AppSpacing.xl,
+              AppSpacing.none,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: StarterQuestions(
+                interests: interests,
+                onAsk: (question, interest) {
+                  FocusManager.instance.primaryFocus?.unfocus();
+                  unawaited(_cubit.ask(question, interest: interest));
+                },
+              ),
+            ),
+          ),
+          null => const SliverToBoxAdapter(),
+        },
+      );
+
+  /// Due cards and lessons.
+  List<Widget> _keepLearningSlivers(AppLocalizations l10n) => [
+    SliverToBoxAdapter(child: SectionHeader(title: l10n.homeKeepLearning)),
+    const SliverGap(AppSpacing.sm),
+    SliverPadding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+      sliver: SliverToBoxAdapter(
+        child:
+            BlocSelector<
+              ProgressCubit,
+              ProgressState,
+              ({int due, bool hasCards})
+            >(
+              bloc: _progressCubit,
+              selector: (state) => (
+                due: state.progress?.dueCardCount ?? 0,
+                hasCards: (state.progress?.cardCount ?? 0) > 0,
+              ),
+              builder: (context, cards) => _QuickActions(
+                dueCount: cards.due,
+                hasCards: cards.hasCards,
+                onReview: () => context.goNamed(ReviewPage.routeName),
+                onLearn: () => context.goNamed(LearnPage.routeName),
+              ),
+            ),
+      ),
+    ),
+  ];
+
+  /// Hidden until there's a conversation: an empty list adds nothing the
+  /// starter questions don't say better.
+  Widget _recent({required double top}) =>
+      BlocSelector<HomeCubit, HomeState, bool>(
+        bloc: _cubit,
+        selector: (state) => state.isFirstRun,
+        builder: (context, isFirstRun) => isFirstRun
+            ? const SliverToBoxAdapter()
+            : _RecentConversations(cubit: _cubit, top: top),
+      );
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
@@ -207,183 +314,137 @@ class _HomePageState extends State<HomePage> {
           listener: (context, state) => unawaited(_showAnswerSheet()),
         ),
       ],
-      child: Scaffold(
-        appBar: AppBar(
-          toolbarHeight: 64,
-          titleSpacing: AppSpacing.xl,
-          title: Row(
-            children: [
-              BlocSelector<HomeCubit, HomeState, String?>(
-                bloc: _cubit,
-                selector: (state) => state.user?.username,
-                builder: (context, username) {
-                  if (username == null || username.isEmpty) {
-                    return const SizedBox.shrink();
-                  }
-                  return Padding(
-                    padding: const EdgeInsets.only(right: AppSpacing.lg),
-                    child: _Avatar(
-                      username: username,
-                      tooltip: l10n.profileOpen,
-                      onTap: () => unawaited(
-                        context.pushNamed<void>(ProfilePage.routeName),
-                      ),
-                    ),
-                  );
-                },
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    BlocSelector<HomeCubit, HomeState, String?>(
-                      bloc: _cubit,
-                      selector: (state) => state.user?.username,
-                      builder: (context, username) {
-                        if (username == null) return const SizedBox.shrink();
-                        return Text(
-                          l10n.homeGreeting(
-                            PartOfDay.of(DateTime.now()).name,
-                            username,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final bool isWide = constraints.maxWidth >= AppLayout.twoColumns;
+          // The title and actions line up with the content's edges.
+          final double inset = AppLayout.inset(
+            constraints.maxWidth,
+            isWide ? AppLayout.wideWidth : AppLayout.contentWidth,
+          );
+          return Scaffold(
+            appBar: AppBar(
+              toolbarHeight: 64,
+              titleSpacing: AppSpacing.xl + inset,
+              actionsPadding: EdgeInsets.only(right: inset),
+              title: Row(
+                children: [
+                  BlocSelector<HomeCubit, HomeState, String?>(
+                    bloc: _cubit,
+                    selector: (state) => state.user?.username,
+                    builder: (context, username) {
+                      if (username == null || username.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
+                      return Padding(
+                        padding: const EdgeInsets.only(right: AppSpacing.lg),
+                        child: _Avatar(
+                          username: username,
+                          tooltip: l10n.profileOpen,
+                          onTap: () => unawaited(
+                            context.pushNamed<void>(ProfilePage.routeName),
                           ),
+                        ),
+                      );
+                    },
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        BlocSelector<HomeCubit, HomeState, String?>(
+                          bloc: _cubit,
+                          selector: (state) => state.user?.username,
+                          builder: (context, username) {
+                            if (username == null) {
+                              return const SizedBox.shrink();
+                            }
+                            return Text(
+                              l10n.homeGreeting(
+                                PartOfDay.of(DateTime.now()).name,
+                                username,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            );
+                          },
+                        ),
+                        Text(
+                          l10n.homeTitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                        );
-                      },
+                          style: context.textTheme.bodyMedium?.copyWith(
+                            color: context.colors.textSecondary,
+                          ),
+                        ),
+                      ],
                     ),
-                    Text(
-                      l10n.homeTitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.textTheme.bodyMedium?.copyWith(
-                        color: context.colors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            BlocBuilder<ProgressCubit, ProgressState>(
-              bloc: _progressCubit,
-              builder: (context, state) => StreakChip(
-                state: state,
-                onTap: () =>
-                    unawaited(context.pushNamed<void>(ProgressPage.routeName)),
-              ),
-            ),
-            const Gap(AppSpacing.xl),
-          ],
-        ),
-        body: CustomScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          slivers: [
-            const SliverGap(AppSpacing.md),
-            // The interest is the new question's, and filters the history.
-            SliverToBoxAdapter(
-              child: BlocBuilder<HomeCubit, HomeState>(
-                bloc: _cubit,
-                buildWhen: (previous, current) =>
-                    previous.user?.interests != current.user?.interests ||
-                    previous.selectedInterest != current.selectedInterest,
-                builder: (context, state) {
-                  if (state.userInterests.isEmpty) {
-                    return const SizedBox.shrink();
-                  }
-                  // Catalog order, so the chips don't shuffle between launches.
-                  return InterestFilterBar(
-                    interests: TopicScope.of(
-                      context,
-                    ).ordered(state.userInterests),
-                    selected: state.selectedInterest,
-                    onSelected: _cubit.toggleInterest,
-                    noneLabel: l10n.filterAll,
-                    onClear: _cubit.clearInterest,
-                  );
-                },
-              ),
-            ),
-            const SliverGap(AppSpacing.lg),
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-              sliver: SliverToBoxAdapter(
-                child: _AskComposer(
-                  cubit: _cubit,
-                  controller: _questionController,
-                  onSubmit: _submit,
-                ),
-              ),
-            ),
-            // Before the first question: somewhere to start.
-            BlocSelector<HomeCubit, HomeState, Set<UserInterest>?>(
-              bloc: _cubit,
-              selector: (state) =>
-                  state.isFirstRun && state.answer is AnswerInitial
-                  ? state.userInterests
-                  : null,
-              builder: (context, interests) => switch (interests) {
-                final Set<UserInterest> interests => SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.xl,
-                    AppSpacing.xxl,
-                    AppSpacing.xl,
-                    AppSpacing.none,
                   ),
-                  sliver: SliverToBoxAdapter(
-                    child: StarterQuestions(
-                      interests: interests,
-                      onAsk: (question, interest) {
-                        FocusManager.instance.primaryFocus?.unfocus();
-                        unawaited(_cubit.ask(question, interest: interest));
-                      },
+                ],
+              ),
+              actions: [
+                BlocBuilder<ProgressCubit, ProgressState>(
+                  bloc: _progressCubit,
+                  builder: (context, state) => StreakChip(
+                    state: state,
+                    onTap: () => unawaited(
+                      context.pushNamed<void>(ProgressPage.routeName),
                     ),
                   ),
                 ),
-                null => const SliverToBoxAdapter(),
-              },
+                const Gap(AppSpacing.xl),
+              ],
             ),
-            const SliverGap(AppSpacing.xxxl),
-            SliverToBoxAdapter(
-              child: SectionHeader(title: l10n.homeKeepLearning),
-            ),
-            const SliverGap(AppSpacing.sm),
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-              sliver: SliverToBoxAdapter(
-                child:
-                    BlocSelector<
-                      ProgressCubit,
-                      ProgressState,
-                      ({int due, bool hasCards})
-                    >(
-                      bloc: _progressCubit,
-                      selector: (state) => (
-                        due: state.progress?.dueCardCount ?? 0,
-                        hasCards: (state.progress?.cardCount ?? 0) > 0,
+            body: CustomScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              slivers: [
+                const SliverGap(AppSpacing.md),
+                // Wide: asking on the left, what's been asked on the right.
+                if (isWide)
+                  SliverContentWidth(
+                    maxWidth: AppLayout.wideWidth,
+                    slivers: [
+                      SliverCrossAxisGroup(
+                        slivers: [
+                          SliverCrossAxisExpanded(
+                            flex: 5,
+                            sliver: SliverMainAxisGroup(
+                              slivers: [
+                                ..._askSlivers(l10n),
+                                const SliverGap(AppSpacing.xxxl),
+                                ..._keepLearningSlivers(l10n),
+                              ],
+                            ),
+                          ),
+                          SliverCrossAxisExpanded(
+                            flex: 4,
+                            sliver: SliverMainAxisGroup(
+                              slivers: [
+                                _starters(top: AppSpacing.none),
+                                _recent(top: AppSpacing.none),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
-                      builder: (context, cards) => _QuickActions(
-                        dueCount: cards.due,
-                        hasCards: cards.hasCards,
-                        onReview: () => context.goNamed(ReviewPage.routeName),
-                        onLearn: () => context.goNamed(LearnPage.routeName),
-                      ),
-                    ),
-              ),
+                    ],
+                  )
+                else
+                  SliverContentWidth(
+                    slivers: [
+                      ..._askSlivers(l10n),
+                      _starters(top: AppSpacing.xxl),
+                      const SliverGap(AppSpacing.xxxl),
+                      ..._keepLearningSlivers(l10n),
+                      _recent(top: AppSpacing.xxxl),
+                    ],
+                  ),
+                const SliverGap(AppSpacing.xxxxl),
+              ],
             ),
-            // Hidden until there's a conversation: an empty list adds
-            // nothing the starter questions don't say better.
-            BlocSelector<HomeCubit, HomeState, bool>(
-              bloc: _cubit,
-              selector: (state) => state.isFirstRun,
-              builder: (context, isFirstRun) => isFirstRun
-                  ? const SliverToBoxAdapter()
-                  : _RecentConversations(cubit: _cubit),
-            ),
-            const SliverGap(AppSpacing.xxxxl),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
@@ -606,9 +667,12 @@ class _Avatar extends StatelessWidget {
 /// The latest conversations under a header that stays pinned while they
 /// scroll, with a way to see them all.
 class _RecentConversations extends StatelessWidget {
-  const _RecentConversations({required this.cubit});
+  const _RecentConversations({required this.cubit, required this.top});
 
   final HomeCubit cubit;
+
+  /// Space above the header.
+  final double top;
 
   @override
   Widget build(BuildContext context) {
@@ -616,7 +680,7 @@ class _RecentConversations extends StatelessWidget {
 
     return SliverMainAxisGroup(
       slivers: [
-        const SliverGap(AppSpacing.xxxl),
+        SliverGap(top),
         // Opaque, so the rows don't show through it.
         PinnedHeaderSliver(
           child: ColoredBox(

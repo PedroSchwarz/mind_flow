@@ -11,8 +11,12 @@ class ThreadComposer extends StatelessWidget {
     required this.canSend,
     required this.onChanged,
     required this.onSend,
+    this.insets = EdgeInsets.zero,
     super.key,
   });
+
+  /// Added to the sides, to line the field up with a centered thread.
+  final EdgeInsets insets;
 
   final TextEditingController controller;
   final bool canSend;
@@ -32,12 +36,14 @@ class ThreadComposer extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.xl,
-            AppSpacing.md,
-            AppSpacing.md,
-            AppSpacing.md,
-          ),
+          padding:
+              const EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.md,
+              ) +
+              insets,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [

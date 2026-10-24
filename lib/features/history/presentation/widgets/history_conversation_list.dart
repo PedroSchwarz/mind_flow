@@ -39,6 +39,26 @@ class HistoryConversationList extends StatelessWidget {
   /// Called when the user takes a deletion back.
   final ValueChanged<ConversationSummary> onUndoDelete;
 
+  /// Narrower than this, a card's preview gets cramped.
+  static const double minTileWidth = 340;
+
+  Widget _tile(ConversationSummary summary) {
+    // Clipped, so the delete background keeps the corners.
+    return ClipRRect(
+      key: ValueKey(summary.conversation.id),
+      borderRadius: HistoryConversationTile.radius,
+      child: ConversationDismissible(
+        id: summary.conversation.id,
+        onDelete: () => onDelete(summary),
+        onUndo: () => onUndoDelete(summary),
+        child: HistoryConversationTile(
+          summary: summary,
+          onTap: () => onTap(summary.conversation),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return SliverMainAxisGroup(
@@ -52,24 +72,42 @@ class HistoryConversationList extends StatelessWidget {
               ),
               SliverPadding(
                 padding: const .symmetric(horizontal: AppSpacing.xl),
-                sliver: SliverList.separated(
-                  itemCount: conversations.length,
-                  separatorBuilder: (context, index) =>
-                      const Gap(AppSpacing.md),
-                  itemBuilder: (context, index) {
-                    final ConversationSummary summary = conversations[index];
-                    // Clipped, so the delete background keeps the corners.
-                    return ClipRRect(
-                      borderRadius: HistoryConversationTile.radius,
-                      child: ConversationDismissible(
-                        id: summary.conversation.id,
-                        onDelete: () => onDelete(summary),
-                        onUndo: () => onUndoDelete(summary),
-                        child: HistoryConversationTile(
-                          summary: summary,
-                          onTap: () => onTap(summary.conversation),
-                        ),
-                      ),
+                // As many columns as fit at a comfortable width: one on a
+                // phone, up to three on a wide window.
+                sliver: SliverLayoutBuilder(
+                  builder: (context, constraints) {
+                    final int columns =
+                        (constraints.crossAxisExtent / minTileWidth)
+                            .floor()
+                            .clamp(1, 3);
+                    final int rows = (conversations.length / columns).ceil();
+                    return SliverList.separated(
+                      itemCount: rows,
+                      separatorBuilder: (context, index) =>
+                          const Gap(AppSpacing.md),
+                      itemBuilder: (context, row) {
+                        final List<ConversationSummary> inRow = conversations
+                            .skip(row * columns)
+                            .take(columns)
+                            .toList();
+                        if (columns == 1) return _tile(inRow.single);
+                        // A row's cards share its tallest one's height.
+                        return IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: .stretch,
+                            children: [
+                              for (int i = 0; i < columns; i++) ...[
+                                if (i > 0) const Gap(AppSpacing.md),
+                                Expanded(
+                                  child: i < inRow.length
+                                      ? _tile(inRow[i])
+                                      : const SizedBox.shrink(),
+                                ),
+                              ],
+                            ],
+                          ),
+                        );
+                      },
                     );
                   },
                 ),

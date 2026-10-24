@@ -48,53 +48,56 @@ class _EditInterestsPageState extends State<EditInterestsPage> {
       listener: (context, state) => context.pop(),
       child: Scaffold(
         appBar: AppBar(title: Text(l10n.profileInterests)),
-        body: SafeArea(
-          child: Padding(
-            padding: const .all(AppSpacing.xl),
-            child: Column(
-              crossAxisAlignment: .stretch,
-              children: [
-                PageHeading(
-                  title: l10n.onboardingInterestsTitle,
-                  message: l10n.onboardingInterestsMessage,
-                ),
-                const Gap(AppSpacing.xl),
-                Expanded(
-                  child: BlocBuilder<EditInterestsCubit, EditInterestsState>(
+        body: CenteredContent(
+          maxWidth: AppLayout.formWidth,
+          child: SafeArea(
+            child: Padding(
+              padding: const .all(AppSpacing.xl),
+              child: Column(
+                crossAxisAlignment: .stretch,
+                children: [
+                  PageHeading(
+                    title: l10n.onboardingInterestsTitle,
+                    message: l10n.onboardingInterestsMessage,
+                  ),
+                  const Gap(AppSpacing.xl),
+                  Expanded(
+                    child: BlocBuilder<EditInterestsCubit, EditInterestsState>(
+                      bloc: _cubit,
+                      buildWhen: (previous, current) =>
+                          previous.interests != current.interests ||
+                          previous.error != current.error,
+                      builder: (context, state) {
+                        return InterestsGrid(
+                          interests: state.interests,
+                          onSelected: _cubit.toggleInterest,
+                          onSelectAll: _cubit.selectAllInterests,
+                          onDeleted: _cubit.forgetInterest,
+                          error: switch (state.error) {
+                            .empty => l10n.onboardingInterestsError,
+                            .saveFailed => l10n.profileSaveError,
+                            null => null,
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                  const Gap(AppSpacing.xl),
+                  BlocSelector<
+                    EditInterestsCubit,
+                    EditInterestsState,
+                    ({bool canSave, bool isSaving})
+                  >(
                     bloc: _cubit,
-                    buildWhen: (previous, current) =>
-                        previous.interests != current.interests ||
-                        previous.error != current.error,
-                    builder: (context, state) {
-                      return InterestsGrid(
-                        interests: state.interests,
-                        onSelected: _cubit.toggleInterest,
-                        onSelectAll: _cubit.selectAllInterests,
-                        onDeleted: _cubit.forgetInterest,
-                        error: switch (state.error) {
-                          .empty => l10n.onboardingInterestsError,
-                          .saveFailed => l10n.profileSaveError,
-                          null => null,
-                        },
-                      );
-                    },
+                    selector: (state) =>
+                        (canSave: state.canSave, isSaving: state.isSaving),
+                    builder: (context, button) => SaveButton(
+                      onPressed: button.canSave ? _save : null,
+                      isSaving: button.isSaving,
+                    ),
                   ),
-                ),
-                const Gap(AppSpacing.xl),
-                BlocSelector<
-                  EditInterestsCubit,
-                  EditInterestsState,
-                  ({bool canSave, bool isSaving})
-                >(
-                  bloc: _cubit,
-                  selector: (state) =>
-                      (canSave: state.canSave, isSaving: state.isSaving),
-                  builder: (context, button) => SaveButton(
-                    onPressed: button.canSave ? _save : null,
-                    isSaving: button.isSaving,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

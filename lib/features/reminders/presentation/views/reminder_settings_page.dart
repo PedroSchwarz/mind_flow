@@ -65,51 +65,57 @@ class _ReminderSettingsPageState extends State<ReminderSettingsPage> {
       listener: _onStatusChanged,
       child: Scaffold(
         appBar: AppBar(title: Text(l10n.remindersTitle)),
-        body: BlocBuilder<ReminderSettingsCubit, ReminderSettingsState>(
-          bloc: _cubit,
-          builder: (context, state) {
-            final ReminderSettings settings = state.settings;
+        body: ContentWidth(
+          maxWidth: AppLayout.formWidth,
+          builder: (context, insets) =>
+              BlocBuilder<ReminderSettingsCubit, ReminderSettingsState>(
+                bloc: _cubit,
+                builder: (context, state) {
+                  final ReminderSettings settings = state.settings;
 
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.xl,
-                AppSpacing.md,
-                AppSpacing.xl,
-                AppSpacing.xxxl,
+                  return ListView(
+                    padding:
+                        const EdgeInsets.fromLTRB(
+                          AppSpacing.xl,
+                          AppSpacing.md,
+                          AppSpacing.xl,
+                          AppSpacing.xxxl,
+                        ) +
+                        insets,
+                    children: [
+                      SettingsGroup(
+                        children: [
+                          SettingsRow(
+                            icon: AppIcons.notifications,
+                            title: l10n.remindersEnabled,
+                            subtitle: l10n.remindersEnabledSubtitle,
+                            enabled: !state.isBusy,
+                            onTap: () => unawaited(
+                              _cubit.setEnabled(isEnabled: !settings.isEnabled),
+                            ),
+                            trailing: Switch(
+                              value: settings.isEnabled,
+                              onChanged: state.isBusy
+                                  ? null
+                                  : (isEnabled) => unawaited(
+                                      _cubit.setEnabled(isEnabled: isEnabled),
+                                    ),
+                            ),
+                          ),
+                          SettingsRow(
+                            enabled: settings.isEnabled && !state.isBusy,
+                            icon: AppIcons.schedule,
+                            title: l10n.remindersTime,
+                            subtitle: formatReminderTime(context, settings),
+                            showChevron: true,
+                            onTap: () => unawaited(_pickTime(settings)),
+                          ),
+                        ],
+                      ),
+                    ],
+                  );
+                },
               ),
-              children: [
-                SettingsGroup(
-                  children: [
-                    SettingsRow(
-                      icon: AppIcons.notifications,
-                      title: l10n.remindersEnabled,
-                      subtitle: l10n.remindersEnabledSubtitle,
-                      enabled: !state.isBusy,
-                      onTap: () => unawaited(
-                        _cubit.setEnabled(isEnabled: !settings.isEnabled),
-                      ),
-                      trailing: Switch(
-                        value: settings.isEnabled,
-                        onChanged: state.isBusy
-                            ? null
-                            : (isEnabled) => unawaited(
-                                _cubit.setEnabled(isEnabled: isEnabled),
-                              ),
-                      ),
-                    ),
-                    SettingsRow(
-                      enabled: settings.isEnabled && !state.isBusy,
-                      icon: AppIcons.schedule,
-                      title: l10n.remindersTime,
-                      subtitle: formatReminderTime(context, settings),
-                      showChevron: true,
-                      onTap: () => unawaited(_pickTime(settings)),
-                    ),
-                  ],
-                ),
-              ],
-            );
-          },
         ),
       ),
     );

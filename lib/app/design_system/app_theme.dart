@@ -268,6 +268,26 @@ abstract final class AppTheme {
           ),
         ),
       ),
+      // Matches the bar it replaces on wide windows.
+      navigationRailTheme: NavigationRailThemeData(
+        elevation: 0,
+        backgroundColor: scheme.backgroundCard,
+        indicatorColor: scheme.interactiveSecondary,
+        selectedIconTheme: IconThemeData(color: scheme.onInteractiveSecondary),
+        unselectedIconTheme: IconThemeData(color: scheme.textSecondary),
+        selectedLabelTextStyle: TextStyle(
+          fontFamily: 'Inter',
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: scheme.textPrimary,
+        ),
+        unselectedLabelTextStyle: TextStyle(
+          fontFamily: 'Inter',
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          color: scheme.textSecondary,
+        ),
+      ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: scheme.interactivePrimary,
         linearTrackColor: scheme.backgroundMuted,

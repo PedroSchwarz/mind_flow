@@ -23,10 +23,14 @@ class ThreadMessageList extends StatelessWidget {
     this.pending,
     this.partialAnswer = '',
     this.isWritingNotes = false,
+    this.insets = EdgeInsets.zero,
     super.key,
   });
 
   final List<ConversationMessage> messages;
+
+  /// Added to the sides, to center the thread on wide windows.
+  final EdgeInsets insets;
 
   /// The thread's conversation, for explaining a selection in an answer;
   /// `null` while a new lesson isn't saved yet.
@@ -92,7 +96,7 @@ class ThreadMessageList extends StatelessWidget {
 
     return ListView.separated(
       reverse: true,
-      padding: const .all(AppSpacing.xl),
+      padding: const EdgeInsets.all(AppSpacing.xl) + insets,
       itemCount: items.length,
       separatorBuilder: (context, index) => const Gap(AppSpacing.md),
       itemBuilder: (context, index) => items[index](),
@@ -246,25 +250,25 @@ class _BubbleFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     return Align(
       alignment: alignment,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.sizeOf(context).width * 0.85,
-        ),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: radius,
-            border: switch (border) {
-              final Color border => Border.all(color: border),
-              null => null,
-            },
-          ),
-          child: Padding(
-            padding: const .symmetric(
-              horizontal: AppSpacing.xl,
-              vertical: AppSpacing.lg,
+      child: LayoutBuilder(
+        builder: (context, constraints) => ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.85),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: radius,
+              border: switch (border) {
+                final Color border => Border.all(color: border),
+                null => null,
+              },
             ),
-            child: child,
+            child: Padding(
+              padding: const .symmetric(
+                horizontal: AppSpacing.xl,
+                vertical: AppSpacing.lg,
+              ),
+              child: child,
+            ),
           ),
         ),
       ),
