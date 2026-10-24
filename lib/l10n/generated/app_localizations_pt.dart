@@ -1150,4 +1150,170 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get quizCantSpeak => 'Não posso falar agora';
+
+  @override
+  String get signInWithGoogle => 'Continuar com o Google';
+
+  @override
+  String get signInWithApple => 'Continuar com a Apple';
+
+  @override
+  String get onboardingAccountTitle =>
+      'Leve seu aprendizado para qualquer lugar';
+
+  @override
+  String get onboardingAccountMessage =>
+      'Entre para manter suas lições, trilhas e cartões de revisão sincronizados em todos os seus dispositivos.';
+
+  @override
+  String get onboardingAccountLater =>
+      'Você pode entrar depois pela sua conta.';
+
+  @override
+  String get onboardingSkip => 'Pular por enquanto';
+
+  @override
+  String get signInFailed => 'Não foi possível entrar. Tente novamente.';
+
+  @override
+  String get signInFailedNetwork =>
+      'Não foi possível conectar ao serviço de login. Verifique sua conexão e tente novamente.';
+
+  @override
+  String get signInUnavailable =>
+      'Esta forma de entrar não está disponível agora.';
+
+  @override
+  String get accountSignInTitle => 'Entrar';
+
+  @override
+  String get accountSignInMessage =>
+      'Faça backup das suas lições, trilhas e cartões de revisão na sua conta e restaure em qualquer dispositivo.';
+
+  @override
+  String get accountSignedIn => 'Conectado';
+
+  @override
+  String get backupTitle => 'Backup';
+
+  @override
+  String get backupNow => 'Fazer backup agora';
+
+  @override
+  String backupLast(String date) {
+    return 'Último backup: $date';
+  }
+
+  @override
+  String get backupNever => 'Nenhum backup ainda';
+
+  @override
+  String get backupChecking => 'Procurando seu backup…';
+
+  @override
+  String get backupCheckFailed =>
+      'Não foi possível verificar seu último backup';
+
+  @override
+  String get backupRestore => 'Restaurar backup';
+
+  @override
+  String get backupRestoreSubtitle =>
+      'Substitui o que está neste dispositivo pelo seu backup';
+
+  @override
+  String get backupRestoreTitle => 'Restaurar o backup?';
+
+  @override
+  String get backupRestoreMessage =>
+      'Seu perfil, meta diária, horário do lembrete, conversas, trilhas, tópicos e cartões de revisão neste dispositivo serão substituídos pelos do seu backup.';
+
+  @override
+  String get backupRestoreAction => 'Restaurar';
+
+  @override
+  String get backupDone => 'Backup feito';
+
+  @override
+  String get backupRestored => 'Backup restaurado';
+
+  @override
+  String get backupFailed =>
+      'Não foi possível fazer o backup. Tente novamente.';
+
+  @override
+  String get backupRestoreFailed =>
+      'Não foi possível restaurar seu backup. Tente novamente.';
+
+  @override
+  String get backupFailedNetwork =>
+      'Não foi possível conectar ao serviço de backup. Verifique sua conexão e tente novamente.';
+
+  @override
+  String get backupNoBackup => 'Esta conta ainda não tem backup.';
+
+  @override
+  String get backupNewerVersion =>
+      'Este backup foi feito com uma versão mais nova do app. Atualize-o para restaurar.';
+
+  @override
+  String get backupUnreadable => 'Não é possível ler este backup.';
+
+  @override
+  String get backupUnavailable => 'Os backups não estão disponíveis agora.';
+
+  @override
+  String get backupStepPreparing => 'Preparando seu backup…';
+
+  @override
+  String get backupStepUploading => 'Enviando seu backup';
+
+  @override
+  String get backupStepDownloading => 'Baixando seu backup';
+
+  @override
+  String get backupStepRestoring => 'Restaurando seus dados…';
+
+  @override
+  String get backupKeepOpen => 'Mantenha esta página aberta até terminar.';
+
+  @override
+  String get backupWaitToLeave => 'Aguarde terminar para sair desta página.';
+
+  @override
+  String get onboardingStart => 'Começar';
+
+  @override
+  String get onboardingHaveAccount => 'Já tem uma conta?';
+
+  @override
+  String onboardingSignedInAs(String name) {
+    return 'Conectado como $name';
+  }
+
+  @override
+  String get onboardingRestore => 'Restaurar seu backup';
+
+  @override
+  String get onboardingNameTitle => 'Como devemos te chamar?';
+
+  @override
+  String get onboardingNameMessage => 'É assim que o Mindflow te cumprimenta.';
+
+  @override
+  String get onboardingNoBackup =>
+      'Você entrou, mas ainda não há backup. Vamos configurar seu perfil.';
+
+  @override
+  String get accountLogoutSubtitleBackedUp =>
+      'Limpa este dispositivo e sai da conta. Seu backup fica na sua conta.';
+
+  @override
+  String accountLogoutMessageBackedUp(String date) {
+    return 'Tudo neste dispositivo será excluído e você sairá da conta. Seu backup de $date fica na sua conta, então você pode restaurá-lo quando entrar de novo. As alterações feitas depois dele não estão nele.';
+  }
+
+  @override
+  String get accountLogoutMessageNoBackup =>
+      'Tudo neste dispositivo será excluído e você sairá da conta. Você ainda não fez backup, então isso será perdido para sempre. Faça um backup antes para manter.';
 }

@@ -1154,4 +1154,168 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get quizCantSpeak => 'No puedo hablar ahora';
+
+  @override
+  String get signInWithGoogle => 'Continuar con Google';
+
+  @override
+  String get signInWithApple => 'Continuar con Apple';
+
+  @override
+  String get onboardingAccountTitle => 'Lleva tu aprendizaje a todas partes';
+
+  @override
+  String get onboardingAccountMessage =>
+      'Inicia sesión para mantener tus lecciones, rutas y tarjetas de repaso sincronizadas en todos tus dispositivos.';
+
+  @override
+  String get onboardingAccountLater =>
+      'Puedes iniciar sesión más tarde desde tu cuenta.';
+
+  @override
+  String get onboardingSkip => 'Omitir por ahora';
+
+  @override
+  String get signInFailed => 'No se pudo iniciar sesión. Inténtalo de nuevo.';
+
+  @override
+  String get signInFailedNetwork =>
+      'No se pudo conectar con el servicio de inicio de sesión. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get signInUnavailable =>
+      'Esta forma de iniciar sesión no está disponible ahora.';
+
+  @override
+  String get accountSignInTitle => 'Iniciar sesión';
+
+  @override
+  String get accountSignInMessage =>
+      'Guarda una copia de tus lecciones, rutas y tarjetas de repaso en tu cuenta y restáurala en cualquier dispositivo.';
+
+  @override
+  String get accountSignedIn => 'Sesión iniciada';
+
+  @override
+  String get backupTitle => 'Copia de seguridad';
+
+  @override
+  String get backupNow => 'Hacer copia ahora';
+
+  @override
+  String backupLast(String date) {
+    return 'Última copia: $date';
+  }
+
+  @override
+  String get backupNever => 'Aún no hay copia';
+
+  @override
+  String get backupChecking => 'Buscando tu copia…';
+
+  @override
+  String get backupCheckFailed => 'No se pudo comprobar tu última copia';
+
+  @override
+  String get backupRestore => 'Restaurar copia';
+
+  @override
+  String get backupRestoreSubtitle =>
+      'Reemplaza lo que hay en este dispositivo con tu copia';
+
+  @override
+  String get backupRestoreTitle => '¿Restaurar la copia?';
+
+  @override
+  String get backupRestoreMessage =>
+      'Tu perfil, meta diaria, hora de recordatorio, conversaciones, rutas, temas y tarjetas de repaso de este dispositivo se reemplazarán con los de tu copia.';
+
+  @override
+  String get backupRestoreAction => 'Restaurar';
+
+  @override
+  String get backupDone => 'Copia hecha';
+
+  @override
+  String get backupRestored => 'Copia restaurada';
+
+  @override
+  String get backupFailed => 'No se pudo hacer la copia. Inténtalo de nuevo.';
+
+  @override
+  String get backupRestoreFailed =>
+      'No se pudo restaurar tu copia. Inténtalo de nuevo.';
+
+  @override
+  String get backupFailedNetwork =>
+      'No se pudo conectar con el servicio de copias. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get backupNoBackup => 'Esta cuenta aún no tiene copia.';
+
+  @override
+  String get backupNewerVersion =>
+      'Esta copia se hizo con una versión más nueva de la app. Actualízala para restaurarla.';
+
+  @override
+  String get backupUnreadable => 'No se puede leer esta copia.';
+
+  @override
+  String get backupUnavailable => 'Las copias no están disponibles ahora.';
+
+  @override
+  String get backupStepPreparing => 'Preparando tu copia…';
+
+  @override
+  String get backupStepUploading => 'Subiendo tu copia';
+
+  @override
+  String get backupStepDownloading => 'Descargando tu copia';
+
+  @override
+  String get backupStepRestoring => 'Restaurando tus datos…';
+
+  @override
+  String get backupKeepOpen => 'Mantén esta página abierta hasta que termine.';
+
+  @override
+  String get backupWaitToLeave =>
+      'Espera a que termine para salir de esta página.';
+
+  @override
+  String get onboardingStart => 'Empezar';
+
+  @override
+  String get onboardingHaveAccount => '¿Ya tienes una cuenta?';
+
+  @override
+  String onboardingSignedInAs(String name) {
+    return 'Sesión iniciada como $name';
+  }
+
+  @override
+  String get onboardingRestore => 'Restaurar tu copia';
+
+  @override
+  String get onboardingNameTitle => '¿Cómo te llamamos?';
+
+  @override
+  String get onboardingNameMessage => 'Así es como Mindflow te saluda.';
+
+  @override
+  String get onboardingNoBackup =>
+      'Iniciaste sesión, pero aún no hay copia. Configuremos tu perfil.';
+
+  @override
+  String get accountLogoutSubtitleBackedUp =>
+      'Borra este dispositivo y cierra sesión. Tu copia se queda en tu cuenta.';
+
+  @override
+  String accountLogoutMessageBackedUp(String date) {
+    return 'Todo lo que hay en este dispositivo se eliminará y se cerrará tu sesión. Tu copia del $date se queda en tu cuenta, así que puedes restaurarla al volver a iniciar sesión. Los cambios posteriores no están en ella.';
+  }
+
+  @override
+  String get accountLogoutMessageNoBackup =>
+      'Todo lo que hay en este dispositivo se eliminará y se cerrará tu sesión. Aún no hiciste una copia, así que se perderá para siempre. Haz una copia antes para conservarlo.';
 }
