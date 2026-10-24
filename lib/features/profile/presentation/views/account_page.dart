@@ -87,86 +87,91 @@ class _AccountPageState extends State<AccountPage> {
       listener: _onStatusChanged,
       child: Scaffold(
         appBar: AppBar(title: Text(l10n.profileAccount)),
-        body: BlocBuilder<AccountCubit, AccountState>(
-          bloc: _cubit,
-          builder: (context, state) {
-            final int? count = state.conversationCount;
+        body: ContentWidth(
+          maxWidth: AppLayout.formWidth,
+          builder: (context, insets) => BlocBuilder<AccountCubit, AccountState>(
+            bloc: _cubit,
+            builder: (context, state) {
+              final int? count = state.conversationCount;
 
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.xl,
-                AppSpacing.md,
-                AppSpacing.xl,
-                AppSpacing.xxxl,
-              ),
-              children: [
-                // What's kept, and where: the context for what's below.
-                AppCard(
-                  padding: const EdgeInsets.all(AppSpacing.xl),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const IconTile(icon: AppIcons.smartphone),
-                      const Gap(AppSpacing.lg),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n.accountStorageTitle,
-                              style: context.textTheme.titleSmall,
-                            ),
-                            const Gap(AppSpacing.xs),
-                            Text(
-                              l10n.accountStorageMessage,
-                              style: context.textTheme.bodySmall?.copyWith(
-                                color: context.colors.textSecondary,
-                              ),
-                            ),
-                            if (count != null) ...[
-                              const Gap(AppSpacing.md),
+              return ListView(
+                padding:
+                    const EdgeInsets.fromLTRB(
+                      AppSpacing.xl,
+                      AppSpacing.md,
+                      AppSpacing.xl,
+                      AppSpacing.xxxl,
+                    ) +
+                    insets,
+                children: [
+                  // What's kept, and where: the context for what's below.
+                  AppCard(
+                    padding: const EdgeInsets.all(AppSpacing.xl),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const IconTile(icon: AppIcons.smartphone),
+                        const Gap(AppSpacing.lg),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
                               Text(
-                                l10n.historyConversationCount(count),
-                                style: context.textTheme.labelLarge,
+                                l10n.accountStorageTitle,
+                                style: context.textTheme.titleSmall,
                               ),
+                              const Gap(AppSpacing.xs),
+                              Text(
+                                l10n.accountStorageMessage,
+                                style: context.textTheme.bodySmall?.copyWith(
+                                  color: context.colors.textSecondary,
+                                ),
+                              ),
+                              if (count != null) ...[
+                                const Gap(AppSpacing.md),
+                                Text(
+                                  l10n.historyConversationCount(count),
+                                  style: context.textTheme.labelLarge,
+                                ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
+                      ],
+                    ),
+                  ),
+                  const Gap(AppSpacing.xxl),
+                  // Both delete data: red, and each asks first.
+                  SettingsGroup(
+                    children: [
+                      SettingsRow(
+                        enabled: state.canClearHistory,
+                        destructive: true,
+                        icon: AppIcons.deleteSweep,
+                        title: l10n.accountClearHistory,
+                        subtitle: l10n.accountClearHistorySubtitle,
+                        trailing: state.status == .clearingHistory
+                            ? const _Progress()
+                            : null,
+                        onTap: () => unawaited(_clearHistory()),
+                      ),
+                      SettingsRow(
+                        enabled: !state.isBusy,
+                        destructive: true,
+                        icon: AppIcons.logout,
+                        title: l10n.accountLogout,
+                        subtitle: l10n.accountLogoutSubtitle,
+                        trailing: state.status == .loggingOut
+                            ? const _Progress()
+                            : null,
+                        onTap: () => unawaited(_logout()),
                       ),
                     ],
                   ),
-                ),
-                const Gap(AppSpacing.xxl),
-                // Both delete data: red, and each asks first.
-                SettingsGroup(
-                  children: [
-                    SettingsRow(
-                      enabled: state.canClearHistory,
-                      destructive: true,
-                      icon: AppIcons.deleteSweep,
-                      title: l10n.accountClearHistory,
-                      subtitle: l10n.accountClearHistorySubtitle,
-                      trailing: state.status == .clearingHistory
-                          ? const _Progress()
-                          : null,
-                      onTap: () => unawaited(_clearHistory()),
-                    ),
-                    SettingsRow(
-                      enabled: !state.isBusy,
-                      destructive: true,
-                      icon: AppIcons.logout,
-                      title: l10n.accountLogout,
-                      subtitle: l10n.accountLogoutSubtitle,
-                      trailing: state.status == .loggingOut
-                          ? const _Progress()
-                          : null,
-                      onTap: () => unawaited(_logout()),
-                    ),
-                  ],
-                ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

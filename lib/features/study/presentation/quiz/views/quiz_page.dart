@@ -58,73 +58,78 @@ class _QuizPageState extends State<QuizPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.quizTitle)),
-      body: Column(
-        crossAxisAlignment: .stretch,
-        children: [
-          // Outside the scroll view and the per-question fade, so it stays
-          // put while the questions change under it.
-          BlocSelector<
-            QuizCubit,
-            QuizState,
-            ({int index, int total, bool isRevealed})?
-          >(
-            bloc: _cubit,
-            selector: (state) => switch (state) {
-              QuizAnswering(
-                :final int index,
-                :final Quiz quiz,
-                :final bool isRevealed,
-              ) =>
-                (
-                  index: index,
-                  total: quiz.questions.length,
-                  isRevealed: isRevealed,
-                ),
-              _ => null,
-            },
-            builder: (context, progress) => progress == null
-                ? const SizedBox.shrink()
-                : _QuizProgress(
-                    index: progress.index,
-                    total: progress.total,
-                    isRevealed: progress.isRevealed,
-                  ),
-          ),
-          Expanded(
-            child: BlocBuilder<QuizCubit, QuizState>(
+      // One question at a time reads best as a column, not a wide sheet.
+      body: CenteredContent(
+        maxWidth: AppLayout.readingWidth,
+        child: Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            // Outside the scroll view and the per-question fade, so it stays
+            // put while the questions change under it.
+            BlocSelector<
+              QuizCubit,
+              QuizState,
+              ({int index, int total, bool isRevealed})?
+            >(
               bloc: _cubit,
-              builder: (context, state) {
-                // Fades between loading, questions and results.
-                return AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 250),
-                  child: switch (state) {
-                    QuizLoading() => const _QuizSkeleton(),
-                    QuizFailure(:final QuestionFailure failure) => _QuizFailed(
-                      failure: failure,
-                      onRetry: () => unawaited(_cubit.retry()),
-                    ),
-                    final QuizAnswering answering => _QuestionView(
-                      // A new key per question, so each one fades in.
-                      key: ValueKey(answering.index),
-                      state: answering,
-                      onSelect: _cubit.select,
-                      onSpoken: _cubit.answerSpoken,
-                      onCantSpeak: _cubit.cantSpeak,
-                      onNext: () => unawaited(_cubit.next()),
-                    ),
-                    final QuizFinished finished => _Results(
-                      state: finished,
-                      onDone: context.pop,
-                      onRetake: () => unawaited(_cubit.retry()),
-                      // Missed questions are due right away: go review them.
-                      onReview: () => context.goNamed(ReviewPage.routeName),
-                    ),
-                  },
-                );
+              selector: (state) => switch (state) {
+                QuizAnswering(
+                  :final int index,
+                  :final Quiz quiz,
+                  :final bool isRevealed,
+                ) =>
+                  (
+                    index: index,
+                    total: quiz.questions.length,
+                    isRevealed: isRevealed,
+                  ),
+                _ => null,
               },
+              builder: (context, progress) => progress == null
+                  ? const SizedBox.shrink()
+                  : _QuizProgress(
+                      index: progress.index,
+                      total: progress.total,
+                      isRevealed: progress.isRevealed,
+                    ),
             ),
-          ),
-        ],
+            Expanded(
+              child: BlocBuilder<QuizCubit, QuizState>(
+                bloc: _cubit,
+                builder: (context, state) {
+                  // Fades between loading, questions and results.
+                  return AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 250),
+                    child: switch (state) {
+                      QuizLoading() => const _QuizSkeleton(),
+                      QuizFailure(:final QuestionFailure failure) =>
+                        _QuizFailed(
+                          failure: failure,
+                          onRetry: () => unawaited(_cubit.retry()),
+                        ),
+                      final QuizAnswering answering => _QuestionView(
+                        // A new key per question, so each one fades in.
+                        key: ValueKey(answering.index),
+                        state: answering,
+                        onSelect: _cubit.select,
+                        onSpoken: _cubit.answerSpoken,
+                        onCantSpeak: _cubit.cantSpeak,
+                        onNext: () => unawaited(_cubit.next()),
+                      ),
+                      final QuizFinished finished => _Results(
+                        state: finished,
+                        onDone: context.pop,
+                        onRetake: () => unawaited(_cubit.retry()),
+                        // Missed questions are due right away: go review them.
+                        onReview: () => context.goNamed(ReviewPage.routeName),
+                      ),
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -225,98 +230,128 @@ class _QuestionView extends StatelessWidget {
     final PracticeLanguage? language = state.quiz.practiceLanguage;
     final bool isSpoken = question.isSpoken && language != null;
 
-    return Column(
-      crossAxisAlignment: .stretch,
-      children: [
-        Expanded(
-          child: ListView(
-            // No top padding: the pinned progress header above has it.
-            padding: const .fromLTRB(
-              AppSpacing.xl,
-              AppSpacing.none,
-              AppSpacing.xl,
-              AppSpacing.xl,
-            ),
-            children: [
-              Text(question.question, style: context.textTheme.titleLarge),
-              if (isSpoken) ...[
-                const Gap(AppSpacing.md),
-                Text(
-                  l10n.quizSayIt,
-                  style: context.textTheme.bodyMedium?.copyWith(
-                    color: context.colors.textSecondary,
-                  ),
+    // With a keyboard: A to D (or 1 to 4) answer, Enter goes on.
+    return CallbackShortcuts(
+      bindings: {
+        if (selected == null && !isSpoken)
+          for (final (int index, _) in question.options.indexed.take(4)) ...{
+            SingleActivator(_letterKeys[index]): () =>
+                _select(index, question.correctIndex),
+            SingleActivator(_digitKeys[index]): () =>
+                _select(index, question.correctIndex),
+          },
+        if (state.isRevealed)
+          const SingleActivator(LogicalKeyboardKey.enter): onNext,
+      },
+      child: Focus(
+        autofocus: true,
+        child: Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            Expanded(
+              child: ListView(
+                // No top padding: the pinned progress header above has it.
+                padding: const .fromLTRB(
+                  AppSpacing.xl,
+                  AppSpacing.none,
+                  AppSpacing.xl,
+                  AppSpacing.xl,
                 ),
-                const Gap(AppSpacing.xxl),
-                QuizSpokenAnswer(
-                  phrase: question.correctAnswer,
-                  language: language,
-                  isAnswered: selected != null,
-                  onRated: _spoken,
-                  onCantSpeak: onCantSpeak,
-                ),
-              ] else
-                const Gap(AppSpacing.xxl),
-              for (final (int index, String option)
-                  in isSpoken
-                      ? const <(int, String)>[]
-                      : question.options.indexed) ...[
-                QuizOptionTile(
-                  index: index,
-                  text: option,
-                  status: switch (selected) {
-                    null => .open,
-                    _ when index == question.correctIndex => .correct,
-                    _ when index == selected => .wrong,
-                    _ => .dimmed,
-                  },
-                  onTap: () => _select(index, question.correctIndex),
-                ),
-                const Gap(AppSpacing.md),
-              ],
-              AnimatedSize(
-                duration: const Duration(milliseconds: 250),
-                curve: Curves.easeOut,
-                alignment: .topCenter,
-                child: selected == null
-                    ? const SizedBox(width: .infinity)
-                    : Padding(
-                        padding: const .only(top: AppSpacing.md),
-                        child: _Feedback(
-                          isCorrect: selected == question.correctIndex,
-                          // A spoken answer shows the phrase, to hear and
-                          // practice again.
-                          explanation: isSpoken
-                              ? '[${question.correctAnswer}](speak:)\n\n'
-                                    '${question.explanation}'
-                              : question.explanation,
-                          language: language,
-                        ),
+                children: [
+                  Text(question.question, style: context.textTheme.titleLarge),
+                  if (isSpoken) ...[
+                    const Gap(AppSpacing.md),
+                    Text(
+                      l10n.quizSayIt,
+                      style: context.textTheme.bodyMedium?.copyWith(
+                        color: context.colors.textSecondary,
                       ),
+                    ),
+                    const Gap(AppSpacing.xxl),
+                    QuizSpokenAnswer(
+                      phrase: question.correctAnswer,
+                      language: language,
+                      isAnswered: selected != null,
+                      onRated: _spoken,
+                      onCantSpeak: onCantSpeak,
+                    ),
+                  ] else
+                    const Gap(AppSpacing.xxl),
+                  for (final (int index, String option)
+                      in isSpoken
+                          ? const <(int, String)>[]
+                          : question.options.indexed) ...[
+                    QuizOptionTile(
+                      index: index,
+                      text: option,
+                      status: switch (selected) {
+                        null => .open,
+                        _ when index == question.correctIndex => .correct,
+                        _ when index == selected => .wrong,
+                        _ => .dimmed,
+                      },
+                      onTap: () => _select(index, question.correctIndex),
+                    ),
+                    const Gap(AppSpacing.md),
+                  ],
+                  AnimatedSize(
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeOut,
+                    alignment: .topCenter,
+                    child: selected == null
+                        ? const SizedBox(width: .infinity)
+                        : Padding(
+                            padding: const .only(top: AppSpacing.md),
+                            child: _Feedback(
+                              isCorrect: selected == question.correctIndex,
+                              // A spoken answer shows the phrase, to hear and
+                              // practice again.
+                              explanation: isSpoken
+                                  ? '[${question.correctAnswer}](speak:)\n\n'
+                                        '${question.explanation}'
+                                  : question.explanation,
+                              language: language,
+                            ),
+                          ),
+                  ),
+                ],
               ),
-            ],
-          ),
-        ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const .fromLTRB(
-              AppSpacing.xl,
-              AppSpacing.md,
-              AppSpacing.xl,
-              AppSpacing.xl,
             ),
-            child: AppButton(
-              onPressed: state.isRevealed ? onNext : null,
-              icon: state.isLast ? AppIcons.taskAlt : AppIcons.arrowForward,
-              label: state.isLast ? l10n.quizFinish : l10n.quizNext,
-              expand: true,
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const .fromLTRB(
+                  AppSpacing.xl,
+                  AppSpacing.md,
+                  AppSpacing.xl,
+                  AppSpacing.xl,
+                ),
+                child: AppButton(
+                  onPressed: state.isRevealed ? onNext : null,
+                  icon: state.isLast ? AppIcons.taskAlt : AppIcons.arrowForward,
+                  label: state.isLast ? l10n.quizFinish : l10n.quizNext,
+                  expand: true,
+                ),
+              ),
             ),
-          ),
+          ],
         ),
-      ],
+      ),
     );
   }
+
+  static const List<LogicalKeyboardKey> _letterKeys = [
+    LogicalKeyboardKey.keyA,
+    LogicalKeyboardKey.keyB,
+    LogicalKeyboardKey.keyC,
+    LogicalKeyboardKey.keyD,
+  ];
+  static const List<LogicalKeyboardKey> _digitKeys = [
+    LogicalKeyboardKey.digit1,
+    LogicalKeyboardKey.digit2,
+    LogicalKeyboardKey.digit3,
+    LogicalKeyboardKey.digit4,
+  ];
 }
 
 class _Feedback extends StatelessWidget {

@@ -105,6 +105,268 @@ class _LearnPageState extends State<LearnPage> {
     );
   }
 
+  /// What to learn, its topic and level, and the buttons that start it.
+  List<Widget> _formSlivers(AppLocalizations l10n) => [
+    SliverPadding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        AppSpacing.md,
+        AppSpacing.xl,
+        AppSpacing.none,
+      ),
+      sliver: SliverToBoxAdapter(
+        child: AppTextField(
+          controller: _topicController,
+          label: l10n.learnTopicLabel,
+          hint: l10n.learnTopicHint,
+          onChanged: _cubit.topicChanged,
+          onSubmitted: (_) => _start(),
+          maxLines: 4,
+          textCapitalization: TextCapitalization.sentences,
+          textInputAction: TextInputAction.go,
+        ),
+      ),
+    ),
+    BlocBuilder<LearnCubit, LearnState>(
+      bloc: _cubit,
+      buildWhen: (previous, current) =>
+          previous.user?.interests != current.user?.interests ||
+          previous.interest != current.interest,
+      builder: (context, state) {
+        if (state.userInterests.isEmpty) {
+          return const SliverToBoxAdapter();
+        }
+        return SliverList.list(
+          children: [
+            const Gap(AppSpacing.xxl),
+            _FieldLabel(l10n.learnInterestTitle),
+            const Gap(AppSpacing.sm),
+            // Catalog order, so the chips don't shuffle between launches.
+            InterestFilterBar(
+              interests: TopicScope.of(context).ordered(state.userInterests),
+              selected: state.interest,
+              onSelected: _cubit.toggleInterest,
+              noneLabel: l10n.interestGeneral,
+              onClear: _clearInterest,
+            ),
+          ],
+        );
+      },
+    ),
+    SliverPadding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+      sliver: SliverList.list(
+        children: [
+          const Gap(AppSpacing.xxl),
+          _FieldLabel(l10n.learnLevelTitle, padded: false),
+          const Gap(AppSpacing.md),
+          BlocSelector<
+            LearnCubit,
+            LearnState,
+            (LevelRecommendation?, LearningLevel)
+          >(
+            bloc: _cubit,
+            selector: (state) => (state.recommendation, state.level),
+            builder: (context, selection) => AnimatedSize(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOut,
+              alignment: Alignment.topCenter,
+              child: switch (selection) {
+                (final LevelRecommendation recommendation?, final level) =>
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                    child: LevelSuggestion(
+                      recommendation: recommendation,
+                      selected: level,
+                      onUse: _cubit.useRecommendedLevel,
+                    ),
+                  ),
+                (null, _) => const SizedBox(width: double.infinity),
+              },
+            ),
+          ),
+          BlocSelector<LearnCubit, LearnState, LearningLevel>(
+            bloc: _cubit,
+            selector: (state) => state.level,
+            builder: (context, level) =>
+                LevelSelector(selected: level, onChanged: _cubit.levelChanged),
+          ),
+          const Gap(AppSpacing.xxxl),
+          BlocSelector<LearnCubit, LearnState, bool>(
+            bloc: _cubit,
+            selector: (state) => state.canStart,
+            builder: (context, canStart) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppButton(
+                  onPressed: canStart ? _start : null,
+                  icon: AppIcons.school,
+                  label: l10n.learnStart,
+                  expand: true,
+                ),
+                const Gap(AppSpacing.md),
+                // The topic as several lessons in order instead of
+                // one.
+                AppButton.tonal(
+                  onPressed: canStart ? _planPath : null,
+                  icon: AppIcons.route,
+                  label: l10n.learnPlanPath,
+                  expand: true,
+                ),
+                AnimatedSize(
+                  duration: const Duration(milliseconds: 150),
+                  child: canStart
+                      ? const SizedBox(width: double.infinity)
+                      : Padding(
+                          padding: const EdgeInsets.only(top: AppSpacing.md),
+                          child: Text(
+                            l10n.learnStartHint,
+                            textAlign: TextAlign.center,
+                            style: context.textTheme.bodySmall?.copyWith(
+                              color: context.colors.textSecondary,
+                            ),
+                          ),
+                        ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  ];
+
+  /// Paths planned so far.
+  Widget _paths(
+    AppLocalizations l10n, {
+    required bool isWide,
+  }) => BlocSelector<LearnCubit, LearnState, List<LearningPath>?>(
+    bloc: _cubit,
+    selector: (state) => state.paths,
+    builder: (context, paths) {
+      if (paths == null || paths.isEmpty) {
+        return const SliverToBoxAdapter();
+      }
+      final Widget header = SectionHeader(
+        title: l10n.learnPathsTitle,
+        count: '${paths.length}',
+      );
+      // Beside the form there's room for them all: a grid instead
+      // of a row to scroll sideways.
+      if (isWide) {
+        return SliverMainAxisGroup(
+          slivers: [
+            SliverToBoxAdapter(child: header),
+            const SliverGap(AppSpacing.md),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+              sliver: SliverGrid.builder(
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 320,
+                  mainAxisExtent: 156,
+                  mainAxisSpacing: AppSpacing.lg,
+                  crossAxisSpacing: AppSpacing.lg,
+                ),
+                itemCount: paths.length,
+                itemBuilder: (context, index) => PathCard(
+                  path: paths[index],
+                  onTap: () => _openPath(paths[index]),
+                ),
+              ),
+            ),
+            const SliverGap(AppSpacing.xxxl),
+          ],
+        );
+      }
+      return SliverList.list(
+        children: [
+          const Gap(AppSpacing.xxxl),
+          header,
+          const Gap(AppSpacing.sm),
+          SizedBox(
+            height: 156,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+              itemCount: paths.length,
+              separatorBuilder: (context, index) => const Gap(AppSpacing.lg),
+              itemBuilder: (context, index) => PathCard(
+                path: paths[index],
+                onTap: () => _openPath(paths[index]),
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+
+  /// Single lessons, newest first, under a header pinned while they scroll.
+  List<Widget> _lessonSlivers(AppLocalizations l10n) => [
+    // Stays under the app bar while the lessons scroll; opaque so the
+    // rows don't show through it.
+    PinnedHeaderSliver(
+      child: ColoredBox(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          child: BlocSelector<LearnCubit, LearnState, int?>(
+            bloc: _cubit,
+            selector: (state) => state.lessons?.length,
+            builder: (context, count) => SectionHeader(
+              title: l10n.learnLessonsTitle,
+              count: count == null || count == 0 ? null : '$count',
+            ),
+          ),
+        ),
+      ),
+    ),
+    const SliverGap(AppSpacing.sm),
+    BlocSelector<LearnCubit, LearnState, List<ConversationSummary>?>(
+      bloc: _cubit,
+      selector: (state) => state.lessons,
+      builder: (context, lessons) {
+        if (lessons == null) {
+          return const ConversationHistorySkeleton(count: 3);
+        }
+        if (lessons.isEmpty) {
+          return SliverToBoxAdapter(
+            child: EmptyState(
+              icon: AppIcons.school,
+              title: l10n.learnNoLessons,
+              compact: true,
+            ),
+          );
+        }
+        return SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+          sliver: SliverList.separated(
+            itemCount: lessons.length,
+            separatorBuilder: (context, index) => const Gap(AppSpacing.md),
+            itemBuilder: (context, index) {
+              final ConversationSummary lesson = lessons[index];
+              return ClipRRect(
+                borderRadius: const BorderRadius.all(
+                  Radius.circular(AppSpacing.xl),
+                ),
+                child: ConversationDismissible(
+                  id: lesson.conversation.id,
+                  onDelete: () => _cubit.deleteLesson(lesson),
+                  onUndo: () => _cubit.undoDeleteLesson(lesson),
+                  isLesson: true,
+                  child: HistoryConversationTile(
+                    summary: lesson,
+                    onTap: () => _openLesson(lesson.conversation),
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+      },
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
@@ -117,270 +379,76 @@ class _LearnPageState extends State<LearnPage> {
           previous.topic != current.topic &&
           current.topic != _topicController.text,
       listener: (context, state) => _topicController.text = state.topic,
-      child: Scaffold(
-        appBar: AppBar(
-          toolbarHeight: 64,
-          titleSpacing: AppSpacing.xl,
-          title: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(l10n.learnTitle),
-              Text(
-                l10n.learnSubtitle,
-                style: context.textTheme.bodyMedium?.copyWith(
-                  color: context.colors.textSecondary,
-                ),
-              ),
-            ],
-          ),
-        ),
-        body: CustomScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.xl,
-                AppSpacing.md,
-                AppSpacing.xl,
-                AppSpacing.none,
-              ),
-              sliver: SliverToBoxAdapter(
-                child: AppTextField(
-                  controller: _topicController,
-                  label: l10n.learnTopicLabel,
-                  hint: l10n.learnTopicHint,
-                  onChanged: _cubit.topicChanged,
-                  onSubmitted: (_) => _start(),
-                  maxLines: 4,
-                  textCapitalization: TextCapitalization.sentences,
-                  textInputAction: TextInputAction.go,
-                ),
-              ),
-            ),
-            BlocBuilder<LearnCubit, LearnState>(
-              bloc: _cubit,
-              buildWhen: (previous, current) =>
-                  previous.user?.interests != current.user?.interests ||
-                  previous.interest != current.interest,
-              builder: (context, state) {
-                if (state.userInterests.isEmpty) {
-                  return const SliverToBoxAdapter();
-                }
-                return SliverList.list(
-                  children: [
-                    const Gap(AppSpacing.xxl),
-                    _FieldLabel(l10n.learnInterestTitle),
-                    const Gap(AppSpacing.sm),
-                    // Catalog order, so the chips don't shuffle between launches.
-                    InterestFilterBar(
-                      interests: TopicScope.of(
-                        context,
-                      ).ordered(state.userInterests),
-                      selected: state.interest,
-                      onSelected: _cubit.toggleInterest,
-                      noneLabel: l10n.interestGeneral,
-                      onClear: _clearInterest,
-                    ),
-                  ],
-                );
-              },
-            ),
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-              sliver: SliverList.list(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final bool isWide = constraints.maxWidth >= AppLayout.twoColumns;
+          // The title lines up with the content's edge.
+          final double inset = AppLayout.inset(
+            constraints.maxWidth,
+            isWide ? AppLayout.wideWidth : AppLayout.contentWidth,
+          );
+          return Scaffold(
+            appBar: AppBar(
+              toolbarHeight: 64,
+              titleSpacing: AppSpacing.xl + inset,
+              title: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Gap(AppSpacing.xxl),
-                  _FieldLabel(l10n.learnLevelTitle, padded: false),
-                  const Gap(AppSpacing.md),
-                  BlocSelector<
-                    LearnCubit,
-                    LearnState,
-                    (LevelRecommendation?, LearningLevel)
-                  >(
-                    bloc: _cubit,
-                    selector: (state) => (state.recommendation, state.level),
-                    builder: (context, selection) => AnimatedSize(
-                      duration: const Duration(milliseconds: 200),
-                      curve: Curves.easeOut,
-                      alignment: Alignment.topCenter,
-                      child: switch (selection) {
-                        (
-                          final LevelRecommendation recommendation?,
-                          final level,
-                        ) =>
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              bottom: AppSpacing.md,
-                            ),
-                            child: LevelSuggestion(
-                              recommendation: recommendation,
-                              selected: level,
-                              onUse: _cubit.useRecommendedLevel,
-                            ),
-                          ),
-                        (null, _) => const SizedBox(width: double.infinity),
-                      },
-                    ),
-                  ),
-                  BlocSelector<LearnCubit, LearnState, LearningLevel>(
-                    bloc: _cubit,
-                    selector: (state) => state.level,
-                    builder: (context, level) => LevelSelector(
-                      selected: level,
-                      onChanged: _cubit.levelChanged,
-                    ),
-                  ),
-                  const Gap(AppSpacing.xxxl),
-                  BlocSelector<LearnCubit, LearnState, bool>(
-                    bloc: _cubit,
-                    selector: (state) => state.canStart,
-                    builder: (context, canStart) => Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        AppButton(
-                          onPressed: canStart ? _start : null,
-                          icon: AppIcons.school,
-                          label: l10n.learnStart,
-                          expand: true,
-                        ),
-                        const Gap(AppSpacing.md),
-                        // The topic as several lessons in order instead of
-                        // one.
-                        AppButton.tonal(
-                          onPressed: canStart ? _planPath : null,
-                          icon: AppIcons.route,
-                          label: l10n.learnPlanPath,
-                          expand: true,
-                        ),
-                        AnimatedSize(
-                          duration: const Duration(milliseconds: 150),
-                          child: canStart
-                              ? const SizedBox(width: double.infinity)
-                              : Padding(
-                                  padding: const EdgeInsets.only(
-                                    top: AppSpacing.md,
-                                  ),
-                                  child: Text(
-                                    l10n.learnStartHint,
-                                    textAlign: TextAlign.center,
-                                    style: context.textTheme.bodySmall
-                                        ?.copyWith(
-                                          color: context.colors.textSecondary,
-                                        ),
-                                  ),
-                                ),
-                        ),
-                      ],
+                  Text(l10n.learnTitle),
+                  Text(
+                    l10n.learnSubtitle,
+                    style: context.textTheme.bodyMedium?.copyWith(
+                      color: context.colors.textSecondary,
                     ),
                   ),
                 ],
               ),
             ),
-            BlocSelector<LearnCubit, LearnState, List<LearningPath>?>(
-              bloc: _cubit,
-              selector: (state) => state.paths,
-              builder: (context, paths) {
-                if (paths == null || paths.isEmpty) {
-                  return const SliverToBoxAdapter();
-                }
-                return SliverList.list(
-                  children: [
-                    const Gap(AppSpacing.xxxl),
-                    SectionHeader(
-                      title: l10n.learnPathsTitle,
-                      count: '${paths.length}',
-                    ),
-                    const Gap(AppSpacing.sm),
-                    SizedBox(
-                      height: 156,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.xl,
-                        ),
-                        itemCount: paths.length,
-                        separatorBuilder: (context, index) =>
-                            const Gap(AppSpacing.lg),
-                        itemBuilder: (context, index) => PathCard(
-                          path: paths[index],
-                          onTap: () => _openPath(paths[index]),
-                        ),
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
-            const SliverGap(AppSpacing.xxxl),
-            // Stays under the app bar while the lessons scroll; opaque so the
-            // rows don't show through it.
-            PinnedHeaderSliver(
-              child: ColoredBox(
-                color: Theme.of(context).scaffoldBackgroundColor,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                  child: BlocSelector<LearnCubit, LearnState, int?>(
-                    bloc: _cubit,
-                    selector: (state) => state.lessons?.length,
-                    builder: (context, count) => SectionHeader(
-                      title: l10n.learnLessonsTitle,
-                      count: count == null || count == 0 ? null : '$count',
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SliverGap(AppSpacing.sm),
-            BlocSelector<LearnCubit, LearnState, List<ConversationSummary>?>(
-              bloc: _cubit,
-              selector: (state) => state.lessons,
-              builder: (context, lessons) {
-                if (lessons == null) {
-                  return const ConversationHistorySkeleton(count: 3);
-                }
-                if (lessons.isEmpty) {
-                  return SliverToBoxAdapter(
-                    child: EmptyState(
-                      icon: AppIcons.school,
-                      title: l10n.learnNoLessons,
-                      compact: true,
-                    ),
-                  );
-                }
-                return SliverPadding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xl,
-                  ),
-                  sliver: SliverList.separated(
-                    itemCount: lessons.length,
-                    separatorBuilder: (context, index) =>
-                        const Gap(AppSpacing.md),
-                    itemBuilder: (context, index) {
-                      final ConversationSummary lesson = lessons[index];
-                      return ClipRRect(
-                        borderRadius: const BorderRadius.all(
-                          Radius.circular(AppSpacing.xl),
-                        ),
-                        child: ConversationDismissible(
-                          id: lesson.conversation.id,
-                          onDelete: () => _cubit.deleteLesson(lesson),
-                          onUndo: () => _cubit.undoDeleteLesson(lesson),
-                          isLesson: true,
-                          child: HistoryConversationTile(
-                            summary: lesson,
-                            onTap: () => _openLesson(lesson.conversation),
+            body: CustomScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              slivers: [
+                // Wide: the form on the left, what it made on the right.
+                if (isWide)
+                  SliverContentWidth(
+                    maxWidth: AppLayout.wideWidth,
+                    slivers: [
+                      SliverCrossAxisGroup(
+                        slivers: [
+                          SliverCrossAxisExpanded(
+                            flex: 4,
+                            sliver: SliverMainAxisGroup(
+                              slivers: _formSlivers(l10n),
+                            ),
                           ),
-                        ),
-                      );
-                    },
+                          SliverCrossAxisExpanded(
+                            flex: 5,
+                            sliver: SliverMainAxisGroup(
+                              slivers: [
+                                const SliverGap(AppSpacing.md),
+                                _paths(l10n, isWide: true),
+                                ..._lessonSlivers(l10n),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  )
+                else
+                  SliverContentWidth(
+                    slivers: [
+                      ..._formSlivers(l10n),
+                      _paths(l10n, isWide: false),
+                      const SliverGap(AppSpacing.xxxl),
+                      ..._lessonSlivers(l10n),
+                    ],
                   ),
-                );
-              },
+                const SliverGap(AppSpacing.xxxxl),
+              ],
             ),
-            const SliverGap(AppSpacing.xxxxl),
-          ],
-        ),
+          );
+        },
       ),
     );
   }

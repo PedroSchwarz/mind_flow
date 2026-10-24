@@ -64,71 +64,79 @@ class _OnboardingPageState extends State<OnboardingPage> {
             if (!didPop && !_cubit.state.isSaving) _cubit.handleBack();
           },
           child: Scaffold(
-            body: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Gap(AppSpacing.md),
-                    _StepBar(
-                      step: step,
-                      onBack: step == OnboardingStep.username
-                          ? null
-                          : _cubit.handleBack,
-                    ),
-                    const Gap(AppSpacing.xxl),
-                    Expanded(
-                      child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 250),
-                        switchInCurve: Curves.easeOut,
-                        switchOutCurve: Curves.easeIn,
-                        transitionBuilder: (child, animation) => FadeTransition(
-                          opacity: animation,
-                          child: SlideTransition(
-                            position: Tween(
-                              begin: const Offset(0.04, 0),
-                              end: Offset.zero,
-                            ).animate(animation),
-                            child: child,
-                          ),
+            body: CenteredContent(
+              maxWidth: AppLayout.formWidth,
+              child: SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xl,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Gap(AppSpacing.md),
+                      _StepBar(
+                        step: step,
+                        onBack: step == OnboardingStep.username
+                            ? null
+                            : _cubit.handleBack,
+                      ),
+                      const Gap(AppSpacing.xxl),
+                      Expanded(
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 250),
+                          switchInCurve: Curves.easeOut,
+                          switchOutCurve: Curves.easeIn,
+                          transitionBuilder: (child, animation) =>
+                              FadeTransition(
+                                opacity: animation,
+                                child: SlideTransition(
+                                  position: Tween(
+                                    begin: const Offset(0.04, 0),
+                                    end: Offset.zero,
+                                  ).animate(animation),
+                                  child: child,
+                                ),
+                              ),
+                          child: switch (step) {
+                            OnboardingStep.username => _buildUsernameStep(l10n),
+                            OnboardingStep.interests => _buildInterestsStep(
+                              l10n,
+                            ),
+                          },
                         ),
-                        child: switch (step) {
-                          OnboardingStep.username => _buildUsernameStep(l10n),
-                          OnboardingStep.interests => _buildInterestsStep(l10n),
-                        },
                       ),
-                    ),
-                    const Gap(AppSpacing.xl),
-                    // Enabled once the step is complete, so there's no
-                    // tapping into an error; the keyboard's done key still
-                    // explains what's missing.
-                    BlocSelector<
-                      OnboardingCubit,
-                      OnboardingState,
-                      ({bool isSaving, bool canContinue})
-                    >(
-                      bloc: _cubit,
-                      selector: (state) => (
-                        isSaving: state.isSaving,
-                        canContinue: state.canContinue,
+                      const Gap(AppSpacing.xl),
+                      // Enabled once the step is complete, so there's no
+                      // tapping into an error; the keyboard's done key still
+                      // explains what's missing.
+                      BlocSelector<
+                        OnboardingCubit,
+                        OnboardingState,
+                        ({bool isSaving, bool canContinue})
+                      >(
+                        bloc: _cubit,
+                        selector: (state) => (
+                          isSaving: state.isSaving,
+                          canContinue: state.canContinue,
+                        ),
+                        builder: (context, button) => AppButton(
+                          onPressed: button.canContinue || button.isSaving
+                              ? _next
+                              : null,
+                          isLoading: button.isSaving,
+                          icon: step == OnboardingStep.username
+                              ? AppIcons.arrowForward
+                              : AppIcons.check,
+                          label: step == OnboardingStep.username
+                              ? l10n.onboardingContinue
+                              : l10n.onboardingTitle,
+                          expand: true,
+                        ),
                       ),
-                      builder: (context, button) => AppButton(
-                        onPressed: button.canContinue || button.isSaving
-                            ? _next
-                            : null,
-                        isLoading: button.isSaving,
-                        icon: step == OnboardingStep.username
-                            ? AppIcons.arrowForward
-                            : AppIcons.check,
-                        label: step == OnboardingStep.username
-                            ? l10n.onboardingContinue
-                            : l10n.onboardingTitle,
-                        expand: true,
-                      ),
-                    ),
-                    const Gap(AppSpacing.xl),
-                  ],
+                      const Gap(AppSpacing.xl),
+                    ],
+                  ),
                 ),
               ),
             ),

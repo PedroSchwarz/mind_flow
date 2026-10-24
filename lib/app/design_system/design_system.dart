@@ -1,6 +1,7 @@
 export './app_color_scheme.dart';
 export './app_colors.dart';
 export './app_icons.dart';
+export './app_layout.dart';
 export './app_spacing.dart';
 export './app_theme.dart';
 export './components/accent_chip.dart';

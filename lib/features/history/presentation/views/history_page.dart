@@ -59,108 +59,118 @@ class _HistoryPageState extends State<HistoryPage> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
 
-    return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: 64,
-        titleSpacing: AppSpacing.xl,
-        title: Column(
-          crossAxisAlignment: .start,
-          mainAxisSize: .min,
-          children: [
-            Text(l10n.historyTitle),
-            BlocSelector<HistoryCubit, HistoryState, int?>(
-              bloc: _cubit,
-              selector: (state) => state.conversations?.length,
-              builder: (context, count) {
-                if (count == null) return const SizedBox.shrink();
-                return Text(
-                  l10n.historyConversationCount(count),
-                  style: context.textTheme.bodyMedium?.copyWith(
-                    color: context.colors.textSecondary,
-                  ),
-                );
-              },
+    return ContentWidth(
+      maxWidth: AppLayout.wideWidth,
+      builder: (context, insets) => Scaffold(
+        appBar: AppBar(
+          toolbarHeight: 64,
+          // Lines up with the content's edge.
+          titleSpacing: AppSpacing.xl + insets.left,
+          title: Column(
+            crossAxisAlignment: .start,
+            mainAxisSize: .min,
+            children: [
+              Text(l10n.historyTitle),
+              BlocSelector<HistoryCubit, HistoryState, int?>(
+                bloc: _cubit,
+                selector: (state) => state.conversations?.length,
+                builder: (context, count) {
+                  if (count == null) return const SizedBox.shrink();
+                  return Text(
+                    l10n.historyConversationCount(count),
+                    style: context.textTheme.bodyMedium?.copyWith(
+                      color: context.colors.textSecondary,
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+        body: CustomScrollView(
+          slivers: [
+            const SliverGap(AppSpacing.md),
+            SliverPadding(
+              padding: insets,
+              sliver: SliverToBoxAdapter(
+                child: BlocBuilder<HistoryCubit, HistoryState>(
+                  bloc: _cubit,
+                  buildWhen: (previous, current) =>
+                      previous.user?.interests != current.user?.interests ||
+                      previous.selectedInterest != current.selectedInterest,
+                  builder: (context, state) {
+                    if (state.userInterests.isEmpty) {
+                      return const SizedBox.shrink();
+                    }
+                    // Catalog order, so the chips don't shuffle between launches.
+                    return InterestFilterBar(
+                      interests: TopicScope.of(
+                        context,
+                      ).ordered(state.userInterests),
+                      selected: state.selectedInterest,
+                      onSelected: _cubit.toggleInterest,
+                      noneLabel: l10n.filterAll,
+                      onClear: _cubit.clearInterest,
+                    );
+                  },
+                ),
+              ),
+            ),
+            SliverPadding(
+              padding: insets.copyWith(bottom: AppSpacing.xxxxl),
+              sliver: BlocBuilder<HistoryCubit, HistoryState>(
+                bloc: _cubit,
+                buildWhen: (previous, current) =>
+                    previous.conversations != current.conversations ||
+                    previous.selectedInterest != current.selectedInterest,
+                builder: (context, state) {
+                  final List<ConversationSummary>? conversations =
+                      state.conversations;
+                  if (conversations == null) {
+                    return const SliverPadding(
+                      padding: .only(top: AppSpacing.xl),
+                      sliver: ConversationHistorySkeleton(
+                        count: _skeletonCount,
+                      ),
+                    );
+                  }
+
+                  if (conversations.isEmpty) {
+                    final UserInterest? interest = state.selectedInterest;
+                    return SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(
+                        child: EmptyState(
+                          icon: AppIcons.history,
+                          title: interest == null
+                              ? l10n.historyNoConversations
+                              : l10n.homeStartConversation(
+                                  interest.label(context),
+                                ),
+                          action: AppButton.tonal(
+                            onPressed: () =>
+                                context.goNamed(HomePage.routeName),
+                            icon: AppIcons.chatBubble,
+                            label: l10n.startConversation,
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+
+                  final now = DateTime.now();
+                  return HistoryConversationList(
+                    days: state.days,
+                    today: DateTime(now.year, now.month, now.day),
+                    onTap: _openThread,
+                    onDelete: _cubit.delete,
+                    onUndoDelete: _cubit.undoDelete,
+                  );
+                },
+              ),
             ),
           ],
         ),
-      ),
-      body: CustomScrollView(
-        slivers: [
-          const SliverGap(AppSpacing.md),
-          SliverToBoxAdapter(
-            child: BlocBuilder<HistoryCubit, HistoryState>(
-              bloc: _cubit,
-              buildWhen: (previous, current) =>
-                  previous.user?.interests != current.user?.interests ||
-                  previous.selectedInterest != current.selectedInterest,
-              builder: (context, state) {
-                if (state.userInterests.isEmpty) {
-                  return const SizedBox.shrink();
-                }
-                // Catalog order, so the chips don't shuffle between launches.
-                return InterestFilterBar(
-                  interests: TopicScope.of(
-                    context,
-                  ).ordered(state.userInterests),
-                  selected: state.selectedInterest,
-                  onSelected: _cubit.toggleInterest,
-                  noneLabel: l10n.filterAll,
-                  onClear: _cubit.clearInterest,
-                );
-              },
-            ),
-          ),
-          SliverPadding(
-            padding: const .only(bottom: AppSpacing.xxxxl),
-            sliver: BlocBuilder<HistoryCubit, HistoryState>(
-              bloc: _cubit,
-              buildWhen: (previous, current) =>
-                  previous.conversations != current.conversations ||
-                  previous.selectedInterest != current.selectedInterest,
-              builder: (context, state) {
-                final List<ConversationSummary>? conversations =
-                    state.conversations;
-                if (conversations == null) {
-                  return const SliverPadding(
-                    padding: .only(top: AppSpacing.xl),
-                    sliver: ConversationHistorySkeleton(count: _skeletonCount),
-                  );
-                }
-
-                if (conversations.isEmpty) {
-                  final UserInterest? interest = state.selectedInterest;
-                  return SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Center(
-                      child: EmptyState(
-                        icon: AppIcons.history,
-                        title: interest == null
-                            ? l10n.historyNoConversations
-                            : l10n.homeStartConversation(
-                                interest.label(context),
-                              ),
-                        action: AppButton.tonal(
-                          onPressed: () => context.goNamed(HomePage.routeName),
-                          icon: AppIcons.chatBubble,
-                          label: l10n.startConversation,
-                        ),
-                      ),
-                    ),
-                  );
-                }
-
-                final now = DateTime.now();
-                return HistoryConversationList(
-                  days: state.days,
-                  today: DateTime(now.year, now.month, now.day),
-                  onTap: _openThread,
-                  onDelete: _cubit.delete,
-                  onUndoDelete: _cubit.undoDelete,
-                );
-              },
-            ),
-          ),
-        ],
       ),
     );
   }

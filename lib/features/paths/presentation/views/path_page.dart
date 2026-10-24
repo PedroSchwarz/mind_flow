@@ -134,29 +134,33 @@ class _PathPageState extends State<PathPage> {
                   ),
               ],
             ),
-            body: switch (state) {
-              PathState(isCreating: true) => const _Planning(),
-              PathState(failure: final QuestionFailure failure?) => _Message(
-                icon: AppIcons.cloudOff,
-                message: failure.message(l10n),
-                action: l10n.pathRetry,
-                onAction: () => unawaited(_cubit.retry()),
-              ),
-              PathState(path: final LearningPath path?) => _PathView(
-                path: path,
-                onStart: _startLesson,
-                onOpenLesson: _openLesson,
-                onTakeQuiz: _takeQuiz,
-                onChangePracticeLanguage: () =>
-                    unawaited(_changePracticeLanguage()),
-              ),
-              // Deleted elsewhere, or a restored route that lost its request.
-              _ when state.isLoaded || widget.pathId == null => _Message(
-                icon: AppIcons.route,
-                message: l10n.pathNotFound,
-              ),
-              _ => const SizedBox.shrink(),
-            },
+            body: ContentWidth(
+              maxWidth: AppLayout.readingWidth,
+              builder: (context, insets) => switch (state) {
+                PathState(isCreating: true) => _Planning(insets: insets),
+                PathState(failure: final QuestionFailure failure?) => _Message(
+                  icon: AppIcons.cloudOff,
+                  message: failure.message(l10n),
+                  action: l10n.pathRetry,
+                  onAction: () => unawaited(_cubit.retry()),
+                ),
+                PathState(path: final LearningPath path?) => _PathView(
+                  insets: insets,
+                  path: path,
+                  onStart: _startLesson,
+                  onOpenLesson: _openLesson,
+                  onTakeQuiz: _takeQuiz,
+                  onChangePracticeLanguage: () =>
+                      unawaited(_changePracticeLanguage()),
+                ),
+                // Deleted elsewhere, or a restored route that lost its request.
+                _ when state.isLoaded || widget.pathId == null => _Message(
+                  icon: AppIcons.route,
+                  message: l10n.pathNotFound,
+                ),
+                _ => const SizedBox.shrink(),
+              },
+            ),
           );
         },
       ),
@@ -166,6 +170,7 @@ class _PathPageState extends State<PathPage> {
 
 class _PathView extends StatelessWidget {
   const _PathView({
+    required this.insets,
     required this.path,
     required this.onStart,
     required this.onOpenLesson,
@@ -173,6 +178,8 @@ class _PathView extends StatelessWidget {
     required this.onChangePracticeLanguage,
   });
 
+  /// Added to the sides, to center the path on wide windows.
+  final EdgeInsets insets;
   final LearningPath path;
   final ValueChanged<int> onStart;
   final ValueChanged<String> onOpenLesson;
@@ -184,12 +191,14 @@ class _PathView extends StatelessWidget {
     final AppLocalizations l10n = context.l10n;
 
     return ListView(
-      padding: const .fromLTRB(
-        AppSpacing.xl,
-        AppSpacing.md,
-        AppSpacing.xl,
-        AppSpacing.xxxxl,
-      ),
+      padding:
+          const EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.md,
+            AppSpacing.xl,
+            AppSpacing.xxxxl,
+          ) +
+          insets,
       children: [
         AppCard(
           padding: const .all(AppSpacing.xl),
@@ -308,7 +317,9 @@ class _Progress extends StatelessWidget {
 
 /// Stands in for the path while the model plans it.
 class _Planning extends StatelessWidget {
-  const _Planning();
+  const _Planning({required this.insets});
+
+  final EdgeInsets insets;
 
   @override
   Widget build(BuildContext context) {
@@ -329,7 +340,7 @@ class _Planning extends StatelessWidget {
     );
 
     return ListView(
-      padding: const .all(AppSpacing.xl),
+      padding: const EdgeInsets.all(AppSpacing.xl) + insets,
       children: [
         Row(
           children: [

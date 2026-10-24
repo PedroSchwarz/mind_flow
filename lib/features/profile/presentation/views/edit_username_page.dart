@@ -48,55 +48,58 @@ class _EditUsernamePageState extends State<EditUsernamePage> {
       listener: (context, state) => context.pop(),
       child: Scaffold(
         appBar: AppBar(title: Text(l10n.profileUsername)),
-        body: SafeArea(
-          child: Padding(
-            padding: const .all(AppSpacing.xl),
-            child: Column(
-              crossAxisAlignment: .stretch,
-              children: [
-                PageHeading(
-                  title: l10n.profileUsernameTitle,
-                  message: l10n.profileUsernameMessage,
-                ),
-                const Gap(AppSpacing.xxxl),
-                BlocSelector<
-                  EditUsernameCubit,
-                  EditUsernameState,
-                  EditUsernameError?
-                >(
-                  bloc: _cubit,
-                  selector: (state) => state.error,
-                  builder: (context, error) {
-                    return UsernameForm(
-                      initialValue: _cubit.state.username,
-                      onChanged: _cubit.usernameChanged,
-                      onSubmitted: (_) {
-                        if (_cubit.state.canSave) _save();
-                      },
-                      autofocus: true,
-                      error: switch (error) {
-                        .empty => l10n.onboardingUsernameError,
-                        .saveFailed => l10n.profileSaveError,
-                        null => null,
-                      },
-                    );
-                  },
-                ),
-                const Spacer(),
-                BlocSelector<
-                  EditUsernameCubit,
-                  EditUsernameState,
-                  ({bool canSave, bool isSaving})
-                >(
-                  bloc: _cubit,
-                  selector: (state) =>
-                      (canSave: state.canSave, isSaving: state.isSaving),
-                  builder: (context, button) => SaveButton(
-                    onPressed: button.canSave ? _save : null,
-                    isSaving: button.isSaving,
+        body: CenteredContent(
+          maxWidth: AppLayout.formWidth,
+          child: SafeArea(
+            child: Padding(
+              padding: const .all(AppSpacing.xl),
+              child: Column(
+                crossAxisAlignment: .stretch,
+                children: [
+                  PageHeading(
+                    title: l10n.profileUsernameTitle,
+                    message: l10n.profileUsernameMessage,
                   ),
-                ),
-              ],
+                  const Gap(AppSpacing.xxxl),
+                  BlocSelector<
+                    EditUsernameCubit,
+                    EditUsernameState,
+                    EditUsernameError?
+                  >(
+                    bloc: _cubit,
+                    selector: (state) => state.error,
+                    builder: (context, error) {
+                      return UsernameForm(
+                        initialValue: _cubit.state.username,
+                        onChanged: _cubit.usernameChanged,
+                        onSubmitted: (_) {
+                          if (_cubit.state.canSave) _save();
+                        },
+                        autofocus: true,
+                        error: switch (error) {
+                          .empty => l10n.onboardingUsernameError,
+                          .saveFailed => l10n.profileSaveError,
+                          null => null,
+                        },
+                      );
+                    },
+                  ),
+                  const Spacer(),
+                  BlocSelector<
+                    EditUsernameCubit,
+                    EditUsernameState,
+                    ({bool canSave, bool isSaving})
+                  >(
+                    bloc: _cubit,
+                    selector: (state) =>
+                        (canSave: state.canSave, isSaving: state.isSaving),
+                    builder: (context, button) => SaveButton(
+                      onPressed: button.canSave ? _save : null,
+                      isSaving: button.isSaving,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
