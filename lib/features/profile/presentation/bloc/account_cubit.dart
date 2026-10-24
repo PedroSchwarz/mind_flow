@@ -2,6 +2,10 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:mindflow/features/auth/data/exceptions/sign_in_exception.dart';
+import 'package:mindflow/features/auth/data/models/auth_account.dart';
+import 'package:mindflow/features/auth/data/repositories/auth_repository.dart';
+import 'package:mindflow/features/auth/domain/enums/sign_in_method.dart';
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:mindflow/features/paths/data/repositories/path_repository.dart';
 import 'package:mindflow/features/reminders/data/repositories/reminder_repository.dart';
@@ -13,11 +17,12 @@ import 'package:mindflow/features/user/data/repositories/user_repository.dart';
 part 'account_cubit.freezed.dart';
 part 'account_state.dart';
 
-/// The data kept on this device: clears the conversations, or everything on
-/// logout.
+/// The account and the data kept on this device: signs in, clears the
+/// conversations, or everything on logout.
 class AccountCubit extends Cubit<AccountState> {
   AccountCubit({
     required UserRepository userRepository,
+    required AuthRepository authRepository,
     required ConversationRepository conversationRepository,
     required StudyRepository studyRepository,
     required ReminderRepository reminderRepository,
@@ -25,15 +30,17 @@ class AccountCubit extends Cubit<AccountState> {
     required DailyGoalRepository dailyGoalRepository,
     required TopicRepository topicRepository,
   }) : _userRepository = userRepository,
+       _authRepository = authRepository,
        _conversationRepository = conversationRepository,
        _studyRepository = studyRepository,
        _reminderRepository = reminderRepository,
        _pathRepository = pathRepository,
        _dailyGoalRepository = dailyGoalRepository,
        _topicRepository = topicRepository,
-       super(const AccountState());
+       super(AccountState(signInMethods: authRepository.methods));
 
   final UserRepository _userRepository;
+  final AuthRepository _authRepository;
   final ConversationRepository _conversationRepository;
   final StudyRepository _studyRepository;
   final ReminderRepository _reminderRepository;
@@ -41,12 +48,44 @@ class AccountCubit extends Cubit<AccountState> {
   final DailyGoalRepository _dailyGoalRepository;
   final TopicRepository _topicRepository;
   StreamSubscription<int>? _countSubscription;
+  StreamSubscription<AuthAccount?>? _accountSubscription;
 
   void load() {
     _countSubscription ??= _conversationRepository.watchCount().listen(
       (count) => emit(state.copyWith(conversationCount: count)),
       onError: addError,
     );
+    _accountSubscription ??= _authRepository.account.listen(
+      (account) => emit(state.copyWith(account: account)),
+      onError: addError,
+    );
+  }
+
+  /// Signs in with [method]; backing out of it changes nothing.
+  Future<void> signIn(SignInMethod method) async {
+    if (state.isBusy) return;
+    emit(
+      state.copyWith(
+        status: .signingIn,
+        signingInWith: method,
+        signInFailure: null,
+      ),
+    );
+    try {
+      await _authRepository.signIn(method);
+      if (isClosed) return;
+      emit(state.copyWith(status: .idle, signingInWith: null));
+    } on SignInException catch (e, st) {
+      addError(e, st);
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          status: .signInFailed,
+          signingInWith: null,
+          signInFailure: e.failure,
+        ),
+      );
+    }
   }
 
   /// Deletes every conversation; the profile stays.
@@ -80,6 +119,8 @@ class AccountCubit extends Cubit<AccountState> {
       // Whoever onboards next opts in to reminders on their own.
       await _reminderRepository.clear();
       await _dailyGoalRepository.clear();
+      // Whoever onboards next signs in with their own account.
+      await _authRepository.signOut();
       await _userRepository.clear();
       if (isClosed) return;
       emit(state.copyWith(status: .loggedOut));
@@ -93,6 +134,7 @@ class AccountCubit extends Cubit<AccountState> {
   @override
   Future<void> close() async {
     await _countSubscription?.cancel();
+    await _accountSubscription?.cancel();
     return super.close();
   }
 }

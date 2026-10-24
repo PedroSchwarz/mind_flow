@@ -1,11 +1,22 @@
+import 'dart:developer';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:genkit/genkit.dart';
 import 'package:genkit_google_genai/genkit_google_genai.dart';
 import 'package:get_it/get_it.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:mindflow/app/database/app_database.dart';
 import 'package:mindflow/app/speech/speech_player.dart';
 import 'package:mindflow/app/speech/voice_recorder.dart';
 import 'package:mindflow/app/storage/secure_storage.dart';
+import 'package:mindflow/features/auth/data/repositories/auth_repository.dart';
+import 'package:mindflow/features/backup/data/repositories/backup_repository.dart';
+import 'package:mindflow/features/backup/data/stores/backup_store.dart';
+import 'package:mindflow/features/backup/presentation/bloc/backup_cubit.dart';
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:mindflow/features/conversation/data/stores/conversations_store.dart';
 import 'package:mindflow/features/conversation/export/lesson_exporter.dart';
@@ -41,6 +52,7 @@ import 'package:mindflow/features/topics/data/repositories/topic_repository.dart
 import 'package:mindflow/features/topics/data/stores/topics_store.dart';
 import 'package:mindflow/features/topics/presentation/bloc/topic_editor_cubit.dart';
 import 'package:mindflow/features/user/data/repositories/user_repository.dart';
+import 'package:mindflow/firebase_options.dart';
 
 final GetIt locator = GetIt.instance;
 
@@ -72,6 +84,27 @@ Future<void> configureDependencies() async {
       await storage.init();
       return storage;
     })
+    // Accounts are optional: without Firebase the app runs without them.
+    ..registerSingletonAsync<AuthRepository>(() async {
+      final FirebaseOptions? options = DefaultFirebaseOptions.currentPlatform;
+      if (options == null) return AuthRepository.unavailable();
+      try {
+        await Firebase.initializeApp(options: options);
+      } on Object catch (e, st) {
+        log(
+          'Firebase did not start; accounts are off',
+          error: e,
+          stackTrace: st,
+          name: 'AuthRepository',
+        );
+        return AuthRepository.unavailable();
+      }
+      return AuthRepository(
+        auth: FirebaseAuth.instance,
+        googleSignIn: GoogleSignIn.instance,
+        googleClientId: options.iosClientId,
+      );
+    }, dispose: (repository) => repository.dispose())
     ..registerLazySingleton<UserRepository>(
       () => UserRepository(storage: locator<SecureStorage>()),
       dispose: (repository) => repository.dispose(),
@@ -104,6 +137,34 @@ Future<void> configureDependencies() async {
       (topic, _) => TopicEditorCubit(
         topicRepository: locator<TopicRepository>(),
         topic: topic,
+      ),
+    )
+    ..registerLazySingleton<BackupStore>(
+      () => BackupStore(locator<AppDatabase>()),
+    )
+    ..registerLazySingleton<BackupRepository>(
+      () => BackupRepository(
+        // Started along with accounts; without it there's nowhere to back
+        // up to. Storage retries for minutes by default: offline, say so
+        // sooner.
+        storage: Firebase.apps.isEmpty
+            ? null
+            : (FirebaseStorage.instance
+                ..setMaxUploadRetryTime(const Duration(minutes: 1))
+                ..setMaxDownloadRetryTime(const Duration(minutes: 1))
+                ..setMaxOperationRetryTime(const Duration(seconds: 30))),
+        firestore: Firebase.apps.isEmpty ? null : FirebaseFirestore.instance,
+        authRepository: locator<AuthRepository>(),
+        userRepository: locator<UserRepository>(),
+        dailyGoalRepository: locator<DailyGoalRepository>(),
+        reminderRepository: locator<ReminderRepository>(),
+        store: locator<BackupStore>(),
+      ),
+    )
+    ..registerFactory<BackupCubit>(
+      () => BackupCubit(
+        backupRepository: locator<BackupRepository>(),
+        authRepository: locator<AuthRepository>(),
       ),
     )
     ..registerLazySingleton<ConversationsStore>(
@@ -219,7 +280,11 @@ Future<void> configureDependencies() async {
       );
     })
     ..registerFactory<OnboardingCubit>(() {
-      return OnboardingCubit(userRepository: locator<UserRepository>());
+      return OnboardingCubit(
+        userRepository: locator<UserRepository>(),
+        authRepository: locator<AuthRepository>(),
+        backupRepository: locator<BackupRepository>(),
+      );
     })
     ..registerFactory<ProfileCubit>(() {
       return ProfileCubit(userRepository: locator<UserRepository>());
@@ -233,6 +298,7 @@ Future<void> configureDependencies() async {
     ..registerFactory<AccountCubit>(() {
       return AccountCubit(
         userRepository: locator<UserRepository>(),
+        authRepository: locator<AuthRepository>(),
         conversationRepository: locator<ConversationRepository>(),
         studyRepository: locator<StudyRepository>(),
         reminderRepository: locator<ReminderRepository>(),

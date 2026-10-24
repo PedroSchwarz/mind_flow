@@ -1927,6 +1927,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Can\'\'t speak now'**
   String get quizCantSpeak;
+
+  /// Sign-in button for a Google account
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get signInWithGoogle;
+
+  /// Sign-in button for an Apple account
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Apple'**
+  String get signInWithApple;
+
+  /// Heading of the optional sign-in step of onboarding
+  ///
+  /// In en, this message translates to:
+  /// **'Take your learning anywhere'**
+  String get onboardingAccountTitle;
+
+  /// Why to sign in, on the onboarding sign-in step
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to keep your lessons, paths and review cards in sync on all your devices.'**
+  String get onboardingAccountMessage;
+
+  /// Under the sign-in buttons: skipping isn't final
+  ///
+  /// In en, this message translates to:
+  /// **'You can sign in later from your account.'**
+  String get onboardingAccountLater;
+
+  /// Finishes onboarding without signing in
+  ///
+  /// In en, this message translates to:
+  /// **'Skip for now'**
+  String get onboardingSkip;
+
+  /// Signing in failed for an unknown reason
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'\'t sign you in. Please try again.'**
+  String get signInFailed;
+
+  /// Signing in failed without a connection
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'\'t reach the sign-in service. Check your connection and try again.'**
+  String get signInFailedNetwork;
+
+  /// The sign-in method isn't set up or was refused
+  ///
+  /// In en, this message translates to:
+  /// **'This way of signing in isn\'\'t available right now.'**
+  String get signInUnavailable;
+
+  /// Account page card title when signed out
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get accountSignInTitle;
+
+  /// Account page card message when signed out
+  ///
+  /// In en, this message translates to:
+  /// **'Back up your lessons, paths and review cards to your account, and restore them on any device.'**
+  String get accountSignInMessage;
+
+  /// Label above the signed-in account's name or email
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in'**
+  String get accountSignedIn;
+
+  /// Account page heading above backing up and restoring
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get backupTitle;
+
+  /// Account page row that uploads the device's data to the account
+  ///
+  /// In en, this message translates to:
+  /// **'Back up now'**
+  String get backupNow;
+
+  /// Below Back up now: when the account's backup was made
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup: {date}'**
+  String backupLast(String date);
+
+  /// Below Back up now: the account has no backup
+  ///
+  /// In en, this message translates to:
+  /// **'No backup yet'**
+  String get backupNever;
+
+  /// Below Back up now: while the last backup is looked up
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for your backup…'**
+  String get backupChecking;
+
+  /// Below Back up now: the last backup couldn't be looked up
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'\'t check your last backup'**
+  String get backupCheckFailed;
+
+  /// Account page row that replaces the device's data with the backup
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from backup'**
+  String get backupRestore;
+
+  /// Below Restore from backup
+  ///
+  /// In en, this message translates to:
+  /// **'Replace what\'\'s on this device with your backup'**
+  String get backupRestoreSubtitle;
+
+  /// Title of the dialog confirming a restore
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from backup?'**
+  String get backupRestoreTitle;
+
+  /// Message of the dialog confirming a restore
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile, daily goal, reminder time, conversations, paths, topics and review cards on this device will be replaced with the ones in your backup.'**
+  String get backupRestoreMessage;
+
+  /// Confirm button of the restore dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get backupRestoreAction;
+
+  /// Snackbar after a backup
+  ///
+  /// In en, this message translates to:
+  /// **'Backed up'**
+  String get backupDone;
+
+  /// Snackbar after a restore
+  ///
+  /// In en, this message translates to:
+  /// **'Restored from your backup'**
+  String get backupRestored;
+
+  /// Snackbar when a backup fails
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'\'t back up. Please try again.'**
+  String get backupFailed;
+
+  /// Snackbar when a restore fails
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'\'t restore your backup. Please try again.'**
+  String get backupRestoreFailed;
+
+  /// Snackbar when a backup or restore can't connect
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'\'t reach the backup service. Check your connection and try again.'**
+  String get backupFailedNetwork;
+
+  /// Snackbar when restoring an account without a backup
+  ///
+  /// In en, this message translates to:
+  /// **'There\'\'s no backup on this account yet.'**
+  String get backupNoBackup;
+
+  /// Snackbar when the backup comes from a newer app version
+  ///
+  /// In en, this message translates to:
+  /// **'This backup was made with a newer version of the app. Update it to restore.'**
+  String get backupNewerVersion;
+
+  /// Snackbar when the backup is damaged
+  ///
+  /// In en, this message translates to:
+  /// **'This backup can\'\'t be read.'**
+  String get backupUnreadable;
+
+  /// Snackbar when backups can't be used
+  ///
+  /// In en, this message translates to:
+  /// **'Backups aren\'\'t available right now.'**
+  String get backupUnavailable;
+
+  /// While a backup reads and compresses the data
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing your backup…'**
+  String get backupStepPreparing;
+
+  /// While a backup uploads; the percent is shown beside it
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading your backup'**
+  String get backupStepUploading;
+
+  /// While a restore downloads; the percent is shown beside it
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading your backup'**
+  String get backupStepDownloading;
+
+  /// While a restore writes the backup over the device's data
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring your data…'**
+  String get backupStepRestoring;
+
+  /// Below the backup or restore progress bar
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this page open until it\'\'s done.'**
+  String get backupKeepOpen;
+
+  /// Snackbar when trying to leave the page during a backup or restore
+  ///
+  /// In en, this message translates to:
+  /// **'Wait until it\'\'s done to leave this page.'**
+  String get backupWaitToLeave;
+
+  /// Welcome screen button that starts setting up a new profile
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get onboardingStart;
+
+  /// Welcome screen label above the sign-in buttons
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get onboardingHaveAccount;
+
+  /// Welcome screen, when already signed in, above the restore button
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {name}'**
+  String onboardingSignedInAs(String name);
+
+  /// Welcome screen button that restores the signed-in account's backup
+  ///
+  /// In en, this message translates to:
+  /// **'Restore your backup'**
+  String get onboardingRestore;
+
+  /// Name step title when the welcome screen came first
+  ///
+  /// In en, this message translates to:
+  /// **'What should we call you?'**
+  String get onboardingNameTitle;
+
+  /// Name step message when the welcome screen came first
+  ///
+  /// In en, this message translates to:
+  /// **'It\'\'s how Mindflow greets you.'**
+  String get onboardingNameMessage;
+
+  /// Name step message after signing in to an account without a backup
+  ///
+  /// In en, this message translates to:
+  /// **'You\'\'re signed in, but there\'\'s no backup yet. Let\'\'s set up your profile.'**
+  String get onboardingNoBackup;
+
+  /// Below Log out when the account has a backup
+  ///
+  /// In en, this message translates to:
+  /// **'Clear this device and sign out. Your backup stays in your account.'**
+  String get accountLogoutSubtitleBackedUp;
+
+  /// Log out dialog when the account has a backup
+  ///
+  /// In en, this message translates to:
+  /// **'Everything on this device will be removed and you\'\'ll be signed out. Your backup from {date} stays in your account, so you can restore it when you sign in again. Changes made after it aren\'\'t in it.'**
+  String accountLogoutMessageBackedUp(String date);
+
+  /// Log out dialog when signed in without a backup
+  ///
+  /// In en, this message translates to:
+  /// **'Everything on this device will be removed and you\'\'ll be signed out. You haven\'\'t backed up yet, so it will be gone for good. Back up first to keep it.'**
+  String get accountLogoutMessageNoBackup;
 }
 
 class _AppLocalizationsDelegate

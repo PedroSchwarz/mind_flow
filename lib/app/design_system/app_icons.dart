@@ -67,6 +67,10 @@ abstract final class AppIcons {
   static const IconData celebration = Symbols.celebration_rounded;
   static const IconData info = Symbols.info_rounded;
   static const IconData cloudOff = Symbols.cloud_off_rounded;
+  static const IconData cloudSync = Symbols.cloud_sync_rounded;
+  static const IconData cloudUpload = Symbols.cloud_upload_rounded;
+  static const IconData cloudDownload = Symbols.cloud_download_rounded;
+  static const IconData accountCircle = Symbols.account_circle_rounded;
 
   // Actions.
   static const IconData add = Symbols.add_rounded;

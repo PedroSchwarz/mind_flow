@@ -1524,5 +1524,215 @@
   "quizCantSpeak": "Can''t speak now",
   "@quizCantSpeak": {
     "description": "Quiz: button that answers a spoken question by picking an option instead"
+  },
+  "signInWithGoogle": "Continue with Google",
+  "@signInWithGoogle": {
+    "description": "Sign-in button for a Google account"
+  },
+  "signInWithApple": "Continue with Apple",
+  "@signInWithApple": {
+    "description": "Sign-in button for an Apple account"
+  },
+  "onboardingAccountTitle": "Take your learning anywhere",
+  "@onboardingAccountTitle": {
+    "description": "Heading of the optional sign-in step of onboarding"
+  },
+  "onboardingAccountMessage": "Sign in to keep your lessons, paths and review cards in sync on all your devices.",
+  "@onboardingAccountMessage": {
+    "description": "Why to sign in, on the onboarding sign-in step"
+  },
+  "onboardingAccountLater": "You can sign in later from your account.",
+  "@onboardingAccountLater": {
+    "description": "Under the sign-in buttons: skipping isn't final"
+  },
+  "onboardingSkip": "Skip for now",
+  "@onboardingSkip": {
+    "description": "Finishes onboarding without signing in"
+  },
+  "signInFailed": "Couldn''t sign you in. Please try again.",
+  "@signInFailed": {
+    "description": "Signing in failed for an unknown reason"
+  },
+  "signInFailedNetwork": "Couldn''t reach the sign-in service. Check your connection and try again.",
+  "@signInFailedNetwork": {
+    "description": "Signing in failed without a connection"
+  },
+  "signInUnavailable": "This way of signing in isn''t available right now.",
+  "@signInUnavailable": {
+    "description": "The sign-in method isn't set up or was refused"
+  },
+  "accountSignInTitle": "Sign in",
+  "@accountSignInTitle": {
+    "description": "Account page card title when signed out"
+  },
+  "accountSignInMessage": "Back up your lessons, paths and review cards to your account, and restore them on any device.",
+  "@accountSignInMessage": {
+    "description": "Account page card message when signed out"
+  },
+  "accountSignedIn": "Signed in",
+  "@accountSignedIn": {
+    "description": "Label above the signed-in account's name or email"
+  },
+  "backupTitle": "Backup",
+  "@backupTitle": {
+    "description": "Account page heading above backing up and restoring"
+  },
+  "backupNow": "Back up now",
+  "@backupNow": {
+    "description": "Account page row that uploads the device's data to the account"
+  },
+  "backupLast": "Last backup: {date}",
+  "@backupLast": {
+    "description": "Below Back up now: when the account's backup was made",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Oct 24, 2026, 9:30 AM"
+      }
+    }
+  },
+  "backupNever": "No backup yet",
+  "@backupNever": {
+    "description": "Below Back up now: the account has no backup"
+  },
+  "backupChecking": "Looking for your backup…",
+  "@backupChecking": {
+    "description": "Below Back up now: while the last backup is looked up"
+  },
+  "backupCheckFailed": "Couldn''t check your last backup",
+  "@backupCheckFailed": {
+    "description": "Below Back up now: the last backup couldn't be looked up"
+  },
+  "backupRestore": "Restore from backup",
+  "@backupRestore": {
+    "description": "Account page row that replaces the device's data with the backup"
+  },
+  "backupRestoreSubtitle": "Replace what''s on this device with your backup",
+  "@backupRestoreSubtitle": {
+    "description": "Below Restore from backup"
+  },
+  "backupRestoreTitle": "Restore from backup?",
+  "@backupRestoreTitle": {
+    "description": "Title of the dialog confirming a restore"
+  },
+  "backupRestoreMessage": "Your profile, daily goal, reminder time, conversations, paths, topics and review cards on this device will be replaced with the ones in your backup.",
+  "@backupRestoreMessage": {
+    "description": "Message of the dialog confirming a restore"
+  },
+  "backupRestoreAction": "Restore",
+  "@backupRestoreAction": {
+    "description": "Confirm button of the restore dialog"
+  },
+  "backupDone": "Backed up",
+  "@backupDone": {
+    "description": "Snackbar after a backup"
+  },
+  "backupRestored": "Restored from your backup",
+  "@backupRestored": {
+    "description": "Snackbar after a restore"
+  },
+  "backupFailed": "Couldn''t back up. Please try again.",
+  "@backupFailed": {
+    "description": "Snackbar when a backup fails"
+  },
+  "backupRestoreFailed": "Couldn''t restore your backup. Please try again.",
+  "@backupRestoreFailed": {
+    "description": "Snackbar when a restore fails"
+  },
+  "backupFailedNetwork": "Couldn''t reach the backup service. Check your connection and try again.",
+  "@backupFailedNetwork": {
+    "description": "Snackbar when a backup or restore can't connect"
+  },
+  "backupNoBackup": "There''s no backup on this account yet.",
+  "@backupNoBackup": {
+    "description": "Snackbar when restoring an account without a backup"
+  },
+  "backupNewerVersion": "This backup was made with a newer version of the app. Update it to restore.",
+  "@backupNewerVersion": {
+    "description": "Snackbar when the backup comes from a newer app version"
+  },
+  "backupUnreadable": "This backup can''t be read.",
+  "@backupUnreadable": {
+    "description": "Snackbar when the backup is damaged"
+  },
+  "backupUnavailable": "Backups aren''t available right now.",
+  "@backupUnavailable": {
+    "description": "Snackbar when backups can't be used"
+  },
+  "backupStepPreparing": "Preparing your backup…",
+  "@backupStepPreparing": {
+    "description": "While a backup reads and compresses the data"
+  },
+  "backupStepUploading": "Uploading your backup",
+  "@backupStepUploading": {
+    "description": "While a backup uploads; the percent is shown beside it"
+  },
+  "backupStepDownloading": "Downloading your backup",
+  "@backupStepDownloading": {
+    "description": "While a restore downloads; the percent is shown beside it"
+  },
+  "backupStepRestoring": "Restoring your data…",
+  "@backupStepRestoring": {
+    "description": "While a restore writes the backup over the device's data"
+  },
+  "backupKeepOpen": "Keep this page open until it''s done.",
+  "@backupKeepOpen": {
+    "description": "Below the backup or restore progress bar"
+  },
+  "backupWaitToLeave": "Wait until it''s done to leave this page.",
+  "@backupWaitToLeave": {
+    "description": "Snackbar when trying to leave the page during a backup or restore"
+  },
+  "onboardingStart": "Get started",
+  "@onboardingStart": {
+    "description": "Welcome screen button that starts setting up a new profile"
+  },
+  "onboardingHaveAccount": "Already have an account?",
+  "@onboardingHaveAccount": {
+    "description": "Welcome screen label above the sign-in buttons"
+  },
+  "onboardingSignedInAs": "Signed in as {name}",
+  "@onboardingSignedInAs": {
+    "description": "Welcome screen, when already signed in, above the restore button",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "John Doe"
+      }
+    }
+  },
+  "onboardingRestore": "Restore your backup",
+  "@onboardingRestore": {
+    "description": "Welcome screen button that restores the signed-in account's backup"
+  },
+  "onboardingNameTitle": "What should we call you?",
+  "@onboardingNameTitle": {
+    "description": "Name step title when the welcome screen came first"
+  },
+  "onboardingNameMessage": "It''s how Mindflow greets you.",
+  "@onboardingNameMessage": {
+    "description": "Name step message when the welcome screen came first"
+  },
+  "onboardingNoBackup": "You''re signed in, but there''s no backup yet. Let''s set up your profile.",
+  "@onboardingNoBackup": {
+    "description": "Name step message after signing in to an account without a backup"
+  },
+  "accountLogoutSubtitleBackedUp": "Clear this device and sign out. Your backup stays in your account.",
+  "@accountLogoutSubtitleBackedUp": {
+    "description": "Below Log out when the account has a backup"
+  },
+  "accountLogoutMessageBackedUp": "Everything on this device will be removed and you''ll be signed out. Your backup from {date} stays in your account, so you can restore it when you sign in again. Changes made after it aren''t in it.",
+  "@accountLogoutMessageBackedUp": {
+    "description": "Log out dialog when the account has a backup",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Oct 24, 2026, 9:30 AM"
+      }
+    }
+  },
+  "accountLogoutMessageNoBackup": "Everything on this device will be removed and you''ll be signed out. You haven''t backed up yet, so it will be gone for good. Back up first to keep it.",
+  "@accountLogoutMessageNoBackup": {
+    "description": "Log out dialog when signed in without a backup"
   }
 }

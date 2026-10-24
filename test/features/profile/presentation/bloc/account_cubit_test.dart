@@ -1,5 +1,9 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mindflow/features/auth/data/exceptions/sign_in_exception.dart';
+import 'package:mindflow/features/auth/data/models/auth_account.dart';
+import 'package:mindflow/features/auth/data/repositories/auth_repository.dart';
+import 'package:mindflow/features/auth/domain/enums/sign_in_method.dart';
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:mindflow/features/paths/data/repositories/path_repository.dart';
 import 'package:mindflow/features/profile/presentation/bloc/account_cubit.dart';
@@ -12,6 +16,8 @@ import 'package:mocktail/mocktail.dart';
 import 'package:rxdart/rxdart.dart';
 
 class _MockUserRepository extends Mock implements UserRepository {}
+
+class _MockAuthRepository extends Mock implements AuthRepository {}
 
 class _MockConversationRepository extends Mock
     implements ConversationRepository {}
@@ -34,10 +40,19 @@ void main() {
   late _MockPathRepository pathRepository;
   late _MockDailyGoalRepository dailyGoalRepository;
   late _MockTopicRepository topicRepository;
+  late _MockAuthRepository authRepository;
   late BehaviorSubject<int> count;
+  late BehaviorSubject<AuthAccount?> account;
+
+  const john = AuthAccount(id: 'uid-1', email: 'john@gmail.com', name: 'John');
 
   setUp(() {
     userRepository = _MockUserRepository();
+    authRepository = _MockAuthRepository();
+    account = BehaviorSubject.seeded(null);
+    when(() => authRepository.methods).thenReturn(const []);
+    when(() => authRepository.account).thenAnswer((_) => account.stream);
+    when(() => authRepository.signOut()).thenAnswer((_) async {});
     conversationRepository = _MockConversationRepository();
     studyRepository = _MockStudyRepository();
     reminderRepository = _MockReminderRepository();
@@ -57,10 +72,14 @@ void main() {
     when(() => userRepository.clear()).thenAnswer((_) async {});
   });
 
-  tearDown(() => count.close());
+  tearDown(() async {
+    await count.close();
+    await account.close();
+  });
 
   AccountCubit build() => AccountCubit(
     userRepository: userRepository,
+    authRepository: authRepository,
     conversationRepository: conversationRepository,
     studyRepository: studyRepository,
     reminderRepository: reminderRepository,
@@ -125,7 +144,7 @@ void main() {
   );
 
   blocTest<AccountCubit, AccountState>(
-    'logout deletes the conversations, study data, paths, topics and reminders, then the user',
+    'logout deletes the conversations, study data, paths, topics and reminders, signs out, then deletes the user',
     build: build,
     seed: () => loaded,
     act: (cubit) => cubit.logout(),
@@ -140,6 +159,7 @@ void main() {
       () => topicRepository.clear(),
       () => reminderRepository.clear(),
       () => dailyGoalRepository.clear(),
+      () => authRepository.signOut(),
       () => userRepository.clear(),
     ]),
   );
@@ -170,4 +190,66 @@ void main() {
     },
     expect: () => <AccountState>[],
   );
+
+  group('accounts', () {
+    const methods = [SignInMethod.apple, SignInMethod.google];
+
+    setUp(() => when(() => authRepository.methods).thenReturn(methods));
+
+    blocTest<AccountCubit, AccountState>(
+      'offers the methods, and load follows the account',
+      build: build,
+      act: (cubit) async {
+        cubit.load();
+        await Future<void>.delayed(Duration.zero);
+        account.add(john);
+      },
+      expect: () => [
+        const AccountState(signInMethods: methods, conversationCount: 3),
+        const AccountState(
+          signInMethods: methods,
+          conversationCount: 3,
+          account: john,
+        ),
+      ],
+    );
+
+    blocTest<AccountCubit, AccountState>(
+      'signIn shows which method is going, then goes back to idle',
+      setUp: () => when(
+        () => authRepository.signIn(SignInMethod.google),
+      ).thenAnswer((_) async => john),
+      build: build,
+      seed: () => loaded,
+      act: (cubit) => cubit.signIn(SignInMethod.google),
+      expect: () => [
+        loaded.copyWith(
+          status: AccountStatus.signingIn,
+          signingInWith: SignInMethod.google,
+        ),
+        loaded,
+      ],
+    );
+
+    blocTest<AccountCubit, AccountState>(
+      'a failed sign-in says why',
+      setUp: () => when(
+        () => authRepository.signIn(SignInMethod.apple),
+      ).thenThrow(const SignInException(SignInFailure.unavailable)),
+      build: build,
+      seed: () => loaded,
+      act: (cubit) => cubit.signIn(SignInMethod.apple),
+      expect: () => [
+        loaded.copyWith(
+          status: AccountStatus.signingIn,
+          signingInWith: SignInMethod.apple,
+        ),
+        loaded.copyWith(
+          status: AccountStatus.signInFailed,
+          signInFailure: SignInFailure.unavailable,
+        ),
+      ],
+      errors: () => [isA<SignInException>()],
+    );
+  });
 }
