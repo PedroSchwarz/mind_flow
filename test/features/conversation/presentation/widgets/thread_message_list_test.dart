@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindflow/features/conversation/data/models/answer_insights.dart';
+import 'package:mindflow/features/conversation/data/models/attachment.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_message.dart';
 import 'package:mindflow/features/conversation/domain/enums/message_role.dart';
 import 'package:mindflow/features/conversation/presentation/widgets/thread_message_list.dart';
@@ -29,7 +30,8 @@ void main() {
     WidgetTester tester, {
     List<ConversationMessage>? thread,
     String? pending,
-    Uint8List? pendingPhoto,
+    Attachment? pendingAttachment,
+    Map<String, Attachment> attachments = const {},
     String partialAnswer = '',
     bool isWritingNotes = false,
     ValueChanged<String>? onFollowUp,
@@ -42,7 +44,8 @@ void main() {
           body: ThreadMessageList(
             messages: thread ?? messages,
             pending: pending,
-            pendingPhoto: pendingPhoto,
+            pendingAttachment: pendingAttachment,
+            attachments: attachments,
             partialAnswer: partialAnswer,
             isWritingNotes: isWritingNotes,
             onFollowUp: onFollowUp ?? (_) {},
@@ -132,12 +135,19 @@ void main() {
     );
 
     testWidgets('shows the photo while its subject is named', (tester) async {
-      await pump(tester, thread: const [], pending: '', pendingPhoto: photo);
-
-      expect(
-        find.bySemanticsLabel('The photo this lesson is about'),
-        findsOneWidget,
+      await pump(
+        tester,
+        thread: const [],
+        pending: '',
+        pendingAttachment: Attachment(
+          bytes: photo,
+          mimeType: 'image/png',
+          name: 'photo.png',
+          language: 'en',
+        ),
       );
+
+      expect(find.bySemanticsLabel('Attached photo'), findsOneWidget);
       // No empty question bubble under it.
       expect(find.byType(SelectableText), findsNothing);
     });
@@ -147,11 +157,38 @@ void main() {
         tester,
         thread: const [],
         pending: 'The water cycle',
-        pendingPhoto: photo,
+        pendingAttachment: Attachment(
+          bytes: photo,
+          mimeType: 'image/png',
+          name: 'photo.png',
+          language: 'en',
+        ),
       );
 
       expect(find.byType(Image), findsOneWidget);
       expect(find.text('The water cycle'), findsOneWidget);
     });
+  });
+
+  testWidgets('a PDF sent earlier shows by its name, over its question', (
+    tester,
+  ) async {
+    final pdf = Attachment(
+      bytes: Uint8List.fromList([1]),
+      mimeType: Attachment.pdfType,
+      name: 'chapter-3.pdf',
+      language: 'en',
+    );
+    // The latest question: the list opens at the bottom.
+    final ConversationMessage question = messages[28];
+    await pump(tester, attachments: {question.id: pdf});
+
+    expect(find.text('chapter-3.pdf'), findsOneWidget);
+    // Shown, not waiting to be sent: it can't be taken off.
+    expect(find.byTooltip('Remove attachment'), findsNothing);
+    expect(
+      tester.getTopLeft(find.text('chapter-3.pdf')).dy,
+      lessThan(tester.getTopLeft(find.text(question.text)).dy),
+    );
   });
 }

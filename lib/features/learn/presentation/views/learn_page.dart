@@ -1,19 +1,19 @@
 import 'dart:async';
-import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:mindflow/app/design_system/design_system.dart';
 import 'package:mindflow/app/locator/locator.dart';
+import 'package:mindflow/features/conversation/data/models/attachment.dart';
 import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_summary.dart';
-import 'package:mindflow/features/conversation/data/models/lesson_photo.dart';
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
 import 'package:mindflow/features/conversation/domain/enums/practice_language.dart';
 import 'package:mindflow/features/conversation/presentation/views/conversation_thread_page.dart';
+import 'package:mindflow/features/conversation/presentation/widgets/attachment_chip.dart';
+import 'package:mindflow/features/conversation/presentation/widgets/attachment_picker.dart';
 import 'package:mindflow/features/conversation/presentation/widgets/conversation_dismissible.dart';
 import 'package:mindflow/features/history/presentation/widgets/history_conversation_list.dart';
 import 'package:mindflow/features/home/presentation/widgets/conversation_history.dart';
@@ -22,7 +22,6 @@ import 'package:mindflow/features/learn/presentation/bloc/learn_cubit.dart';
 import 'package:mindflow/features/learn/presentation/widgets/language_path_card.dart';
 import 'package:mindflow/features/learn/presentation/widgets/level_selector.dart';
 import 'package:mindflow/features/learn/presentation/widgets/level_suggestion.dart';
-import 'package:mindflow/features/learn/presentation/widgets/photo_source_sheet.dart';
 import 'package:mindflow/features/paths/data/models/learning_path.dart';
 import 'package:mindflow/features/paths/presentation/views/path_page.dart';
 import 'package:mindflow/features/paths/presentation/widgets/path_card.dart';
@@ -49,7 +48,6 @@ class _LearnPageState extends State<LearnPage> {
 
   /// Owned here so the field can be cleared when a lesson starts.
   final TextEditingController _topicController = TextEditingController();
-  final ImagePicker _picker = ImagePicker();
 
   @override
   void initState() {
@@ -77,7 +75,7 @@ class _LearnPageState extends State<LearnPage> {
   }
 
   void _planPath() {
-    if (!_cubit.state.canStart) return;
+    if (!_cubit.state.canPlanPath) return;
     FocusManager.instance.primaryFocus?.unfocus();
     unawaited(
       context.pushNamed<void>(
@@ -113,63 +111,6 @@ class _LearnPageState extends State<LearnPage> {
           practiceLanguage: language,
         ),
       ),
-    );
-  }
-
-  /// A lesson on a photo taken or picked. What's typed, if anything, says
-  /// what to learn about it; otherwise the photo's subject is the topic.
-  Future<void> _lessonFromPhoto() async {
-    FocusManager.instance.primaryFocus?.unfocus();
-    // Desktops have no camera to offer: straight to the files.
-    final ImageSource? source = _picker.supportsImageSource(ImageSource.camera)
-        ? await showPhotoSourceSheet(context)
-        : ImageSource.gallery;
-    if (source == null || !mounted) return;
-    final LessonPhoto? photo;
-    try {
-      photo = await _pickPhoto(source);
-    } on Exception catch (e, st) {
-      // Camera access refused, or a file that couldn't be read.
-      log("Couldn't open the photo", error: e, stackTrace: st, name: 'Learn');
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(context.l10n.learnPhotoError)));
-      return;
-    }
-    if (photo == null || !mounted) return;
-    unawaited(
-      context.pushNamed<void>(
-        ConversationThreadPage.lessonRouteName,
-        extra: _cubit.state.lesson.copyWith(photo: photo),
-      ),
-    );
-    _cubit.lessonStarted();
-  }
-
-  /// `null` when the learner backs out.
-  Future<LessonPhoto?> _pickPhoto(ImageSource source) async {
-    final String language = Localizations.localeOf(context).toLanguageTag();
-    // Plenty to read a page from, and a fraction of a camera photo's size.
-    final XFile? file = await _picker.pickImage(
-      source: source,
-      maxWidth: 1600,
-      maxHeight: 1600,
-      imageQuality: 85,
-    );
-    if (file == null) return null;
-    final String path = file.path.toLowerCase();
-    return LessonPhoto(
-      bytes: await file.readAsBytes(),
-      mimeType:
-          file.mimeType ??
-          switch (path) {
-            _ when path.endsWith('.png') => 'image/png',
-            _ when path.endsWith('.webp') => 'image/webp',
-            _ when path.endsWith('.heic') => 'image/heic',
-            _ => 'image/jpeg',
-          },
-      describeIn: language,
     );
   }
 
@@ -217,6 +158,29 @@ class _LearnPageState extends State<LearnPage> {
           maxLines: 4,
           textCapitalization: TextCapitalization.sentences,
           textInputAction: TextInputAction.go,
+          suffix: AttachButton(onPicked: _cubit.attachmentChanged),
+        ),
+      ),
+    ),
+    BlocSelector<LearnCubit, LearnState, Attachment?>(
+      bloc: _cubit,
+      selector: (state) => state.attachment,
+      builder: (context, attachment) => SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+        sliver: SliverToBoxAdapter(
+          child: switch (attachment) {
+            final Attachment attachment => Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.md),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: AttachmentChip(
+                  attachment: attachment,
+                  onRemove: () => _cubit.attachmentChanged(null),
+                ),
+              ),
+            ),
+            null => const SizedBox.shrink(),
+          },
         ),
       ),
     ),
@@ -285,14 +249,19 @@ class _LearnPageState extends State<LearnPage> {
                 LevelSelector(selected: level, onChanged: _cubit.levelChanged),
           ),
           const Gap(AppSpacing.xxxl),
-          BlocSelector<LearnCubit, LearnState, bool>(
+          BlocSelector<
+            LearnCubit,
+            LearnState,
+            ({bool canStart, bool canPlanPath})
+          >(
             bloc: _cubit,
-            selector: (state) => state.canStart,
-            builder: (context, canStart) => Column(
+            selector: (state) =>
+                (canStart: state.canStart, canPlanPath: state.canPlanPath),
+            builder: (context, buttons) => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AppButton(
-                  onPressed: canStart ? _start : null,
+                  onPressed: buttons.canStart ? _start : null,
                   icon: AppIcons.school,
                   label: l10n.learnStart,
                   expand: true,
@@ -300,23 +269,16 @@ class _LearnPageState extends State<LearnPage> {
                 const Gap(AppSpacing.md),
                 // The topic as several lessons in order instead of
                 // one.
+                // Planned from a goal in words, so not with an attachment.
                 AppButton.tonal(
-                  onPressed: canStart ? _planPath : null,
+                  onPressed: buttons.canPlanPath ? _planPath : null,
                   icon: AppIcons.route,
                   label: l10n.learnPlanPath,
                   expand: true,
                 ),
-                const Gap(AppSpacing.md),
-                // Needs no topic: the photo can be it.
-                AppButton.outlined(
-                  onPressed: () => unawaited(_lessonFromPhoto()),
-                  icon: AppIcons.photoCamera,
-                  label: l10n.learnFromPhoto,
-                  expand: true,
-                ),
                 AnimatedSize(
                   duration: const Duration(milliseconds: 150),
-                  child: canStart
+                  child: buttons.canStart
                       ? const SizedBox(width: double.infinity)
                       : Padding(
                           padding: const EdgeInsets.only(top: AppSpacing.md),

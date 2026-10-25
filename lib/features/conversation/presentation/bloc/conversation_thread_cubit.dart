@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:mindflow/features/conversation/data/exceptions/question_exception.dart';
+import 'package:mindflow/features/conversation/data/models/attachment.dart';
 import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_thread.dart';
 import 'package:mindflow/features/conversation/data/models/lesson_request.dart';
@@ -53,8 +54,8 @@ class ConversationThreadCubit extends Cubit<ConversationThreadState> {
   }
 
   /// Writes the lesson's first answer, saves it as a conversation and then
-  /// follows that conversation. A lesson on a photo with nothing typed
-  /// first gets its topic from the photo.
+  /// follows that conversation. A lesson on an attachment with nothing
+  /// typed first gets its topic from the attachment.
   Future<void> startLesson(LessonRequest request) async {
     if (_conversationId != null || state.isSending) return;
     var lesson = request;
@@ -64,6 +65,7 @@ class ConversationThreadCubit extends Cubit<ConversationThreadState> {
         isLoaded: true,
         lesson: lesson,
         pending: lesson.topic,
+        sendingAttachment: lesson.attachment,
         partialAnswer: '',
         failure: null,
       ),
@@ -71,8 +73,11 @@ class ConversationThreadCubit extends Cubit<ConversationThreadState> {
 
     final Conversation conversation;
     try {
-      if (lesson.photo case final photo? when lesson.topic.trim().isEmpty) {
-        final String topic = await _conversationRepository.namePhoto(photo);
+      if (lesson.attachment case final attachment?
+          when lesson.topic.trim().isEmpty) {
+        final String topic = await _conversationRepository.nameAttachment(
+          attachment,
+        );
         if (isClosed) return;
         // Kept on the lesson, so a retry doesn't name it again.
         lesson = lesson.copyWith(topic: topic);
@@ -84,7 +89,7 @@ class ConversationThreadCubit extends Cubit<ConversationThreadState> {
         level: lesson.level,
         curriculum: lesson.curriculum,
         practiceLanguage: lesson.practiceLanguage,
-        photo: lesson.photo,
+        attachment: lesson.attachment,
         onPartial: _onPartial,
       );
       if (isClosed) return;
@@ -115,8 +120,14 @@ class ConversationThreadCubit extends Cubit<ConversationThreadState> {
       state.copyWith(
         thread: ConversationThread(conversation: conversation, replies: []),
         pending: null,
+        sendingAttachment: null,
         partialAnswer: '',
         lesson: null,
+        // The opening question shows it while the thread stays open.
+        sent: {
+          if (lesson.attachment case final Attachment attachment)
+            '${conversation.id}-question': attachment,
+        },
       ),
     );
     open(conversation.id);
@@ -125,61 +136,111 @@ class ConversationThreadCubit extends Cubit<ConversationThreadState> {
 
   void _failLesson(QuestionFailure failure) {
     if (isClosed) return;
-    emit(state.copyWith(pending: null, partialAnswer: '', failure: failure));
+    emit(
+      state.copyWith(
+        pending: null,
+        sendingAttachment: null,
+        partialAnswer: '',
+        failure: failure,
+      ),
+    );
   }
 
   void draftChanged(String draft) {
     emit(state.copyWith(draft: draft));
   }
 
-  /// Sends what's in the composer.
+  /// Puts [attachment] in the composer, or takes it off with `null`.
+  void attachmentChanged(Attachment? attachment) {
+    emit(state.copyWith(attachment: attachment));
+  }
+
+  /// Sends what's in the composer: the text, the attachment or both.
   Future<void> send() async {
     if (!state.canSend) return;
-    await _reply(state.draft.trim(), draft: '');
+    await _reply(
+      state.draft.trim(),
+      attachment: state.attachment,
+      draft: '',
+      composerAttachment: null,
+    );
   }
 
   /// Sends [question], e.g. a suggested follow-up, leaving the composer as
   /// it is.
   Future<void> askFollowUp(String question) async {
     if (state.thread == null || state.isSending) return;
-    await _reply(question.trim(), draft: state.draft);
+    await _reply(
+      question.trim(),
+      draft: state.draft,
+      composerAttachment: state.attachment,
+    );
   }
 
-  /// Sends [text], with [draft] left in the composer.
-  Future<void> _reply(String text, {required String draft}) async {
+  /// Sends [text] with [attachment], leaving [draft] and
+  /// [composerAttachment] in the composer. With only an attachment, its
+  /// subject is named first, as the question.
+  Future<void> _reply(
+    String text, {
+    required String draft,
+    required Attachment? composerAttachment,
+    Attachment? attachment,
+  }) async {
     final String? conversationId = _conversationId;
-    if (conversationId == null || text.isEmpty) return;
+    if (conversationId == null || (text.isEmpty && attachment == null)) {
+      return;
+    }
 
     emit(
       state.copyWith(
         draft: draft,
+        attachment: composerAttachment,
         pending: text,
+        sendingAttachment: attachment,
         partialAnswer: '',
         failure: null,
       ),
     );
 
     final ConversationThread thread;
+    var question = text;
     try {
+      if (attachment != null && question.isEmpty) {
+        question = await _conversationRepository.nameAttachment(attachment);
+        if (isClosed) return;
+        emit(state.copyWith(pending: question));
+      }
       thread = await _conversationRepository.reply(
         conversationId,
-        text,
+        question,
+        attachment: attachment,
         onPartial: _onPartial,
       );
     } on QuestionException catch (e, st) {
       addError(e, st);
-      _restore(text, e.failure);
+      _restore(text, attachment, e.failure);
       return;
     } on Exception catch (e, st) {
       addError(e, st);
-      _restore(text, .unknown);
+      _restore(text, attachment, .unknown);
       return;
     }
 
     if (isClosed) return;
+    // The question just stored, to show the attachment on while the thread
+    // stays open.
+    final String questionId = thread.replies[thread.replies.length - 2].id;
     // Together, so the pending bubble is replaced by the stored messages in
     // one frame. The database stream then emits the same thread: a no-op.
-    emit(state.copyWith(thread: thread, pending: null, partialAnswer: ''));
+    emit(
+      state.copyWith(
+        thread: thread,
+        pending: null,
+        sendingAttachment: null,
+        partialAnswer: '',
+        sent: {...state.sent, questionId: ?attachment},
+      ),
+    );
     await _writeNotes();
   }
 
@@ -188,14 +249,16 @@ class ConversationThreadCubit extends Cubit<ConversationThreadState> {
     emit(state.copyWith(partialAnswer: answer));
   }
 
-  /// Gives the failed message back to the composer.
-  void _restore(String text, QuestionFailure failure) {
+  /// Gives the failed message back to the composer, with its attachment.
+  void _restore(String text, Attachment? attachment, QuestionFailure failure) {
     if (isClosed) return;
     emit(
       state.copyWith(
         pending: null,
+        sendingAttachment: null,
         partialAnswer: '',
         draft: text,
+        attachment: attachment ?? state.attachment,
         failure: failure,
       ),
     );

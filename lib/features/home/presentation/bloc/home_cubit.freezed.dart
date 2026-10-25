@@ -527,7 +527,8 @@ as QuestionFailure,
 /// @nodoc
 mixin _$HomeState {
 
- String get question; User? get user; AnswerState get answer; UserInterest? get selectedInterest;/// Most recent conversations for [selectedInterest] (all interests when
+ String get question; User? get user; AnswerState get answer; UserInterest? get selectedInterest;/// A photo or PDF to ask about, sent with [question].
+ Attachment? get attachment;/// Most recent conversations for [selectedInterest] (all interests when
 /// it's `null`). `null` until the first rows are read from the database.
  List<Conversation>? get history;
 /// Create a copy of HomeState
@@ -540,16 +541,16 @@ $HomeStateCopyWith<HomeState> get copyWith => _$HomeStateCopyWithImpl<HomeState>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeState&&(identical(other.question, question) || other.question == question)&&(identical(other.user, user) || other.user == user)&&(identical(other.answer, answer) || other.answer == answer)&&(identical(other.selectedInterest, selectedInterest) || other.selectedInterest == selectedInterest)&&const DeepCollectionEquality().equals(other.history, history));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeState&&(identical(other.question, question) || other.question == question)&&(identical(other.user, user) || other.user == user)&&(identical(other.answer, answer) || other.answer == answer)&&(identical(other.selectedInterest, selectedInterest) || other.selectedInterest == selectedInterest)&&(identical(other.attachment, attachment) || other.attachment == attachment)&&const DeepCollectionEquality().equals(other.history, history));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,question,user,answer,selectedInterest,const DeepCollectionEquality().hash(history));
+int get hashCode => Object.hash(runtimeType,question,user,answer,selectedInterest,attachment,const DeepCollectionEquality().hash(history));
 
 @override
 String toString() {
-  return 'HomeState(question: $question, user: $user, answer: $answer, selectedInterest: $selectedInterest, history: $history)';
+  return 'HomeState(question: $question, user: $user, answer: $answer, selectedInterest: $selectedInterest, attachment: $attachment, history: $history)';
 }
 
 
@@ -560,11 +561,11 @@ abstract mixin class $HomeStateCopyWith<$Res>  {
   factory $HomeStateCopyWith(HomeState value, $Res Function(HomeState) _then) = _$HomeStateCopyWithImpl;
 @useResult
 $Res call({
- String question, User? user, AnswerState answer, UserInterest? selectedInterest, List<Conversation>? history
+ String question, User? user, AnswerState answer, UserInterest? selectedInterest, Attachment? attachment, List<Conversation>? history
 });
 
 
-$UserCopyWith<$Res>? get user;$AnswerStateCopyWith<$Res> get answer;
+$UserCopyWith<$Res>? get user;$AnswerStateCopyWith<$Res> get answer;$AttachmentCopyWith<$Res>? get attachment;
 
 }
 /// @nodoc
@@ -577,13 +578,14 @@ class _$HomeStateCopyWithImpl<$Res>
 
 /// Create a copy of HomeState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? question = null,Object? user = freezed,Object? answer = null,Object? selectedInterest = freezed,Object? history = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? question = null,Object? user = freezed,Object? answer = null,Object? selectedInterest = freezed,Object? attachment = freezed,Object? history = freezed,}) {
   return _then(_self.copyWith(
 question: null == question ? _self.question : question // ignore: cast_nullable_to_non_nullable
 as String,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
 as User?,answer: null == answer ? _self.answer : answer // ignore: cast_nullable_to_non_nullable
 as AnswerState,selectedInterest: freezed == selectedInterest ? _self.selectedInterest : selectedInterest // ignore: cast_nullable_to_non_nullable
-as UserInterest?,history: freezed == history ? _self.history : history // ignore: cast_nullable_to_non_nullable
+as UserInterest?,attachment: freezed == attachment ? _self.attachment : attachment // ignore: cast_nullable_to_non_nullable
+as Attachment?,history: freezed == history ? _self.history : history // ignore: cast_nullable_to_non_nullable
 as List<Conversation>?,
   ));
 }
@@ -607,6 +609,18 @@ $AnswerStateCopyWith<$Res> get answer {
   
   return $AnswerStateCopyWith<$Res>(_self.answer, (value) {
     return _then(_self.copyWith(answer: value));
+  });
+}/// Create a copy of HomeState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AttachmentCopyWith<$Res>? get attachment {
+    if (_self.attachment == null) {
+    return null;
+  }
+
+  return $AttachmentCopyWith<$Res>(_self.attachment!, (value) {
+    return _then(_self.copyWith(attachment: value));
   });
 }
 }
@@ -690,10 +704,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String question,  User? user,  AnswerState answer,  UserInterest? selectedInterest,  List<Conversation>? history)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String question,  User? user,  AnswerState answer,  UserInterest? selectedInterest,  Attachment? attachment,  List<Conversation>? history)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _HomeState() when $default != null:
-return $default(_that.question,_that.user,_that.answer,_that.selectedInterest,_that.history);case _:
+return $default(_that.question,_that.user,_that.answer,_that.selectedInterest,_that.attachment,_that.history);case _:
   return orElse();
 
 }
@@ -711,10 +725,10 @@ return $default(_that.question,_that.user,_that.answer,_that.selectedInterest,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String question,  User? user,  AnswerState answer,  UserInterest? selectedInterest,  List<Conversation>? history)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String question,  User? user,  AnswerState answer,  UserInterest? selectedInterest,  Attachment? attachment,  List<Conversation>? history)  $default,) {final _that = this;
 switch (_that) {
 case _HomeState():
-return $default(_that.question,_that.user,_that.answer,_that.selectedInterest,_that.history);case _:
+return $default(_that.question,_that.user,_that.answer,_that.selectedInterest,_that.attachment,_that.history);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -731,10 +745,10 @@ return $default(_that.question,_that.user,_that.answer,_that.selectedInterest,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String question,  User? user,  AnswerState answer,  UserInterest? selectedInterest,  List<Conversation>? history)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String question,  User? user,  AnswerState answer,  UserInterest? selectedInterest,  Attachment? attachment,  List<Conversation>? history)?  $default,) {final _that = this;
 switch (_that) {
 case _HomeState() when $default != null:
-return $default(_that.question,_that.user,_that.answer,_that.selectedInterest,_that.history);case _:
+return $default(_that.question,_that.user,_that.answer,_that.selectedInterest,_that.attachment,_that.history);case _:
   return null;
 
 }
@@ -746,13 +760,15 @@ return $default(_that.question,_that.user,_that.answer,_that.selectedInterest,_t
 
 
 class _HomeState extends HomeState {
-  const _HomeState({required this.question, required this.user, required this.answer, this.selectedInterest, final  List<Conversation>? history}): _history = history,super._();
+  const _HomeState({required this.question, required this.user, required this.answer, this.selectedInterest, this.attachment, final  List<Conversation>? history}): _history = history,super._();
   
 
 @override final  String question;
 @override final  User? user;
 @override final  AnswerState answer;
 @override final  UserInterest? selectedInterest;
+/// A photo or PDF to ask about, sent with [question].
+@override final  Attachment? attachment;
 /// Most recent conversations for [selectedInterest] (all interests when
 /// it's `null`). `null` until the first rows are read from the database.
  final  List<Conversation>? _history;
@@ -777,16 +793,16 @@ _$HomeStateCopyWith<_HomeState> get copyWith => __$HomeStateCopyWithImpl<_HomeSt
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeState&&(identical(other.question, question) || other.question == question)&&(identical(other.user, user) || other.user == user)&&(identical(other.answer, answer) || other.answer == answer)&&(identical(other.selectedInterest, selectedInterest) || other.selectedInterest == selectedInterest)&&const DeepCollectionEquality().equals(other._history, _history));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeState&&(identical(other.question, question) || other.question == question)&&(identical(other.user, user) || other.user == user)&&(identical(other.answer, answer) || other.answer == answer)&&(identical(other.selectedInterest, selectedInterest) || other.selectedInterest == selectedInterest)&&(identical(other.attachment, attachment) || other.attachment == attachment)&&const DeepCollectionEquality().equals(other._history, _history));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,question,user,answer,selectedInterest,const DeepCollectionEquality().hash(_history));
+int get hashCode => Object.hash(runtimeType,question,user,answer,selectedInterest,attachment,const DeepCollectionEquality().hash(_history));
 
 @override
 String toString() {
-  return 'HomeState(question: $question, user: $user, answer: $answer, selectedInterest: $selectedInterest, history: $history)';
+  return 'HomeState(question: $question, user: $user, answer: $answer, selectedInterest: $selectedInterest, attachment: $attachment, history: $history)';
 }
 
 
@@ -797,11 +813,11 @@ abstract mixin class _$HomeStateCopyWith<$Res> implements $HomeStateCopyWith<$Re
   factory _$HomeStateCopyWith(_HomeState value, $Res Function(_HomeState) _then) = __$HomeStateCopyWithImpl;
 @override @useResult
 $Res call({
- String question, User? user, AnswerState answer, UserInterest? selectedInterest, List<Conversation>? history
+ String question, User? user, AnswerState answer, UserInterest? selectedInterest, Attachment? attachment, List<Conversation>? history
 });
 
 
-@override $UserCopyWith<$Res>? get user;@override $AnswerStateCopyWith<$Res> get answer;
+@override $UserCopyWith<$Res>? get user;@override $AnswerStateCopyWith<$Res> get answer;@override $AttachmentCopyWith<$Res>? get attachment;
 
 }
 /// @nodoc
@@ -814,13 +830,14 @@ class __$HomeStateCopyWithImpl<$Res>
 
 /// Create a copy of HomeState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? question = null,Object? user = freezed,Object? answer = null,Object? selectedInterest = freezed,Object? history = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? question = null,Object? user = freezed,Object? answer = null,Object? selectedInterest = freezed,Object? attachment = freezed,Object? history = freezed,}) {
   return _then(_HomeState(
 question: null == question ? _self.question : question // ignore: cast_nullable_to_non_nullable
 as String,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
 as User?,answer: null == answer ? _self.answer : answer // ignore: cast_nullable_to_non_nullable
 as AnswerState,selectedInterest: freezed == selectedInterest ? _self.selectedInterest : selectedInterest // ignore: cast_nullable_to_non_nullable
-as UserInterest?,history: freezed == history ? _self._history : history // ignore: cast_nullable_to_non_nullable
+as UserInterest?,attachment: freezed == attachment ? _self.attachment : attachment // ignore: cast_nullable_to_non_nullable
+as Attachment?,history: freezed == history ? _self._history : history // ignore: cast_nullable_to_non_nullable
 as List<Conversation>?,
   ));
 }
@@ -845,6 +862,18 @@ $AnswerStateCopyWith<$Res> get answer {
   
   return $AnswerStateCopyWith<$Res>(_self.answer, (value) {
     return _then(_self.copyWith(answer: value));
+  });
+}/// Create a copy of HomeState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AttachmentCopyWith<$Res>? get attachment {
+    if (_self.attachment == null) {
+    return null;
+  }
+
+  return $AttachmentCopyWith<$Res>(_self.attachment!, (value) {
+    return _then(_self.copyWith(attachment: value));
   });
 }
 }

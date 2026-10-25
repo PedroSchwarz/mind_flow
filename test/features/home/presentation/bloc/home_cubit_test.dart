@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindflow/features/conversation/data/exceptions/question_exception.dart';
 import 'package:mindflow/features/conversation/data/models/answer_insights.dart';
+import 'package:mindflow/features/conversation/data/models/attachment.dart';
 import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_message.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_thread.dart';
@@ -89,7 +91,12 @@ void main() {
     followUps: ['Next?'],
   );
 
-  setUpAll(() => registerFallbackValue(UserInterest.music));
+  setUpAll(() {
+    registerFallbackValue(UserInterest.music);
+    registerFallbackValue(
+      Attachment(bytes: Uint8List(0), mimeType: '', name: '', language: ''),
+    );
+  });
 
   setUp(() {
     userRepository = _MockUserRepository();
@@ -573,6 +580,71 @@ void main() {
         ),
       ),
     );
+
+    group('with an attachment', () {
+      final photo = Attachment(
+        bytes: Uint8List.fromList([1]),
+        mimeType: 'image/jpeg',
+        name: 'photo.jpg',
+        language: 'en',
+      );
+
+      setUp(() {
+        when(
+          () => conversationRepository.generateAnswer(
+            any(),
+            interest: any(named: 'interest'),
+            attachment: any(named: 'attachment'),
+            onPartial: any(named: 'onPartial'),
+          ),
+        ).thenAnswer((_) async => 'A heron.');
+        when(
+          () => conversationRepository.save(
+            question: any(named: 'question'),
+            answer: any(named: 'answer'),
+            interest: any(named: 'interest'),
+          ),
+        ).thenAnswer((_) async => throw Exception('not needed here'));
+      });
+
+      test('can be asked about with nothing typed', () {
+        expect(idle.copyWith(attachment: photo).canSubmit, isTrue);
+      });
+
+      blocTest<HomeCubit, HomeState>(
+        'alone, is named first and sent with the question',
+        setUp: () => when(
+          () => conversationRepository.nameAttachment(photo),
+        ).thenAnswer((_) async => 'A grey bird'),
+        build: buildCubit,
+        seed: () => idle.copyWith(attachment: photo),
+        act: (cubit) => cubit.submit(),
+        errors: () => [isA<Exception>()],
+        verify: (cubit) {
+          verify(
+            () => conversationRepository.generateAnswer(
+              'A grey bird',
+              interest: any(named: 'interest'),
+              attachment: photo,
+              onPartial: any(named: 'onPartial'),
+            ),
+          ).called(1);
+          // Answered: the field is ready for the next question.
+          expect(cubit.state.attachment, isNull);
+          expect(cubit.state.answer, const AnswerState.success('A heron.'));
+        },
+      );
+
+      blocTest<HomeCubit, HomeState>(
+        "with a question, isn't named",
+        build: buildCubit,
+        seed: () => idle.copyWith(question: 'What bird?', attachment: photo),
+        act: (cubit) => cubit.submit(),
+        errors: () => [isA<Exception>()],
+        verify: (_) =>
+            verifyNever(() => conversationRepository.nameAttachment(any())),
+      );
+    });
 
     blocTest<HomeCubit, HomeState>(
       'asks about the selected interest and saves the conversation',

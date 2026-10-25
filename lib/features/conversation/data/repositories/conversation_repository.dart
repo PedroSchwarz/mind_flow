@@ -7,11 +7,11 @@ import 'package:genkit/genkit.dart';
 import 'package:genkit_google_genai/genkit_google_genai.dart';
 import 'package:mindflow/features/conversation/data/exceptions/question_exception.dart';
 import 'package:mindflow/features/conversation/data/models/answer_insights.dart';
+import 'package:mindflow/features/conversation/data/models/attachment.dart';
 import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_message.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_summary.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_thread.dart';
-import 'package:mindflow/features/conversation/data/models/lesson_photo.dart';
 import 'package:mindflow/features/conversation/data/stores/conversations_store.dart';
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
 import 'package:mindflow/features/conversation/domain/enums/message_role.dart';
@@ -98,7 +98,7 @@ class ConversationRepository {
   /// [level] the answer is a lesson at that level; without one it's a quick,
   /// direct answer. [curriculum] places a lesson within a learning path.
   /// With [practiceLanguage], phrases in it are marked to be heard and said.
-  /// With [photo], the answer teaches from it. [onPartial] follows the
+  /// With [attachment], the answer works from it. [onPartial] follows the
   /// answer while it's written.
   Future<String> generateAnswer(
     String question, {
@@ -106,7 +106,7 @@ class ConversationRepository {
     LearningLevel? level,
     String? curriculum,
     PracticeLanguage? practiceLanguage,
-    LessonPhoto? photo,
+    Attachment? attachment,
     PartialAnswerCallback? onPartial,
   }) {
     return _generate(
@@ -115,21 +115,21 @@ class ConversationRepository {
       level: level,
       curriculum: curriculum,
       practiceLanguage: practiceLanguage,
-      photo: photo,
+      attachment: attachment,
       onPartial: onPartial,
     );
   }
 
-  /// Names what [photo] shows, as a lesson topic: a short title in the
-  /// app's language.
+  /// Names what [attachment] is about, as a question or lesson topic: a
+  /// short title in its language. For an attachment sent with nothing typed.
   ///
   /// Throws a [QuestionException] when it can't.
-  Future<String> namePhoto(LessonPhoto photo) async {
+  Future<String> nameAttachment(Attachment attachment) async {
     final GenerateResponseHelper<dynamic> response = await guardModelCall(
       () => _genkit.generate(
         model: googleAI.gemini(_model),
-        system: _photoTopicPrompt(photo.describeIn),
-        promptParts: [_mediaPart(photo)],
+        system: _attachmentTopicPrompt(attachment.language),
+        promptParts: [_mediaPart(attachment)],
         use: [retry(maxRetries: 3)],
       ),
     );
@@ -164,6 +164,7 @@ class ConversationRepository {
   }
 
   /// Sends [text] with the whole thread as context and stores the exchange.
+  /// [attachment] goes with [text] only: the stored question is the text.
   /// [onPartial] follows the answer while it's written.
   ///
   /// Returns the thread including the new messages. Nothing is stored when
@@ -171,6 +172,7 @@ class ConversationRepository {
   Future<ConversationThread> reply(
     String conversationId,
     String text, {
+    Attachment? attachment,
     PartialAnswerCallback? onPartial,
   }) async {
     final ConversationThread? thread = await watchThread(conversationId).first;
@@ -202,6 +204,7 @@ class ConversationRepository {
       interest: thread.conversation.interest,
       level: thread.conversation.level,
       practiceLanguage: thread.conversation.practiceLanguage,
+      attachment: attachment,
       onPartial: onPartial,
     );
     final reply = ConversationMessage(
@@ -382,7 +385,7 @@ class ConversationRepository {
     String? system,
     String? curriculum,
     PracticeLanguage? practiceLanguage,
-    LessonPhoto? photo,
+    Attachment? attachment,
     List<Message>? history,
     PartialAnswerCallback? onPartial,
   }) async {
@@ -398,13 +401,13 @@ class ConversationRepository {
               ),
               ?curriculum,
               if (practiceLanguage != null) _practicePrompt(practiceLanguage),
-              if (photo != null) _photoPrompt,
+              if (attachment != null) _attachmentPrompt,
             ].join(' '),
         messages: history,
-        prompt: photo == null ? prompt : null,
-        promptParts: photo == null
+        prompt: attachment == null ? prompt : null,
+        promptParts: attachment == null
             ? null
-            : [TextPart(text: prompt), _mediaPart(photo)],
+            : [TextPart(text: prompt), _mediaPart(attachment)],
         use: [retry(maxRetries: 3)],
         onChunk: onPartial == null
             ? null
@@ -589,25 +592,28 @@ class ConversationRepository {
         'outside it. Include a few short phrases to practice saying aloud.';
   }
 
-  static MediaPart _mediaPart(LessonPhoto photo) => MediaPart(
+  static MediaPart _mediaPart(Attachment attachment) => MediaPart(
     media: Media(
-      contentType: photo.mimeType,
-      url: 'data:${photo.mimeType};base64,${base64Encode(photo.bytes)}',
+      contentType: attachment.mimeType,
+      url:
+          'data:${attachment.mimeType};base64,'
+          '${base64Encode(attachment.bytes)}',
     ),
   );
 
-  static String _photoTopicPrompt(String language) =>
-      'A learner took or picked this photo to learn about what it shows. '
-      'Name it as a lesson topic: a short title of at most 8 words, in the '
-      'language $language. For a page, a diagram, an exercise or a sign, '
-      'name its subject; for an object, a place or a living thing, name '
-      'what it is. Reply with the title only.';
+  static String _attachmentTopicPrompt(String language) =>
+      'A learner sent this photo or document to learn about it. Name it as '
+      'a topic: a short title of at most 8 words, in the language '
+      '$language. For a page, a diagram, an exercise, a sign or a '
+      'document, name its subject; for an object, a place or a living '
+      'thing, name what it is. Reply with the title only.';
 
-  static const String _photoPrompt =
-      'The learner attached a photo: teach from it. Say briefly what it '
-      'shows, then explain it; for a page or an exercise, work through what '
-      "it's about rather than only repeating it. If part of it can't be "
-      'read, say so.';
+  static const String _attachmentPrompt =
+      'The learner attached a photo or document: work from it. Say briefly '
+      'what it shows or covers, then answer from it; for a page, an '
+      "exercise or a document, explain what it's about rather than only "
+      'repeating it, and focus on what the learner asked. If part of it '
+      "can't be read, say so.";
 
   static const String _formatting =
       'Format with Markdown (short paragraphs, lists, bold key terms) when '

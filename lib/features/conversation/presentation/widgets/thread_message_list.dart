@@ -1,13 +1,13 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:mindflow/app/design_system/design_system.dart';
 import 'package:mindflow/features/conversation/data/models/answer_insights.dart';
+import 'package:mindflow/features/conversation/data/models/attachment.dart';
 import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_message.dart';
 import 'package:mindflow/features/conversation/domain/enums/practice_language.dart';
 import 'package:mindflow/features/conversation/presentation/explain/widgets/explainable_markdown.dart';
+import 'package:mindflow/features/conversation/presentation/widgets/attachment_chip.dart';
 import 'package:mindflow/features/conversation/presentation/widgets/study_notes.dart';
 import 'package:mindflow/l10n/l10n.dart';
 import 'package:shimmer/shimmer.dart';
@@ -23,7 +23,8 @@ class ThreadMessageList extends StatelessWidget {
     this.conversation,
     this.practiceLanguage,
     this.pending,
-    this.pendingPhoto,
+    this.pendingAttachment,
+    this.attachments = const {},
     this.partialAnswer = '',
     this.isWritingNotes = false,
     this.insets = EdgeInsets.zero,
@@ -47,9 +48,12 @@ class ThreadMessageList extends StatelessWidget {
   /// until [partialAnswer] starts.
   final String? pending;
 
-  /// The photo a new lesson is about, shown above [pending]; empty
-  /// [pending] while its subject is being named.
-  final Uint8List? pendingPhoto;
+  /// The attachment sent with [pending], shown above it; empty [pending]
+  /// while its subject is being named.
+  final Attachment? pendingAttachment;
+
+  /// Attachments sent while the thread is open, by the id of their question.
+  final Map<String, Attachment> attachments;
 
   /// The answer to [pending] written so far.
   final String partialAnswer;
@@ -77,10 +81,10 @@ class ThreadMessageList extends StatelessWidget {
             practiceLanguage: practiceLanguage,
           ),
         if (pending.isNotEmpty) () => _QuestionBubble(text: pending),
-        if (pendingPhoto case final Uint8List photo?)
-          () => _PhotoBubble(photo: photo),
+        if (pendingAttachment case final Attachment attachment?)
+          () => _AttachmentBubble(attachment: attachment),
       ],
-      for (final ConversationMessage message in messages.reversed)
+      for (final ConversationMessage message in messages.reversed) ...[
         switch (message.role) {
           .user => () => _QuestionBubble(
             key: ValueKey(message.id),
@@ -101,6 +105,13 @@ class ThreadMessageList extends StatelessWidget {
             );
           },
         },
+        // Above its question: the list runs bottom up.
+        if (attachments[message.id] case final Attachment attachment?)
+          () => _AttachmentBubble(
+            key: ValueKey('${message.id}-attachment'),
+            attachment: attachment,
+          ),
+      ],
     ];
 
     return ListView.separated(
@@ -148,11 +159,12 @@ class _QuestionBubble extends StatelessWidget {
   }
 }
 
-/// The photo a new lesson is about, on the learner's side.
-class _PhotoBubble extends StatelessWidget {
-  const _PhotoBubble({required this.photo});
+/// An attachment sent with a question, on the learner's side: the photo,
+/// or the PDF's name.
+class _AttachmentBubble extends StatelessWidget {
+  const _AttachmentBubble({required this.attachment, super.key});
 
-  final Uint8List photo;
+  final Attachment attachment;
 
   static const double _width = 220;
 
@@ -160,17 +172,23 @@ class _PhotoBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     return Align(
       alignment: .centerRight,
-      child: ClipRRect(
-        borderRadius: _questionRadius,
-        child: Image.memory(
-          photo,
-          width: _width,
-          fit: BoxFit.cover,
-          // Decoded at the size shown, not the camera's.
-          cacheWidth: (_width * MediaQuery.devicePixelRatioOf(context)).round(),
-          semanticLabel: context.l10n.lessonPhotoLabel,
-        ),
-      ),
+      child: attachment.isImage
+          ? ClipRRect(
+              borderRadius: _questionRadius,
+              child: Image.memory(
+                attachment.bytes,
+                width: _width,
+                fit: BoxFit.cover,
+                // Decoded at the size shown, not the camera's.
+                cacheWidth: (_width * MediaQuery.devicePixelRatioOf(context))
+                    .round(),
+                semanticLabel: context.l10n.attachedPhoto,
+              ),
+            )
+          : ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: _width + 60),
+              child: AttachmentChip(attachment: attachment),
+            ),
     );
   }
 }

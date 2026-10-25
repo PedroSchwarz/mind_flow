@@ -6,9 +6,12 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mindflow/app/design_system/design_system.dart';
 import 'package:mindflow/app/locator/locator.dart';
+import 'package:mindflow/features/conversation/data/models/attachment.dart';
 import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:mindflow/features/conversation/presentation/views/conversation_thread_page.dart';
+import 'package:mindflow/features/conversation/presentation/widgets/attachment_chip.dart';
+import 'package:mindflow/features/conversation/presentation/widgets/attachment_picker.dart';
 import 'package:mindflow/features/history/presentation/views/history_page.dart';
 import 'package:mindflow/features/home/domain/enums/part_of_day.dart';
 import 'package:mindflow/features/home/presentation/bloc/home_cubit.dart';
@@ -477,6 +480,24 @@ class _AskComposer extends StatelessWidget {
           minLines: 2,
           maxLines: 8,
           textCapitalization: TextCapitalization.sentences,
+          suffix: AttachButton(onPicked: cubit.attachmentChanged),
+        ),
+        BlocSelector<HomeCubit, HomeState, Attachment?>(
+          bloc: cubit,
+          selector: (state) => state.attachment,
+          builder: (context, attachment) => switch (attachment) {
+            final Attachment attachment => Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.md),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: AttachmentChip(
+                  attachment: attachment,
+                  onRemove: () => cubit.attachmentChanged(null),
+                ),
+              ),
+            ),
+            null => const SizedBox.shrink(),
+          },
         ),
         const Gap(AppSpacing.lg),
         Row(

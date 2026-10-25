@@ -1,5 +1,8 @@
+import 'dart:typed_data';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mindflow/features/conversation/data/models/attachment.dart';
 import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_summary.dart';
 import 'package:mindflow/features/conversation/data/models/lesson_request.dart';
@@ -152,6 +155,22 @@ void main() {
       expect(idle.canStart, isFalse);
       expect(idle.copyWith(topic: '  ').canStart, isFalse);
       expect(idle.copyWith(topic: 'Jazz').canStart, isTrue);
+    });
+
+    test('an attachment can stand in for the topic, not for a path', () {
+      final photo = Attachment(
+        bytes: Uint8List.fromList([1]),
+        mimeType: 'image/jpeg',
+        name: 'photo.jpg',
+        language: 'en',
+      );
+      final LearnState attached = idle.copyWith(attachment: photo);
+
+      expect(attached.canStart, isTrue);
+      expect(attached.lesson.attachment, photo);
+      // Paths are planned from a goal in words.
+      expect(attached.copyWith(topic: 'Birds').canPlanPath, isFalse);
+      expect(idle.copyWith(topic: 'Birds').canPlanPath, isTrue);
     });
 
     test('is the trimmed topic with the interest and level', () {

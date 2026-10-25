@@ -4,10 +4,10 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindflow/features/conversation/data/exceptions/question_exception.dart';
 import 'package:mindflow/features/conversation/data/models/answer_insights.dart';
+import 'package:mindflow/features/conversation/data/models/attachment.dart';
 import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_message.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_thread.dart';
-import 'package:mindflow/features/conversation/data/models/lesson_photo.dart';
 import 'package:mindflow/features/conversation/data/models/lesson_request.dart';
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
@@ -26,7 +26,12 @@ class _MockConversationRepository extends Mock
 void main() {
   setUpAll(
     () => registerFallbackValue(
-      LessonPhoto(bytes: Uint8List(0), mimeType: '', describeIn: ''),
+      Attachment(
+        bytes: Uint8List(0),
+        mimeType: '',
+        name: 'photo.jpg',
+        language: '',
+      ),
     ),
   );
 
@@ -192,6 +197,89 @@ void main() {
         verify(() => repository.addInsights('c-1')).called(1);
       },
     );
+
+    group('with an attachment', () {
+      final pdf = Attachment(
+        bytes: Uint8List.fromList([1]),
+        mimeType: Attachment.pdfType,
+        name: 'notes.pdf',
+        language: 'en',
+      );
+
+      void stubAttachedReply(Future<ConversationThread> Function() result) {
+        when(
+          () => repository.reply(
+            'c-1',
+            any(),
+            attachment: any(named: 'attachment'),
+            onPartial: any(named: 'onPartial'),
+          ),
+        ).thenAnswer((_) => result());
+      }
+
+      blocTest<ConversationThreadCubit, ConversationThreadState>(
+        'can be sent alone: named first, then shown on its question',
+        setUp: () {
+          when(
+            () => repository.nameAttachment(pdf),
+          ).thenAnswer((_) async => 'Why?');
+          stubAttachedReply(() async => replied);
+        },
+        build: buildOpenCubit,
+        seed: () => loaded.copyWith(attachment: pdf),
+        act: (cubit) => cubit.send(),
+        verify: (cubit) {
+          verify(
+            () => repository.reply(
+              'c-1',
+              'Why?',
+              attachment: pdf,
+              onPartial: any(named: 'onPartial'),
+            ),
+          ).called(1);
+          // Off the composer, on the question it went with.
+          expect(cubit.state.attachment, isNull);
+          expect(cubit.state.sent, {'m-1': pdf});
+        },
+      );
+
+      blocTest<ConversationThreadCubit, ConversationThreadState>(
+        'is shown while the answer is written',
+        setUp: () => stubAttachedReply(() async => replied),
+        build: buildOpenCubit,
+        seed: () => loaded.copyWith(draft: 'Why?', attachment: pdf),
+        act: (cubit) => cubit.send(),
+        expect: () => [
+          loaded.copyWith(pending: 'Why?', sendingAttachment: pdf),
+          loaded.copyWith(thread: replied, sent: {'m-1': pdf}),
+          loaded.copyWith(
+            thread: replied,
+            sent: {'m-1': pdf},
+            isWritingNotes: true,
+          ),
+          loaded.copyWith(thread: replied, sent: {'m-1': pdf}),
+        ],
+      );
+
+      blocTest<ConversationThreadCubit, ConversationThreadState>(
+        'goes back to the composer when the reply fails',
+        setUp: () => stubAttachedReply(
+          () async => throw const QuestionException(QuestionFailure.network),
+        ),
+        build: buildOpenCubit,
+        seed: () => loaded.copyWith(draft: 'Why?', attachment: pdf),
+        act: (cubit) => cubit.send(),
+        skip: 1,
+        expect: () => [
+          loaded.copyWith(
+            draft: 'Why?',
+            attachment: pdf,
+            failure: QuestionFailure.network,
+          ),
+        ],
+        errors: () => [isA<QuestionException>()],
+      );
+    });
 
     blocTest<ConversationThreadCubit, ConversationThreadState>(
       'keeps the stored thread when the notes fail',
@@ -406,21 +494,22 @@ void main() {
     );
 
     group('on a photo', () {
-      final photo = LessonPhoto(
+      final photo = Attachment(
         bytes: Uint8List.fromList([1, 2, 3]),
         mimeType: 'image/jpeg',
-        describeIn: 'en',
+        name: 'photo.jpg',
+        language: 'en',
       );
       final onPhoto = LessonRequest(
         topic: '',
         interest: null,
         level: LearningLevel.beginner,
-        photo: photo,
+        attachment: photo,
       );
 
       setUp(() {
         when(
-          () => repository.namePhoto(photo),
+          () => repository.nameAttachment(photo),
         ).thenAnswer((_) async => 'The water cycle');
         when(
           () => repository.generateAnswer(
@@ -429,7 +518,7 @@ void main() {
             level: any(named: 'level'),
             curriculum: any(named: 'curriculum'),
             practiceLanguage: any(named: 'practiceLanguage'),
-            photo: any(named: 'photo'),
+            attachment: any(named: 'attachment'),
             onPartial: any(named: 'onPartial'),
           ),
         ).thenAnswer((_) async => 'Water evaporates…');
@@ -449,15 +538,17 @@ void main() {
         build: buildCubit,
         act: (cubit) => cubit.startLesson(onPhoto),
         verify: (cubit) {
+          // Still shown on the opening question while the thread is open.
+          expect(cubit.state.sent, {'c-1-question': photo});
           verifyInOrder([
-            () => repository.namePhoto(photo),
+            () => repository.nameAttachment(photo),
             () => repository.generateAnswer(
               'The water cycle',
               interest: any(named: 'interest'),
               level: any(named: 'level'),
               curriculum: any(named: 'curriculum'),
               practiceLanguage: any(named: 'practiceLanguage'),
-              photo: photo,
+              attachment: photo,
               onPartial: any(named: 'onPartial'),
             ),
             () => repository.save(
@@ -477,7 +568,7 @@ void main() {
         act: (cubit) =>
             cubit.startLesson(onPhoto.copyWith(topic: 'Why is it blue?')),
         verify: (_) {
-          verifyNever(() => repository.namePhoto(any()));
+          verifyNever(() => repository.nameAttachment(any()));
           verify(
             () => repository.save(
               question: 'Why is it blue?',
@@ -493,12 +584,17 @@ void main() {
       blocTest<ConversationThreadCubit, ConversationThreadState>(
         "a photo it can't name fails like any lesson, ready to retry",
         setUp: () => when(
-          () => repository.namePhoto(photo),
+          () => repository.nameAttachment(photo),
         ).thenThrow(const QuestionException(QuestionFailure.blocked)),
         build: buildCubit,
         act: (cubit) => cubit.startLesson(onPhoto),
         expect: () => [
-          empty.copyWith(isLoaded: true, lesson: onPhoto, pending: ''),
+          empty.copyWith(
+            isLoaded: true,
+            lesson: onPhoto,
+            pending: '',
+            sendingAttachment: photo,
+          ),
           empty.copyWith(
             isLoaded: true,
             lesson: onPhoto,

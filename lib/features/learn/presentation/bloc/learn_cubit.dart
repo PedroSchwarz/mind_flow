@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:mindflow/features/conversation/data/models/attachment.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_summary.dart';
 import 'package:mindflow/features/conversation/data/models/lesson_request.dart';
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
@@ -119,7 +120,12 @@ class LearnCubit extends Cubit<LearnState> {
   /// field is ready for the next one. Interest and level stay, for a series
   /// of lessons.
   void lessonStarted() {
-    emit(state.copyWith(topic: ''));
+    emit(state.copyWith(topic: '', attachment: null));
+  }
+
+  /// Puts [attachment] with the topic, or takes it off with `null`.
+  void attachmentChanged(Attachment? attachment) {
+    emit(state.copyWith(attachment: attachment));
   }
 
   /// Removes [lesson] from the list right away (a dismissed row has to leave

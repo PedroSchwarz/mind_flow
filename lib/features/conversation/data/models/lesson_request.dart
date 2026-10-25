@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:mindflow/features/conversation/data/models/lesson_photo.dart';
+import 'package:mindflow/features/conversation/data/models/attachment.dart';
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
 import 'package:mindflow/features/conversation/domain/enums/practice_language.dart';
 import 'package:mindflow/features/user/domain/models/user_interest.dart';
@@ -26,8 +26,8 @@ abstract class LessonRequest with _$LessonRequest {
     /// The language the lesson practices hearing and saying, from its path.
     PracticeLanguage? practiceLanguage,
 
-    /// What the lesson teaches from. With it, [topic] may be empty: the
-    /// photo's subject is named first.
-    LessonPhoto? photo,
+    /// A photo or PDF the lesson teaches from. With it, [topic] may be
+    /// empty: the attachment's subject is named first.
+    Attachment? attachment,
   }) = _LessonRequest;
 }

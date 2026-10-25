@@ -1801,28 +1801,44 @@
       }
     }
   },
-  "learnFromPhoto": "Lesson from a photo",
-  "@learnFromPhoto": {
-    "description": "Learn tab button, and the title of its photo source sheet"
+  "attachTooltip": "Attach a photo or PDF",
+  "@attachTooltip": {
+    "description": "Tooltip of the paperclip next to a question field"
   },
-  "learnFromPhotoMessage": "A page, a diagram, something you saw: Mindflow explains it. Type above first to ask something about it.",
-  "@learnFromPhotoMessage": {
-    "description": "Message of the photo source sheet"
+  "attachTitle": "Add a photo or PDF",
+  "@attachTitle": {
+    "description": "Title of the sheet that picks an attachment"
   },
-  "learnPhotoCamera": "Take a photo",
-  "@learnPhotoCamera": {
-    "description": "Photo source sheet option that opens the camera"
+  "attachMessage": "A page, a diagram, your notes, something you saw: ask about it, or send it on its own to have it explained.",
+  "@attachMessage": {
+    "description": "Message of the sheet that picks an attachment"
   },
-  "learnPhotoLibrary": "Choose a photo",
-  "@learnPhotoLibrary": {
-    "description": "Photo source sheet option that opens the photo library"
+  "attachCamera": "Take a photo",
+  "@attachCamera": {
+    "description": "Attachment sheet option that opens the camera"
   },
-  "learnPhotoError": "Couldn''t open the photo. Please try again.",
-  "@learnPhotoError": {
-    "description": "Snackbar when the photo can't be taken or read"
+  "attachPhoto": "Choose a photo",
+  "@attachPhoto": {
+    "description": "Attachment sheet option that opens the photo library"
   },
-  "lessonPhotoLabel": "The photo this lesson is about",
-  "@lessonPhotoLabel": {
-    "description": "Screen reader label of the photo shown while its lesson is written"
+  "attachPdf": "Choose a PDF",
+  "@attachPdf": {
+    "description": "Attachment sheet option that opens the files"
+  },
+  "attachTooLarge": "That file is too big. Pick one under 10 MB.",
+  "@attachTooLarge": {
+    "description": "Snackbar when the attachment is over the size limit"
+  },
+  "attachError": "Couldn''t open the file. Please try again.",
+  "@attachError": {
+    "description": "Snackbar when the attachment can't be taken or read"
+  },
+  "attachRemove": "Remove attachment",
+  "@attachRemove": {
+    "description": "Tooltip of the button that takes the attachment off before sending"
+  },
+  "attachedPhoto": "Attached photo",
+  "@attachedPhoto": {
+    "description": "Screen reader label of an attached photo"
   }
 }

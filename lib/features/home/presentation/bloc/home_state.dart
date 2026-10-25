@@ -36,6 +36,9 @@ abstract class HomeState with _$HomeState {
     required AnswerState answer,
     UserInterest? selectedInterest,
 
+    /// A photo or PDF to ask about, sent with [question].
+    Attachment? attachment,
+
     /// Most recent conversations for [selectedInterest] (all interests when
     /// it's `null`). `null` until the first rows are read from the database.
     List<Conversation>? history,
@@ -45,7 +48,9 @@ abstract class HomeState with _$HomeState {
 
   Set<UserInterest> get userInterests => user?.interests ?? const {};
 
-  bool get canSubmit => answer is! AnswerLoading && question.trim().isNotEmpty;
+  bool get canSubmit =>
+      answer is! AnswerLoading &&
+      (question.trim().isNotEmpty || attachment != null);
 
   /// Nothing asked yet, ever: the history, unfiltered, has been read and is
   /// empty. Home then suggests where to start instead of listing nothing.

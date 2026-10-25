@@ -7,10 +7,10 @@ import 'package:genkit/genkit.dart';
 import 'package:mindflow/app/database/app_database.dart';
 import 'package:mindflow/features/conversation/data/exceptions/question_exception.dart';
 import 'package:mindflow/features/conversation/data/models/answer_insights.dart';
+import 'package:mindflow/features/conversation/data/models/attachment.dart';
 import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_summary.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_thread.dart';
-import 'package:mindflow/features/conversation/data/models/lesson_photo.dart';
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:mindflow/features/conversation/data/stores/conversations_store.dart';
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
@@ -470,10 +470,11 @@ void main() {
   });
 
   group('photos', () {
-    final photo = LessonPhoto(
+    final photo = Attachment(
       bytes: Uint8List.fromList([1, 2, 3]),
       mimeType: 'image/jpeg',
-      describeIn: 'pt-BR',
+      name: 'photo.jpg',
+      language: 'pt-BR',
     );
 
     /// The parts of the learner's message the model was sent.
@@ -483,7 +484,7 @@ void main() {
       await repository.generateAnswer(
         'Explain this',
         level: LearningLevel.student,
-        photo: photo,
+        attachment: photo,
       );
 
       final List<Part> parts = sent(requests.single);
@@ -491,22 +492,44 @@ void main() {
       final Media? media = parts.last.media;
       expect(media?.contentType, 'image/jpeg');
       expect(media?.url, 'data:image/jpeg;base64,AQID');
-      expect(systemPrompt(requests.single), contains('attached a photo'));
+      expect(
+        systemPrompt(requests.single),
+        contains('attached a photo or document'),
+      );
     });
 
     test("naming a photo gives one clean line in the app's language", () async {
       respond = () async => answering('"Ciclo da água."\nMore text');
 
-      expect(await repository.namePhoto(photo), 'Ciclo da água');
+      expect(await repository.nameAttachment(photo), 'Ciclo da água');
       expect(systemPrompt(requests.single), contains('pt-BR'));
       expect(sent(requests.single).single.isMedia, isTrue);
+    });
+
+    test('a reply sends it with that question and stores the text', () async {
+      final Conversation conversation = await repository.save(
+        question: 'Best album?',
+        answer: 'Abbey Road',
+        interest: UserInterest.music,
+      );
+
+      final ConversationThread thread = await repository.reply(
+        conversation.id,
+        'What about this cover?',
+        attachment: photo,
+      );
+
+      final List<Part> parts = sent(requests.single);
+      expect(parts.first.text, 'What about this cover?');
+      expect(parts.last.isMedia, isTrue);
+      expect(thread.replies.first.text, 'What about this cover?');
     });
 
     test('a photo it has no name for fails', () async {
       respond = () async => answering('  ');
 
       await expectLater(
-        repository.namePhoto(photo),
+        repository.nameAttachment(photo),
         throwsA(isA<QuestionException>()),
       );
     });

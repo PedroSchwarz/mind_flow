@@ -44,6 +44,8 @@ abstract final class AppIcons {
   static const IconData brush = Symbols.brush_rounded;
   static const IconData photoCamera = Symbols.photo_camera_rounded;
   static const IconData photoLibrary = Symbols.photo_library_rounded;
+  static const IconData attachFile = Symbols.attach_file_rounded;
+  static const IconData pictureAsPdf = Symbols.picture_as_pdf_rounded;
   static const IconData theaterComedy = Symbols.theater_comedy_rounded;
   static const IconData piano = Symbols.piano_rounded;
   static const IconData chess = Symbols.chess_rounded;
