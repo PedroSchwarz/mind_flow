@@ -80,6 +80,17 @@ class _AccountPageState extends State<AccountPage> {
     if (confirmed) await _cubit.logout();
   }
 
+  Future<void> _deleteAccount() async {
+    final AppLocalizations l10n = context.l10n;
+    final bool confirmed = await showConfirmDialog(
+      context,
+      title: l10n.accountDeleteTitle,
+      message: l10n.accountDeleteMessage,
+      action: l10n.accountDeleteAction,
+    );
+    if (confirmed) await _cubit.deleteAccount();
+  }
+
   /// What's lost depends on the backup: with one, only what changed since.
   /// Without an account, or while it's being looked up, everything is.
   String _logoutMessage(BackupState backup) {
@@ -102,16 +113,23 @@ class _AccountPageState extends State<AccountPage> {
       .historyCleared => l10n.accountHistoryCleared,
       .clearHistoryFailed => l10n.accountClearHistoryError,
       .logoutFailed => l10n.accountLogoutError,
+      .deleteAccountFailed => switch (state.deleteFailure) {
+        .network => l10n.accountDeleteErrorNetwork,
+        .wrongAccount => l10n.accountDeleteWrongAccount,
+        .unknown || null => l10n.accountDeleteError,
+      },
+      .accountDeleted => l10n.accountDeleted,
       .signInFailed => switch (state.signInFailure) {
         .network => l10n.signInFailedNetwork,
         .unavailable => l10n.signInUnavailable,
-        .unknown || null => l10n.signInFailed,
+        .wrongAccount || .unknown || null => l10n.signInFailed,
       },
       .idle ||
       .clearingHistory ||
       .loggingOut ||
       .loggedOut ||
-      .signingIn => null,
+      .signingIn ||
+      .deletingAccount => null,
     };
     if (message != null) {
       ScaffoldMessenger.of(context)
@@ -120,7 +138,9 @@ class _AccountPageState extends State<AccountPage> {
     }
     // Replaces everything, tabs included: their pages close with the user's
     // data.
-    if (state.status == .loggedOut) context.goNamed(OnboardingPage.routeName);
+    if (state.status case .loggedOut || .accountDeleted) {
+      context.goNamed(OnboardingPage.routeName);
+    }
   }
 
   void _onBackupStatusChanged(BuildContext context, BackupState state) {
@@ -164,138 +184,186 @@ class _AccountPageState extends State<AccountPage> {
           listener: _onBackupStatusChanged,
         ),
       ],
-      // Leaving would close the backup cubit mid-transfer: wait for it.
+      // Leaving would close the cubits mid-transfer or mid-deletion: wait.
       child: BlocSelector<BackupCubit, BackupState, bool>(
         bloc: _backupCubit,
         selector: (state) => state.isBusy,
-        builder: (context, isTransferring) => PopScope(
-          canPop: !isTransferring,
-          onPopInvokedWithResult: (didPop, _) {
-            if (didPop) return;
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(
-                SnackBar(content: Text(context.l10n.backupWaitToLeave)),
-              );
-          },
-          child: Scaffold(
-            appBar: AppBar(title: Text(l10n.profileAccount)),
-            body: ContentWidth(
-              maxWidth: AppLayout.formWidth,
-              builder: (context, insets) => BlocBuilder<AccountCubit, AccountState>(
-                bloc: _cubit,
-                builder: (context, state) => BlocBuilder<BackupCubit, BackupState>(
-                  bloc: _backupCubit,
-                  builder: (context, backup) {
-                    final int? count = state.conversationCount;
-                    // Neither changes the data while the other does.
-                    final bool isBusy = state.isBusy || backup.isBusy;
+        builder: (context, isTransferring) =>
+            BlocSelector<AccountCubit, AccountState, bool>(
+              bloc: _cubit,
+              selector: (state) => state.status == .deletingAccount,
+              builder: (context, isDeleting) => PopScope(
+                canPop: !isTransferring && !isDeleting,
+                onPopInvokedWithResult: (didPop, _) {
+                  if (didPop) return;
+                  ScaffoldMessenger.of(context)
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(
+                      SnackBar(content: Text(context.l10n.backupWaitToLeave)),
+                    );
+                },
+                child: Scaffold(
+                  appBar: AppBar(title: Text(l10n.profileAccount)),
+                  body: ContentWidth(
+                    maxWidth: AppLayout.formWidth,
+                    builder: (context, insets) => BlocBuilder<AccountCubit, AccountState>(
+                      bloc: _cubit,
+                      builder: (context, state) =>
+                          BlocBuilder<BackupCubit, BackupState>(
+                            bloc: _backupCubit,
+                            builder: (context, backup) {
+                              final int? count = state.conversationCount;
+                              // Neither changes the data while the other does.
+                              final bool isBusy = state.isBusy || backup.isBusy;
 
-                    return ListView(
-                      padding:
-                          const EdgeInsets.fromLTRB(
-                            AppSpacing.xl,
-                            AppSpacing.md,
-                            AppSpacing.xl,
-                            AppSpacing.xxxl,
-                          ) +
-                          insets,
-                      children: [
-                        if (state.account case final AuthAccount account) ...[
-                          _SignedIn(account: account),
-                          if (backup.isAvailable) ...[
-                            const Gap(AppSpacing.xxl),
-                            BackupSection(
-                              state: backup,
-                              enabled: !state.isBusy,
-                              onBackUp: () => unawaited(_backupCubit.backUp()),
-                              onRestore: () => unawaited(_restore()),
-                            ),
-                          ],
-                        ] else if (state.signInMethods.isNotEmpty)
-                          _SignIn(
-                            state: state,
-                            onSignIn: (method) =>
-                                unawaited(_cubit.signIn(method)),
-                          ),
-                        if (state.account != null ||
-                            state.signInMethods.isNotEmpty)
-                          const Gap(AppSpacing.xxl),
-                        // What's kept, and where: the context for what's below.
-                        AppCard(
-                          padding: const EdgeInsets.all(AppSpacing.xl),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const IconTile(icon: AppIcons.smartphone),
-                              const Gap(AppSpacing.lg),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      l10n.accountStorageTitle,
-                                      style: context.textTheme.titleSmall,
-                                    ),
-                                    const Gap(AppSpacing.xs),
-                                    Text(
-                                      l10n.accountStorageMessage,
-                                      style: context.textTheme.bodySmall
-                                          ?.copyWith(
-                                            color: context.colors.textSecondary,
-                                          ),
-                                    ),
-                                    if (count != null) ...[
-                                      const Gap(AppSpacing.md),
-                                      Text(
-                                        l10n.historyConversationCount(count),
-                                        style: context.textTheme.labelLarge,
+                              return ListView(
+                                padding:
+                                    const EdgeInsets.fromLTRB(
+                                      AppSpacing.xl,
+                                      AppSpacing.md,
+                                      AppSpacing.xl,
+                                      AppSpacing.xxxl,
+                                    ) +
+                                    insets,
+                                children: [
+                                  if (state.account
+                                      case final AuthAccount account) ...[
+                                    _SignedIn(account: account),
+                                    if (backup.isAvailable) ...[
+                                      const Gap(AppSpacing.xxl),
+                                      BackupSection(
+                                        state: backup,
+                                        enabled: !state.isBusy,
+                                        onBackUp: () =>
+                                            unawaited(_backupCubit.backUp()),
+                                        onRestore: () => unawaited(_restore()),
+                                        onAutoBackupChanged: (isOn) =>
+                                            unawaited(
+                                              _backupCubit.setAutoBackup(
+                                                isOn: isOn,
+                                              ),
+                                            ),
                                       ),
                                     ],
-                                  ],
-                                ),
-                              ),
-                            ],
+                                  ] else if (state.signInMethods.isNotEmpty)
+                                    _SignIn(
+                                      state: state,
+                                      onSignIn: (method) =>
+                                          unawaited(_cubit.signIn(method)),
+                                    ),
+                                  if (state.account != null ||
+                                      state.signInMethods.isNotEmpty)
+                                    const Gap(AppSpacing.xxl),
+                                  // What's kept, and where: the context for what's below.
+                                  AppCard(
+                                    padding: const EdgeInsets.all(
+                                      AppSpacing.xl,
+                                    ),
+                                    child: Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        const IconTile(
+                                          icon: AppIcons.smartphone,
+                                        ),
+                                        const Gap(AppSpacing.lg),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                l10n.accountStorageTitle,
+                                                style: context
+                                                    .textTheme
+                                                    .titleSmall,
+                                              ),
+                                              const Gap(AppSpacing.xs),
+                                              Text(
+                                                l10n.accountStorageMessage,
+                                                style: context
+                                                    .textTheme
+                                                    .bodySmall
+                                                    ?.copyWith(
+                                                      color: context
+                                                          .colors
+                                                          .textSecondary,
+                                                    ),
+                                              ),
+                                              if (count != null) ...[
+                                                const Gap(AppSpacing.md),
+                                                Text(
+                                                  l10n.historyConversationCount(
+                                                    count,
+                                                  ),
+                                                  style: context
+                                                      .textTheme
+                                                      .labelLarge,
+                                                ),
+                                              ],
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const Gap(AppSpacing.xxl),
+                                  // Each deletes data: red, and each asks first.
+                                  SettingsGroup(
+                                    children: [
+                                      SettingsRow(
+                                        enabled:
+                                            state.canClearHistory &&
+                                            !backup.isBusy,
+                                        destructive: true,
+                                        icon: AppIcons.deleteSweep,
+                                        title: l10n.accountClearHistory,
+                                        subtitle:
+                                            l10n.accountClearHistorySubtitle,
+                                        trailing:
+                                            state.status == .clearingHistory
+                                            ? const _Progress()
+                                            : null,
+                                        onTap: () => unawaited(_clearHistory()),
+                                      ),
+                                      SettingsRow(
+                                        enabled: !isBusy,
+                                        destructive: true,
+                                        icon: AppIcons.logout,
+                                        title: l10n.accountLogout,
+                                        subtitle: backup.lastBackup == null
+                                            ? l10n.accountLogoutSubtitle
+                                            : l10n.accountLogoutSubtitleBackedUp,
+                                        trailing: state.status == .loggingOut
+                                            ? const _Progress()
+                                            : null,
+                                        onTap: () => unawaited(_logout()),
+                                      ),
+                                      if (state.account != null)
+                                        SettingsRow(
+                                          enabled: !isBusy,
+                                          destructive: true,
+                                          icon: AppIcons.personRemove,
+                                          title: l10n.accountDelete,
+                                          subtitle: l10n.accountDeleteSubtitle,
+                                          trailing:
+                                              state.status == .deletingAccount
+                                              ? const _Progress()
+                                              : null,
+                                          onTap: () =>
+                                              unawaited(_deleteAccount()),
+                                        ),
+                                    ],
+                                  ),
+                                ],
+                              );
+                            },
                           ),
-                        ),
-                        const Gap(AppSpacing.xxl),
-                        // Both delete data: red, and each asks first.
-                        SettingsGroup(
-                          children: [
-                            SettingsRow(
-                              enabled: state.canClearHistory && !backup.isBusy,
-                              destructive: true,
-                              icon: AppIcons.deleteSweep,
-                              title: l10n.accountClearHistory,
-                              subtitle: l10n.accountClearHistorySubtitle,
-                              trailing: state.status == .clearingHistory
-                                  ? const _Progress()
-                                  : null,
-                              onTap: () => unawaited(_clearHistory()),
-                            ),
-                            SettingsRow(
-                              enabled: !isBusy,
-                              destructive: true,
-                              icon: AppIcons.logout,
-                              title: l10n.accountLogout,
-                              subtitle: backup.lastBackup == null
-                                  ? l10n.accountLogoutSubtitle
-                                  : l10n.accountLogoutSubtitleBackedUp,
-                              trailing: state.status == .loggingOut
-                                  ? const _Progress()
-                                  : null,
-                              onTap: () => unawaited(_logout()),
-                            ),
-                          ],
-                        ),
-                      ],
-                    );
-                  },
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
-        ),
       ),
     );
   }

@@ -20,6 +20,9 @@ abstract class BackupState with _$BackupState {
   const factory BackupState({
     /// Whether there's an account to back up to.
     @Default(false) bool isAvailable,
+
+    /// Whether it backs up on its own after changes.
+    @Default(true) bool isAutoBackupOn,
     @Default(BackupCheck.checking) BackupCheck check,
 
     /// The account's backup; `null` when it has none, or until [check] is

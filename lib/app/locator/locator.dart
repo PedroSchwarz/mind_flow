@@ -15,6 +15,7 @@ import 'package:mindflow/app/speech/voice_recorder.dart';
 import 'package:mindflow/app/storage/secure_storage.dart';
 import 'package:mindflow/features/auth/data/repositories/auth_repository.dart';
 import 'package:mindflow/features/backup/data/repositories/backup_repository.dart';
+import 'package:mindflow/features/backup/data/services/auto_backup.dart';
 import 'package:mindflow/features/backup/data/stores/backup_store.dart';
 import 'package:mindflow/features/backup/presentation/bloc/backup_cubit.dart';
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
@@ -53,6 +54,7 @@ import 'package:mindflow/features/topics/data/stores/topics_store.dart';
 import 'package:mindflow/features/topics/presentation/bloc/topic_editor_cubit.dart';
 import 'package:mindflow/features/user/data/repositories/user_repository.dart';
 import 'package:mindflow/firebase_options.dart';
+import 'package:rxdart/rxdart.dart';
 
 final GetIt locator = GetIt.instance;
 
@@ -141,25 +143,6 @@ Future<void> configureDependencies() async {
     )
     ..registerLazySingleton<BackupStore>(
       () => BackupStore(locator<AppDatabase>()),
-    )
-    ..registerLazySingleton<BackupRepository>(
-      () => BackupRepository(
-        // Started along with accounts; without it there's nowhere to back
-        // up to. Storage retries for minutes by default: offline, say so
-        // sooner.
-        storage: Firebase.apps.isEmpty
-            ? null
-            : (FirebaseStorage.instance
-                ..setMaxUploadRetryTime(const Duration(minutes: 1))
-                ..setMaxDownloadRetryTime(const Duration(minutes: 1))
-                ..setMaxOperationRetryTime(const Duration(seconds: 30))),
-        firestore: Firebase.apps.isEmpty ? null : FirebaseFirestore.instance,
-        authRepository: locator<AuthRepository>(),
-        userRepository: locator<UserRepository>(),
-        dailyGoalRepository: locator<DailyGoalRepository>(),
-        reminderRepository: locator<ReminderRepository>(),
-        store: locator<BackupStore>(),
-      ),
     )
     ..registerFactory<BackupCubit>(
       () => BackupCubit(
@@ -267,6 +250,57 @@ Future<void> configureDependencies() async {
       await repository.load();
       return repository;
     }, dispose: (repository) => repository.dispose())
+    // Async init: whether to back up on its own is read before it starts.
+    // After what it waits for: get_it needs those registered first.
+    ..registerSingletonAsync<BackupRepository>(
+      () async {
+        final repository = BackupRepository(
+          // Started along with accounts; without it there's nowhere to back
+          // up to. Storage retries for minutes by default: offline, say so
+          // sooner.
+          storage: Firebase.apps.isEmpty
+              ? null
+              : (FirebaseStorage.instance
+                  ..setMaxUploadRetryTime(const Duration(minutes: 1))
+                  ..setMaxDownloadRetryTime(const Duration(minutes: 1))
+                  ..setMaxOperationRetryTime(const Duration(seconds: 30))),
+          firestore: Firebase.apps.isEmpty ? null : FirebaseFirestore.instance,
+          authRepository: locator<AuthRepository>(),
+          userRepository: locator<UserRepository>(),
+          dailyGoalRepository: locator<DailyGoalRepository>(),
+          reminderRepository: locator<ReminderRepository>(),
+          store: locator<BackupStore>(),
+        );
+        await repository.load();
+        return repository;
+      },
+      dependsOn: [
+        SecureStorage,
+        AuthRepository,
+        DailyGoalRepository,
+        ReminderRepository,
+      ],
+      dispose: (repository) => repository.dispose(),
+    )
+    ..registerLazySingleton<AutoBackup>(
+      () => AutoBackup(
+        backupRepository: locator<BackupRepository>(),
+        authRepository: locator<AuthRepository>(),
+        changes: Rx.merge<Object?>([
+          locator<BackupStore>().watchChanges(),
+          // Edits to a profile, not loading or clearing one.
+          locator<UserRepository>().user.pairwise().where(
+            (users) =>
+                users.first != null &&
+                users.last != null &&
+                users.first != users.last,
+          ),
+          locator<DailyGoalRepository>().goal.distinct().skip(1),
+          locator<ReminderRepository>().settings.distinct().skip(1),
+        ]),
+      ),
+      dispose: (autoBackup) => autoBackup.dispose(),
+    )
     ..registerFactory<ProgressCubit>(() {
       return ProgressCubit(
         studyRepository: locator<StudyRepository>(),
@@ -305,6 +339,7 @@ Future<void> configureDependencies() async {
         pathRepository: locator<PathRepository>(),
         dailyGoalRepository: locator<DailyGoalRepository>(),
         topicRepository: locator<TopicRepository>(),
+        backupRepository: locator<BackupRepository>(),
       );
     })
     ..registerFactory<ConversationThreadCubit>(() {

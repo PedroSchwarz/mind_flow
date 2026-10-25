@@ -4,6 +4,10 @@ enum SignInFailure {
 
   /// The method isn't set up for this app, or the service refused it.
   unavailable,
+
+  /// Confirming an account change with a different account than the one
+  /// signed in.
+  wrongAccount,
   unknown,
 }
 

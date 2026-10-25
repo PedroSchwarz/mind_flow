@@ -2215,6 +2215,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Everything on this device will be removed and you\'\'ll be signed out. You haven\'\'t backed up yet, so it will be gone for good. Back up first to keep it.'**
   String get accountLogoutMessageNoBackup;
+
+  /// Account page row that deletes the account
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get accountDelete;
+
+  /// Below Delete account
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account, its backup and everything on this device'**
+  String get accountDeleteSubtitle;
+
+  /// Title of the dialog confirming account deletion
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get accountDeleteTitle;
+
+  /// Message of the dialog confirming account deletion
+  ///
+  /// In en, this message translates to:
+  /// **'Your account, its backup and everything on this device will be deleted for good. You\'\'ll sign in once more to confirm it\'\'s you.'**
+  String get accountDeleteMessage;
+
+  /// Confirm button of the account deletion dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get accountDeleteAction;
+
+  /// Snackbar after the account is deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was deleted'**
+  String get accountDeleted;
+
+  /// Snackbar when deleting the account fails
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'\'t delete your account. Please try again.'**
+  String get accountDeleteError;
+
+  /// Snackbar when deleting the account can't connect
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'\'t reach the account service. Check your connection and try again.'**
+  String get accountDeleteErrorNetwork;
+
+  /// Snackbar when the learner confirmed with another account
+  ///
+  /// In en, this message translates to:
+  /// **'To confirm, sign in with the account you\'\'re deleting.'**
+  String get accountDeleteWrongAccount;
+
+  /// Account page switch that backs up on its own after changes
+  ///
+  /// In en, this message translates to:
+  /// **'Back up automatically'**
+  String get backupAuto;
+
+  /// Below Back up automatically
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps your backup up to date as you learn'**
+  String get backupAutoSubtitle;
 }
 
 class _AppLocalizationsDelegate

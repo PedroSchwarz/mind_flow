@@ -30,6 +30,9 @@ class BackupStore {
     _db.reviewLogs,
   ];
 
+  /// Emits after every write to a table the backup covers.
+  Stream<void> watchChanges() => _db.watchTables(_tables).skip(1);
+
   /// One transaction, so a write in the middle doesn't split the snapshot.
   Future<BackupTables> exportAll() => _db.transaction(() async {
     final BackupTables tables = {};

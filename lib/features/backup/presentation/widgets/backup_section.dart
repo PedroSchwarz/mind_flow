@@ -13,6 +13,7 @@ class BackupSection extends StatelessWidget {
     required this.state,
     required this.onBackUp,
     required this.onRestore,
+    required this.onAutoBackupChanged,
     this.enabled = true,
     super.key,
   });
@@ -20,6 +21,7 @@ class BackupSection extends StatelessWidget {
   final BackupState state;
   final VoidCallback onBackUp;
   final VoidCallback onRestore;
+  final ValueChanged<bool> onAutoBackupChanged;
 
   /// False while something else on the page changes the data.
   final bool enabled;
@@ -44,6 +46,16 @@ class BackupSection extends StatelessWidget {
           title: l10n.backupRestore,
           subtitle: l10n.backupRestoreSubtitle,
           onTap: onRestore,
+        ),
+        SettingsRow(
+          icon: AppIcons.cloudSync,
+          title: l10n.backupAuto,
+          subtitle: l10n.backupAutoSubtitle,
+          trailing: Switch(
+            value: state.isAutoBackupOn,
+            onChanged: onAutoBackupChanged,
+          ),
+          onTap: () => onAutoBackupChanged(!state.isAutoBackupOn),
         ),
         if (state.isBusy)
           Padding(

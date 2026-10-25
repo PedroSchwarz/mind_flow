@@ -1303,4 +1303,42 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accountLogoutMessageNoBackup =>
       'Everything on this device will be removed and you\'ll be signed out. You haven\'t backed up yet, so it will be gone for good. Back up first to keep it.';
+
+  @override
+  String get accountDelete => 'Delete account';
+
+  @override
+  String get accountDeleteSubtitle =>
+      'Delete your account, its backup and everything on this device';
+
+  @override
+  String get accountDeleteTitle => 'Delete your account?';
+
+  @override
+  String get accountDeleteMessage =>
+      'Your account, its backup and everything on this device will be deleted for good. You\'ll sign in once more to confirm it\'s you.';
+
+  @override
+  String get accountDeleteAction => 'Delete';
+
+  @override
+  String get accountDeleted => 'Your account was deleted';
+
+  @override
+  String get accountDeleteError =>
+      'Couldn\'t delete your account. Please try again.';
+
+  @override
+  String get accountDeleteErrorNetwork =>
+      'Couldn\'t reach the account service. Check your connection and try again.';
+
+  @override
+  String get accountDeleteWrongAccount =>
+      'To confirm, sign in with the account you\'re deleting.';
+
+  @override
+  String get backupAuto => 'Back up automatically';
+
+  @override
+  String get backupAutoSubtitle => 'Keeps your backup up to date as you learn';
 }

@@ -18,6 +18,8 @@ import 'package:mindflow/features/user/data/models/user.dart';
 import 'package:mindflow/features/user/data/repositories/user_repository.dart';
 import 'package:mindflow/features/user/domain/models/user_interest.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:rxdart/rxdart.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Backs the device up to the signed-in account and restores it from there.
 /// A backup replaces the last one, and a restore replaces what's on the
@@ -41,6 +43,7 @@ class BackupRepository {
     required ReminderRepository reminderRepository,
     required BackupStore store,
     Future<Directory> Function()? temporaryDirectory,
+    SharedPreferencesAsync? preferences,
   }) : _storage = storage,
        _firestore = firestore,
        _authRepository = authRepository,
@@ -48,7 +51,15 @@ class BackupRepository {
        _dailyGoalRepository = dailyGoalRepository,
        _reminderRepository = reminderRepository,
        _store = store,
-       _temporaryDirectory = temporaryDirectory ?? getTemporaryDirectory;
+       _temporaryDirectory = temporaryDirectory ?? getTemporaryDirectory,
+       _preferences = preferences ?? SharedPreferencesAsync();
+
+  /// Whether to back up on its own after changes.
+  static const String autoKey = 'backup.auto';
+
+  /// The account this device last backed up to or restored from: the only
+  /// one whose backup it may replace on its own.
+  static const String accountKey = 'backup.account';
 
   /// Bumped when the file's layout changes, not the database's.
   static const int format = 1;
@@ -70,8 +81,72 @@ class BackupRepository {
 
   /// Where a download lands before it's read.
   final Future<Directory> Function() _temporaryDirectory;
+  final SharedPreferencesAsync _preferences;
+  final BehaviorSubject<bool> _autoBackup = BehaviorSubject.seeded(true);
+  final StreamController<BackupInfo> _backups = StreamController.broadcast();
+
+  /// The backup or restore running, which the next one waits for.
+  Future<void>? _running;
 
   bool get isAvailable => _storage != null && _firestore != null;
+
+  /// A backup or restore is running.
+  bool get isBusy => _running != null;
+
+  /// Whether to back up on its own after changes; on unless turned off.
+  ValueStream<bool> get autoBackup => _autoBackup.stream;
+
+  /// Every backup made, by hand or on its own.
+  Stream<BackupInfo> get backups => _backups.stream;
+
+  Future<void> load() async {
+    _setAutoBackup(await _preferences.getBool(autoKey) ?? true);
+  }
+
+  Future<void> setAutoBackup({required bool isEnabled}) async {
+    await _preferences.setBool(autoKey, isEnabled);
+    _setAutoBackup(isEnabled);
+  }
+
+  /// Whether this device made the signed-in account's backup or restored
+  /// from it, so replacing it keeps what that account had.
+  Future<bool> isLinked() async {
+    final String? uid = _authRepository.currentAccount?.id;
+    return uid != null && await _preferences.getString(accountKey) == uid;
+  }
+
+  /// Forgets which account this device backs up to, and turns automatic
+  /// backups back on: whoever signs in next starts fresh.
+  Future<void> clear() async {
+    await _preferences.clear(allowList: {autoKey, accountKey});
+    _setAutoBackup(true);
+  }
+
+  /// Deletes the account's backup: the file and the profile document.
+  ///
+  /// Throws a [BackupException] when it fails.
+  Future<void> deleteBackup() => _exclusive(() async {
+    try {
+      await _file().delete();
+    } on FirebaseException catch (e) {
+      if (e.code != 'object-not-found') {
+        throw BackupException(_failure(e), cause: e);
+      }
+    }
+    try {
+      await _profile().delete().timeout(_timeout);
+    } on FirebaseException catch (e) {
+      throw BackupException(_failure(e), cause: e);
+    } on TimeoutException catch (e) {
+      throw BackupException(.network, cause: e);
+    }
+    await _preferences.remove(accountKey);
+  });
+
+  Future<void> dispose() async {
+    await _autoBackup.close();
+    await _backups.close();
+  }
 
   /// The account's backup, or `null` when it has none.
   ///
@@ -92,7 +167,17 @@ class BackupRepository {
   /// Throws a [BackupException] when it fails. If the profile is what
   /// failed, the database is already backed up; backing up again catches
   /// the profile up.
-  Future<BackupInfo> backup({BackupProgressCallback? onProgress}) async {
+  ///
+  /// One at a time: a backup or restore already running finishes first.
+  Future<BackupInfo> backup({BackupProgressCallback? onProgress}) =>
+      _exclusive(() async {
+        final BackupInfo info = await _backup(onProgress);
+        await _link();
+        if (!_backups.isClosed) _backups.add(info);
+        return info;
+      });
+
+  Future<BackupInfo> _backup(BackupProgressCallback? onProgress) async {
     final Reference file = _file();
     final DocumentReference<Map<String, Object?>> profile = _profile();
     onProgress?.call(.preparing, null);
@@ -145,7 +230,15 @@ class BackupRepository {
   ///
   /// Throws a [BackupException] when it fails; the device's data then stays
   /// as it was.
-  Future<void> restore({BackupProgressCallback? onProgress}) async {
+  ///
+  /// One at a time, like [backup].
+  Future<void> restore({BackupProgressCallback? onProgress}) =>
+      _exclusive(() async {
+        await _restore(onProgress);
+        await _link();
+      });
+
+  Future<void> _restore(BackupProgressCallback? onProgress) async {
     final Reference file = _file();
     final DocumentReference<Map<String, Object?>> profileDocument = _profile();
     // Both are read before anything is written, so a failed download
@@ -224,6 +317,36 @@ class BackupRepository {
         ),
       );
     }
+  }
+
+  /// Remembers the signed-in account as the one this device backs up to.
+  Future<void> _link() async {
+    final String? uid = _authRepository.currentAccount?.id;
+    if (uid != null) await _preferences.setString(accountKey, uid);
+  }
+
+  /// Runs [body] once nothing else here runs, then lets the next one go.
+  Future<T> _exclusive<T>(Future<T> Function() body) async {
+    for (
+      Future<void>? running = _running;
+      running != null;
+      running = _running
+    ) {
+      await running;
+    }
+    final done = Completer<void>();
+    _running = done.future;
+    try {
+      return await body();
+    } finally {
+      _running = null;
+      done.complete();
+    }
+  }
+
+  void _setAutoBackup(bool isEnabled) {
+    if (_autoBackup.isClosed) return;
+    _autoBackup.add(isEnabled);
   }
 
   /// Downloads [file] through a temporary file: unlike reading it into

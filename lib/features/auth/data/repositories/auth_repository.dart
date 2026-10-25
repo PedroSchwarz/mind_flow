@@ -68,35 +68,66 @@ class AuthRepository {
       throw const SignInException(.unavailable);
     }
     try {
-      final UserCredential? credential = switch (method) {
-        .google => await _signInWithGoogle(auth),
+      final UserCredential credential = switch (method) {
+        .google => await auth.signInWithCredential(await _googleCredential()),
         .apple => await auth.signInWithProvider(
           AppleAuthProvider()
             ..addScope('email')
             ..addScope('name'),
         ),
       };
-      if (credential == null) return null;
       final AuthAccount account = _toAccount(credential.user)!;
       _set(account);
       return account;
     } on FirebaseAuthException catch (e) {
       if (_canceledCodes.contains(e.code)) return null;
-      throw SignInException(switch (e.code) {
-        'network-request-failed' => .network,
-        'operation-not-allowed' ||
-        'invalid-credential' ||
-        'internal-error' => .unavailable,
-        _ => .unknown,
-      }, cause: e);
+      throw SignInException(_firebaseFailure(e), cause: e);
     } on GoogleSignInException catch (e) {
       if (e.code == .canceled) return null;
-      throw SignInException(switch (e.code) {
-        .clientConfigurationError ||
-        .providerConfigurationError => .unavailable,
-        _ => .unknown,
-      }, cause: e);
+      throw SignInException(_googleFailure(e), cause: e);
     }
+  }
+
+  /// Deletes the account. Firebase only does it right after a sign-in, so
+  /// the learner signs in again first, which also confirms it's them.
+  /// [deleteData] runs in between, while the account can still reach its
+  /// data: if it throws, the account stays.
+  ///
+  /// Returns `false` when the learner backs out of signing in. Throws a
+  /// [SignInException] when it fails.
+  Future<bool> deleteAccount({
+    required Future<void> Function() deleteData,
+  }) async {
+    final FirebaseAuth? auth = _auth;
+    final User? user = auth?.currentUser;
+    final SignInMethod? method = user == null ? null : _methodOf(user);
+    if (auth == null || user == null || method == null) {
+      throw const SignInException(.unavailable);
+    }
+    try {
+      final UserCredential credential = switch (method) {
+        .google => await user.reauthenticateWithCredential(
+          await _googleCredential(),
+        ),
+        .apple => await user.reauthenticateWithProvider(AppleAuthProvider()),
+      };
+      await deleteData();
+      // Apple asks apps to revoke its token when the account goes.
+      if (credential.additionalUserInfo?.authorizationCode case final code?
+          when method == .apple) {
+        await auth.revokeTokenWithAuthorizationCode(code);
+      }
+      await user.delete();
+    } on FirebaseAuthException catch (e) {
+      if (_canceledCodes.contains(e.code)) return false;
+      throw SignInException(_firebaseFailure(e), cause: e);
+    } on GoogleSignInException catch (e) {
+      if (e.code == .canceled) return false;
+      throw SignInException(_googleFailure(e), cause: e);
+    }
+    if (_googleReady != null) await _googleSignIn?.signOut();
+    _set(null);
+    return true;
   }
 
   /// Signs out of Firebase and of Google, so the next sign-in asks which
@@ -114,17 +145,48 @@ class AuthRepository {
     await _account.close();
   }
 
-  Future<UserCredential?> _signInWithGoogle(FirebaseAuth auth) async {
+  /// Asks Google who's signing in. Throws a [GoogleSignInException] when
+  /// the learner backs out.
+  Future<AuthCredential> _googleCredential() async {
     final GoogleSignIn google = _googleSignIn!;
     // Once per launch, on first use: it reads the app's configuration.
     await (_googleReady ??= google.initialize(clientId: _googleClientId));
     final GoogleSignInAccount account = await google.authenticate();
     final String? idToken = account.authentication.idToken;
     if (idToken == null) throw const SignInException(.unknown);
-    return auth.signInWithCredential(
-      GoogleAuthProvider.credential(idToken: idToken),
-    );
+    return GoogleAuthProvider.credential(idToken: idToken);
   }
+
+  /// What [user] signed in with, of the ways this app offers.
+  static SignInMethod? _methodOf(User user) {
+    for (final UserInfo info in user.providerData) {
+      switch (info.providerId) {
+        case 'google.com':
+          return .google;
+        case 'apple.com':
+          return .apple;
+      }
+    }
+    return null;
+  }
+
+  static SignInFailure _firebaseFailure(FirebaseAuthException e) =>
+      switch (e.code) {
+        'network-request-failed' => .network,
+        // Confirming with another account than the one being deleted.
+        'user-mismatch' => .wrongAccount,
+        'operation-not-allowed' ||
+        'invalid-credential' ||
+        'internal-error' => .unavailable,
+        _ => .unknown,
+      };
+
+  static SignInFailure _googleFailure(GoogleSignInException e) =>
+      switch (e.code) {
+        .clientConfigurationError ||
+        .providerConfigurationError => .unavailable,
+        _ => .unknown,
+      };
 
   /// What Firebase says when the learner closes the Apple sheet or the
   /// browser it opened.
