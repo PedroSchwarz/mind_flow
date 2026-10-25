@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindflow/features/conversation/data/exceptions/question_exception.dart';
@@ -5,6 +7,7 @@ import 'package:mindflow/features/conversation/data/models/answer_insights.dart'
 import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_message.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_thread.dart';
+import 'package:mindflow/features/conversation/data/models/lesson_photo.dart';
 import 'package:mindflow/features/conversation/data/models/lesson_request.dart';
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
@@ -21,6 +24,12 @@ class _MockConversationRepository extends Mock
     implements ConversationRepository {}
 
 void main() {
+  setUpAll(
+    () => registerFallbackValue(
+      LessonPhoto(bytes: Uint8List(0), mimeType: '', describeIn: ''),
+    ),
+  );
+
   final thread = ConversationThread(
     conversation: Conversation(
       id: 'c-1',
@@ -395,6 +404,110 @@ void main() {
         );
       },
     );
+
+    group('on a photo', () {
+      final photo = LessonPhoto(
+        bytes: Uint8List.fromList([1, 2, 3]),
+        mimeType: 'image/jpeg',
+        describeIn: 'en',
+      );
+      final onPhoto = LessonRequest(
+        topic: '',
+        interest: null,
+        level: LearningLevel.beginner,
+        photo: photo,
+      );
+
+      setUp(() {
+        when(
+          () => repository.namePhoto(photo),
+        ).thenAnswer((_) async => 'The water cycle');
+        when(
+          () => repository.generateAnswer(
+            any(),
+            interest: any(named: 'interest'),
+            level: any(named: 'level'),
+            curriculum: any(named: 'curriculum'),
+            practiceLanguage: any(named: 'practiceLanguage'),
+            photo: any(named: 'photo'),
+            onPartial: any(named: 'onPartial'),
+          ),
+        ).thenAnswer((_) async => 'Water evaporates…');
+        when(
+          () => repository.save(
+            question: any(named: 'question'),
+            answer: any(named: 'answer'),
+            interest: any(named: 'interest'),
+            level: any(named: 'level'),
+            practiceLanguage: any(named: 'practiceLanguage'),
+          ),
+        ).thenAnswer((_) async => thread.conversation);
+      });
+
+      blocTest<ConversationThreadCubit, ConversationThreadState>(
+        'with nothing typed, names it first and teaches from it',
+        build: buildCubit,
+        act: (cubit) => cubit.startLesson(onPhoto),
+        verify: (cubit) {
+          verifyInOrder([
+            () => repository.namePhoto(photo),
+            () => repository.generateAnswer(
+              'The water cycle',
+              interest: any(named: 'interest'),
+              level: any(named: 'level'),
+              curriculum: any(named: 'curriculum'),
+              practiceLanguage: any(named: 'practiceLanguage'),
+              photo: photo,
+              onPartial: any(named: 'onPartial'),
+            ),
+            () => repository.save(
+              question: 'The water cycle',
+              answer: 'Water evaporates…',
+              interest: any(named: 'interest'),
+              level: any(named: 'level'),
+              practiceLanguage: any(named: 'practiceLanguage'),
+            ),
+          ]);
+        },
+      );
+
+      blocTest<ConversationThreadCubit, ConversationThreadState>(
+        "what's typed is the question: no naming",
+        build: buildCubit,
+        act: (cubit) =>
+            cubit.startLesson(onPhoto.copyWith(topic: 'Why is it blue?')),
+        verify: (_) {
+          verifyNever(() => repository.namePhoto(any()));
+          verify(
+            () => repository.save(
+              question: 'Why is it blue?',
+              answer: any(named: 'answer'),
+              interest: any(named: 'interest'),
+              level: any(named: 'level'),
+              practiceLanguage: any(named: 'practiceLanguage'),
+            ),
+          ).called(1);
+        },
+      );
+
+      blocTest<ConversationThreadCubit, ConversationThreadState>(
+        "a photo it can't name fails like any lesson, ready to retry",
+        setUp: () => when(
+          () => repository.namePhoto(photo),
+        ).thenThrow(const QuestionException(QuestionFailure.blocked)),
+        build: buildCubit,
+        act: (cubit) => cubit.startLesson(onPhoto),
+        expect: () => [
+          empty.copyWith(isLoaded: true, lesson: onPhoto, pending: ''),
+          empty.copyWith(
+            isLoaded: true,
+            lesson: onPhoto,
+            failure: QuestionFailure.blocked,
+          ),
+        ],
+        errors: () => [isA<QuestionException>()],
+      );
+    });
   });
 
   test('stops following the thread after close', () async {

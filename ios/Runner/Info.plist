@@ -43,6 +43,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Mindflow takes a photo of what you want a lesson about. Photos aren't kept.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Mindflow opens a photo you pick, to give you a lesson about it. Photos aren't kept.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Mindflow listens while you say a phrase, to tell you how your pronunciation sounds. Recordings aren't kept.</string>
 	<key>UIApplicationSceneManifest</key>

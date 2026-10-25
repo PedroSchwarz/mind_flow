@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:developer';
 import 'dart:math' hide log;
 
@@ -10,6 +11,7 @@ import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_message.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_summary.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_thread.dart';
+import 'package:mindflow/features/conversation/data/models/lesson_photo.dart';
 import 'package:mindflow/features/conversation/data/stores/conversations_store.dart';
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
 import 'package:mindflow/features/conversation/domain/enums/message_role.dart';
@@ -96,13 +98,15 @@ class ConversationRepository {
   /// [level] the answer is a lesson at that level; without one it's a quick,
   /// direct answer. [curriculum] places a lesson within a learning path.
   /// With [practiceLanguage], phrases in it are marked to be heard and said.
-  /// [onPartial] follows the answer while it's written.
+  /// With [photo], the answer teaches from it. [onPartial] follows the
+  /// answer while it's written.
   Future<String> generateAnswer(
     String question, {
     UserInterest? interest,
     LearningLevel? level,
     String? curriculum,
     PracticeLanguage? practiceLanguage,
+    LessonPhoto? photo,
     PartialAnswerCallback? onPartial,
   }) {
     return _generate(
@@ -111,8 +115,39 @@ class ConversationRepository {
       level: level,
       curriculum: curriculum,
       practiceLanguage: practiceLanguage,
+      photo: photo,
       onPartial: onPartial,
     );
+  }
+
+  /// Names what [photo] shows, as a lesson topic: a short title in the
+  /// app's language.
+  ///
+  /// Throws a [QuestionException] when it can't.
+  Future<String> namePhoto(LessonPhoto photo) async {
+    final GenerateResponseHelper<dynamic> response = await guardModelCall(
+      () => _genkit.generate(
+        model: googleAI.gemini(_model),
+        system: _photoTopicPrompt(photo.describeIn),
+        promptParts: [_mediaPart(photo)],
+        use: [retry(maxRetries: 3)],
+      ),
+    );
+    if (_blockedFinishReasons.contains(response.finishReason?.value)) {
+      throw QuestionException(
+        QuestionFailure.blocked,
+        cause: response.finishReason?.value,
+      );
+    }
+    // One line, without the quotes or the full stop a model may add.
+    final String topic = response.text
+        .split('\n')
+        .first
+        .replaceAll(RegExp(r'^[\s"“”*#]+|[\s"“”*.]+$'), '');
+    if (topic.isEmpty) {
+      throw const QuestionException(QuestionFailure.emptyAnswer);
+    }
+    return topic;
   }
 
   /// Emits the conversation with its follow-ups right away, then again after
@@ -347,6 +382,7 @@ class ConversationRepository {
     String? system,
     String? curriculum,
     PracticeLanguage? practiceLanguage,
+    LessonPhoto? photo,
     List<Message>? history,
     PartialAnswerCallback? onPartial,
   }) async {
@@ -362,9 +398,13 @@ class ConversationRepository {
               ),
               ?curriculum,
               if (practiceLanguage != null) _practicePrompt(practiceLanguage),
+              if (photo != null) _photoPrompt,
             ].join(' '),
         messages: history,
-        prompt: prompt,
+        prompt: photo == null ? prompt : null,
+        promptParts: photo == null
+            ? null
+            : [TextPart(text: prompt), _mediaPart(photo)],
         use: [retry(maxRetries: 3)],
         onChunk: onPartial == null
             ? null
@@ -548,6 +588,26 @@ class ConversationRepository {
         '${language.nativeName} inside it, and translations or notes '
         'outside it. Include a few short phrases to practice saying aloud.';
   }
+
+  static MediaPart _mediaPart(LessonPhoto photo) => MediaPart(
+    media: Media(
+      contentType: photo.mimeType,
+      url: 'data:${photo.mimeType};base64,${base64Encode(photo.bytes)}',
+    ),
+  );
+
+  static String _photoTopicPrompt(String language) =>
+      'A learner took or picked this photo to learn about what it shows. '
+      'Name it as a lesson topic: a short title of at most 8 words, in the '
+      'language $language. For a page, a diagram, an exercise or a sign, '
+      'name its subject; for an object, a place or a living thing, name '
+      'what it is. Reply with the title only.';
+
+  static const String _photoPrompt =
+      'The learner attached a photo: teach from it. Say briefly what it '
+      'shows, then explain it; for a page or an exercise, work through what '
+      "it's about rather than only repeating it. If part of it can't be "
+      'read, say so.';
 
   static const String _formatting =
       'Format with Markdown (short paragraphs, lists, bold key terms) when '
