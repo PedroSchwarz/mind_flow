@@ -4,6 +4,7 @@ import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:mindflow/features/conversation/data/exceptions/question_exception.dart';
 import 'package:mindflow/features/conversation/data/models/answer_insights.dart';
+import 'package:mindflow/features/conversation/data/models/attachment.dart';
 import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_thread.dart';
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
@@ -86,6 +87,11 @@ class HomeCubit extends Cubit<HomeState> {
     emit(state.copyWith(question: question));
   }
 
+  /// Puts [attachment] with the question, or takes it off with `null`.
+  void attachmentChanged(Attachment? attachment) {
+    emit(state.copyWith(attachment: attachment));
+  }
+
   /// Asks [question] right away, about [interest]: a starter question
   /// tapped on an empty Home. The interest is selected first, so the answer
   /// is filed under it and the history follows.
@@ -162,7 +168,8 @@ class HomeCubit extends Cubit<HomeState> {
   Future<void> submit() async {
     if (!state.canSubmit) return;
 
-    final String question = state.question.trim();
+    String question = state.question.trim();
+    final Attachment? attachment = state.attachment;
     final UserInterest? interest = state.selectedInterest;
     // A new answer replaces the open conversation.
     _closeThread();
@@ -170,9 +177,14 @@ class HomeCubit extends Cubit<HomeState> {
 
     final String answer;
     try {
+      // Sent on its own: what it's about is the question.
+      if (attachment != null && question.isEmpty) {
+        question = await _conversationRepository.nameAttachment(attachment);
+      }
       answer = await _conversationRepository.generateAnswer(
         question,
         interest: interest,
+        attachment: attachment,
         onPartial: (partial) {
           // Only while this answer is the one on screen.
           if (isClosed || state.answer is! AnswerLoading) return;
@@ -193,7 +205,9 @@ class HomeCubit extends Cubit<HomeState> {
     }
 
     if (isClosed) return;
-    emit(state.copyWith(answer: .success(answer), question: ''));
+    emit(
+      state.copyWith(answer: .success(answer), question: '', attachment: null),
+    );
 
     // The answer is already on screen; a failed save only loses the history
     // entry (and the way to continue it). The new row reaches the list

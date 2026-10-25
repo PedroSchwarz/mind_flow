@@ -7,6 +7,9 @@ abstract class LearnState with _$LearnState {
 
     /// What the next lesson is about.
     required String topic,
+
+    /// A photo or PDF the next lesson teaches from, with [topic] or alone.
+    Attachment? attachment,
     @Default(LearnState.defaultLevel) LearningLevel level,
 
     /// Whether the learner picked [level]; until then it follows
@@ -35,10 +38,17 @@ abstract class LearnState with _$LearnState {
 
   Set<UserInterest> get userInterests => user?.interests ?? const {};
 
-  bool get canStart => topic.trim().isNotEmpty;
+  bool get canStart => topic.trim().isNotEmpty || attachment != null;
 
-  LessonRequest get lesson =>
-      LessonRequest(topic: topic.trim(), interest: interest, level: level);
+  /// A path is planned from a goal in words: not from an attachment.
+  bool get canPlanPath => topic.trim().isNotEmpty && attachment == null;
+
+  LessonRequest get lesson => LessonRequest(
+    topic: topic.trim(),
+    interest: interest,
+    level: level,
+    attachment: attachment,
+  );
 
   /// The topic as the goal of a learning path.
   PathRequest get path => (

@@ -2306,41 +2306,65 @@ abstract class AppLocalizations {
   /// **'Learn to speak {language}'**
   String learnLanguageGoal(String language);
 
-  /// Learn tab button, and the title of its photo source sheet
+  /// Tooltip of the paperclip next to a question field
   ///
   /// In en, this message translates to:
-  /// **'Lesson from a photo'**
-  String get learnFromPhoto;
+  /// **'Attach a photo or PDF'**
+  String get attachTooltip;
 
-  /// Message of the photo source sheet
+  /// Title of the sheet that picks an attachment
   ///
   /// In en, this message translates to:
-  /// **'A page, a diagram, something you saw: Mindflow explains it. Type above first to ask something about it.'**
-  String get learnFromPhotoMessage;
+  /// **'Add a photo or PDF'**
+  String get attachTitle;
 
-  /// Photo source sheet option that opens the camera
+  /// Message of the sheet that picks an attachment
+  ///
+  /// In en, this message translates to:
+  /// **'A page, a diagram, your notes, something you saw: ask about it, or send it on its own to have it explained.'**
+  String get attachMessage;
+
+  /// Attachment sheet option that opens the camera
   ///
   /// In en, this message translates to:
   /// **'Take a photo'**
-  String get learnPhotoCamera;
+  String get attachCamera;
 
-  /// Photo source sheet option that opens the photo library
+  /// Attachment sheet option that opens the photo library
   ///
   /// In en, this message translates to:
   /// **'Choose a photo'**
-  String get learnPhotoLibrary;
+  String get attachPhoto;
 
-  /// Snackbar when the photo can't be taken or read
+  /// Attachment sheet option that opens the files
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'\'t open the photo. Please try again.'**
-  String get learnPhotoError;
+  /// **'Choose a PDF'**
+  String get attachPdf;
 
-  /// Screen reader label of the photo shown while its lesson is written
+  /// Snackbar when the attachment is over the size limit
   ///
   /// In en, this message translates to:
-  /// **'The photo this lesson is about'**
-  String get lessonPhotoLabel;
+  /// **'That file is too big. Pick one under 10 MB.'**
+  String get attachTooLarge;
+
+  /// Snackbar when the attachment can't be taken or read
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'\'t open the file. Please try again.'**
+  String get attachError;
+
+  /// Tooltip of the button that takes the attachment off before sending
+  ///
+  /// In en, this message translates to:
+  /// **'Remove attachment'**
+  String get attachRemove;
+
+  /// Screen reader label of an attached photo
+  ///
+  /// In en, this message translates to:
+  /// **'Attached photo'**
+  String get attachedPhoto;
 }
 
 class _AppLocalizationsDelegate

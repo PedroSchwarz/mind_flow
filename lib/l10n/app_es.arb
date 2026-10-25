@@ -366,10 +366,14 @@
   "learnLanguageMessage": "Una ruta de lecciones que leen frases en voz alta y revisan cómo las dices.",
   "learnLanguagePickerMessage": "Elige el idioma que quieres hablar. Mindflow planifica las lecciones, empezando por frases cotidianas.",
   "learnLanguageGoal": "Aprender a hablar {language}",
-  "learnFromPhoto": "Lección desde una foto",
-  "learnFromPhotoMessage": "Una página, un diagrama, algo que viste: Mindflow lo explica. Escribe arriba primero para preguntar algo sobre ella.",
-  "learnPhotoCamera": "Tomar una foto",
-  "learnPhotoLibrary": "Elegir una foto",
-  "learnPhotoError": "No se pudo abrir la foto. Inténtalo de nuevo.",
-  "lessonPhotoLabel": "La foto de la que trata esta lección"
+  "attachTooltip": "Adjuntar una foto o un PDF",
+  "attachTitle": "Añadir una foto o un PDF",
+  "attachMessage": "Una página, un diagrama, tus apuntes, algo que viste: pregunta sobre ello, o envíalo solo para que te lo expliquen.",
+  "attachCamera": "Tomar una foto",
+  "attachPhoto": "Elegir una foto",
+  "attachPdf": "Elegir un PDF",
+  "attachTooLarge": "Ese archivo es demasiado grande. Elige uno de menos de 10 MB.",
+  "attachError": "No se pudo abrir el archivo. Inténtalo de nuevo.",
+  "attachRemove": "Quitar adjunto",
+  "attachedPhoto": "Foto adjunta"
 }

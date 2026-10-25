@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mindflow/app/design_system/design_system.dart';
 import 'package:mindflow/app/locator/locator.dart';
 import 'package:mindflow/features/conversation/data/exceptions/question_exception.dart';
+import 'package:mindflow/features/conversation/data/models/attachment.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_thread.dart';
 import 'package:mindflow/features/conversation/data/models/lesson_request.dart';
 import 'package:mindflow/features/conversation/presentation/bloc/conversation_thread_cubit.dart';
@@ -191,6 +192,9 @@ class _ConversationThreadPageState extends State<ConversationThreadPage> {
                           previous.isLoaded != current.isLoaded ||
                           previous.thread != current.thread ||
                           previous.pending != current.pending ||
+                          previous.sendingAttachment !=
+                              current.sendingAttachment ||
+                          previous.sent != current.sent ||
                           previous.partialAnswer != current.partialAnswer ||
                           previous.isWritingNotes != current.isWritingNotes ||
                           previous.lessonFailed != current.lessonFailed,
@@ -226,10 +230,8 @@ class _ConversationThreadPageState extends State<ConversationThreadPage> {
                           practiceLanguage: state.practiceLanguage,
                           messages: state.thread?.messages ?? const [],
                           pending: state.pending,
-                          // Only until the lesson is saved: it isn't kept.
-                          pendingPhoto: state.isSending
-                              ? state.lesson?.photo?.bytes
-                              : null,
+                          pendingAttachment: state.sendingAttachment,
+                          attachments: state.sent,
                           partialAnswer: state.partialAnswer,
                           isWritingNotes: state.isWritingNotes,
                           onFollowUp: (question) =>
@@ -241,15 +243,22 @@ class _ConversationThreadPageState extends State<ConversationThreadPage> {
               BlocSelector<
                 ConversationThreadCubit,
                 ConversationThreadState,
-                bool
+                ({bool canSend, bool isSending, Attachment? attachment})
               >(
                 bloc: _cubit,
-                selector: (state) => state.canSend,
-                builder: (context, canSend) => ThreadComposer(
+                selector: (state) => (
+                  canSend: state.canSend,
+                  isSending: state.isSending,
+                  attachment: state.attachment,
+                ),
+                builder: (context, composer) => ThreadComposer(
                   insets: insets,
                   controller: _controller,
-                  canSend: canSend,
+                  canSend: composer.canSend,
+                  canAttach: !composer.isSending,
+                  attachment: composer.attachment,
                   onChanged: _cubit.draftChanged,
+                  onAttachmentChanged: _cubit.attachmentChanged,
                   onSend: _send,
                 ),
               ),

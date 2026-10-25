@@ -1373,22 +1373,35 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get learnFromPhoto => 'Lição a partir de uma foto';
+  String get attachTooltip => 'Anexar uma foto ou um PDF';
 
   @override
-  String get learnFromPhotoMessage =>
-      'Uma página, um diagrama, algo que você viu: o Mindflow explica. Escreva acima antes para perguntar algo sobre ela.';
+  String get attachTitle => 'Adicionar uma foto ou um PDF';
 
   @override
-  String get learnPhotoCamera => 'Tirar uma foto';
+  String get attachMessage =>
+      'Uma página, um diagrama, suas anotações, algo que você viu: pergunte sobre isso, ou envie sozinho para receber uma explicação.';
 
   @override
-  String get learnPhotoLibrary => 'Escolher uma foto';
+  String get attachCamera => 'Tirar uma foto';
 
   @override
-  String get learnPhotoError =>
-      'Não foi possível abrir a foto. Tente novamente.';
+  String get attachPhoto => 'Escolher uma foto';
 
   @override
-  String get lessonPhotoLabel => 'A foto sobre a qual é esta lição';
+  String get attachPdf => 'Escolher um PDF';
+
+  @override
+  String get attachTooLarge =>
+      'Esse arquivo é grande demais. Escolha um com menos de 10 MB.';
+
+  @override
+  String get attachError =>
+      'Não foi possível abrir o arquivo. Tente novamente.';
+
+  @override
+  String get attachRemove => 'Remover anexo';
+
+  @override
+  String get attachedPhoto => 'Foto anexada';
 }
