@@ -259,44 +259,49 @@ Future<DailyGoal?> showDailyGoalPicker(
   return showModalBottomSheet<DailyGoal>(
     context: context,
     showDragHandle: true,
+    // As tall as its options, not capped at 9/16 of the screen: on a short
+    // one (a phone on its side) they'd overflow. Scrolls past full height.
+    isScrollControlled: true,
     builder: (context) {
       final AppLocalizations l10n = context.l10n;
       return SafeArea(
-        child: Padding(
-          padding: const .fromLTRB(
-            AppSpacing.xl,
-            AppSpacing.none,
-            AppSpacing.xl,
-            AppSpacing.xl,
-          ),
-          child: Column(
-            mainAxisSize: .min,
-            crossAxisAlignment: .stretch,
-            children: [
-              PageHeading(
-                title: l10n.goalPickerTitle,
-                message: l10n.goalPickerMessage,
-              ),
-              const Gap(AppSpacing.xl),
-              for (final DailyGoal goal in DailyGoal.values) ...[
-                if (goal != DailyGoal.values.first) const Gap(AppSpacing.md),
-                OptionCard(
-                  icon: switch (goal) {
-                    .casual => AppIcons.spa,
-                    .regular => AppIcons.directionsWalk,
-                    .serious => AppIcons.directionsRun,
-                  },
-                  title: switch (goal) {
-                    .casual => l10n.goalCasual,
-                    .regular => l10n.goalRegular,
-                    .serious => l10n.goalSerious,
-                  },
-                  description: l10n.goalActionsPerDay(goal.actions),
-                  isSelected: goal == selected,
-                  onTap: () => Navigator.of(context).pop(goal),
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const .fromLTRB(
+              AppSpacing.xl,
+              AppSpacing.none,
+              AppSpacing.xl,
+              AppSpacing.xl,
+            ),
+            child: Column(
+              mainAxisSize: .min,
+              crossAxisAlignment: .stretch,
+              children: [
+                PageHeading(
+                  title: l10n.goalPickerTitle,
+                  message: l10n.goalPickerMessage,
                 ),
+                const Gap(AppSpacing.xl),
+                for (final DailyGoal goal in DailyGoal.values) ...[
+                  if (goal != DailyGoal.values.first) const Gap(AppSpacing.md),
+                  OptionCard(
+                    icon: switch (goal) {
+                      .casual => AppIcons.spa,
+                      .regular => AppIcons.directionsWalk,
+                      .serious => AppIcons.directionsRun,
+                    },
+                    title: switch (goal) {
+                      .casual => l10n.goalCasual,
+                      .regular => l10n.goalRegular,
+                      .serious => l10n.goalSerious,
+                    },
+                    description: l10n.goalActionsPerDay(goal.actions),
+                    isSelected: goal == selected,
+                    onTap: () => Navigator.of(context).pop(goal),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       );

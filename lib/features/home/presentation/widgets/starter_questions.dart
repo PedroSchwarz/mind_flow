@@ -33,7 +33,6 @@ class StarterQuestions extends StatelessWidget {
     if (starters.isEmpty) return const SizedBox.shrink();
 
     return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

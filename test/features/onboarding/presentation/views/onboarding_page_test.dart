@@ -106,7 +106,8 @@ void main() {
     expect(find.text('Pick at least one to continue.'), findsOneWidget);
 
     states.add(interestsStep.copyWith(interests: {UserInterest.music}));
-    await tester.pump();
+    // The new selection reaches the button a frame later: wait for it.
+    await tester.pumpAndSettle();
     expect(button(tester, 'Get started').enabled, isTrue);
     expect(find.text('Pick at least one to continue.'), findsNothing);
   });

@@ -201,7 +201,6 @@ class _PathView extends StatelessWidget {
           insets,
       children: [
         AppCard(
-          padding: const .all(AppSpacing.xl),
           child: Column(
             crossAxisAlignment: .stretch,
             children: [
