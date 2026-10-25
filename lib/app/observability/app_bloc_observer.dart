@@ -1,13 +1,27 @@
+import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 import 'package:flutter/foundation.dart';
+import 'package:mindflow/app/observability/error_reporter.dart';
 
 /// Logs the lifecycle of every bloc/cubit in debug builds.
 ///
 /// Each line is tagged with the instance (`HomeCubit#a1b2c`) and a per-instance
 /// counter, so repeated events, extra emits and blocs that are never closed
 /// are easy to spot.
+///
+/// Errors cubits catch and pass to `addError` go to [reporter]: an [Error]
+/// (a bug, such as a `TypeError`) as a report, an [Exception] (an expected
+/// failure, such as being offline) only as a breadcrumb. They're caught, so
+/// nothing else reports them. The app has no `Bloc`s, whose handler errors
+/// would also reach the zone and be reported twice.
 class AppBlocObserver extends BlocObserver {
-  AppBlocObserver({this.maxValueLength = 300});
+  AppBlocObserver({
+    this.reporter = const ErrorReporter.disabled(),
+    this.maxValueLength = 300,
+  });
+
+  final ErrorReporter reporter;
 
   /// States/events longer than this are truncated (e.g. long AI answers).
   final int maxValueLength;
@@ -45,6 +59,13 @@ class AppBlocObserver extends BlocObserver {
   void onError(BlocBase<Object?> bloc, Object error, StackTrace stackTrace) {
     super.onError(bloc, error, stackTrace);
     _log('🔴 Error', bloc, '$error');
+    // Types only: errors can quote what the learner typed.
+    final where = '${bloc.runtimeType}: ${error.runtimeType}';
+    if (error is Error) {
+      unawaited(reporter.captureException(error, stackTrace, reason: where));
+    } else {
+      unawaited(reporter.breadcrumb(where));
+    }
     if (kDebugMode) debugPrintStack(stackTrace: stackTrace, maxFrames: 10);
   }
 

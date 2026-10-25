@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -10,6 +8,7 @@ import 'package:genkit_google_genai/genkit_google_genai.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:mindflow/app/database/app_database.dart';
+import 'package:mindflow/app/observability/error_reporter.dart';
 import 'package:mindflow/app/speech/speech_player.dart';
 import 'package:mindflow/app/speech/voice_recorder.dart';
 import 'package:mindflow/app/storage/secure_storage.dart';
@@ -58,7 +57,11 @@ import 'package:rxdart/rxdart.dart';
 
 final GetIt locator = GetIt.instance;
 
-Future<void> configureDependencies() async {
+/// [reporter] is the crash reporter main started, for code that reports a
+/// caught bug.
+Future<void> configureDependencies({
+  ErrorReporter reporter = const ErrorReporter.disabled(),
+}) async {
   final String geminiApiKey = dotenv.maybeGet('GEMINI_API_KEY')?.trim() ?? '';
   if (geminiApiKey.isEmpty) {
     throw StateError(
@@ -80,6 +83,7 @@ Future<void> configureDependencies() async {
   );
 
   locator
+    ..registerSingleton<ErrorReporter>(reporter)
     // Async init: the reinstall wipe must finish before anything reads it.
     ..registerSingletonAsync<SecureStorage>(() async {
       final storage = SecureStorage();
@@ -87,24 +91,14 @@ Future<void> configureDependencies() async {
       return storage;
     })
     // Accounts are optional: without Firebase the app runs without them.
+    // Async: what's registered after it waits for it. Firebase was started
+    // in main; without it, accounts are off.
     ..registerSingletonAsync<AuthRepository>(() async {
-      final FirebaseOptions? options = DefaultFirebaseOptions.currentPlatform;
-      if (options == null) return AuthRepository.unavailable();
-      try {
-        await Firebase.initializeApp(options: options);
-      } on Object catch (e, st) {
-        log(
-          'Firebase did not start; accounts are off',
-          error: e,
-          stackTrace: st,
-          name: 'AuthRepository',
-        );
-        return AuthRepository.unavailable();
-      }
+      if (Firebase.apps.isEmpty) return AuthRepository.unavailable();
       return AuthRepository(
         auth: FirebaseAuth.instance,
         googleSignIn: GoogleSignIn.instance,
-        googleClientId: options.iosClientId,
+        googleClientId: DefaultFirebaseOptions.currentPlatform?.iosClientId,
       );
     }, dispose: (repository) => repository.dispose())
     ..registerLazySingleton<UserRepository>(
