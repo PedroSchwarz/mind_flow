@@ -70,6 +70,12 @@ dev_dependencies:
   mocktail: ^1.0.5
 
 flutter:
+  # CocoaPods, not Swift Package Manager, on iOS and macOS: as SwiftPM
+  # packages, Firebase 13 and Google Sign-In 9 need incompatible versions of
+  # GTMSessionFetcher; as pods they share one. Revisit when Google Sign-In
+  # moves to GTMSessionFetcher 4.
+  config:
+    enable-swift-package-manager: false
   generate: true
   uses-material-design: true
   assets:
