@@ -350,5 +350,16 @@
   "onboardingNoBackup": "Você entrou, mas ainda não há backup. Vamos configurar seu perfil.",
   "accountLogoutSubtitleBackedUp": "Limpa este dispositivo e sai da conta. Seu backup fica na sua conta.",
   "accountLogoutMessageBackedUp": "Tudo neste dispositivo será excluído e você sairá da conta. Seu backup de {date} fica na sua conta, então você pode restaurá-lo quando entrar de novo. As alterações feitas depois dele não estão nele.",
-  "accountLogoutMessageNoBackup": "Tudo neste dispositivo será excluído e você sairá da conta. Você ainda não fez backup, então isso será perdido para sempre. Faça um backup antes para manter."
+  "accountLogoutMessageNoBackup": "Tudo neste dispositivo será excluído e você sairá da conta. Você ainda não fez backup, então isso será perdido para sempre. Faça um backup antes para manter.",
+  "accountDelete": "Excluir conta",
+  "accountDeleteSubtitle": "Exclui sua conta, o backup dela e tudo neste dispositivo",
+  "accountDeleteTitle": "Excluir sua conta?",
+  "accountDeleteMessage": "Sua conta, o backup dela e tudo neste dispositivo serão excluídos para sempre. Você vai entrar mais uma vez para confirmar que é você.",
+  "accountDeleteAction": "Excluir",
+  "accountDeleted": "Sua conta foi excluída",
+  "accountDeleteError": "Não foi possível excluir sua conta. Tente novamente.",
+  "accountDeleteErrorNetwork": "Não foi possível conectar ao serviço de contas. Verifique sua conexão e tente novamente.",
+  "accountDeleteWrongAccount": "Para confirmar, entre com a conta que você está excluindo.",
+  "backupAuto": "Fazer backup automaticamente",
+  "backupAutoSubtitle": "Mantém seu backup em dia enquanto você aprende"
 }

@@ -85,6 +85,7 @@ abstract final class AppIcons {
   static const IconData expandMore = Symbols.expand_more_rounded;
   static const IconData iosShare = Symbols.ios_share_rounded;
   static const IconData logout = Symbols.logout_rounded;
+  static const IconData personRemove = Symbols.person_remove_rounded;
   static const IconData mic = Symbols.mic_rounded;
   static const IconData northEast = Symbols.north_east_rounded;
   static const IconData openInFull = Symbols.open_in_full_rounded;

@@ -1318,4 +1318,42 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get accountLogoutMessageNoBackup =>
       'Todo lo que hay en este dispositivo se eliminará y se cerrará tu sesión. Aún no hiciste una copia, así que se perderá para siempre. Haz una copia antes para conservarlo.';
+
+  @override
+  String get accountDelete => 'Eliminar cuenta';
+
+  @override
+  String get accountDeleteSubtitle =>
+      'Elimina tu cuenta, su copia y todo lo que hay en este dispositivo';
+
+  @override
+  String get accountDeleteTitle => '¿Eliminar tu cuenta?';
+
+  @override
+  String get accountDeleteMessage =>
+      'Tu cuenta, su copia y todo lo que hay en este dispositivo se eliminarán para siempre. Iniciarás sesión una vez más para confirmar que eres tú.';
+
+  @override
+  String get accountDeleteAction => 'Eliminar';
+
+  @override
+  String get accountDeleted => 'Tu cuenta se eliminó';
+
+  @override
+  String get accountDeleteError =>
+      'No se pudo eliminar tu cuenta. Inténtalo de nuevo.';
+
+  @override
+  String get accountDeleteErrorNetwork =>
+      'No se pudo conectar con el servicio de cuentas. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get accountDeleteWrongAccount =>
+      'Para confirmar, inicia sesión con la cuenta que vas a eliminar.';
+
+  @override
+  String get backupAuto => 'Hacer copia automáticamente';
+
+  @override
+  String get backupAutoSubtitle => 'Mantiene tu copia al día mientras aprendes';
 }

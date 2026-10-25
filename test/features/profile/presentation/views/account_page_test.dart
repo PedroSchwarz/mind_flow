@@ -190,4 +190,19 @@ void main() {
       );
     });
   });
+
+  testWidgets('deleting the account asks first', (tester) async {
+    addTearDown(tester.view.reset);
+    tester.view
+      ..physicalSize = const Size(800, 1600)
+      ..devicePixelRatio = 1;
+    await pump(tester, idle);
+
+    await tester.tap(find.text('Delete account'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    // Nothing is deleted before the dialog is confirmed.
+    expect(find.text('Delete your account?'), findsOneWidget);
+    verifyNever(() => account.deleteAccount());
+  });
 }

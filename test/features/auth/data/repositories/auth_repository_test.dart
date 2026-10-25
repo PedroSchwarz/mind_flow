@@ -22,6 +22,8 @@ class _MockUserCredential extends Mock implements UserCredential {}
 
 class _MockUser extends Mock implements User {}
 
+class _MockUserInfo extends Mock implements UserInfo {}
+
 void main() {
   const john = AuthAccount(id: 'uid-1', email: 'john@gmail.com', name: 'John');
 
@@ -237,6 +239,105 @@ void main() {
 
       verify(google.signOut).called(1);
       expect(repository.currentAccount, isNull);
+    });
+  });
+
+  group('deleteAccount', () {
+    late List<String> calls;
+
+    /// Signed in with [providerId], confirming as the same account.
+    void signedInWith(String providerId, {String? appleCode}) {
+      final info = _MockUserInfo();
+      when(() => info.providerId).thenReturn(providerId);
+      when(() => user.providerData).thenReturn([info]);
+      when(() => auth.currentUser).thenReturn(user);
+      final credential = _MockUserCredential();
+      when(() => credential.additionalUserInfo).thenReturn(
+        AdditionalUserInfo(isNewUser: false, authorizationCode: appleCode),
+      );
+      when(() => user.reauthenticateWithCredential(any())).thenAnswer((
+        _,
+      ) async {
+        calls.add('confirm');
+        return credential;
+      });
+      when(() => user.reauthenticateWithProvider(any())).thenAnswer((_) async {
+        calls.add('confirm');
+        return credential;
+      });
+      when(user.delete).thenAnswer((_) async => calls.add('delete'));
+      when(
+        () => auth.revokeTokenWithAuthorizationCode(any()),
+      ).thenAnswer((_) async => calls.add('revoke'));
+    }
+
+    Future<void> deleteData() async => calls.add('data');
+
+    setUp(() => calls = []);
+
+    test('with Google, confirms, deletes the data, then the account', () async {
+      signedInWith('google.com');
+      final AuthRepository repository = build();
+      await repository.signIn(SignInMethod.google);
+
+      expect(await repository.deleteAccount(deleteData: deleteData), isTrue);
+
+      expect(calls, ['confirm', 'data', 'delete']);
+      expect(repository.currentAccount, isNull);
+      // The next sign-in asks which Google account again.
+      verify(google.signOut).called(1);
+    });
+
+    test("with Apple, also revokes Apple's token", () async {
+      signedInWith('apple.com', appleCode: 'apple-code');
+
+      expect(await build().deleteAccount(deleteData: deleteData), isTrue);
+
+      expect(calls, ['confirm', 'data', 'revoke', 'delete']);
+      verify(
+        () => auth.revokeTokenWithAuthorizationCode('apple-code'),
+      ).called(1);
+    });
+
+    test('backing out of confirming keeps everything', () async {
+      signedInWith('google.com');
+      when(google.authenticate).thenThrow(
+        const GoogleSignInException(code: GoogleSignInExceptionCode.canceled),
+      );
+
+      expect(await build().deleteAccount(deleteData: deleteData), isFalse);
+      expect(calls, isEmpty);
+    });
+
+    test('the account stays when deleting the data fails', () async {
+      signedInWith('google.com');
+
+      await expectLater(
+        build().deleteAccount(
+          deleteData: () async => throw Exception('offline'),
+        ),
+        throwsException,
+      );
+      verifyNever(user.delete);
+    });
+
+    test('confirming with another account says so', () async {
+      signedInWith('apple.com');
+      when(
+        () => user.reauthenticateWithProvider(any()),
+      ).thenThrow(FirebaseAuthException(code: 'user-mismatch'));
+
+      await expectLater(
+        build().deleteAccount(deleteData: deleteData),
+        throwsA(
+          isA<SignInException>().having(
+            (e) => e.failure,
+            'failure',
+            SignInFailure.wrongAccount,
+          ),
+        ),
+      );
+      expect(calls, isEmpty);
     });
   });
 }

@@ -23,6 +23,8 @@ class BackupCubit extends Cubit<BackupState> {
   final BackupRepository _backupRepository;
   final AuthRepository _authRepository;
   StreamSubscription<String?>? _accountSubscription;
+  StreamSubscription<bool>? _autoBackupSubscription;
+  StreamSubscription<BackupInfo>? _backupsSubscription;
 
   /// The account whose backup [state] describes.
   String? _uid;
@@ -33,6 +35,23 @@ class BackupCubit extends Cubit<BackupState> {
         .map((account) => account?.id)
         .distinct()
         .listen((uid) => unawaited(_check(uid)));
+    _autoBackupSubscription ??= _backupRepository.autoBackup.listen(
+      (isOn) => emit(state.copyWith(isAutoBackupOn: isOn)),
+      onError: addError,
+    );
+    // Automatic ones too, so the last backup shown stays current.
+    _backupsSubscription ??= _backupRepository.backups.listen(
+      (info) => emit(state.copyWith(check: .done, lastBackup: info)),
+      onError: addError,
+    );
+  }
+
+  Future<void> setAutoBackup({required bool isOn}) async {
+    try {
+      await _backupRepository.setAutoBackup(isEnabled: isOn);
+    } on Exception catch (e, st) {
+      addError(e, st);
+    }
   }
 
   /// Uploads everything on the device, replacing the account's backup.
@@ -117,6 +136,8 @@ class BackupCubit extends Cubit<BackupState> {
   @override
   Future<void> close() async {
     await _accountSubscription?.cancel();
+    await _autoBackupSubscription?.cancel();
+    await _backupsSubscription?.cancel();
     return super.close();
   }
 }

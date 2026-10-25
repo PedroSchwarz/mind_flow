@@ -4,6 +4,8 @@ import 'package:mindflow/features/auth/data/exceptions/sign_in_exception.dart';
 import 'package:mindflow/features/auth/data/models/auth_account.dart';
 import 'package:mindflow/features/auth/data/repositories/auth_repository.dart';
 import 'package:mindflow/features/auth/domain/enums/sign_in_method.dart';
+import 'package:mindflow/features/backup/data/exceptions/backup_exception.dart';
+import 'package:mindflow/features/backup/data/repositories/backup_repository.dart';
 import 'package:mindflow/features/conversation/data/repositories/conversation_repository.dart';
 import 'package:mindflow/features/paths/data/repositories/path_repository.dart';
 import 'package:mindflow/features/profile/presentation/bloc/account_cubit.dart';
@@ -32,6 +34,8 @@ class _MockDailyGoalRepository extends Mock implements DailyGoalRepository {}
 
 class _MockTopicRepository extends Mock implements TopicRepository {}
 
+class _MockBackupRepository extends Mock implements BackupRepository {}
+
 void main() {
   late _MockUserRepository userRepository;
   late _MockConversationRepository conversationRepository;
@@ -41,6 +45,7 @@ void main() {
   late _MockDailyGoalRepository dailyGoalRepository;
   late _MockTopicRepository topicRepository;
   late _MockAuthRepository authRepository;
+  late _MockBackupRepository backupRepository;
   late BehaviorSubject<int> count;
   late BehaviorSubject<AuthAccount?> account;
 
@@ -70,6 +75,9 @@ void main() {
     when(() => dailyGoalRepository.clear()).thenAnswer((_) async {});
     when(() => topicRepository.clear()).thenAnswer((_) async {});
     when(() => userRepository.clear()).thenAnswer((_) async {});
+    backupRepository = _MockBackupRepository();
+    when(() => backupRepository.clear()).thenAnswer((_) async {});
+    when(() => backupRepository.deleteBackup()).thenAnswer((_) async {});
   });
 
   tearDown(() async {
@@ -86,6 +94,7 @@ void main() {
     pathRepository: pathRepository,
     dailyGoalRepository: dailyGoalRepository,
     topicRepository: topicRepository,
+    backupRepository: backupRepository,
   );
 
   const loaded = AccountState(conversationCount: 3);
@@ -153,6 +162,8 @@ void main() {
       loaded.copyWith(status: AccountStatus.loggedOut),
     ],
     verify: (_) => verifyInOrder([
+      // First: nothing backs up over the account's backup meanwhile.
+      () => backupRepository.clear(),
       () => conversationRepository.clear(),
       () => studyRepository.clear(),
       () => pathRepository.clear(),
@@ -192,7 +203,10 @@ void main() {
   );
 
   group('accounts', () {
-    const methods = [SignInMethod.apple, SignInMethod.google];
+    const List<SignInMethod> methods = [
+      SignInMethod.apple,
+      SignInMethod.google,
+    ];
 
     setUp(() => when(() => authRepository.methods).thenReturn(methods));
 
@@ -247,6 +261,96 @@ void main() {
         loaded.copyWith(
           status: AccountStatus.signInFailed,
           signInFailure: SignInFailure.unavailable,
+        ),
+      ],
+      errors: () => [isA<SignInException>()],
+    );
+  });
+
+  group('deleteAccount', () {
+    final AccountState signedIn = loaded.copyWith(account: john);
+
+    /// Signs in again (stubbed), then deletes the data and the account.
+    void deletes({Exception? error}) =>
+        when(
+          () => authRepository.deleteAccount(
+            deleteData: any(named: 'deleteData'),
+          ),
+        ).thenAnswer((invocation) async {
+          if (error != null) throw error;
+          final deleteData =
+              invocation.namedArguments[#deleteData]!
+                  as Future<void> Function();
+          await deleteData();
+          return true;
+        });
+
+    blocTest<AccountCubit, AccountState>(
+      'deletes the backup and the account, then clears the device',
+      setUp: deletes,
+      build: build,
+      seed: () => signedIn,
+      act: (cubit) => cubit.deleteAccount(),
+      expect: () => [
+        signedIn.copyWith(status: AccountStatus.deletingAccount),
+        signedIn.copyWith(status: AccountStatus.accountDeleted),
+      ],
+      verify: (_) => verifyInOrder([
+        () => backupRepository.deleteBackup(),
+        () => backupRepository.clear(),
+        () => conversationRepository.clear(),
+        () => userRepository.clear(),
+      ]),
+    );
+
+    blocTest<AccountCubit, AccountState>(
+      'backing out of signing in changes nothing',
+      setUp: () => when(
+        () =>
+            authRepository.deleteAccount(deleteData: any(named: 'deleteData')),
+      ).thenAnswer((_) async => false),
+      build: build,
+      seed: () => signedIn,
+      act: (cubit) => cubit.deleteAccount(),
+      expect: () => [
+        signedIn.copyWith(status: AccountStatus.deletingAccount),
+        signedIn,
+      ],
+      verify: (_) {
+        verifyNever(() => backupRepository.deleteBackup());
+        verifyNever(() => conversationRepository.clear());
+      },
+    );
+
+    blocTest<AccountCubit, AccountState>(
+      'says why it failed and keeps the device data',
+      setUp: () => deletes(error: const BackupException(BackupFailure.network)),
+      build: build,
+      seed: () => signedIn,
+      act: (cubit) => cubit.deleteAccount(),
+      expect: () => [
+        signedIn.copyWith(status: AccountStatus.deletingAccount),
+        signedIn.copyWith(
+          status: AccountStatus.deleteAccountFailed,
+          deleteFailure: DeleteAccountFailure.network,
+        ),
+      ],
+      errors: () => [isA<BackupException>()],
+      verify: (_) => verifyNever(() => conversationRepository.clear()),
+    );
+
+    blocTest<AccountCubit, AccountState>(
+      'confirming with another account says so',
+      setUp: () =>
+          deletes(error: const SignInException(SignInFailure.wrongAccount)),
+      build: build,
+      seed: () => signedIn,
+      act: (cubit) => cubit.deleteAccount(),
+      skip: 1,
+      expect: () => [
+        signedIn.copyWith(
+          status: AccountStatus.deleteAccountFailed,
+          deleteFailure: DeleteAccountFailure.wrongAccount,
         ),
       ],
       errors: () => [isA<SignInException>()],

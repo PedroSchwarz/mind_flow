@@ -24,6 +24,8 @@ import 'package:mindflow/features/user/data/repositories/user_repository.dart';
 import 'package:mindflow/features/user/domain/models/user_interest.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../fake_preferences.dart';
+
 // Firebase marks its classes sealed or value types so apps don't implement
 // them; mocks are the only way to have them in tests.
 // ignore_for_file: avoid_implementing_value_types, subtype_of_sealed_class
@@ -100,6 +102,8 @@ void main() {
   late _MockReminderRepository reminders;
   late _MockFirestore firestore;
   late Directory temporary;
+  late FakePreferences preferences;
+  late _MockDocument document;
 
   /// What the account document holds: what the last backup wrote.
   Map<String, Object?>? profile;
@@ -120,6 +124,7 @@ void main() {
     reminderRepository: reminders,
     store: BackupStore(db),
     temporaryDirectory: () async => temporary,
+    preferences: preferences,
   );
 
   /// What the last upload stored.
@@ -157,6 +162,7 @@ void main() {
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
     temporary = Directory.systemTemp.createTempSync('backup_test');
+    preferences = FakePreferences();
     storage = _MockStorage();
     file = _MockReference();
     auth = _MockAuthRepository();
@@ -174,7 +180,7 @@ void main() {
     profile = null;
 
     final collection = _MockCollection();
-    final document = _MockDocument();
+    document = _MockDocument();
     when(() => firestore.collection('users')).thenReturn(collection);
     when(() => collection.doc('uid-1')).thenReturn(document);
     when(() => document.set(any())).thenAnswer((invocation) async {
@@ -470,9 +476,102 @@ void main() {
       dailyGoalRepository: goals,
       reminderRepository: reminders,
       store: BackupStore(db),
+      preferences: preferences,
     );
     expect(withoutFirebase.isAvailable, isFalse);
     when(() => auth.currentAccount).thenReturn(const AuthAccount(id: 'uid-1'));
     await expectLater(withoutFirebase.lastBackup(), fails(.unavailable));
+  });
+
+  group('this device', () {
+    test('is linked to the account it backs up to or restores', () async {
+      expect(await repository.isLinked(), isFalse);
+
+      await repository.backup();
+      expect(await repository.isLinked(), isTrue);
+
+      // Another account signed in: not its backup.
+      when(
+        () => auth.currentAccount,
+      ).thenReturn(const AuthAccount(id: 'uid-2'));
+      expect(await repository.isLinked(), isFalse);
+    });
+
+    test('restoring links it too', () async {
+      await repository.backup();
+      await repository.clear();
+
+      await repository.restore();
+
+      expect(await repository.isLinked(), isTrue);
+    });
+
+    test('tells about every backup made', () async {
+      final Future<BackupInfo> made = repository.backups.first;
+
+      await repository.backup();
+
+      expect(await made, BackupInfo(updatedAt: updatedAt));
+    });
+
+    test('backs up on its own unless turned off, until cleared', () async {
+      await repository.load();
+      expect(repository.autoBackup.value, isTrue);
+
+      await repository.setAutoBackup(isEnabled: false);
+      expect(repository.autoBackup.value, isFalse);
+      await repository.load();
+      expect(repository.autoBackup.value, isFalse);
+
+      await repository.clear();
+      expect(repository.autoBackup.value, isTrue);
+    });
+
+    test('runs one backup or restore at a time', () async {
+      final Future<BackupInfo> first = repository.backup();
+      expect(repository.isBusy, isTrue);
+      final Future<void> second = repository.restore();
+
+      await first;
+      // The restore waited for the backup: it reads what was just uploaded.
+      await second;
+      expect(repository.isBusy, isFalse);
+    });
+  });
+
+  group('deleteBackup', () {
+    setUp(() {
+      when(file.delete).thenAnswer((_) async {});
+      when(document.delete).thenAnswer((_) async {});
+    });
+
+    test('deletes the file and the profile, and unlinks', () async {
+      await repository.backup();
+
+      await repository.deleteBackup();
+
+      verify(file.delete).called(1);
+      verify(document.delete).called(1);
+      expect(await repository.isLinked(), isFalse);
+    });
+
+    test('without a file, still deletes the profile', () async {
+      when(file.delete).thenThrow(
+        FirebaseException(plugin: 'storage', code: 'object-not-found'),
+      );
+
+      await repository.deleteBackup();
+
+      verify(document.delete).called(1);
+    });
+
+    test('offline, says so and keeps the profile', () async {
+      when(file.delete).thenThrow(
+        FirebaseException(plugin: 'storage', code: 'retry-limit-exceeded'),
+      );
+
+      await expectLater(repository.deleteBackup(), fails(.network));
+      verifyNever(document.delete);
+    });
   });
 }

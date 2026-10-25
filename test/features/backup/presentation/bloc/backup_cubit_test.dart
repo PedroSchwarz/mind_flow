@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindflow/features/auth/data/models/auth_account.dart';
@@ -22,6 +24,8 @@ void main() {
   late _MockBackupRepository backups;
   late _MockAuthRepository auth;
   late BehaviorSubject<AuthAccount?> account;
+  late BehaviorSubject<bool> autoBackup;
+  late StreamController<BackupInfo> made;
 
   BackupCubit build() =>
       BackupCubit(backupRepository: backups, authRepository: auth);
@@ -30,12 +34,20 @@ void main() {
     backups = _MockBackupRepository();
     auth = _MockAuthRepository();
     account = BehaviorSubject.seeded(john);
+    autoBackup = BehaviorSubject.seeded(true);
+    made = StreamController.broadcast();
     when(() => auth.account).thenAnswer((_) => account.stream);
     when(() => backups.isAvailable).thenReturn(true);
+    when(() => backups.autoBackup).thenAnswer((_) => autoBackup.stream);
+    when(() => backups.backups).thenAnswer((_) => made.stream);
     when(backups.lastBackup).thenAnswer((_) async => backup);
   });
 
-  tearDown(() => account.close());
+  tearDown(() async {
+    await account.close();
+    await autoBackup.close();
+    await made.close();
+  });
 
   const signedIn = BackupState(isAvailable: true);
   final BackupState checked = signedIn.copyWith(

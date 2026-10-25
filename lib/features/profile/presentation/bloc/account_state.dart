@@ -12,6 +12,18 @@ enum AccountStatus {
   logoutFailed,
   signingIn,
   signInFailed,
+  deletingAccount,
+  accountDeleted,
+  deleteAccountFailed,
+}
+
+/// Why deleting the account failed.
+enum DeleteAccountFailure {
+  network,
+
+  /// Confirmed with another account than the one signed in.
+  wrongAccount,
+  unknown,
 }
 
 @freezed
@@ -33,6 +45,10 @@ abstract class AccountState with _$AccountState {
 
     /// Why the last sign-in failed, with [AccountStatus.signInFailed].
     SignInFailure? signInFailure,
+
+    /// Why deleting the account failed, with
+    /// [AccountStatus.deleteAccountFailed].
+    DeleteAccountFailure? deleteFailure,
   }) = _AccountState;
 
   const AccountState._();
@@ -41,8 +57,10 @@ abstract class AccountState with _$AccountState {
       status == .clearingHistory ||
       status == .loggingOut ||
       status == .signingIn ||
-      // Logged out: the page is on its way to onboarding.
-      status == .loggedOut;
+      status == .deletingAccount ||
+      // Logged out or deleted: the page is on its way to onboarding.
+      status == .loggedOut ||
+      status == .accountDeleted;
 
   bool get canClearHistory => !isBusy && (conversationCount ?? 0) > 0;
 }

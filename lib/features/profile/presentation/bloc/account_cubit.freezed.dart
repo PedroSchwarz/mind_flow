@@ -20,7 +20,9 @@ mixin _$AccountState {
 /// offered.
  List<SignInMethod> get signInMethods;/// The method being signed in with, for its button's spinner.
  SignInMethod? get signingInWith;/// Why the last sign-in failed, with [AccountStatus.signInFailed].
- SignInFailure? get signInFailure;
+ SignInFailure? get signInFailure;/// Why deleting the account failed, with
+/// [AccountStatus.deleteAccountFailed].
+ DeleteAccountFailure? get deleteFailure;
 /// Create a copy of AccountState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,16 +33,16 @@ $AccountStateCopyWith<AccountState> get copyWith => _$AccountStateCopyWithImpl<A
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AccountState&&(identical(other.conversationCount, conversationCount) || other.conversationCount == conversationCount)&&(identical(other.status, status) || other.status == status)&&(identical(other.account, account) || other.account == account)&&const DeepCollectionEquality().equals(other.signInMethods, signInMethods)&&(identical(other.signingInWith, signingInWith) || other.signingInWith == signingInWith)&&(identical(other.signInFailure, signInFailure) || other.signInFailure == signInFailure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AccountState&&(identical(other.conversationCount, conversationCount) || other.conversationCount == conversationCount)&&(identical(other.status, status) || other.status == status)&&(identical(other.account, account) || other.account == account)&&const DeepCollectionEquality().equals(other.signInMethods, signInMethods)&&(identical(other.signingInWith, signingInWith) || other.signingInWith == signingInWith)&&(identical(other.signInFailure, signInFailure) || other.signInFailure == signInFailure)&&(identical(other.deleteFailure, deleteFailure) || other.deleteFailure == deleteFailure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,conversationCount,status,account,const DeepCollectionEquality().hash(signInMethods),signingInWith,signInFailure);
+int get hashCode => Object.hash(runtimeType,conversationCount,status,account,const DeepCollectionEquality().hash(signInMethods),signingInWith,signInFailure,deleteFailure);
 
 @override
 String toString() {
-  return 'AccountState(conversationCount: $conversationCount, status: $status, account: $account, signInMethods: $signInMethods, signingInWith: $signingInWith, signInFailure: $signInFailure)';
+  return 'AccountState(conversationCount: $conversationCount, status: $status, account: $account, signInMethods: $signInMethods, signingInWith: $signingInWith, signInFailure: $signInFailure, deleteFailure: $deleteFailure)';
 }
 
 
@@ -51,7 +53,7 @@ abstract mixin class $AccountStateCopyWith<$Res>  {
   factory $AccountStateCopyWith(AccountState value, $Res Function(AccountState) _then) = _$AccountStateCopyWithImpl;
 @useResult
 $Res call({
- int? conversationCount, AccountStatus status, AuthAccount? account, List<SignInMethod> signInMethods, SignInMethod? signingInWith, SignInFailure? signInFailure
+ int? conversationCount, AccountStatus status, AuthAccount? account, List<SignInMethod> signInMethods, SignInMethod? signingInWith, SignInFailure? signInFailure, DeleteAccountFailure? deleteFailure
 });
 
 
@@ -68,7 +70,7 @@ class _$AccountStateCopyWithImpl<$Res>
 
 /// Create a copy of AccountState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? conversationCount = freezed,Object? status = null,Object? account = freezed,Object? signInMethods = null,Object? signingInWith = freezed,Object? signInFailure = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? conversationCount = freezed,Object? status = null,Object? account = freezed,Object? signInMethods = null,Object? signingInWith = freezed,Object? signInFailure = freezed,Object? deleteFailure = freezed,}) {
   return _then(_self.copyWith(
 conversationCount: freezed == conversationCount ? _self.conversationCount : conversationCount // ignore: cast_nullable_to_non_nullable
 as int?,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
@@ -76,7 +78,8 @@ as AccountStatus,account: freezed == account ? _self.account : account // ignore
 as AuthAccount?,signInMethods: null == signInMethods ? _self.signInMethods : signInMethods // ignore: cast_nullable_to_non_nullable
 as List<SignInMethod>,signingInWith: freezed == signingInWith ? _self.signingInWith : signingInWith // ignore: cast_nullable_to_non_nullable
 as SignInMethod?,signInFailure: freezed == signInFailure ? _self.signInFailure : signInFailure // ignore: cast_nullable_to_non_nullable
-as SignInFailure?,
+as SignInFailure?,deleteFailure: freezed == deleteFailure ? _self.deleteFailure : deleteFailure // ignore: cast_nullable_to_non_nullable
+as DeleteAccountFailure?,
   ));
 }
 /// Create a copy of AccountState
@@ -173,10 +176,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? conversationCount,  AccountStatus status,  AuthAccount? account,  List<SignInMethod> signInMethods,  SignInMethod? signingInWith,  SignInFailure? signInFailure)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? conversationCount,  AccountStatus status,  AuthAccount? account,  List<SignInMethod> signInMethods,  SignInMethod? signingInWith,  SignInFailure? signInFailure,  DeleteAccountFailure? deleteFailure)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AccountState() when $default != null:
-return $default(_that.conversationCount,_that.status,_that.account,_that.signInMethods,_that.signingInWith,_that.signInFailure);case _:
+return $default(_that.conversationCount,_that.status,_that.account,_that.signInMethods,_that.signingInWith,_that.signInFailure,_that.deleteFailure);case _:
   return orElse();
 
 }
@@ -194,10 +197,10 @@ return $default(_that.conversationCount,_that.status,_that.account,_that.signInM
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? conversationCount,  AccountStatus status,  AuthAccount? account,  List<SignInMethod> signInMethods,  SignInMethod? signingInWith,  SignInFailure? signInFailure)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? conversationCount,  AccountStatus status,  AuthAccount? account,  List<SignInMethod> signInMethods,  SignInMethod? signingInWith,  SignInFailure? signInFailure,  DeleteAccountFailure? deleteFailure)  $default,) {final _that = this;
 switch (_that) {
 case _AccountState():
-return $default(_that.conversationCount,_that.status,_that.account,_that.signInMethods,_that.signingInWith,_that.signInFailure);case _:
+return $default(_that.conversationCount,_that.status,_that.account,_that.signInMethods,_that.signingInWith,_that.signInFailure,_that.deleteFailure);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -214,10 +217,10 @@ return $default(_that.conversationCount,_that.status,_that.account,_that.signInM
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? conversationCount,  AccountStatus status,  AuthAccount? account,  List<SignInMethod> signInMethods,  SignInMethod? signingInWith,  SignInFailure? signInFailure)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? conversationCount,  AccountStatus status,  AuthAccount? account,  List<SignInMethod> signInMethods,  SignInMethod? signingInWith,  SignInFailure? signInFailure,  DeleteAccountFailure? deleteFailure)?  $default,) {final _that = this;
 switch (_that) {
 case _AccountState() when $default != null:
-return $default(_that.conversationCount,_that.status,_that.account,_that.signInMethods,_that.signingInWith,_that.signInFailure);case _:
+return $default(_that.conversationCount,_that.status,_that.account,_that.signInMethods,_that.signingInWith,_that.signInFailure,_that.deleteFailure);case _:
   return null;
 
 }
@@ -229,7 +232,7 @@ return $default(_that.conversationCount,_that.status,_that.account,_that.signInM
 
 
 class _AccountState extends AccountState {
-  const _AccountState({this.conversationCount, this.status = AccountStatus.idle, this.account, final  List<SignInMethod> signInMethods = const [], this.signingInWith, this.signInFailure}): _signInMethods = signInMethods,super._();
+  const _AccountState({this.conversationCount, this.status = AccountStatus.idle, this.account, final  List<SignInMethod> signInMethods = const [], this.signingInWith, this.signInFailure, this.deleteFailure}): _signInMethods = signInMethods,super._();
   
 
 /// `null` until it's read from the database.
@@ -252,6 +255,9 @@ class _AccountState extends AccountState {
 @override final  SignInMethod? signingInWith;
 /// Why the last sign-in failed, with [AccountStatus.signInFailed].
 @override final  SignInFailure? signInFailure;
+/// Why deleting the account failed, with
+/// [AccountStatus.deleteAccountFailed].
+@override final  DeleteAccountFailure? deleteFailure;
 
 /// Create a copy of AccountState
 /// with the given fields replaced by the non-null parameter values.
@@ -263,16 +269,16 @@ _$AccountStateCopyWith<_AccountState> get copyWith => __$AccountStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AccountState&&(identical(other.conversationCount, conversationCount) || other.conversationCount == conversationCount)&&(identical(other.status, status) || other.status == status)&&(identical(other.account, account) || other.account == account)&&const DeepCollectionEquality().equals(other._signInMethods, _signInMethods)&&(identical(other.signingInWith, signingInWith) || other.signingInWith == signingInWith)&&(identical(other.signInFailure, signInFailure) || other.signInFailure == signInFailure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AccountState&&(identical(other.conversationCount, conversationCount) || other.conversationCount == conversationCount)&&(identical(other.status, status) || other.status == status)&&(identical(other.account, account) || other.account == account)&&const DeepCollectionEquality().equals(other._signInMethods, _signInMethods)&&(identical(other.signingInWith, signingInWith) || other.signingInWith == signingInWith)&&(identical(other.signInFailure, signInFailure) || other.signInFailure == signInFailure)&&(identical(other.deleteFailure, deleteFailure) || other.deleteFailure == deleteFailure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,conversationCount,status,account,const DeepCollectionEquality().hash(_signInMethods),signingInWith,signInFailure);
+int get hashCode => Object.hash(runtimeType,conversationCount,status,account,const DeepCollectionEquality().hash(_signInMethods),signingInWith,signInFailure,deleteFailure);
 
 @override
 String toString() {
-  return 'AccountState(conversationCount: $conversationCount, status: $status, account: $account, signInMethods: $signInMethods, signingInWith: $signingInWith, signInFailure: $signInFailure)';
+  return 'AccountState(conversationCount: $conversationCount, status: $status, account: $account, signInMethods: $signInMethods, signingInWith: $signingInWith, signInFailure: $signInFailure, deleteFailure: $deleteFailure)';
 }
 
 
@@ -283,7 +289,7 @@ abstract mixin class _$AccountStateCopyWith<$Res> implements $AccountStateCopyWi
   factory _$AccountStateCopyWith(_AccountState value, $Res Function(_AccountState) _then) = __$AccountStateCopyWithImpl;
 @override @useResult
 $Res call({
- int? conversationCount, AccountStatus status, AuthAccount? account, List<SignInMethod> signInMethods, SignInMethod? signingInWith, SignInFailure? signInFailure
+ int? conversationCount, AccountStatus status, AuthAccount? account, List<SignInMethod> signInMethods, SignInMethod? signingInWith, SignInFailure? signInFailure, DeleteAccountFailure? deleteFailure
 });
 
 
@@ -300,7 +306,7 @@ class __$AccountStateCopyWithImpl<$Res>
 
 /// Create a copy of AccountState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? conversationCount = freezed,Object? status = null,Object? account = freezed,Object? signInMethods = null,Object? signingInWith = freezed,Object? signInFailure = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? conversationCount = freezed,Object? status = null,Object? account = freezed,Object? signInMethods = null,Object? signingInWith = freezed,Object? signInFailure = freezed,Object? deleteFailure = freezed,}) {
   return _then(_AccountState(
 conversationCount: freezed == conversationCount ? _self.conversationCount : conversationCount // ignore: cast_nullable_to_non_nullable
 as int?,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
@@ -308,7 +314,8 @@ as AccountStatus,account: freezed == account ? _self.account : account // ignore
 as AuthAccount?,signInMethods: null == signInMethods ? _self._signInMethods : signInMethods // ignore: cast_nullable_to_non_nullable
 as List<SignInMethod>,signingInWith: freezed == signingInWith ? _self.signingInWith : signingInWith // ignore: cast_nullable_to_non_nullable
 as SignInMethod?,signInFailure: freezed == signInFailure ? _self.signInFailure : signInFailure // ignore: cast_nullable_to_non_nullable
-as SignInFailure?,
+as SignInFailure?,deleteFailure: freezed == deleteFailure ? _self.deleteFailure : deleteFailure // ignore: cast_nullable_to_non_nullable
+as DeleteAccountFailure?,
   ));
 }
 

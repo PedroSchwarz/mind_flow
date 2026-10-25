@@ -406,7 +406,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
       .signInFailed => switch (failure) {
         .network => l10n.signInFailedNetwork,
         .unavailable => l10n.signInUnavailable,
-        .unknown || null => l10n.signInFailed,
+        .wrongAccount || .unknown || null => l10n.signInFailed,
       },
       .restoreFailed => switch (restoreFailure) {
         .network => l10n.backupFailedNetwork,

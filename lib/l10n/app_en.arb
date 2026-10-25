@@ -1734,5 +1734,49 @@
   "accountLogoutMessageNoBackup": "Everything on this device will be removed and you''ll be signed out. You haven''t backed up yet, so it will be gone for good. Back up first to keep it.",
   "@accountLogoutMessageNoBackup": {
     "description": "Log out dialog when signed in without a backup"
+  },
+  "accountDelete": "Delete account",
+  "@accountDelete": {
+    "description": "Account page row that deletes the account"
+  },
+  "accountDeleteSubtitle": "Delete your account, its backup and everything on this device",
+  "@accountDeleteSubtitle": {
+    "description": "Below Delete account"
+  },
+  "accountDeleteTitle": "Delete your account?",
+  "@accountDeleteTitle": {
+    "description": "Title of the dialog confirming account deletion"
+  },
+  "accountDeleteMessage": "Your account, its backup and everything on this device will be deleted for good. You''ll sign in once more to confirm it''s you.",
+  "@accountDeleteMessage": {
+    "description": "Message of the dialog confirming account deletion"
+  },
+  "accountDeleteAction": "Delete",
+  "@accountDeleteAction": {
+    "description": "Confirm button of the account deletion dialog"
+  },
+  "accountDeleted": "Your account was deleted",
+  "@accountDeleted": {
+    "description": "Snackbar after the account is deleted"
+  },
+  "accountDeleteError": "Couldn''t delete your account. Please try again.",
+  "@accountDeleteError": {
+    "description": "Snackbar when deleting the account fails"
+  },
+  "accountDeleteErrorNetwork": "Couldn''t reach the account service. Check your connection and try again.",
+  "@accountDeleteErrorNetwork": {
+    "description": "Snackbar when deleting the account can't connect"
+  },
+  "accountDeleteWrongAccount": "To confirm, sign in with the account you''re deleting.",
+  "@accountDeleteWrongAccount": {
+    "description": "Snackbar when the learner confirmed with another account"
+  },
+  "backupAuto": "Back up automatically",
+  "@backupAuto": {
+    "description": "Account page switch that backs up on its own after changes"
+  },
+  "backupAutoSubtitle": "Keeps your backup up to date as you learn",
+  "@backupAutoSubtitle": {
+    "description": "Below Back up automatically"
   }
 }

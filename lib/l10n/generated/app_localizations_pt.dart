@@ -1316,4 +1316,43 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get accountLogoutMessageNoBackup =>
       'Tudo neste dispositivo será excluído e você sairá da conta. Você ainda não fez backup, então isso será perdido para sempre. Faça um backup antes para manter.';
+
+  @override
+  String get accountDelete => 'Excluir conta';
+
+  @override
+  String get accountDeleteSubtitle =>
+      'Exclui sua conta, o backup dela e tudo neste dispositivo';
+
+  @override
+  String get accountDeleteTitle => 'Excluir sua conta?';
+
+  @override
+  String get accountDeleteMessage =>
+      'Sua conta, o backup dela e tudo neste dispositivo serão excluídos para sempre. Você vai entrar mais uma vez para confirmar que é você.';
+
+  @override
+  String get accountDeleteAction => 'Excluir';
+
+  @override
+  String get accountDeleted => 'Sua conta foi excluída';
+
+  @override
+  String get accountDeleteError =>
+      'Não foi possível excluir sua conta. Tente novamente.';
+
+  @override
+  String get accountDeleteErrorNetwork =>
+      'Não foi possível conectar ao serviço de contas. Verifique sua conexão e tente novamente.';
+
+  @override
+  String get accountDeleteWrongAccount =>
+      'Para confirmar, entre com a conta que você está excluindo.';
+
+  @override
+  String get backupAuto => 'Fazer backup automaticamente';
+
+  @override
+  String get backupAutoSubtitle =>
+      'Mantém seu backup em dia enquanto você aprende';
 }
