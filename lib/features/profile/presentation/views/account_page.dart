@@ -256,9 +256,6 @@ class _AccountPageState extends State<AccountPage> {
                                     const Gap(AppSpacing.xxl),
                                   // What's kept, and where: the context for what's below.
                                   AppCard(
-                                    padding: const EdgeInsets.all(
-                                      AppSpacing.xl,
-                                    ),
                                     child: Row(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
