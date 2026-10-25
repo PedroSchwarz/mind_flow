@@ -226,6 +226,10 @@ class _ConversationThreadPageState extends State<ConversationThreadPage> {
                           practiceLanguage: state.practiceLanguage,
                           messages: state.thread?.messages ?? const [],
                           pending: state.pending,
+                          // Only until the lesson is saved: it isn't kept.
+                          pendingPhoto: state.isSending
+                              ? state.lesson?.photo?.bytes
+                              : null,
                           partialAnswer: state.partialAnswer,
                           isWritingNotes: state.isWritingNotes,
                           onFollowUp: (question) =>

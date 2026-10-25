@@ -53,9 +53,11 @@ class ConversationThreadCubit extends Cubit<ConversationThreadState> {
   }
 
   /// Writes the lesson's first answer, saves it as a conversation and then
-  /// follows that conversation.
-  Future<void> startLesson(LessonRequest lesson) async {
+  /// follows that conversation. A lesson on a photo with nothing typed
+  /// first gets its topic from the photo.
+  Future<void> startLesson(LessonRequest request) async {
     if (_conversationId != null || state.isSending) return;
+    var lesson = request;
 
     emit(
       state.copyWith(
@@ -69,12 +71,20 @@ class ConversationThreadCubit extends Cubit<ConversationThreadState> {
 
     final Conversation conversation;
     try {
+      if (lesson.photo case final photo? when lesson.topic.trim().isEmpty) {
+        final String topic = await _conversationRepository.namePhoto(photo);
+        if (isClosed) return;
+        // Kept on the lesson, so a retry doesn't name it again.
+        lesson = lesson.copyWith(topic: topic);
+        emit(state.copyWith(lesson: lesson, pending: topic));
+      }
       final String answer = await _conversationRepository.generateAnswer(
         lesson.topic,
         interest: lesson.interest,
         level: lesson.level,
         curriculum: lesson.curriculum,
         practiceLanguage: lesson.practiceLanguage,
+        photo: lesson.photo,
         onPartial: _onPartial,
       );
       if (isClosed) return;

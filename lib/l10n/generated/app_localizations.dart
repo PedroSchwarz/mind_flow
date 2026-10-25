@@ -2305,6 +2305,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Learn to speak {language}'**
   String learnLanguageGoal(String language);
+
+  /// Learn tab button, and the title of its photo source sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson from a photo'**
+  String get learnFromPhoto;
+
+  /// Message of the photo source sheet
+  ///
+  /// In en, this message translates to:
+  /// **'A page, a diagram, something you saw: Mindflow explains it. Type above first to ask something about it.'**
+  String get learnFromPhotoMessage;
+
+  /// Photo source sheet option that opens the camera
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get learnPhotoCamera;
+
+  /// Photo source sheet option that opens the photo library
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a photo'**
+  String get learnPhotoLibrary;
+
+  /// Snackbar when the photo can't be taken or read
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'\'t open the photo. Please try again.'**
+  String get learnPhotoError;
+
+  /// Screen reader label of the photo shown while its lesson is written
+  ///
+  /// In en, this message translates to:
+  /// **'The photo this lesson is about'**
+  String get lessonPhotoLabel;
 }
 
 class _AppLocalizationsDelegate

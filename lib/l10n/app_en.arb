@@ -1800,5 +1800,29 @@
         "example": "Deutsch"
       }
     }
+  },
+  "learnFromPhoto": "Lesson from a photo",
+  "@learnFromPhoto": {
+    "description": "Learn tab button, and the title of its photo source sheet"
+  },
+  "learnFromPhotoMessage": "A page, a diagram, something you saw: Mindflow explains it. Type above first to ask something about it.",
+  "@learnFromPhotoMessage": {
+    "description": "Message of the photo source sheet"
+  },
+  "learnPhotoCamera": "Take a photo",
+  "@learnPhotoCamera": {
+    "description": "Photo source sheet option that opens the camera"
+  },
+  "learnPhotoLibrary": "Choose a photo",
+  "@learnPhotoLibrary": {
+    "description": "Photo source sheet option that opens the photo library"
+  },
+  "learnPhotoError": "Couldn''t open the photo. Please try again.",
+  "@learnPhotoError": {
+    "description": "Snackbar when the photo can't be taken or read"
+  },
+  "lessonPhotoLabel": "The photo this lesson is about",
+  "@lessonPhotoLabel": {
+    "description": "Screen reader label of the photo shown while its lesson is written"
   }
 }

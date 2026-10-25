@@ -365,5 +365,11 @@
   "learnLanguageTitle": "Pratique um idioma",
   "learnLanguageMessage": "Uma trilha de lições que leem frases em voz alta e verificam como você as diz.",
   "learnLanguagePickerMessage": "Escolha o idioma que quer falar. O Mindflow planeja as lições, começando por frases do dia a dia.",
-  "learnLanguageGoal": "Aprender a falar {language}"
+  "learnLanguageGoal": "Aprender a falar {language}",
+  "learnFromPhoto": "Lição a partir de uma foto",
+  "learnFromPhotoMessage": "Uma página, um diagrama, algo que você viu: o Mindflow explica. Escreva acima antes para perguntar algo sobre ela.",
+  "learnPhotoCamera": "Tirar uma foto",
+  "learnPhotoLibrary": "Escolher uma foto",
+  "learnPhotoError": "Não foi possível abrir a foto. Tente novamente.",
+  "lessonPhotoLabel": "A foto sobre a qual é esta lição"
 }

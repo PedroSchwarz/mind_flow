@@ -1371,4 +1371,24 @@ class AppLocalizationsPt extends AppLocalizations {
   String learnLanguageGoal(String language) {
     return 'Aprender a falar $language';
   }
+
+  @override
+  String get learnFromPhoto => 'Lição a partir de uma foto';
+
+  @override
+  String get learnFromPhotoMessage =>
+      'Uma página, um diagrama, algo que você viu: o Mindflow explica. Escreva acima antes para perguntar algo sobre ela.';
+
+  @override
+  String get learnPhotoCamera => 'Tirar uma foto';
+
+  @override
+  String get learnPhotoLibrary => 'Escolher uma foto';
+
+  @override
+  String get learnPhotoError =>
+      'Não foi possível abrir a foto. Tente novamente.';
+
+  @override
+  String get lessonPhotoLabel => 'A foto sobre a qual é esta lição';
 }

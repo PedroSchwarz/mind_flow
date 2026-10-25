@@ -1,13 +1,16 @@
 import 'dart:async';
+import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:mindflow/app/design_system/design_system.dart';
 import 'package:mindflow/app/locator/locator.dart';
 import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_summary.dart';
+import 'package:mindflow/features/conversation/data/models/lesson_photo.dart';
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
 import 'package:mindflow/features/conversation/domain/enums/practice_language.dart';
 import 'package:mindflow/features/conversation/presentation/views/conversation_thread_page.dart';
@@ -19,6 +22,7 @@ import 'package:mindflow/features/learn/presentation/bloc/learn_cubit.dart';
 import 'package:mindflow/features/learn/presentation/widgets/language_path_card.dart';
 import 'package:mindflow/features/learn/presentation/widgets/level_selector.dart';
 import 'package:mindflow/features/learn/presentation/widgets/level_suggestion.dart';
+import 'package:mindflow/features/learn/presentation/widgets/photo_source_sheet.dart';
 import 'package:mindflow/features/paths/data/models/learning_path.dart';
 import 'package:mindflow/features/paths/presentation/views/path_page.dart';
 import 'package:mindflow/features/paths/presentation/widgets/path_card.dart';
@@ -45,6 +49,7 @@ class _LearnPageState extends State<LearnPage> {
 
   /// Owned here so the field can be cleared when a lesson starts.
   final TextEditingController _topicController = TextEditingController();
+  final ImagePicker _picker = ImagePicker();
 
   @override
   void initState() {
@@ -108,6 +113,63 @@ class _LearnPageState extends State<LearnPage> {
           practiceLanguage: language,
         ),
       ),
+    );
+  }
+
+  /// A lesson on a photo taken or picked. What's typed, if anything, says
+  /// what to learn about it; otherwise the photo's subject is the topic.
+  Future<void> _lessonFromPhoto() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    // Desktops have no camera to offer: straight to the files.
+    final ImageSource? source = _picker.supportsImageSource(ImageSource.camera)
+        ? await showPhotoSourceSheet(context)
+        : ImageSource.gallery;
+    if (source == null || !mounted) return;
+    final LessonPhoto? photo;
+    try {
+      photo = await _pickPhoto(source);
+    } on Exception catch (e, st) {
+      // Camera access refused, or a file that couldn't be read.
+      log("Couldn't open the photo", error: e, stackTrace: st, name: 'Learn');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(context.l10n.learnPhotoError)));
+      return;
+    }
+    if (photo == null || !mounted) return;
+    unawaited(
+      context.pushNamed<void>(
+        ConversationThreadPage.lessonRouteName,
+        extra: _cubit.state.lesson.copyWith(photo: photo),
+      ),
+    );
+    _cubit.lessonStarted();
+  }
+
+  /// `null` when the learner backs out.
+  Future<LessonPhoto?> _pickPhoto(ImageSource source) async {
+    final String language = Localizations.localeOf(context).toLanguageTag();
+    // Plenty to read a page from, and a fraction of a camera photo's size.
+    final XFile? file = await _picker.pickImage(
+      source: source,
+      maxWidth: 1600,
+      maxHeight: 1600,
+      imageQuality: 85,
+    );
+    if (file == null) return null;
+    final String path = file.path.toLowerCase();
+    return LessonPhoto(
+      bytes: await file.readAsBytes(),
+      mimeType:
+          file.mimeType ??
+          switch (path) {
+            _ when path.endsWith('.png') => 'image/png',
+            _ when path.endsWith('.webp') => 'image/webp',
+            _ when path.endsWith('.heic') => 'image/heic',
+            _ => 'image/jpeg',
+          },
+      describeIn: language,
     );
   }
 
@@ -242,6 +304,14 @@ class _LearnPageState extends State<LearnPage> {
                   onPressed: canStart ? _planPath : null,
                   icon: AppIcons.route,
                   label: l10n.learnPlanPath,
+                  expand: true,
+                ),
+                const Gap(AppSpacing.md),
+                // Needs no topic: the photo can be it.
+                AppButton.outlined(
+                  onPressed: () => unawaited(_lessonFromPhoto()),
+                  icon: AppIcons.photoCamera,
+                  label: l10n.learnFromPhoto,
                   expand: true,
                 ),
                 AnimatedSize(

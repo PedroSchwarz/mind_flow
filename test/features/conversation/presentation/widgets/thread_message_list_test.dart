@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindflow/features/conversation/data/models/answer_insights.dart';
@@ -26,6 +29,7 @@ void main() {
     WidgetTester tester, {
     List<ConversationMessage>? thread,
     String? pending,
+    Uint8List? pendingPhoto,
     String partialAnswer = '',
     bool isWritingNotes = false,
     ValueChanged<String>? onFollowUp,
@@ -38,6 +42,7 @@ void main() {
           body: ThreadMessageList(
             messages: thread ?? messages,
             pending: pending,
+            pendingPhoto: pendingPhoto,
             partialAnswer: partialAnswer,
             isWritingNotes: isWritingNotes,
             onFollowUp: onFollowUp ?? (_) {},
@@ -117,5 +122,36 @@ void main() {
     await pump(tester, isWritingNotes: true);
 
     expect(find.text('Writing study notes…'), findsOneWidget);
+  });
+
+  group('a lesson on a photo', () {
+    // A 1×1 PNG.
+    final Uint8List photo = base64Decode(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAj'
+      'CB0C8AAAAASUVORK5CYII=',
+    );
+
+    testWidgets('shows the photo while its subject is named', (tester) async {
+      await pump(tester, thread: const [], pending: '', pendingPhoto: photo);
+
+      expect(
+        find.bySemanticsLabel('The photo this lesson is about'),
+        findsOneWidget,
+      );
+      // No empty question bubble under it.
+      expect(find.byType(SelectableText), findsNothing);
+    });
+
+    testWidgets('then with its topic', (tester) async {
+      await pump(
+        tester,
+        thread: const [],
+        pending: 'The water cycle',
+        pendingPhoto: photo,
+      );
+
+      expect(find.byType(Image), findsOneWidget);
+      expect(find.text('The water cycle'), findsOneWidget);
+    });
   });
 }

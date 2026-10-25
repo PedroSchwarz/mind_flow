@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:mindflow/app/design_system/design_system.dart';
@@ -21,6 +23,7 @@ class ThreadMessageList extends StatelessWidget {
     this.conversation,
     this.practiceLanguage,
     this.pending,
+    this.pendingPhoto,
     this.partialAnswer = '',
     this.isWritingNotes = false,
     this.insets = EdgeInsets.zero,
@@ -43,6 +46,10 @@ class ThreadMessageList extends StatelessWidget {
   /// A message sent but not answered yet, shown with a "thinking" bubble
   /// until [partialAnswer] starts.
   final String? pending;
+
+  /// The photo a new lesson is about, shown above [pending]; empty
+  /// [pending] while its subject is being named.
+  final Uint8List? pendingPhoto;
 
   /// The answer to [pending] written so far.
   final String partialAnswer;
@@ -69,7 +76,9 @@ class ThreadMessageList extends StatelessWidget {
             conversation: conversation,
             practiceLanguage: practiceLanguage,
           ),
-        () => _QuestionBubble(text: pending),
+        if (pending.isNotEmpty) () => _QuestionBubble(text: pending),
+        if (pendingPhoto case final Uint8List photo?)
+          () => _PhotoBubble(photo: photo),
       ],
       for (final ConversationMessage message in messages.reversed)
         switch (message.role) {
@@ -133,6 +142,33 @@ class _QuestionBubble extends StatelessWidget {
         text,
         style: context.textTheme.bodyMedium?.copyWith(
           color: context.colors.onInteractiveSecondary,
+        ),
+      ),
+    );
+  }
+}
+
+/// The photo a new lesson is about, on the learner's side.
+class _PhotoBubble extends StatelessWidget {
+  const _PhotoBubble({required this.photo});
+
+  final Uint8List photo;
+
+  static const double _width = 220;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: .centerRight,
+      child: ClipRRect(
+        borderRadius: _questionRadius,
+        child: Image.memory(
+          photo,
+          width: _width,
+          fit: BoxFit.cover,
+          // Decoded at the size shown, not the camera's.
+          cacheWidth: (_width * MediaQuery.devicePixelRatioOf(context)).round(),
+          semanticLabel: context.l10n.lessonPhotoLabel,
         ),
       ),
     );
