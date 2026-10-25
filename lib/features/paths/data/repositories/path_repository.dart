@@ -13,11 +13,14 @@ import 'package:mindflow/features/topics/data/models/topic_catalog.dart';
 import 'package:mindflow/features/user/domain/models/user_interest.dart';
 import 'package:uuid/uuid.dart';
 
-/// What a new learning path is for.
+/// What a new learning path is for. `practiceLanguage` is the language to
+/// practice speaking when the learner picked one; otherwise the model
+/// tells from the goal.
 typedef PathRequest = ({
   String goal,
   UserInterest? interest,
   LearningLevel level,
+  PracticeLanguage? practiceLanguage,
 });
 
 /// Learning paths: planned by Gemini, kept on the device, and moved along
@@ -84,7 +87,9 @@ class PathRepository {
       interest: request.interest,
       level: request.level,
       createdAt: _clock(),
-      practiceLanguage: PracticeLanguage.fromTag(plan.practiceLanguage),
+      practiceLanguage:
+          request.practiceLanguage ??
+          PracticeLanguage.fromTag(plan.practiceLanguage),
       steps: [
         for (final PlannedStep step in steps)
           PathStep(
@@ -188,6 +193,12 @@ class PathRepository {
             'draw examples from it where they fit.',
       null => '',
     };
+    final String language = switch (request.practiceLanguage) {
+      final PracticeLanguage language =>
+        ' The learner wants to speak ${language.tag}: set it as the language '
+            'to practice.',
+      null => '',
+    };
     return "You design learning paths. Break the learner's goal into "
         '$minSteps to $maxSteps lessons taken in order, from the foundations '
         'to applying them, for ${request.level.audience}. Each lesson '
@@ -196,7 +207,8 @@ class PathRepository {
         'objective saying what the learner can do after it. Also give the '
         'path a short title and a one-sentence summary. When the goal is to '
         'speak a language, set the language to practice and plan lessons '
-        'around everyday situations and phrases to say aloud.$topic Use the '
+        'around everyday situations and phrases to say aloud.$language$topic '
+        'Use the '
         'language of the goal.';
   }
 }

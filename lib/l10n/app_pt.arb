@@ -361,5 +361,9 @@
   "accountDeleteErrorNetwork": "Não foi possível conectar ao serviço de contas. Verifique sua conexão e tente novamente.",
   "accountDeleteWrongAccount": "Para confirmar, entre com a conta que você está excluindo.",
   "backupAuto": "Fazer backup automaticamente",
-  "backupAutoSubtitle": "Mantém seu backup em dia enquanto você aprende"
+  "backupAutoSubtitle": "Mantém seu backup em dia enquanto você aprende",
+  "learnLanguageTitle": "Pratique um idioma",
+  "learnLanguageMessage": "Uma trilha de lições que leem frases em voz alta e verificam como você as diz.",
+  "learnLanguagePickerMessage": "Escolha o idioma que quer falar. O Mindflow planeja as lições, começando por frases do dia a dia.",
+  "learnLanguageGoal": "Aprender a falar {language}"
 }

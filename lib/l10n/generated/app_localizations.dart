@@ -2281,6 +2281,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keeps your backup up to date as you learn'**
   String get backupAutoSubtitle;
+
+  /// Learn tab card, and the title of its language picker
+  ///
+  /// In en, this message translates to:
+  /// **'Practice a language'**
+  String get learnLanguageTitle;
+
+  /// Learn tab card message below Practice a language
+  ///
+  /// In en, this message translates to:
+  /// **'A path of lessons that read phrases aloud and check how you say them.'**
+  String get learnLanguageMessage;
+
+  /// Message of the language picker opened from the Learn tab card
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the language to speak. Mindflow plans the lessons, starting from everyday phrases.'**
+  String get learnLanguagePickerMessage;
+
+  /// Goal of a path started from the Practice a language card
+  ///
+  /// In en, this message translates to:
+  /// **'Learn to speak {language}'**
+  String learnLanguageGoal(String language);
 }
 
 class _AppLocalizationsDelegate

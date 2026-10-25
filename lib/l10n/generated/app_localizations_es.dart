@@ -1356,4 +1356,20 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get backupAutoSubtitle => 'Mantiene tu copia al día mientras aprendes';
+
+  @override
+  String get learnLanguageTitle => 'Practica un idioma';
+
+  @override
+  String get learnLanguageMessage =>
+      'Una ruta de lecciones que leen frases en voz alta y revisan cómo las dices.';
+
+  @override
+  String get learnLanguagePickerMessage =>
+      'Elige el idioma que quieres hablar. Mindflow planifica las lecciones, empezando por frases cotidianas.';
+
+  @override
+  String learnLanguageGoal(String language) {
+    return 'Aprender a hablar $language';
+  }
 }

@@ -33,6 +33,7 @@ void main() {
     goal: ' Statistics ',
     interest: UserInterest.technology,
     level: LearningLevel.beginner,
+    practiceLanguage: null,
   );
 
   Map<String, String> step(String title) => {
@@ -151,6 +152,24 @@ void main() {
 
       expect(path.practiceLanguage, isNull);
       expect(repository.lessonFor(path, 0).practiceLanguage, isNull);
+    });
+
+    test('a language the learner picked is practiced, whatever the model '
+        'says', () async {
+      plan['practiceLanguage'] = 'fr-FR';
+
+      final LearningPath path = await repository.create((
+        goal: 'Learn to speak Deutsch',
+        interest: null,
+        level: LearningLevel.beginner,
+        practiceLanguage: PracticeLanguage.german,
+      ));
+
+      expect(path.practiceLanguage, PracticeLanguage.german);
+      expect(
+        requests.single.messages.first.content.first.text,
+        contains('The learner wants to speak de-DE'),
+      );
     });
 
     test('an unknown language is left out', () async {

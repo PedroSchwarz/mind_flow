@@ -9,10 +9,14 @@ import 'package:mindflow/l10n/l10n.dart';
 typedef PracticeLanguageChoice = ({PracticeLanguage? language});
 
 /// Picks the language a path practices speaking in a bottom sheet; `null`
-/// when dismissed.
+/// when dismissed. Without [canTurnOff], there's no option for none; [title]
+/// and [message] replace the path's wording.
 Future<PracticeLanguageChoice?> showPracticeLanguagePicker(
   BuildContext context, {
   required PracticeLanguage? selected,
+  bool canTurnOff = true,
+  String? title,
+  String? message,
 }) {
   return showModalBottomSheet<PracticeLanguageChoice>(
     context: context,
@@ -43,8 +47,8 @@ Future<PracticeLanguageChoice?> showPracticeLanguagePicker(
               Padding(
                 padding: const .symmetric(horizontal: AppSpacing.xl),
                 child: PageHeading(
-                  title: l10n.speakingPracticeTitle,
-                  message: l10n.speakingPracticeMessage,
+                  title: title ?? l10n.speakingPracticeTitle,
+                  message: message ?? l10n.speakingPracticeMessage,
                 ),
               ),
               const Gap(AppSpacing.md),
@@ -52,7 +56,7 @@ Future<PracticeLanguageChoice?> showPracticeLanguagePicker(
                 child: ListView(
                   shrinkWrap: true,
                   children: [
-                    option(l10n.speakingPracticeOff, null),
+                    if (canTurnOff) option(l10n.speakingPracticeOff, null),
                     for (final PracticeLanguage language
                         in PracticeLanguage.values)
                       option(language.nativeName, language),
