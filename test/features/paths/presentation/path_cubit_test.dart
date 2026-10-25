@@ -15,6 +15,7 @@ void main() {
     goal: 'Statistics',
     interest: null,
     level: LearningLevel.student,
+    practiceLanguage: null,
   );
   final path = LearningPath(
     id: 'p-1',

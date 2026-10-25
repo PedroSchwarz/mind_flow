@@ -9,17 +9,20 @@ import 'package:mindflow/app/locator/locator.dart';
 import 'package:mindflow/features/conversation/data/models/conversation.dart';
 import 'package:mindflow/features/conversation/data/models/conversation_summary.dart';
 import 'package:mindflow/features/conversation/domain/enums/learning_level.dart';
+import 'package:mindflow/features/conversation/domain/enums/practice_language.dart';
 import 'package:mindflow/features/conversation/presentation/views/conversation_thread_page.dart';
 import 'package:mindflow/features/conversation/presentation/widgets/conversation_dismissible.dart';
 import 'package:mindflow/features/history/presentation/widgets/history_conversation_list.dart';
 import 'package:mindflow/features/home/presentation/widgets/conversation_history.dart';
 import 'package:mindflow/features/home/presentation/widgets/interest_filter_bar.dart';
 import 'package:mindflow/features/learn/presentation/bloc/learn_cubit.dart';
+import 'package:mindflow/features/learn/presentation/widgets/language_path_card.dart';
 import 'package:mindflow/features/learn/presentation/widgets/level_selector.dart';
 import 'package:mindflow/features/learn/presentation/widgets/level_suggestion.dart';
 import 'package:mindflow/features/paths/data/models/learning_path.dart';
 import 'package:mindflow/features/paths/presentation/views/path_page.dart';
 import 'package:mindflow/features/paths/presentation/widgets/path_card.dart';
+import 'package:mindflow/features/paths/presentation/widgets/practice_language_picker.dart';
 import 'package:mindflow/features/study/domain/level/level_recommendation.dart';
 import 'package:mindflow/features/topics/presentation/widgets/topic_scope.dart';
 import 'package:mindflow/features/user/domain/models/user_interest.dart';
@@ -78,6 +81,34 @@ class _LearnPageState extends State<LearnPage> {
       ),
     );
     _cubit.lessonStarted();
+  }
+
+  /// Plans a path to speak the language picked, with speaking practice on
+  /// from the start.
+  Future<void> _practiceLanguage() async {
+    final AppLocalizations l10n = context.l10n;
+    FocusManager.instance.primaryFocus?.unfocus();
+    final PracticeLanguageChoice? choice = await showPracticeLanguagePicker(
+      context,
+      selected: null,
+      canTurnOff: false,
+      title: l10n.learnLanguageTitle,
+      message: l10n.learnLanguagePickerMessage,
+    );
+    final PracticeLanguage? language = choice?.language;
+    if (language == null || !mounted) return;
+    unawaited(
+      context.pushNamed<void>(
+        PathPage.createRouteName,
+        extra: (
+          goal: l10n.learnLanguageGoal(language.nativeName),
+          // A language isn't one of the topics.
+          interest: null,
+          level: _cubit.state.level,
+          practiceLanguage: language,
+        ),
+      ),
+    );
   }
 
   /// Back to no interest in particular.
@@ -231,6 +262,10 @@ class _LearnPageState extends State<LearnPage> {
               ],
             ),
           ),
+          const Gap(AppSpacing.xxl),
+          // Speaking practice is otherwise only found by typing a goal
+          // like "speak German".
+          LanguagePathCard(onTap: () => unawaited(_practiceLanguage())),
         ],
       ),
     ),

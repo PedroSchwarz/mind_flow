@@ -41,6 +41,10 @@ abstract class LearnState with _$LearnState {
       LessonRequest(topic: topic.trim(), interest: interest, level: level);
 
   /// The topic as the goal of a learning path.
-  PathRequest get path =>
-      (goal: topic.trim(), interest: interest, level: level);
+  PathRequest get path => (
+    goal: topic.trim(),
+    interest: interest,
+    level: level,
+    practiceLanguage: null,
+  );
 }

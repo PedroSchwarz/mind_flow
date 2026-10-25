@@ -222,7 +222,12 @@ void main() {
             level: LearningLevel.expert,
           )
           .path,
-      (goal: 'Jazz', interest: UserInterest.music, level: LearningLevel.expert),
+      (
+        goal: 'Jazz',
+        interest: UserInterest.music,
+        level: LearningLevel.expert,
+        practiceLanguage: null,
+      ),
     );
   });
 

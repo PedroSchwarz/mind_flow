@@ -1778,5 +1778,27 @@
   "backupAutoSubtitle": "Keeps your backup up to date as you learn",
   "@backupAutoSubtitle": {
     "description": "Below Back up automatically"
+  },
+  "learnLanguageTitle": "Practice a language",
+  "@learnLanguageTitle": {
+    "description": "Learn tab card, and the title of its language picker"
+  },
+  "learnLanguageMessage": "A path of lessons that read phrases aloud and check how you say them.",
+  "@learnLanguageMessage": {
+    "description": "Learn tab card message below Practice a language"
+  },
+  "learnLanguagePickerMessage": "Pick the language to speak. Mindflow plans the lessons, starting from everyday phrases.",
+  "@learnLanguagePickerMessage": {
+    "description": "Message of the language picker opened from the Learn tab card"
+  },
+  "learnLanguageGoal": "Learn to speak {language}",
+  "@learnLanguageGoal": {
+    "description": "Goal of a path started from the Practice a language card",
+    "placeholders": {
+      "language": {
+        "type": "String",
+        "example": "Deutsch"
+      }
+    }
   }
 }
